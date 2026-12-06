@@ -4,6 +4,33 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-06 · rodada 15 · v2.14 → v2.15 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.14 (md5 3a628fb0, igual ao publicado, feito por outra sessão; arquivado como `versoes/index_v2-14_3a628fb0.html`) → `index.html` v2.15 (md5 no commit). Commit local; **não enviado**.
+
+**Base conferida.** As oportunidades da rodada 14 (instalação no celular real; paleta no Brew) dependem do aparelho ou são de outro projeto. Antes de escolher, o roteiro de 33 telas e janelas (scripts de auditoria da rodada 13) rodou na v2.14: 33/33 a 320×640. Um falso positivo (o `<g>` do escudo com `clip-path`) foi corrigido no auditor, que passou a medir o SVG inteiro.
+
+**Problema reproduzido (v2.14, 375×740).** A regra "o relatório responde três perguntas na primeira tela" não valia no celular. "O que faço agora" começava aos 671 px (A/B) e aos 675 (triângulo real), com 0 a 2 linhas visíveis. A causa era "Quanto os dados sustentam": no A/B, cinco linhas de ressalvas empurravam a decisão. Também a preferência aparecia como "OCR 350 1 · OCR 349 0 · sem preferência 1" (B antes de A, números soltos) e a descrição repetia o código de B em cada diferença.
+
+**Mudança aplicada.**
+- `porqueHtml`: na confiança ficam à vista a 1ª frase (o dado que sustenta) e "Vale para estes avaliadores…". As demais ressalvas vão para "Limites desta leitura" (`details.conf-mais`, alvo de 52 px, aberto na impressão), e só quando passam de 80 caracteres; uma frase curta fica à vista. Resumo, .md, CSV e JSON continuam com o texto inteiro.
+- Preferência em ordem A → B com o papel: "OCR 349 (A): 0 · OCR 350 (B): 1 · sem preferência: 1" (relatório, síntese e resumo ROAST_HISTORY).
+- Descrição com B nomeado uma vez: "OCR 350: mais doçura (+1,5) · …".
+- No celular (≤ 620 px): assinatura do topo, veredito e lista "O que percebi" com margens e corpo um pouco menores. A marca não mudou.
+
+**Evidência (375×740).**
+- A/B: decisão aos 671 → **540** px, com 7 linhas visíveis.
+- Triângulo real (5/6, duas fichas): 675 → **622** px, 4 linhas visíveis.
+- Demonstração (com a faixa de 64 px): 865 → 783 px, ainda fora da primeira tela.
+- Tablet 768×1024: as três respostas e o "Criar próximo A/B" (até 783 px) sem rolar.
+- Roteiro de 33 telas: 33/33 a 320×640 e a 768×1024. Console limpo.
+
+**Limites.** O "Criar próximo A/B" segue abaixo da primeira tela no celular (835–865 px): a decisão escrita vem antes. Uma decisão longa (com a frase de atenção do .alog) ocupa 6 a 11 linhas.
+
+**Próxima oportunidade.** No celular, a decisão longa do A/B com aviso do .alog (cenário 349 × 350) poderia separar a ação ("manter o controle / repetir B") do aviso, com o botão logo depois da ação. Seguem abertos: conferir no celular real e a 2ª ficha mais fria na dupla.
+
+---
+
 ## 2026-11-19 · rodada 14 · v2.13 → v2.14 (`index.html`) · marca e ícones
 
 **Origem → entrega.** `index.html` v2.13 (md5 9e46fec0, arquivado como `versoes/index_v2-13_9e46fec0.html`) → `index.html` v2.14 + `icon.svg`, `icon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest`, `marca/gerar_icones.py`. Commit local; **não enviado**. Pedido do usuário: refinar a marca atual ("falta acabamento… sem simetria, sem design, gestalt"); escolheu a proposta A · Refinada entre três (prancha comparativa).

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.14">
+<meta name="ocr-build" content="v2.15">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -253,6 +253,11 @@ details.x > .in{padding:0 16px 16px}
 .conf{border-left:3px solid var(--line-2);padding:2px 0 2px 12px;margin:6px 0 14px;font-size:15px;color:var(--ink-2)}
 .conf b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
 .conf .nv{display:block;font-size:14px;color:var(--ink-2);margin-bottom:2px}
+.conf-mais{margin-top:2px}
+.conf-mais summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:52px;display:flex;align-items:center;list-style:none}
+.conf-mais summary::-webkit-details-marker{display:none}
+.conf-mais summary::before{content:'+';display:inline-block;width:1.1em;color:var(--em)}
+.conf-mais[open] summary::before{content:'−'}
 /* v2.7: o que percebi na xícara · importação .alog · custo dos planos · torra A × B */
 .xic{list-style:none;padding:0;margin:6px 0 12px;font-size:17px;line-height:1.4;color:var(--ink)}
 .xic li{margin:6px 0}
@@ -333,6 +338,12 @@ table.t td.num{text-align:right}
 
 @media (max-width:620px){
   .grid2,.who,.actions-2{grid-template-columns:1fr}
+  /* relatório no celular: as três respostas sobem para a primeira tela */
+  .assina.topo{margin:0 0 8px;padding:0 0 8px}
+  .verdict{margin:12px 0;padding:14px}
+  .xic{font-size:16px;line-height:1.35;margin:4px 0 8px}
+  .xic li{margin:4px 0}
+  .conf{font-size:14px;margin:4px 0 10px}
   .axis-pos{grid-template-columns:1fr;gap:6px}
   /* ficha no celular: a régua de cada posição numa linha, âncoras curtas, relógio compacto (o botão de avançar sem rolar) */
   .anc-d{display:none}
@@ -1342,7 +1353,7 @@ table.t td.num{text-align:right}
       else sintese = 'Diferença não detectada nas condições desta prova: ' + st.hits + ' de ' + st.valid + ' acertos (limiar ' + st.crit + ', p = ' + fmtP(st.p) + ').';
       if (st.complete && st.exploratory.length) sintese += ' Leitura exploratória (' + st.exploratory.join(', ') + ').';
     } else sintese = 'Comparação cega A/B (observação de bancada): não houve teste de diferença.';
-    if (pt.total) sintese += ' Preferência para o objetivo: ' + B + ' ' + pt.B + ' · ' + A + ' ' + pt.A + ' · sem preferência ' + pt.nenhuma + '.';
+    if (pt.total) sintese += ' Preferência para o objetivo: ' + A + ' (A) ' + pt.A + ' · ' + B + ' (B) ' + pt.B + ' · sem preferência ' + pt.nenhuma + '.';
     else sintese += ' Ninguém registrou preferência para o objetivo.';
 
     const incompleta = st && !st.complete;
@@ -1493,7 +1504,7 @@ table.t td.num{text-align:right}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG;
-  const VERSAO = 'v2.14';
+  const VERSAO = 'v2.15';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2422,7 +2433,7 @@ table.t td.num{text-align:right}
     const cupLine = !fichas.length ? 'Ninguém preencheu a ficha descritiva.' :
       ((st && st.complete && st.sig === false) ? 'Os perfis são observações desta sessão: o triângulo não detectou diferença. ' : '') +
       (bigDeltas.length ? 'Δ B − A: ' + bigDeltas.slice(0, 3).map(x => x.a.name.toLowerCase() + ' ' + fmtSigned(x.d)).join(' · ') : C.AXES.some(a => P.delta[a.k] != null) ? 'Diferenças de intensidade abaixo de 1 ponto em todos os eixos pontuados' : 'Nenhum eixo pontuado nas duas amostras') + ' (' + fichasTxt(fichas) + ').';
-    const prefLine = T.total ? B + ' ' + T.B + ' · ' + A + ' ' + T.A + ' · sem preferência ' + T.nenhuma + (T.semResposta ? ' · sem resposta ' + T.semResposta : '') : (fichas.length ? 'Ninguém escolheu pelo objetivo (sem resposta ' + T.semResposta + ').' : 'Ninguém avaliou preferência.');
+    const prefLine = T.total ? A + ' (A): ' + T.A + ' · ' + B + ' (B): ' + T.B + ' · sem preferência: ' + T.nenhuma + (T.semResposta ? ' · sem resposta: ' + T.semResposta : '') : (fichas.length ? 'Ninguém escolheu pelo objetivo (sem resposta ' + T.semResposta + ').' : 'Ninguém avaliou preferência.');
     const diagLine = H.length ? H.map(h => 'hipótese em ' + h.amostra + ': ' + h.titulo.toLowerCase()).join(' · ') + '. ' + H.map(h => h.observado).join(' ') :
       (s.anotacoesLegadas.length ? 'Sem sinais registrados nas fichas novas.' : 'Nenhum sinal observável registrado.');
     const legLine = s.anotacoesLegadas.length ? ' Anotação legada da v1 — ' + s.anotacoesLegadas.map(legTxt).join('; ') + ' (pista a investigar, não é confirmação).' : '';
@@ -2434,7 +2445,7 @@ table.t td.num{text-align:right}
     const torraLine = !IA && !IB ? 'Sem .alog importado (dá para importar em "Torra", abaixo).' : !IA || !IB ? 'Só ' + (IA ? 'A' : 'B') + ' tem .alog importado.' :
       (torraNot.length ? 'B − A: ' + torraNot.map(i => i.rot + ' ' + AN.fmtDif(i)).join(' · ') : 'Sem diferença marcante nos dados importados') +
       (D2.semGas.length ? ' · gás não registrado durante a torra em ' + D2.semGas.join(' e ') : '') + (D2.lacunas.length ? ' · faltam ' + D2.lacunas.join(' e ') : '') + '.';
-    const descTxt = bigDeltas.length ? bigDeltas.slice(0, 3).map(x => B + ' ' + (x.d > 0 ? 'mais' : 'menos') + ' ' + x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')').join(' · ') : 'intensidades parecidas (diferenças abaixo de 1 ponto)';
+    const descTxt = bigDeltas.length ? B + ': ' + bigDeltas.slice(0, 3).map(x => (x.d > 0 ? 'mais' : 'menos') + ' ' + x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')').join(' · ') : 'intensidades parecidas (diferenças abaixo de 1 ponto)';
     const xicara = '<ul class="xic" id="rSintese">' +
       (st ? '<li><b>Distinguir (triângulo)</b>' + (st.complete ? st.hits + ' de ' + st.valid + ' provas acertaram a xícara diferente (por acaso, cerca de ' + Math.round(st.valid / 3) + ')' : 'série incompleta: ' + st.valid + ' de ' + st.nPlanejado + ' rodadas') + '</li>' : '') +
       '<li><b>Descrição</b>' + (fichas.length ? esc(descTxt) + ' <span class="tiny">· ' + esc(fichasTxt(fichas)) + '</span>' : 'sem ficha descritiva nesta sessão') + '</li>' +
@@ -2542,7 +2553,7 @@ table.t td.num{text-align:right}
     render((s.demo ? '<div class="demo-flag">DEMONSTRAÇÃO — dados fictícios, não são de torra real</div>' : '') +
       assinatura('topo') + '<h2>Relatório · ' + esc(A) + ' × ' + esc(B) + '</h2><p class="tiny">' + fmtDT(s.criadaEm) + ' · ' + esc(VERSAO) + (s.status === 'interrompida' ? ' · série interrompida' : '') + '</p>' + legado +
       '<section class="verdict" aria-labelledby="rSintLab"><div class="lab" id="rSintLab">O que percebi na xícara</div>' + xicara +
-      '<div class="lab">Quanto os dados sustentam</div><div class="conf ' + CF.nivel + '" id="rConfianca"><b>' + esc(CF.tipo) + '</b><span class="nv">' + esc(CF.titulo) + '</span><span>' + esc(CF.porque) + '</span></div>' +
+      '<div class="lab">Quanto os dados sustentam</div><div class="conf ' + CF.nivel + '" id="rConfianca"><b>' + esc(CF.tipo) + '</b><span class="nv">' + esc(CF.titulo) + '</span>' + porqueHtml(CF.porque) + '</div>' +
       '<div class="lab">O que faço agora</div><p class="dec" id="rDecisao">' + esc(D.decisao) + '</p>' +
       '<div class="actions-2 no-print">' + (D.proximo.adotavel ?
         '<button class="btn ghost" id="btnProximoAB" type="button" data-act="proximo-ab">Próximo A/B mantendo ' + esc(A) + '</button><button class="btn primary" id="btnAdotarB" type="button" data-act="proximo-ab" data-controle="B">Adotar ' + esc(B) + ' e criar próximo A/B</button>' :
@@ -2641,6 +2652,14 @@ table.t td.num{text-align:right}
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 200); return true; } catch (e) { return false; }
   }
   function analysis(s) { return { decisao: AN.decide(s), confianca: AN.confianca(s), perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s) }; }
+  /* "Quanto os dados sustentam" na primeira tela do celular: o dado que sustenta (1ª frase) e "Vale para…" à vista;
+     as demais ressalvas num toque ("Limites desta leitura"), abertas na impressão. O texto completo segue no resumo e nas exportações. */
+  function porqueHtml(txt) {
+    const fr = String(txt || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“])/);
+    let ver = fr.filter((x, i) => i === 0 || /^Vale para/.test(x)), resto = fr.filter((x, i) => !(i === 0 || /^Vale para/.test(x)));
+    if (resto.join(' ').length <= 80) { ver = fr; resto = []; }   /* uma frase curta não vale a linha extra de "Limites" */
+    return '<span>' + esc(ver.join(' ')) + '</span>' + (resto.length ? '<details class="conf-mais"><summary>Limites desta leitura</summary><span>' + esc(resto.join(' ')) + '</span></details>' : '');
+  }
   function resumoText(s) {
     const a = analysis(s), D = a.decisao, st = D.stats, P = a.perfil, A = s.par.A.ocr, B = s.par.B.ocr, prox = s.proximo || D.proximo;
     const L = [];
@@ -2657,7 +2676,7 @@ table.t td.num{text-align:right}
         (trajetoria(I, 'gas') ? ' · gás ' + trajetoria(I, 'gas') : '') + (I.avisos.length ? ' · lacunas: ' + I.avisos.join('; ') : '')); });
     const fichas = s.desc.fichas.filter(f => f.travada && !f.ladoPendente);
     if (fichas.length) L.push('Descritiva (' + fichasTxt(fichas) + ', escala OCR 1–10 de intensidade): Δ B−A ' + C.AXES.map(x => x.name.toLowerCase() + ' ' + fmtSigned(P.delta[x.k])).join(' · '));
-    L.push('Preferência para o objetivo: ' + B + ' ' + a.preferencia.B + ' · ' + A + ' ' + a.preferencia.A + ' · sem preferência ' + a.preferencia.nenhuma + ' · sem resposta ' + a.preferencia.semResposta);
+    L.push('Preferência para o objetivo: ' + A + ' (A) ' + a.preferencia.A + ' · ' + B + ' (B) ' + a.preferencia.B + ' · sem preferência ' + a.preferencia.nenhuma + ' · sem resposta ' + a.preferencia.semResposta);
     a.hipoteses.forEach(h => L.push('Hipótese (não confirmada) em ' + h.amostra + ': ' + h.titulo + ' — ' + h.observado + ' Próximo dado: ' + h.proximo));
     s.anotacoesLegadas.forEach(x => L.push('Anotação legada v1 (não é confirmação): ' + legTxt(x)));
     L.push('Decisão: ' + D.decisao);
@@ -2934,7 +2953,7 @@ table.t td.num{text-align:right}
           preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: s.id });
         UI.draft.preparo.destoou = false; UI.draft.torra.A = JSON.parse(JSON.stringify(ctrl === s.par.B.ocr ? s.torra.B : s.torra.A));
         return go('setup'); }
-      case 'imprimir': $$('details.x').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); window.print(); return;
+      case 'imprimir': $$('details.x, details.conf-mais').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); window.print(); return;
       case 'exp-resumo': return copyText(resumoText(s), 'Resumo copiado');
       case 'exp-csv': download('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.csv', csvText(s), 'text/csv'); return toast('Download do CSV iniciado');
       case 'exp-json': download('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.json', JSON.stringify({ meta: { app: 'Triângulo OCR', versao: VERSAO, exportadoEm: new Date().toISOString(), demonstracao: !!s.demo }, sessao: s, analise: analysis(s) }, null, 2), 'application/json'); return toast('Download do JSON iniciado');
