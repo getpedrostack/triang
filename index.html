@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.15">
+<meta name="ocr-build" content="v2.16">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -254,6 +254,8 @@ details.x > .in{padding:0 16px 16px}
 .conf b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
 .conf .nv{display:block;font-size:14px;color:var(--ink-2);margin-bottom:2px}
 .conf-mais{margin-top:2px}
+.dec-mais{font-size:15px;color:var(--ink-2);margin:10px 0 0}
+.dec-atencao{margin:10px 0 0;font-size:15px}
 .conf-mais summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:52px;display:flex;align-items:center;list-style:none}
 .conf-mais summary::-webkit-details-marker{display:none}
 .conf-mais summary::before{content:'+';display:inline-block;width:1.1em;color:var(--em)}
@@ -340,10 +342,12 @@ table.t td.num{text-align:right}
   .grid2,.who,.actions-2{grid-template-columns:1fr}
   /* relatório no celular: as três respostas sobem para a primeira tela */
   .assina.topo{margin:0 0 8px;padding:0 0 8px}
-  .verdict{margin:12px 0;padding:14px}
+  .verdict{margin:10px 0;padding:12px 14px}
   .xic{font-size:16px;line-height:1.35;margin:4px 0 8px}
-  .xic li{margin:4px 0}
+  .xic li{margin:3px 0}
   .conf{font-size:14px;margin:4px 0 10px}
+  .verdict .dec{font-size:16px;line-height:1.4;margin-bottom:4px}
+  .verdict .actions-2{margin-top:6px}
   .axis-pos{grid-template-columns:1fr;gap:6px}
   /* ficha no celular: a régua de cada posição numa linha, âncoras curtas, relógio compacto (o botão de avançar sem rolar) */
   .anc-d{display:none}
@@ -1504,7 +1508,7 @@ table.t td.num{text-align:right}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG;
-  const VERSAO = 'v2.15';
+  const VERSAO = 'v2.16';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2550,15 +2554,18 @@ table.t td.num{text-align:right}
     const como = '<ul class="small">' + D.passos.map(p => '<li>' + (p.aplica ? '<b>aplica</b> — ' : '<span class="muted">não aplica — </span>') + esc(p.texto) + '</li>').join('') + '</ul>' +
       '<p class="tiny">As regras olham: série completa, preparo, número de mudanças, resultado do triângulo, escolhas pelo objetivo e o método de preparo. Nenhuma medida é inventada, nenhum valor de gás é prescrito e nenhuma nota na xícara é prevista.</p>';
 
+    const DEC = partesDecisao(D.decisao);
     render((s.demo ? '<div class="demo-flag">DEMONSTRAÇÃO — dados fictícios, não são de torra real</div>' : '') +
       assinatura('topo') + '<h2>Relatório · ' + esc(A) + ' × ' + esc(B) + '</h2><p class="tiny">' + fmtDT(s.criadaEm) + ' · ' + esc(VERSAO) + (s.status === 'interrompida' ? ' · série interrompida' : '') + '</p>' + legado +
       '<section class="verdict" aria-labelledby="rSintLab"><div class="lab" id="rSintLab">O que percebi na xícara</div>' + xicara +
       '<div class="lab">Quanto os dados sustentam</div><div class="conf ' + CF.nivel + '" id="rConfianca"><b>' + esc(CF.tipo) + '</b><span class="nv">' + esc(CF.titulo) + '</span>' + porqueHtml(CF.porque) + '</div>' +
-      '<div class="lab">O que faço agora</div><p class="dec" id="rDecisao">' + esc(D.decisao) + '</p>' +
+      '<div class="lab">O que faço agora</div><p class="dec" id="rDecisao">' + esc(DEC.acao) + '</p>' +
       '<div class="actions-2 no-print">' + (D.proximo.adotavel ?
         '<button class="btn ghost" id="btnProximoAB" type="button" data-act="proximo-ab">Próximo A/B mantendo ' + esc(A) + '</button><button class="btn primary" id="btnAdotarB" type="button" data-act="proximo-ab" data-controle="B">Adotar ' + esc(B) + ' e criar próximo A/B</button>' :
         '<button class="btn primary" id="btnProximoAB" type="button" data-act="proximo-ab">Criar próximo A/B</button>') +
-      '<button class="btn ghost" id="btnImprimir" type="button" data-act="imprimir">Imprimir ou salvar PDF</button></div></section>' +
+      '<button class="btn ghost" id="btnImprimir" type="button" data-act="imprimir">Imprimir ou salvar PDF</button></div>' +
+      (DEC.mais ? '<p class="dec-mais" id="rDecMais">' + esc(DEC.mais) + '</p>' : '') +
+      (DEC.atencao ? '<p class="note warn dec-atencao" id="rAtencao">' + esc(DEC.atencao) + '</p>' : '') + '</section>' +
       quick +
       det('rel-exp', 'Experimento', exp) + det('rel-tri', 'Triangulação', triBody) + det('rel-senso', 'Na xícara, lado a lado', senso) + det('rel-pref', 'Preferência para o objetivo', pref) +
       det('rel-diag', 'Diagnóstico de trabalho', assoc + '<h3' + (assoc ? '' : ' style="margin-top:0"') + '>Observado nas fichas</h3>' + obsSig + '<h3>Hipóteses</h3>' + hyps + leg + inv) +
@@ -2654,6 +2661,15 @@ table.t td.num{text-align:right}
   function analysis(s) { return { decisao: AN.decide(s), confianca: AN.confianca(s), perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s) }; }
   /* "Quanto os dados sustentam" na primeira tela do celular: o dado que sustenta (1ª frase) e "Vale para…" à vista;
      as demais ressalvas num toque ("Limites desta leitura"), abertas na impressão. O texto completo segue no resumo e nas exportações. */
+  /* "O que faço agora" na tela: a ação (até 2 frases) logo antes dos botões; o complemento e o aviso do .alog logo depois,
+     à vista, para o "Criar próximo A/B" caber na primeira tela do celular. O texto exportado (D.decisao) não muda. */
+  function partesDecisao(txt) {
+    const fr = String(txt || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“])/), at = [], resto = [];
+    fr.forEach(x => (/^Atenção:/.test(x) || (at.length && /^Para isolar/.test(x)) ? at : resto).push(x));
+    /* frases sobre o controle (quem segue controle, adoção) ficam sempre na ação, antes dos botões */
+    const naAcao = (x, i) => i < 2 || /controle/i.test(x);
+    return { acao: resto.filter(naAcao).join(' '), mais: resto.filter((x, i) => !naAcao(x, i)).join(' '), atencao: at.join(' ') };
+  }
   function porqueHtml(txt) {
     const fr = String(txt || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“])/);
     let ver = fr.filter((x, i) => i === 0 || /^Vale para/.test(x)), resto = fr.filter((x, i) => !(i === 0 || /^Vale para/.test(x)));

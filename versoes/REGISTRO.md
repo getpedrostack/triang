@@ -4,6 +4,34 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-06 · rodada 16 · v2.15 → v2.16 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.15 (md5 41ea1a49, igual ao publicado; arquivado como `versoes/index_v2-15_41ea1a49.html`) → `index.html` v2.16 (md5 no commit). Commit local; **não enviado**.
+
+**Oportunidade da rodada 15 (confirmada).** Cenário 349 × 350, sozinho, preferência por B e aviso de carga não declarada, a 375×740. Na v2.15, "O que faço agora" era um parágrafo de ~15 linhas (570→978 px): conclusão, próxima batelada, "Para saber se…" e "Atenção: os .alog…". O "Criar próximo A/B" ficava em 992→1044, fora da primeira tela.
+
+**Mudança aplicada.**
+- `partesDecisao(D.decisao)` divide só na tela, em três partes:
+  - **Ação:** as 2 primeiras frases e qualquer frase que fale do **controle**, para "A segue como controle" ficar antes do "Adotar B". Fica no `#rDecisao`.
+  - **Complemento:** o resto, como "Para saber se a diferença é perceptível…", em `#rDecMais`, depois dos botões.
+  - **Aviso do .alog:** "Atenção: …" e "Para isolar…", em `#rAtencao` (nota de atenção), também depois dos botões.
+
+  Tudo continua visível no veredito. Resumo, .md, CSV e JSON seguem com `D.decisao` inteiro.
+- No celular: a ação a 16 px e com menos margem, e o veredito com padding um pouco menor.
+
+**Evidência (375×740, mesmo cenário).**
+- Ação 567→679 px; "Criar próximo A/B" **685→737, visível** (antes 992→1044). O aviso fica logo abaixo dos botões, dentro do veredito.
+- Semelhança demonstrada com aviso: "OCR 349 segue como controle até você decidir." continua antes dos botões de adoção (que ficam aos 802 px: a regra vale mais que caber).
+- Triângulo sem .alog: ação sem partes extras.
+- Tablet 768×1024: ação, botão e aviso sem rolar.
+- Roteiro de 33 telas: 33/33 a 320×640 e a 768×1024. O resumo exportado mantém a decisão inteira. Console limpo.
+
+**Limites.** A folga é pequena: decisões mais longas, telas menores que 740 px ou fonte do sistema aumentada podem empurrar o botão de novo para baixo. Medido no emulador.
+
+**Próxima oportunidade.** Conferir no celular real com a fonte do sistema aumentada (acessibilidade do Android/iOS), que alarga todo o texto. Seguem abertos: a 2ª ficha mais fria na dupla e o limite de carga (3 °C) com o operador.
+
+---
+
 ## 2026-12-06 · rodada 15 · v2.14 → v2.15 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.14 (md5 3a628fb0, igual ao publicado, feito por outra sessão; arquivado como `versoes/index_v2-14_3a628fb0.html`) → `index.html` v2.15 (md5 no commit). Commit local; **não enviado**.
