@@ -4,6 +4,95 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-06 · rodada 17 · v2.16 → v2.17 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.16 (md5 80741a7f, igual ao publicado; arquivado como `versoes/index_v2-16_80741a7f.html`) → `index.html` v2.17 (md5 no commit). Commit local; **não enviado**.
+
+**Pedido.** Especificação longa do usuário: importar os dois .alog, A/B cega como caminho principal, triângulo opcional com plano escolhido, decisão para o Atilla e teste pelo fluxo real de uso.
+
+**Oportunidade da rodada 16.** Fonte do sistema aumentada no celular real: depende do aparelho e segue aberta.
+
+**Auditoria.** Cinco frentes (.alog, A/B, triângulo, relatório, robustez), com verificação adversarial de cada achado. Resultado: 36 lacunas confirmadas (5 altas), 2 refutadas e 53 itens que já funcionavam.
+
+**Mudança aplicada.**
+- **.alog:**
+  - Edição manual com origem própria ("editado à mão", `torra.X.editados`). O campo sai do Δ e vai para "Fora da comparação".
+  - Nota de gás/ar no nome do arquivo vira pista, não café.
+  - Unidades diferentes bloqueiam os Δ de temperatura.
+  - Ordem CHARGE < 1C < DROP conferida por índice e por tempo; uma secagem fora de ordem só descarta o fim da secagem.
+  - A prévia avisa o que vai substituir.
+  - Conferência contra os valores que o Artisan calculou (carga, BT no 1C, secagem, perda).
+  - Anotações do Artisan visíveis, sem interpretar.
+- **A/B:**
+  - Receita na montagem, só para quem prepara.
+  - O modo sozinho avisa que o cegamento é só de tela.
+  - "Repetir este A/B" (outro dia ou outra pessoa).
+  - Fase no termo livre.
+  - Próxima ficha por pessoa.
+  - Tempo da linha A/B pela mediana medida.
+  - Lembrete de bancada próprio do modo sozinho.
+- **Triângulo:**
+  - Plano escolhido de propósito (`planoEscolhido`).
+  - Tabela de semelhança com a regra que será travada.
+  - Aviso ASTM E1885 antes da coleta.
+  - Limiar das rodadas planejadas numa série incompleta.
+  - pd < 25 % sem desenho de semelhança descrito como limite de pd.
+  - Total da sessão A/B + triângulo.
+- **Relatório:**
+  - Gás e ar na associação torra × xícara.
+  - `relacoesXicara` (doçura, finalização e aroma).
+  - `alternativas` (descanso, lote e preparo, cada uma com o dado que decide).
+  - Secagem, Maillard e RoR por fase.
+  - Fase da próxima mudança.
+  - Mesma idade pós-torra em "Manter".
+  - Descritores de A e B na primeira tela.
+  - Próxima batelada resumida.
+- **Robustez:**
+  - Retomada da ficha acrescentada depois de revelar.
+  - CSV sem fichas de lado pendente e com a confiança na A/B.
+  - Restauração que confere a sessão inteira e o `importado`.
+  - Confirmação antes de descartar o rascunho.
+
+**Revisão independente.** Só a frente de regras terminou; as de lógica e de interface pararam com o reinício da sessão. Três achados, conferidos e corrigidos:
+- R1: editar o texto do gás ou do ar apagava o aviso de decisão fora do plano. Agora a comparação usa os passos do .alog e diz "texto de B editado à mão: confira".
+- R2: "Observar … sucesso se a direção se repetir" fazia de um Δ de intensidade um critério de sucesso, mesmo contra o objetivo. Agora o critério é o objetivo, e os eixos ficam em "Reobservar: … — conferir se a diferença se repete; intensidade não é qualidade". A linha rápida mostra os dois separados.
+- R3: "Repetir este A/B" ignorava a adoção registrada. Agora some quando há `s.adocao`, e a ação também confere.
+
+**Achados no teste pelo fluxo (corrigidos).**
+- Cada toque de opção na configuração voltava a tela ao topo (scrollY 536 → 0). Agora `vSetupKeep` mantém o controle tocado no mesmo lugar, com o foco: topo 341→341 e 329→329 nos toques medidos.
+- A recusa do "Travar" não aparecia no celular (defeito antigo, mais frequente agora com a escolha do plano): a página ia ao topo e a mensagem ficava a 3.741 px. Agora a mensagem recebe o foco e fica centralizada logo acima do botão (485→550 px, botão 570→630 px, a 375×740).
+- Sessões de teste geravam "0 min (medido)": `medidasAB` ignora medidas abaixo de 5 min.
+
+**Evidência.**
+- **Roteiro.** `node --check` ok. Roteiro de 33 telas: 33/33 a 768×1024 (duas vezes, a última depois de todas as correções) e a 320×640. Console limpo. Uma configuração nova abre em "Comparação cega A/B".
+- **Primeira tela a 375×740** (A/B sozinho, 349 × 350): "Criar próximo A/B" visível em 685→737; "Critério:" e "Reobservar:" separados; nenhum "sucesso se".
+- **.alog reais 342 × 343** (só o gás difere):
+  - A configuração avisa. Editar o gás de B dá origem "editado" e o aviso continua, com a nota.
+  - O relatório diz "Atenção: … gás no fim: A 7,5 mbar · B 5 mbar (passos do .alog; texto de B editado à mão: confira)". A tabela mostra "editado à mão (arquivo: …)" e "Fora da comparação: gás".
+  - Resumo ROAST_HISTORY, .md e CSV coerentes, com a confiança.
+- **Arquivos inválidos** (texto qualquer, vazio, `__import__`): recusados com o motivo, nada executado, A e B intactos. Cancelar a prévia preserva tudo. O rascunho com os dois .alog volta depois de recarregar.
+- **Dupla no "Embaralhar sem olhar":** receita só na montagem; a ficha da Ana mostra só Esquerda/Direita; recarregar no passo 2 volta ao passo 2, com o relógio seguindo.
+- **Triângulo de 6 tríades** (dedicado):
+  - Sem escolher o plano, o "Travar" recusa.
+  - Com o plano, 2 de 6 → "Inconclusivo · Limitada … até 59 % ainda poderiam distinguir", sem dizer que são iguais.
+  - Semelhança com n = 6 mostra antes de travar: "≤ 0 acertos; chance 9 %; para 80 %, use n = 39".
+- **Backup** com a sessão editada e 3 sessões malformadas:
+  - Prévia: 3 entram, 2 ilegíveis, 1 importação .alog ilegível sai.
+  - Depois de restaurar, o gás de B continua "editado", com a marca.
+  - A sessão que perdeu o .alog de A abre ("Só B tem .alog importado").
+- **Adoção registrada:** "Repetir este A/B" some.
+- **Toques** (A/B sozinho, da montagem ao relatório): 27, sem contar o texto livre, o lembrete e o "Travar".
+
+**Limites.**
+- Tudo foi medido no emulador do app, não no tablet da bancada.
+- A revisão independente cobriu só as regras.
+- O tempo de bancada só se calibra com comparações reais (≥ 5 min).
+- Não há aviso quando a preferência contradiz a direção do objetivo na ficha (ex.: objetivo "mais doçura", B preferido com doçura −2).
+
+**Próxima oportunidade.** Uma A/B real na bancada com os .alog do dia, para medir o tempo, conferir a receita na montagem e a retomada no tablet. Seguem abertos: a fonte aumentada no celular real, a 2ª ficha mais fria na dupla, o limite de carga (3 °C) com o operador e o aviso de preferência contra o objetivo.
+
+---
+
 ## 2026-12-06 · rodada 16 · v2.15 → v2.16 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.15 (md5 41ea1a49, igual ao publicado; arquivado como `versoes/index_v2-15_41ea1a49.html`) → `index.html` v2.16 (md5 no commit). Commit local; **não enviado**.
