@@ -4,6 +4,57 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-07 · rodada 18 · v2.17 → v2.18 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.17 (md5 7ef127c7, igual ao publicado; arquivado como `versoes/index_v2-17_7ef127c7.html`) → `index.html` v2.18 (md5 no commit). Commit local; **não enviado**.
+
+**Oportunidade da rodada 17.** Dos itens abertos, só um dava para fazer sem a bancada: avisar quando a preferência contradiz o objetivo. Ler o objetivo em texto livre seria frágil ("melhor finalização" não diz direção de intensidade). Por isso o app agora pede o efeito esperado de forma explícita, antes da prova.
+
+**Mudança aplicada.**
+- **Configuração:** bloco opcional "O que você espera em B?", com os 6 eixos da ficha em menos · igual · mais.
+  - Tocar de novo desmarca; o título mostra o resumo.
+  - Fica fechado por padrão e some em "Só triângulo".
+  - Trava com o plano (`s.par.previsto`) e nunca aparece nas telas de prova.
+- **Conferência:** `OCRAN.previsao(s)` compara cada eixo com a média das fichas (Δ ≥ 1 = mudança). Estados: na direção prevista · contra · mudou (quando o previsto era igual) · não apareceu · sem dado.
+- **Relatório:**
+  - Linha "Previsto: … ✓/✗" na primeira tela.
+  - Contagem na linha "Na xícara".
+  - Números em "Na xícara, lado a lado".
+  - Passo próprio em "Como cheguei à decisão".
+- **Decisão:** uma frase por caso, depois dos botões. Casos: B escolhido com a previsão contrariada, em parte ou sem aparecer; A escolhido com a previsão confirmada ou falha; nada apareceu. É hipótese de trabalho e não decide no lugar da preferência.
+- **Repetir:** "Repetir este A/B" e "torrar B de novo" preenchem a previsão com o que a ficha mostrou e dizem de onde veio. Uma mudança nova começa sem previsão.
+- **Exportações e restauração:** resumo ROAST_HISTORY, nota .md, CSV, JSON e coluna nova no Histórico. A restauração limpa previsões malformadas.
+- **Demonstração:** traz uma previsão de exemplo (limpeza ↑, doçura =, corpo =).
+- **Primeira tela:** "Observação prática" e "Observação de bancada, não é teste" diziam o mesmo em duas linhas; agora é "Observação prática · não é teste".
+- **Configuração:** os blocos recolhidos (preparo, torra, regra) ficam como a pessoa deixou depois de um toque.
+
+**Evidência.**
+- **Roteiro.** `node --check` ok. Roteiro de 33 telas: 33/33 a 768×1024 e a 320×640. Console limpo.
+- **O caso em aberto** (A/B 349 × 350, objetivo "Mais doçura sem perder acidez", previsão doçura ↑ e acidez =, B preferido com doçura −2):
+  - A primeira tela mostra "Previsto: acidez = ✗ · doçura ↑ ✗".
+  - A decisão diz "0 de 2 na direção prevista (acidez = mudou, doçura ↑ não). OCR 350 foi escolhido, mas não pelo que se previu: veja nos descritores…".
+  - "Criar próximo A/B" fica em 683→735, visível a 375×740 (sem previsão, na v2.17: 685→737).
+- **Frases:** 8 combinações de previsão × preferência numa cópia da sessão; cada uma dá a frase do seu caso.
+- **Bloco na configuração:**
+  - 375 px: botões 56×52, bloco aberto 596 px.
+  - 320 px: nome em cima, botões 71×52.
+  - Tablet: duas colunas, botões 63×52, 340 px.
+  - Cada toque mantém o botão no mesmo lugar (117→117) e com o foco.
+- **Repetir:** a previsão chega como "acidez ↓ · doçura ↓ · corpo ↓", com a nota de origem.
+- **Restauração:** `{docura: 'muito', foo: 'mais', limpeza: 'igual'}` vira `{limpeza: 'igual'}`; previsão em texto ou em lista sai.
+- **Exportações:** resumo, CSV, .md, JSON e Histórico levam a previsão.
+- **Demonstração:** "2 de 3 na direção prevista… A mudança mexeu também em corpo (−1), fora do previsto…".
+
+**Limites.**
+- O corte de 1 ponto é regra do app (o mesmo do "Reobservar"), não da norma. Com uma ficha, 1 ponto pode ser ruído.
+- Na dupla, quem prova não deve ver a previsão. O app avisa, mas não impede: a configuração fica no mesmo tablet.
+- A 320/360 px, o bloco aberto é longo (cerca de 800 px).
+- Medido no emulador.
+
+**Próxima oportunidade.** Juntar as previsões no Histórico por mudança (ex.: "gás depois do 1C: 3 sessões, limpeza ↑ em 2"), para aprender o que cada decisão de torra faz na xícara do Atilla. Seguem abertos: uma A/B real na bancada (tempo, receita, retomada no tablet), a fonte aumentada no celular real, a 2ª ficha mais fria na dupla e o limite de carga (3 °C) com o operador.
+
+---
+
 ## 2026-12-06 · rodada 17 · v2.16 → v2.17 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.16 (md5 80741a7f, igual ao publicado; arquivado como `versoes/index_v2-16_80741a7f.html`) → `index.html` v2.17 (md5 no commit). Commit local; **não enviado**.
