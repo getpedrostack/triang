@@ -4,6 +4,54 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-08 · rodada 19 · v2.18 → v2.19 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.18 (md5 9918f8cf, commit local 373ced4, não publicado; arquivado como `versoes/index_v2-18_9918f8cf.html`) → `index.html` v2.19 (md5 no commit).
+
+**Origem dos problemas.** A revisão independente da v2.17 (quatro frentes, dois verificadores por achado) terminou em segundo plano: 23 achados. R1–R3 já estavam corrigidos e foram refutados. Dos outros 20, o relato de teste (o clique real que a trava contra toque duplo engole) não pede mudança no app, e 2 repetiam outros. Sobraram 17 correções, várias de defeitos já publicados na v2.17.
+
+**Mudança aplicada.**
+- **Ficha presa (alta).** Uma ficha acrescentada depois de revelar e abandonada levava Abrir e Retomar sempre de volta a ela, sem saída.
+  - Agora "Abrir" leva a sessão revelada ao relatório.
+  - O relatório mostra "Ficha de X em andamento", com Continuar e Descartar (com confirmação).
+  - A tela de entrega dessa ficha também tem "Descartar esta ficha".
+- **Restauração.** Abrir o relatório mudava `atualizadaEm`, e a restauração passava a preferir a cópia errada. Os campos derivados acompanham a regra sem `touch(s)`.
+- **Critério antigo.** Só o texto exato gerado pela v2.17 ("… sucesso se a direção se repetir…") vira "Reobservar"; critério escrito à mão fica.
+- **Gás e ar editados: uma regra só.** A comparação usa os passos do `.alog`, com "confira". Só o 1º crack editado tira a fase depois do 1C.
+- **Valores derivados.** Com 1C, DROP ou RoR corrigidos à mão, dev, DTR, total e RoR por fase saem marcados "do arquivo; depende de campo editado à mão", na tabela e no resumo. O gás sai sem rótulo de fase.
+- **Importações da v2.16.** Voltar ao texto original do gás ou do ar tira a marca "editado".
+- **Mesmo dia.** Agora pela data do calendário; com menos de 24 h entre dias diferentes, diz as horas.
+- **Fase anotada.** O "(fase: carga / pré-aquecimento)" da próxima batelada não conta mais como carga declarada.
+- **Repetir.** "Repetir este A/B" não liga mais a sessão nova ao "Combinado antes".
+- **Toques e foco:**
+  - Digitar o n e tocar noutro controle: o toque vale e o teclado não reabre.
+  - Remover um avaliador leva o foco ao próximo ×.
+  - O n que veio da sessão anterior aparece como plano de um toque ("9 tríades (anterior)").
+  - "Água servida" fica no rodapé fixo, junto de "Xícaras na mesa".
+  - A prévia do `.alog` abre no topo, com o aviso de substituição à vista e os botões fixos.
+  - A linha de descritores na primeira tela ocupa uma linha.
+  - Com mais de 3 eixos previstos, a primeira tela mostra a contagem e só os que falharam.
+
+**Evidência (no navegador do app).**
+- **Roteiro.** `node --check` ok. Roteiro de 33 telas: 33/33 a 768×1024 e a 320×640. Console limpo.
+- **Ficha presa:** Abrir vai ao relatório com o aviso. Continuar leva a "Entregue o tablet para Carla". Descartar remove só a ficha não travada; a de Ana fica, e o Início volta a "Nenhuma sessão aberta".
+- **Restauração:** `atualizadaEm` = 1700000000000 antes e depois de abrir o relatório.
+- **Critério:** o texto gerado pela v2.17 foi trocado; "… Observar: só o final, mais longo", escrito à mão, ficou.
+- **Gás e mesmo dia** (`.alog` reais):
+  - 342 × 343 com o gás de B editado: o gás não vai para "fora", e a fase depois do 1C vem dos eventos.
+  - "23 h e 8 h do dia seguinte" → "torras em dias diferentes, 9 h de diferença".
+- **Valores derivados:** 1C de B corrigido para 9:50; dev e DTR saem marcados na tabela e no resumo.
+- **Celular:**
+  - Prévia a 375×667: aviso em 173→293, "Aplicar" em 552→604.
+  - Montagem a 375×667: "Água servida" e "Xícaras na mesa" visíveis, na A/B e no triângulo.
+  - Primeira tela a 375×740: "Criar próximo A/B" em 682→734.
+
+**Limites.** Medido no emulador. O caminho de toque no n foi simulado por eventos, não com o dedo. A revisão olhou a v2.17; a previsão da v2.18 não passou por revisão independente.
+
+**Próxima oportunidade.** Juntar as previsões no Histórico por mudança. Seguem abertos: uma A/B real na bancada, a fonte aumentada no celular real, a 2ª ficha mais fria na dupla e o limite de carga (3 °C) com o operador.
+
+---
+
 ## 2026-12-07 · rodada 18 · v2.17 → v2.18 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.17 (md5 7ef127c7, igual ao publicado; arquivado como `versoes/index_v2-17_7ef127c7.html`) → `index.html` v2.18 (md5 no commit). Commit local; **não enviado**.

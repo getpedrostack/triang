@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.18">
+<meta name="ocr-build" content="v2.19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -146,6 +146,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--em);box-
 .prev-seg{flex-wrap:nowrap;gap:4px}
 .prev-seg button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:14px}
 .prev-linha{font-size:15px}
+/* descritores de A e B na primeira tela: uma linha só (a lista inteira fica em "Na xícara, lado a lado") */
+.desc-lado{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:620px){.prev-grid{grid-template-columns:1fr 1fr}}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-3);border-radius:22px;padding:0 4px 0 14px;min-height:52px;font-size:15px}
 .chip button{min-width:52px;min-height:52px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;border-radius:22px}
@@ -341,7 +343,7 @@ table.t td.num{text-align:right}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(3,12,14,.8);display:flex;align-items:center;justify-content:center;padding:18px}
 .modal .box{background:var(--surface);border:1px solid var(--line-2);border-radius:16px;max-width:560px;width:100%;max-height:88vh;max-height:88dvh;overflow:auto;padding:22px}
 /* a última fileira de botões de toda janela fica fixa no rodapé da caixa: a ação nunca some no fim da rolagem (celular) */
-.modal .box > .actions:last-child,.modal .acts-fixas{position:sticky;z-index:5;background:var(--surface);bottom:-22px;margin:20px -22px -22px;padding:12px 22px max(22px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.modal .box > .actions:last-child,.modal .box > .actions-2:last-child,.modal .acts-fixas{position:sticky;z-index:5;background:var(--surface);bottom:-22px;margin:20px -22px -22px;padding:12px 22px max(22px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .lexopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .lexopts .fase{grid-column:1/-1}
 .lexbusca{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}
@@ -1254,8 +1256,10 @@ table.t td.num{text-align:right}
   /* ---------- torra A × B a partir dos .alog importados (associação, nunca prova de causa) ---------- */
   const valT = (I, k, f) => { const c = I && I.campos && I.campos[k]; if (!c) return null; const v = c.v; return f ? (v && typeof v === 'object' ? v[f] : null) : (typeof v === 'number' ? v : null); };
   /* campo de torra corrigido à mão depois da importação (tr.editados): o valor do arquivo deixa de valer e o texto livre
-     não é reinterpretado. O campo e o que se calcula dele saem do Δ e das hipóteses. */
-  const ED_DEP = { fc: ['fc', 'dev', 'dtr', 'maillard', 'gasUlt'], drop: ['drop', 'total', 'dev', 'dtr'], dev: ['dev'], dtr: ['dtr'], ror: ['rorFc', 'rorSec', 'rorMai', 'rorDev'], perda: ['perda'], cor: ['cor'], gas: ['gas', 'gasUlt'], ar: ['ar'] };
+     não é reinterpretado. O campo e o que se calcula dele saem do Δ e das hipóteses. Gás e ar são exceção (v2.19): a comparação
+     usa os passos (eventos) do .alog, que a edição do texto não muda, e entradasDif avisa "confira"; só um 1º crack editado
+     tira o que depende dele (fase depois do 1C, último ajuste após o 1C). */
+  const ED_DEP = { fc: ['fc', 'dev', 'dtr', 'maillard', 'gasUlt'], drop: ['drop', 'total', 'dev', 'dtr'], dev: ['dev'], dtr: ['dtr'], ror: ['rorFc', 'rorSec', 'rorMai', 'rorDev'], perda: ['perda'], cor: ['cor'], gas: ['gas'], ar: ['ar'] };
   function foraEditados(torra) {
     const out = {};
     ['A', 'B'].forEach(L => Object.keys((torra && torra[L] && torra[L].editados) || {}).forEach(k => (ED_DEP[k] || []).forEach((c, i) => {
@@ -1296,12 +1300,10 @@ table.t td.num{text-align:right}
     if (!ed.gasUlt && !semGas.length) add('gasUlt', 'último ajuste de gás após o 1º crack', gasUlt(IA), gasUlt(IB), 15, 's');
     const lacunas = [['perda', 'perda de massa'], ['cor', 'cor']].filter(([k]) => !IA.campos[k] || !IB.campos[k])
       .map(([k, rot]) => !IA.campos[k] && !IB.campos[k] ? rot : rot + ' de ' + (IA.campos[k] ? 'B' : 'A'));
-    if (ed.gas) fora.push({ k: 'gas', rot: 'gás', motivo: ed.gas });
-    else if (ed.fc && (gasPosFc(IA) || gasPosFc(IB))) fora.push({ k: 'gas', rot: 'gás depois do 1º crack', motivo: 'calculado de campo editado à mão' });
-    if (ed.ar) fora.push({ k: 'ar', rot: 'ar', motivo: ed.ar });
+    if (ed.fc && (gasPosFc(IA) || gasPosFc(IB))) fora.push({ k: 'gas', rot: 'gás depois do 1º crack', motivo: 'calculado de campo editado à mão' });
     const pA = IA.campos.pesoVerde, pB = IB.campos.pesoVerde;
     if (pA && pB && (pA.u || '') !== (pB.u || '')) fora.push({ k: 'pesoVerde', rot: 'peso verde', motivo: 'unidade diferente: A ' + (pA.u || 'ausente') + ', B ' + (pB.u || 'ausente') });
-    return { itens, gasPosFc: ed.gas || ed.fc ? { A: null, B: null } : { A: gasPosFc(IA), B: gasPosFc(IB) }, semGas, lacunas, fora, unidade: uOk ? u : '' };
+    return { itens, gasPosFc: ed.fc ? { A: null, B: null } : { A: gasPosFc(IA), B: gasPosFc(IB) }, semGas, lacunas, fora, unidade: uOk ? u : '' };
   }
   const fmtNum = v => String(Math.round(v * 10) / 10).replace('.', ',');
   const fmtDif = it => (it.d > 0 ? '+' : it.d < 0 ? '−' : '±') + fmtNum(Math.abs(it.d)) + ' ' + it.un;
@@ -1330,7 +1332,8 @@ table.t td.num{text-align:right}
   function entradasDif(torra, mudancas) {
     const IA = torra && torra.A && torra.A.importado, IB = torra && torra.B && torra.B.importado;
     if (!IA || !IB) return [];
-    const decl = (mudancas || []).join('\n'), out = [];
+    /* a fase anotada pela próxima batelada ("(fase: …)", "mudança na fase: …") não declara decisão de entrada: só conta o que a pessoa escreveu */
+    const decl = (mudancas || []).map(x => String(x).replace(/\s*\(fase: [^)]*\)\s*$/, '').replace(/^mudança na fase: .*$/, '')).join('\n'), out = [];
     /* manter: o texto para cada controle possível (A, ou B depois de uma adoção registrada) */
     const push = (k, txt, mA, mB, nota) => out.push({ k, txt: txt + (nota || ''), linha: txt + ' (lido nos .alog)', manter: { A: mA, B: mB || mA }, declarada: DECL[k].test(decl) });
     /* gás e ar vêm dos eventos do .alog, que a edição do texto não muda: a comparação continua e diz qual lado foi editado */
@@ -1406,7 +1409,8 @@ table.t td.num{text-align:right}
   /*
    * Torra × xícara por atributo (desde a v2.17): doçura e finalização com |Δ| ≥ 1 e descritores de aroma/fragrância de cada
    * lado, postos ao lado das diferenças marcantes de torra (difsTorra) e de gás/ar (entradasDif). Sempre hipótese, associação
-   * e não causa: nenhuma direção esperada é afirmada. Campos editados à mão já ficam fora em difsTorra e entradasDif.
+   * e não causa: nenhuma direção esperada é afirmada. Campos editados à mão saem do Δ em difsTorra; gás e ar seguem os passos
+   * do .alog, com o aviso "confira" de entradasDif quando o texto foi editado.
    */
   const fmtSg = d => (d > 0 ? '+' : d < 0 ? '−' : '±') + fmtNum(Math.abs(d));
   /*
@@ -1465,8 +1469,11 @@ table.t td.num{text-align:right}
         decide: dif ? 'repetir com as duas na mesma idade pós-torra' : 'mesma idade registrada: descanso pesa pouco aqui' }); }
     else if (tA != null && tB != null) { const d = diasEntre(tA, tB), na = s.criadaEm ? diasEntre(tA, s.criadaEm) : null, nb = s.criadaEm ? diasEntre(tB, s.criadaEm) : null;
       const idades = na != null && na >= 0 && nb >= 0 ? ' (na prova: A ' + fmtDias(na) + ', B ' + fmtDias(nb) + ')' : '';
-      out.push({ k: 'descanso', rot: 'Descanso', atencao: Math.abs(d) >= 1, estado: Math.abs(d) >= 1 ? 'torras com ' + fmtDias(d) + ' de diferença' + idades : 'torras no mesmo dia' + idades,
-        decide: Math.abs(d) >= 1 ? 'repetir com as duas na mesma idade pós-torra' : 'mesma idade: descanso pesa pouco aqui' }); }
+      /* mesmo dia = mesma data do calendário, não "menos de 24 h" (23 h e 8 h do dia seguinte são dias diferentes) */
+      const dia = I => (/^\d{4}-\d{2}-\d{2}/.exec(I.data || '') || [''])[0], outroDia = dia(IA) !== dia(IB);
+      const dist = Math.abs(d) < 1 ? 'torras em dias diferentes, ' + Math.max(1, Math.round(Math.abs(d) * 24)) + ' h de diferença' : 'torras com ' + fmtDias(d) + ' de diferença';
+      out.push({ k: 'descanso', rot: 'Descanso', atencao: outroDia, estado: (outroDia ? dist : 'torras no mesmo dia') + idades,
+        decide: outroDia ? 'repetir com as duas na mesma idade pós-torra' : 'mesma idade: descanso pesa pouco aqui' }); }
     else out.push({ k: 'descanso', rot: 'Descanso', atencao: false, estado: 'idade pós-torra não registrada', decide: 'registrar a idade pós-torra de A e de B (ou importar os dois .alog, que trazem a data)' });
     /* lote: o informado na sessão e o café de cada .alog (peso verde diferente já aparece como decisão de entrada) */
     const cA = String((s.torra && s.torra.A && s.torra.A.cafe) || '').trim(), cB = String((s.torra && s.torra.B && s.torra.B.cafe) || '').trim();
@@ -1682,7 +1689,7 @@ table.t td.num{text-align:right}
       (ressalvas.length ? ' Ressalvas: ' + ressalvas.join(', ') + '.' : '') + painel);
   }
 
-  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao };
+  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
 
@@ -1693,7 +1700,7 @@ table.t td.num{text-align:right}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG;
-  const VERSAO = 'v2.18';
+  const VERSAO = 'v2.19';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -1745,6 +1752,9 @@ table.t td.num{text-align:right}
     inTap = true; setTimeout(() => { inTap = false; }, 0);
   }, true);
   function settle() { if (inTap) settleUntil = performance.now() + 500; }
+  /* hora do último toque (o change de um campo chega no meio de um toque em outro controle) e contador de redesenhos da configuração */
+  let ptrEm = 0, setupSeq = 0;
+  document.addEventListener('pointerdown', () => { ptrEm = performance.now(); }, true);
 
   /* ---------------- utilidades de tela ---------------- */
   function announce(t) { const el = $('#srStatus'); el.textContent = ''; setTimeout(() => el.textContent = t, 30); }
@@ -1956,7 +1966,9 @@ table.t td.num{text-align:right}
     if (!tr || !tr.importado || !tr[k] || !(tr.importCampos || []).includes(k)) return false;
     const arq = alogParaCampos(tr.importado)[k]; if (!arq) return false;
     const ed = tr.editados || (tr.editados = {});
-    if (String(tr[k].v || '').trim() === String(arq.v).trim()) { delete ed[k]; tr[k].o = arq.o; }
+    /* importações da v2.16 gravaram gás e ar sem o rótulo de fase: o texto antigo também conta como "do arquivo" */
+    const doArquivo = [arq.v].concat(k === 'gas' || k === 'ar' ? [(alogParaCampos(tr.importado, true)[k] || {}).v] : []).filter(Boolean).map(x => String(x).trim());
+    if (doArquivo.includes(String(tr[k].v || '').trim())) { delete ed[k]; tr[k].o = arq.o; }
     else { ed[k] = { de: ed[k] ? ed[k].de : arq.v, em: Date.now() }; tr[k].o = 'editado'; }
     const sel = document.querySelector('select[data-bind="' + bind.replace(/\.v$/, '.o') + '"]'); if (sel) sel.value = tr[k].o;
     return true;
@@ -2035,17 +2047,18 @@ table.t td.num{text-align:right}
     if (fy != null) return t < fy ? 'secagem' : fct != null ? 'Maillard' : '';
     return fct != null ? 'antes do 1C' : '';
   }
-  function trajetoria(r, grupo) {
+  /* semFase: sem o rótulo de fase (texto das importações antes da v2.17; ou 1º crack corrigido à mão, que deixa a fase incerta) */
+  function trajetoria(r, grupo, semFase) {
     const ev = (r.eventos || []).filter(e => e.grupo === grupo && e.fase !== 'após o DROP');
     return ev.map(e => (grupo === 'gas' && e.valor != null ? num1(e.valor) + (e.unidade ? ' ' + e.unidade : '') : e.texto) +
-      (e.fase === 'antes da carga' ? ' (antes da carga)' : ' @' + fmtSeg(e.t) + (faseTorra(r, e.t) ? ' (' + faseTorra(r, e.t) + ')' : ''))).join(' → ');
+      (e.fase === 'antes da carga' ? ' (antes da carga)' : ' @' + fmtSeg(e.t) + (!semFase && faseTorra(r, e.t) ? ' (' + faseTorra(r, e.t) + ')' : ''))).join(' → ');
   }
   /* valores do .alog nos campos de torra da sessão (texto + origem), para quem lê sem abrir a prévia */
-  function alogParaCampos(r) {
+  function alogParaCampos(r, semFase) {
     const c = r.campos, out = {}, set = (k, v, o) => { if (v) out[k] = { v, o }; };
     const semGas = ALOG.gasSemMudanca(r.eventos);
-    set('gas', trajetoria(r, 'gas') + (semGas ? ' · sem mudanças registradas durante a torra' : ''), 'marcado');
-    set('ar', trajetoria(r, 'ar'), 'marcado');
+    set('gas', trajetoria(r, 'gas', semFase) + (semGas ? ' · sem mudanças registradas durante a torra' : ''), 'marcado');
+    set('ar', trajetoria(r, 'ar', semFase), 'marcado');
     set('fc', c.fc && valorAlog('fc', c.fc), 'marcado'); set('drop', c.drop && valorAlog('drop', c.drop), 'marcado');
     set('dev', c.dev && valorAlog('dev', c.dev), 'calculado'); set('dtr', c.dtr && valorAlog('dtr', c.dtr), 'calculado');
     /* RoR médio por fase só em importações da v2.17 em diante; sem ele, o texto é o de antes */
@@ -2099,8 +2112,9 @@ table.t td.num{text-align:right}
       ['roastingnotes', 'cuppingnotes'].filter(k => anot[k]).map(k => '<li><span class="tiny">campo ' + k + ':</span> “' + esc(anot[k].length > 140 ? anot[k].slice(0, 140) + '…' : anot[k]) + '” <span class="tiny">(anotação do arquivo, não interpretada)</span></li>').join('');
     openModal('<h3 id="mTitle">Prévia do .alog · ' + L + ' (' + (L === 'A' ? 'controle' : 'variante') + ')</h3>' +
       '<p class="tiny">' + esc(r.arquivo) + ' · Artisan ' + esc(r.artisan || '?') + ' · torra de ' + esc(r.data || 'data ausente') + ' · unidade ' + esc(r.unidade || 'ausente') + '. Lido neste aparelho; nada foi enviado.</p>' +
+      /* o que "Aplicar" substitui fica no topo: a janela abre no começo, com "Aplicar" no rodapé fixo */
       (torraAtual.importado ? '<div class="note warn">' + L + ' já tem dados de ' + esc(torraAtual.importado.arquivo) + ': aplicar substitui. A outra amostra não muda.</div>' : '') +
-      (subst.length ? '<div class="note warn"><b>Aplicar substitui o que foi escrito à mão</b><ul class="small">' + subst.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
+      (subst.length ? '<div class="note warn" id="alogSubst"><b>Aplicar substitui o que foi escrito à mão</b><ul class="small">' + subst.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
       '<div class="grid2"><div><label class="f" for="alogCod">Identificação da torra (' + L + ')</label><input type="text" id="alogCod" value="' + esc(alvo === 'sessao' ? codAtual : r.id.ocr) + '"' + (alvo === 'sessao' ? ' disabled' : '') + '></div>' +
       '<div><label class="f" for="alogCafe">Café</label><input type="text" id="alogCafe" value="' + esc(r.id.cafeArquivo || torraAtual.cafe || '') + '" placeholder="' + (r.id.cafeArquivo ? '' : 'o nome do arquivo não traz o café: confira') + '"></div></div>' +
       (pistas ? '<p class="small" style="margin-top:10px">Dentro do arquivo (nada é aplicado sozinho):</p><ul class="small">' + pistas + '</ul>' : '') +
@@ -2157,9 +2171,11 @@ table.t td.num{text-align:right}
     const cel = (I, k) => { if (!I) return '<span class="tiny">sem .alog</span>';
       const tr = trOf(I), rk = ALOG_RF[k], me = rk && marcaEd(tr, rk);
       if (me) return esc(tr[rk].v || '—') + ' <span class="tiny">' + esc(me) + '</span>';
-      return I.campos[k] ? esc(valorAlog(k, I.campos[k])) : '<span class="tiny">' + ((I.descartados || []).includes(k) ? 'descartado: fora de ordem' : 'ausente') + '</span>'; };
+      /* calculado de um campo corrigido à mão (1C, DROP, RoR) nesta amostra: valor do arquivo, marcado */
+      const dep = AN.foraEditados({ A: tr })[k] === 'calculado de campo editado à mão' ? ' <span class="tiny">do arquivo; depende de campo editado à mão</span>' : '';
+      return I.campos[k] ? esc(valorAlog(k, I.campos[k])) + dep : '<span class="tiny">' + ((I.descartados || []).includes(k) ? 'descartado: fora de ordem' : 'ausente') + '</span>'; };
     const traj = (I, g) => { if (!I) return '—'; const tr = trOf(I), me = marcaEd(tr, g);
-      return me ? esc(tr[g].v || '—') + ' <span class="tiny">' + esc(me) + '</span>' : esc(trajetoria(I, g) || '—'); };
+      return me ? esc(tr[g].v || '—') + ' <span class="tiny">' + esc(me) + '</span>' : esc(trajetoria(I, g, !!marcaEd(tr, 'fc')) || '—'); };
     const org = k => { const c = (IA && IA.campos[k]) || (IB && IB.campos[k]); return c ? ORIGEM[c.o] || c.o : ''; };
     const la = ' data-label="A · ' + esc(A) + '"', lb = ' data-label="B · ' + esc(B) + '"';
     /* anotações do Artisan (notas de torra e de prova): texto do arquivo, não interpretado */
@@ -2247,7 +2263,7 @@ table.t td.num{text-align:right}
       trAB('A/B · 1 ficha', 1, false, !triAtivo, obs + '; ' + (rev ? 'um monta, o outro prova' : d.modo === 'solo' ? 'um prova, o par fica embaralhado' : 'um avaliador prova')) +
       trAB('A/B · ' + nAv + ' fichas', nAv, rev, false, 'cada um descreve e escolhe' + (rev ? '; no revezamento quem montou precisa de um par novo, com relógio novo' : ' nas mesmas xícaras, um depois do outro no tablet'));
     const escolhido = triAtivo && !!d.planoEscolhido;
-    const ns = planosCurtos(d); if (escolhido && !ns.includes(nAtual)) ns.push(nAtual);
+    const ns = planosCurtos(d); if (triAtivo && !ns.includes(nAtual)) ns.push(nAtual);
     /* A/B + triângulo: total da sessão escolhida; as 2 purgas (uma por torra) contam uma vez só */
     const totalCom = fichas => { const a = custoAB(fichas, fichas > 1 && rev, dose), t = custoPlano(nAtual, dose), xic = a.xic + t.xic;
       return (a.preparos + t.preparos) + ' preparos · ' + xic + ' xícaras · ' + Math.round((xic + 2) * dose) + ' g de café'; };
@@ -2290,6 +2306,7 @@ table.t td.num{text-align:right}
     if (novo) { if (topo0 != null && !focoSel) window.scrollBy(0, novo.getBoundingClientRect().top - topo0); novo.focus({ preventScroll: true }); }
   }
   function vSetup() {
+    setupSeq++;
     const d = UI.draft || (UI.draft = newDraft());
     const n = Math.max(6, parseInt(d.n, 10) || 12);
     const crit = C.critical(n);
@@ -2324,7 +2341,7 @@ table.t td.num{text-align:right}
         (d.desenho === 'semelhanca' ? '<label class="f">Diferença tolerada (pd máximo)</label>' + seg('pdmax', String(d.pdMax), [['0.2', '20 %'], ['0.25', '25 %'], ['0.3', '30 %'], ['0.35', '35 %']]) + planoSim(n, d.pdMax, kAval(d)) :
           '<p class="tiny" style="margin-top:8px">Use quando a mudança deveria melhorar a xícara. Se a ideia é mudar <b>sem</b> alterar a xícara (torra mais curta, menos gás, outro lote), escolha Semelhança.</p>') +
         '<label class="f" for="fN">Rodadas do triângulo (n)</label><div class="stepper"><button type="button" id="nMinus" data-act="n-" aria-label="Menos uma rodada">−</button><input type="number" id="fN" min="6" max="' + NMAX + '" value="' + n + '" data-bind="draft.n" inputmode="numeric"><button type="button" id="nPlus" data-act="n+" aria-label="Mais uma rodada">+</button></div>' +
-        '<div class="seg presets" role="group" aria-label="Planos curtos" style="margin-top:8px">' + planosCurtos(d).map(v => '<button type="button" data-nset="' + v + '" aria-pressed="' + (!!d.planoEscolhido && n === v) + '">' + v + ' tríades</button>').join('') + '</div>' +
+        '<div class="seg presets" role="group" aria-label="Planos curtos" style="margin-top:8px">' + [...new Set(planosCurtos(d).concat([n]))].sort((a, b) => a - b).map(v => '<button type="button" data-nset="' + v + '" aria-pressed="' + (!!d.planoEscolhido && n === v) + '">' + v + ' tríades' + (!d.planoEscolhido && !planosCurtos(d).includes(v) ? ' (anterior)' : '') + '</button>').join('') + '</div>' +
         (d.planoEscolhido ? '' : '<p class="small" style="margin-top:8px"><b>Escolha o plano:</b> toque num plano de tríades ou ajuste o n. Nada fica marcado até lá.</p>') +
         '<p class="tiny">Mínimo 6, regra do app — não garante poder estatístico. ' + (d.desenho === 'semelhanca' ? '' : alcanceNulo(n, kAval(d)) + ' ') + (d.avaliadores.length > 1 && d.modo !== 'solo' && n % d.avaliadores.length ? 'Com ' + d.avaliadores.length + ' avaliadores, use um n múltiplo de ' + d.avaliadores.length + ' para repetições iguais.' : '') + '</p>' : '') +
       '<label class="f">Lembrete de bancada</label><div class="bench">' + benchItens(d.modo).map((t, i) => '<label><input type="checkbox" data-bench="' + i + '"' + (d.bench[i] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>' +
@@ -2451,8 +2468,8 @@ table.t td.num{text-align:right}
           '<p class="small muted">Código OCR embaixo da xícara, alças alinhadas, louça igual. Não fale nem gesticule perto da mesa.</p>') + receitaHtml(s, 3) +
         (e.aguaEm ? clockHtml(e.aguaEm, infusaoMin(s)) : '<p class="tiny">Toque quando a água cair nas três xícaras, juntas. O relógio acompanha a rodada até a resposta.</p>') +
         /* com a receita na tela, "Xícaras na mesa" fica fixo no rodapé para caber sem rolar no celular */
-        (e.aguaEm ? '' : '<div class="actions"><button class="btn ghost big" id="btnAgua" type="button" data-act="agua-inicio">Água servida: iniciar relógio</button></div>') +
-        '<div class="actions acts-fixas"><button class="btn primary big" id="btnMontado" type="button" data-act="montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button></div>', 'preparar');
+        /* no celular o rodapé fixo cobria "Água servida": os dois ficam juntos no rodapé */
+        '<div class="actions acts-fixas">' + (e.aguaEm ? '' : '<button class="btn ghost" id="btnAgua" type="button" data-act="agua-inicio">Água servida: iniciar relógio</button>') + '<button class="btn primary big" id="btnMontado" type="button" data-act="montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button></div>', 'preparar');
       announce('Tela privativa de montagem.');
     } else if (e.fase === 'entrega') {
       render('<div class="handoff"><svg class="glyph" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="none" stroke="#2f5961" stroke-width="3"/><path d="M26 46h32M48 36l10 10-10 10" fill="none" stroke="#5bb8bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
@@ -2546,12 +2563,12 @@ table.t td.num{text-align:right}
       render('<div class="private" role="note">Tela privativa · quem prepara</div><h2>Monte as duas xícaras</h2><div class="map two">' + al.map(cell).join('') + '</div>' +
         (solo ? '<div class="note warn">Marque os fundos 1 e 2, sirva, cubra e embaralhe sem olhar. Prove a da esquerda e a da direita. ' + SOLO_TELA + '</div>' : '<p class="small muted">Código embaixo, louça igual, alças alinhadas.</p>') + receitaHtml(s, 2) +
         (s.desc.aguaEm ? clockHtml(s.desc.aguaEm, infusaoMin(s), 'desc') : '<p class="tiny">Toque quando a água cair nas duas xícaras, juntas. O relógio acompanha a ficha até travar.</p>') +
-        (s.desc.aguaEm ? '' : '<div class="actions"><button class="btn ghost big" id="btnDescAgua" type="button" data-act="desc-agua-inicio">Água servida: iniciar relógio</button></div>') +
-        '<div class="actions acts-fixas"><button class="btn primary big" id="btnDescMontado" type="button" data-act="desc-montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button></div>', 'preparar');
+        '<div class="actions acts-fixas">' + (s.desc.aguaEm ? '' : '<button class="btn ghost" id="btnDescAgua" type="button" data-act="desc-agua-inicio">Água servida: iniciar relógio</button>') + '<button class="btn primary big" id="btnDescMontado" type="button" data-act="desc-montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button></div>', 'preparar');
     } else if (e.fase === 'entrega') {
       render('<div class="handoff"><h2>Entregue o tablet para ' + esc(f.avaliador) + '</h2><p class="muted">A ficha começa pela impressão livre.</p>' + descClock(s) +
         '<div class="actions"><button class="btn primary big" id="btnDescPronto" type="button" data-act="desc-pronto">Sou ' + esc(f.avaliador) + ', vou provar</button>' +
-        (s.desc.mapaVistoPor && s.desc.mapaVistoPor.length ? '<button class="btn quiet" id="btnDescVoltarMapa" type="button" data-act="desc-voltar-mapa">Quem montou: rever o mapa</button>' : '') + '</div></div>', 'preparar');
+        (s.desc.mapaVistoPor && s.desc.mapaVistoPor.length ? '<button class="btn quiet" id="btnDescVoltarMapa" type="button" data-act="desc-voltar-mapa">Quem montou: rever o mapa</button>' : '') +
+        (s.status === 'revelada' || s.status === 'interrompida' ? '<button class="btn quiet" id="btnDescDesistir" type="button" data-act="ficha-pend-descartar">Descartar esta ficha</button>' : '') + '</div></div>', 'preparar');
     } else if (e.fase === 'livre') {
       render('<h2>Impressão livre</h2><p class="muted">Escreva com suas palavras o que percebe em cada xícara, antes de qualquer lista.</p>' + descClock(s) +
         [0, 1].map(p => '<label class="f" for="livre' + p + '">' + pl[p] + '</label><textarea id="livre' + p + '" data-bind="ficha.livre.' + p + '" placeholder="o que vem primeiro à cabeça">' + esc(f.livre[p]) + '</textarea>').join('') +
@@ -2785,15 +2802,18 @@ table.t td.num{text-align:right}
     const st = D.stats; const A = s.par.A.ocr, B = s.par.B.ocr;
     const prox = s.proximo || (s.proximo = JSON.parse(JSON.stringify(D.proximo)));
     /* a v2.0 promovia B a controle sozinha após semelhança; desfaz isso se não houve adoção nem edição manual */
-    if (D.proximo.adotavel && prox.controle === B && !s.adocao && !prox.controleEditado) { prox.controle = A; touch(s); }
+    /* campos derivados acompanham a regra atual sem touch(s): abrir o relatório não é edição (atualizadaEm decide a restauração); render() grava */
+    if (D.proximo.adotavel && prox.controle === B && !s.adocao && !prox.controleEditado) prox.controle = A;
     /* adoção registrada: a próxima batelada parte do controle adotado, salvo se você trocou o controle à mão */
-    if (s.adocao && !prox.controleEditado && prox.controle !== D.proximo.controle) { prox.controle = D.proximo.controle; touch(s); }
+    if (s.adocao && !prox.controleEditado && prox.controle !== D.proximo.controle) prox.controle = D.proximo.controle;
     /* n e plano da prova são derivados da estatística: acompanham a regra atual, salvo se você editou o plano à mão */
-    if (!prox.provaEditado && (prox.n !== D.proximo.n || prox.prova !== D.proximo.prova)) { prox.n = D.proximo.n; prox.prova = D.proximo.prova; touch(s); }
+    if (!prox.provaEditado && (prox.n !== D.proximo.n || prox.prova !== D.proximo.prova)) { prox.n = D.proximo.n; prox.prova = D.proximo.prova; }
     /* critério e "manter" gerados pelo app acompanham a regra atual (eixos que mudaram, idade pós-torra); texto editado por você fica */
     const critBase = D.proximo.criterio.split(' Reobservar: ')[0];
-    if (!prox.criterioEditado && prox.criterio !== D.proximo.criterio && (prox.criterio === critBase || String(prox.criterio || '').startsWith(critBase + ' Reobservar: ') || String(prox.criterio || '').startsWith(critBase + ' Observar: '))) { prox.criterio = D.proximo.criterio; touch(s); }
-    if (prox.manterTxt == null && JSON.stringify(prox.manter) !== JSON.stringify(D.proximo.manter)) { prox.manter = D.proximo.manter.slice(); touch(s); }
+    /* o "Observar … sucesso se …" da v2.17 só é trocado se for exatamente o texto gerado (termina com a frase dela); critério escrito à mão fica */
+    const critTxt = String(prox.criterio || ''), geradoV217 = critTxt.startsWith(critBase + ' Observar: ') && critTxt.endsWith('; sucesso se a direção se repetir na ficha cega.');
+    if (!prox.criterioEditado && critTxt !== D.proximo.criterio && (critTxt === critBase || critTxt.startsWith(critBase + ' Reobservar: ') || geradoV217)) prox.criterio = D.proximo.criterio;
+    if (prox.manterTxt == null && JSON.stringify(prox.manter) !== JSON.stringify(D.proximo.manter)) prox.manter = D.proximo.manter.slice();
     const fichas = s.desc.fichas.filter(f => f.travada && !f.ladoPendente);
     const triLine = !st ? 'Sem triângulo nesta sessão.' : (!st.complete ? 'Série incompleta (' + st.valid + ' de ' + st.nPlanejado + ' rodadas válidas) — sem conclusão estatística.' :
       simPrefixo(st) + st.hits + ' de ' + st.valid + ' acertos · limiar ' + st.crit + ' · p = ' + AN.fmtP(st.p) + ' · ' + st.distinctTasters + (st.distinctTasters === 1 ? ' avaliador' : ' avaliadores') + ' (' + Object.entries(st.repsPer).map(([k, v]) => esc(k) + ' ' + v).join(', ') + ')' +
@@ -2817,6 +2837,10 @@ table.t td.num{text-align:right}
     const combinadoLine = oProx && (oProx.criterio || oProx.mudanca) ? esc(origem.par.A.ocr + ' × ' + origem.par.B.ocr + ', ' + fmtDate(origem.criadaEm) + ': ' +
       (oProx.mudanca ? 'mudança ' + oProx.mudanca + (oProx.fase ? ' (fase: ' + oProx.fase + ')' : '') + ' · ' : '') + 'critério: ' + (oProx.criterio || 'não definido')) : '';
     const legado = s.origem !== 'v3' ? '<div class="note warn">Sessão migrada da v1 (' + esc(s.origem) + '). ' + esc(s.notaLegado || '') + '</div>' : '';
+    /* ficha acrescentada depois de revelar e não terminada: fica fora da análise; daqui dá para continuar ou descartar */
+    const fpend = fichaPendente(s) ? s.desc.fichas[s.desc.etapa.fichaIdx] : null;
+    const pendHtml = fpend ? '<div class="note warn no-print" id="rFichaPend"><b>Ficha de ' + esc(fpend.avaliador || 'outro avaliador') + ' em andamento</b>, começada depois da revelação: fica fora da análise até ' + (fpend.travada ? 'dizer qual fundo estava à esquerda' : 'travar') + '.' +
+      '<div class="actions"><button class="btn ghost" type="button" id="btnFichaPendCont" data-act="ficha-pend-continuar">Continuar a ficha</button>' + (fpend.travada ? '' : '<button class="btn quiet" type="button" id="btnFichaPendDesc" data-act="ficha-pend-descartar">Descartar essa ficha</button>') + '</div></div>' : '';
     /* torra A × B (dos .alog importados) — só depois de revelar; associação, nunca causa */
     const IA = s.torra && s.torra.A && s.torra.A.importado, IB = s.torra && s.torra.B && s.torra.B.importado, D2 = AN.difsTorra(s);
     const torraNot = D2 ? D2.itens.filter(i => i.notavel) : [];
@@ -2837,11 +2861,13 @@ table.t td.num{text-align:right}
     const prevMarca = x => x.st === 'sem-dado' ? 'sem dado' : x.st === 'nao-apareceu' ? 'não apareceu (' + fmtSigned(x.d) + ')' : (x.st === 'confirma' ? '✓ ' : '✗ ') + fmtSigned(x.d);
     /* na primeira tela, curto (os números ficam em "Na xícara, lado a lado" e na decisão) */
     const prevCurta = x => x.st === 'confirma' ? '✓' : x.st === 'nao-apareceu' ? 'não apareceu' : x.st === 'sem-dado' ? 'sem dado' : '✗';
-    const prevLine = PVr.length ? 'Previsto: ' + PVr.map(x => x.nome.toLowerCase() + ' ' + x.seta + ' ' + prevCurta(x)).join(' · ') : '';
+    /* até 3 eixos, todos; com mais, a contagem e só os que não foram na direção prevista */
+    const prevLine = !PVr.length ? '' : PVr.length <= 3 ? 'Previsto: ' + PVr.map(x => x.nome.toLowerCase() + ' ' + x.seta + ' ' + prevCurta(x)).join(' · ') :
+      'Previsto: ' + PVr.filter(x => x.st === 'confirma').length + ' de ' + PVr.length + ' ✓' + PVr.filter(x => x.st !== 'confirma').map(x => ' · ' + x.nome.toLowerCase() + ' ' + x.seta + ' ' + prevCurta(x)).join('');
     const prevOk = PVr.filter(x => x.st === 'confirma').length;
     const xicara = '<ul class="xic" id="rSintese">' +
       (st ? '<li><b>Distinguir (triângulo)</b>' + (st.complete ? st.hits + ' de ' + st.valid + ' provas acertaram a xícara diferente (por acaso, cerca de ' + Math.round(st.valid / 3) + ')' : 'série incompleta: ' + st.valid + ' de ' + st.nPlanejado + ' rodadas') + '</li>' : '') +
-      '<li><b>Descrição</b>' + (fichas.length ? esc(descTxt) + ' <span class="tiny">· ' + esc(fichasTxt(fichas)) + '</span>' + (descLado ? '<br>' + esc(descLado) : '') + (prevLine ? '<br><span class="prev-linha" id="rPrevisao">' + esc(prevLine) + '</span>' : '') : 'sem ficha descritiva nesta sessão') + '</li>' +
+      '<li><b>Descrição</b>' + (fichas.length ? esc(descTxt) + ' <span class="tiny">· ' + esc(fichasTxt(fichas)) + '</span>' + (descLado ? '<span class="desc-lado" title="' + esc(descLado) + '">' + esc(descLado) + '</span>' : '') + (prevLine ? '<span class="prev-linha" id="rPrevisao" style="display:block">' + esc(prevLine) + '</span>' : '') : 'sem ficha descritiva nesta sessão') + '</li>' +
       '<li><b>Preferência para o objetivo</b>' + esc(prefLine) + '</li></ul>';
     const quick = '<ul class="quick">' +
       '<li><b>' + (st && st.sim ? 'Semelhantes?' : 'Distinguimos?') + '</b><span>' + triLine + '</span></li>' +
@@ -2955,7 +2981,7 @@ table.t td.num{text-align:right}
 
     const DEC = partesDecisao(D.decisao);
     render((s.demo ? '<div class="demo-flag">DEMONSTRAÇÃO — dados fictícios, não são de torra real</div>' : '') +
-      assinatura('topo') + '<h2>Relatório · ' + esc(A) + ' × ' + esc(B) + '</h2><p class="tiny">' + fmtDT(s.criadaEm) + ' · ' + esc(VERSAO) + (s.status === 'interrompida' ? ' · série interrompida' : '') + '</p>' + legado +
+      assinatura('topo') + '<h2>Relatório · ' + esc(A) + ' × ' + esc(B) + '</h2><p class="tiny">' + fmtDT(s.criadaEm) + ' · ' + esc(VERSAO) + (s.status === 'interrompida' ? ' · série interrompida' : '') + '</p>' + legado + pendHtml +
       '<section class="verdict" aria-labelledby="rSintLab"><div class="lab" id="rSintLab">O que percebi na xícara</div>' + xicara +
       '<div class="lab">Quanto os dados sustentam</div><div class="conf ' + CF.nivel + '" id="rConfianca">' +
       /* observação: "Observação prática" e "Observação de bancada, não é teste" diziam o mesmo em duas linhas */
@@ -3094,8 +3120,10 @@ table.t td.num{text-align:right}
     if (tempoBancada(s)) L.push('Tempo de bancada (medido pelo app): ' + fmtBancada(tempoBancada(s)));
     ['A', 'B'].forEach(X => { const I = s.torra && s.torra[X] && s.torra[X].importado; if (!I) return;
       /* valor corrigido à mão entra no lugar do arquivo, marcado */
-      const tr = s.torra[X], val = k => { const rk = ALOG_RF[k], me = rk && marcaEd(tr, rk); return me ? tr[rk].v + ' [' + me + ']' : valorAlog(k, I.campos[k]); };
-      const gasTxt = marcaEd(tr, 'gas') ? tr.gas.v + ' [' + marcaEd(tr, 'gas') + ']' : trajetoria(I, 'gas');
+      const tr = s.torra[X], EDx = AN.foraEditados({ A: tr }), dep = k => EDx[k] === 'calculado de campo editado à mão' ? ' [do arquivo; depende de campo editado à mão]' : '';
+      const val = k => { const rk = ALOG_RF[k], me = rk && marcaEd(tr, rk); return me ? tr[rk].v + ' [' + me + ']' : valorAlog(k, I.campos[k]) + dep(k); };
+      /* com o 1º crack corrigido à mão, a fase de cada ajuste de gás fica incerta: sem rótulo de fase */
+      const gasTxt = marcaEd(tr, 'gas') ? tr.gas.v + ' [' + marcaEd(tr, 'gas') + ']' : trajetoria(I, 'gas', !!marcaEd(tr, 'fc'));
       L.push('Torra ' + X + ' (' + I.arquivo + (I.cafe ? ', ' + I.cafe : '') + '): ' + ['fc', 'drop', 'total', 'dev', 'dtr', 'rorFc', 'perda'].filter(k => I.campos[k]).map(k => ({ fc: '1C', drop: 'DROP', total: 'total', dev: 'dev', dtr: 'DTR', rorFc: 'RoR 1C', perda: 'perda' })[k] + ' ' + val(k)).join(' · ') +
         (gasTxt ? ' · gás ' + gasTxt : '') + (I.avisos.length ? ' · lacunas: ' + I.avisos.join('; ') : '')); });
     const fichas = s.desc.fichas.filter(f => f.travada && !f.ladoPendente);
@@ -3265,7 +3293,15 @@ table.t td.num{text-align:right}
     if ((t.id === 'descLivreFase' || t.id === 'descLivreInt') && s) { const f = curFicha(s); if (!f) return;
       UI.livreSel = Object.assign({}, livreSel(f), { k: f.criadaEm }, t.id === 'descLivreFase' ? { fase: t.value } : { int: t.value }); return; }
     if (t.id === 'lexFamSel') { UI.lexModalFam = t.value || null; $('#lexResultados').innerHTML = lexResults($('#lexBusca').value, UI.lexModalFam, true); return; }
-    if (t.dataset.bind === 'draft.n') { UI.draft.n = Math.max(6, Math.min(NMAX, parseInt(t.value, 10) || 12)); UI.draft.planoEscolhido = true; vSetupKeep(t, '#fN'); return; }
+    if (t.dataset.bind === 'draft.n') { UI.draft.n = Math.max(6, Math.min(NMAX, parseInt(t.value, 10) || 12)); UI.draft.planoEscolhido = true;
+      /* o change chega quando o foco sai do campo. Saiu por um toque em outro controle: redesenhar agora trocaria o botão
+         debaixo do dedo (o toque se perderia), então espera o toque terminar. Nunca devolve o foco ao campo (o teclado reabriria). */
+      if (performance.now() - ptrEm > 700) { vSetupKeep(t); return; }
+      const marca = setupSeq;
+      setTimeout(() => { const a = document.activeElement;
+        if (marca !== setupSeq || UI.view !== 'setup' || !UI.draft || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+        vSetupKeep(a && a.closest && a.closest('#app') ? a : null); }, 450);
+      return; }
     if (t.dataset.bind && t.dataset.bind.startsWith('draft.') && t.tagName === 'SELECT') { setPath(UI, t.dataset.bind, t.value); return; }
     if (t.dataset.sinalfase != null || t.dataset.sinalint != null) {
       const f = curFicha(s), p = t.dataset.pos, k = t.dataset.sinalfase != null ? t.dataset.sinalfase : t.dataset.sinalint;
@@ -3337,7 +3373,9 @@ table.t td.num{text-align:right}
       case 'biblioteca': return go('biblioteca');
       case 'treino': return go('treino');
       case 'add-aval': { const v = $('#fAval').value.trim(); if (v && !UI.draft.avaliadores.includes(v)) UI.draft.avaliadores.push(v); vSetupKeep(el, '#fAval'); return; }
-      case 'rm-aval': UI.draft.avaliadores.splice(Number(el.dataset.i), 1); return vSetupKeep(el, '#fAval');
+      /* depois de remover, o foco vai para o próximo × (ou para "Adicionar"), nunca para o campo de texto: o teclado não abre */
+      case 'rm-aval': { const i = Number(el.dataset.i); UI.draft.avaliadores.splice(i, 1); const n = UI.draft.avaliadores.length;
+        return vSetupKeep(el, n ? '[data-act="rm-aval"][data-i="' + Math.min(i, n - 1) + '"]' : '#btnAddAval'); }
       case 'n-': UI.draft.n = Math.max(6, (parseInt(UI.draft.n, 10) || 12) - 1); UI.draft.planoEscolhido = true; return vSetupKeep(el);
       case 'n+': UI.draft.n = Math.min(NMAX, (parseInt(UI.draft.n, 10) || 12) + 1); UI.draft.planoEscolhido = true; return vSetupKeep(el);
       case 'travar': return travar();
@@ -3423,7 +3461,7 @@ table.t td.num{text-align:right}
           mod: AN.decide(s).proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc'), n: p.n || s.tri.nPlanejado,
           desenho: s.tri.desenho || 'diferenca', pdMax: s.tri.pdMax || 0.3,
           mudancas: repetir ? (s.par.mudancas || []).join('\n') : p.mudanca && !/^repetir/.test(p.mudanca) ? p.mudanca + (p.fase ? ' (fase: ' + p.fase + ')' : '') : p.fase && !p.mudanca ? 'mudança na fase: ' + p.fase : '',
-          preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: s.id, previsto: obsPrev,
+          preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, previsto: obsPrev,
           previstoDe: Object.keys(obsPrev).length ? 'Preenchido com o que a ficha mostrou em ' + s.par.A.ocr + ' × ' + s.par.B.ocr + ' (' + fmtDate(s.criadaEm) + '), para conferir se se repete. Mude ou desmarque à vontade.' : '' });
         /* idades pós-torra são do dia da prova: nunca repetidas (nem o checklist de bancada, que newDraft já zera) */
         Object.assign(UI.draft.preparo, { destoou: false, idadeA: '', idadeB: '' });
@@ -3450,7 +3488,13 @@ table.t td.num{text-align:right}
       case 'alog-pista': { const p = UI.alogPend && UI.alogPend.r.id.pistas[Number(el.dataset.i)]; if (p && p.sugestao && $('#alogCafe')) { $('#alogCafe').value = p.sugestao; $('#alogCafe').focus(); } return; }
       case 'restaurar-ok': return aplicarRestauro();
       case 'demo': { let d = ST.sessoes.find(x => x.demo); if (!d) { d = makeDemo(); ST.sessoes.push(d); } UI.cur = d.id; return go('relatorio'); }
-      case 'abrir': { const x = ST.sessoes.find(y => y.id === el.dataset.id); if (!x) return; UI.cur = x.id; if (OPEN.includes(x.status) || fichaPendente(x)) return resume(x.id); return go('relatorio'); }
+      /* sessão revelada abre no relatório, mesmo com ficha acrescentada em andamento (o relatório oferece continuar ou descartar) */
+      case 'abrir': { const x = ST.sessoes.find(y => y.id === el.dataset.id); if (!x) return; UI.cur = x.id; if (OPEN.includes(x.status)) return resume(x.id); return go('relatorio'); }
+      case 'ficha-pend-continuar': return resume(s.id);
+      case 'ficha-pend-descartar': { if (!fichaPendente(s)) return go('relatorio'); const f = s.desc.fichas[s.desc.etapa.fichaIdx];
+        return openModal('<h3 id="mTitle">Descartar a ficha de ' + esc(f.avaliador || 'outro avaliador') + '?</h3><p class="small">O que foi marcado nela se perde. As fichas travadas, a análise e o relatório não mudam.</p>' +
+          '<div class="actions"><button class="btn primary" type="button" id="btnFichaPendOk" data-act="ficha-pend-descartar-ok">Descartar a ficha</button><button class="btn ghost" type="button" data-act="fechar">Cancelar</button></div>'); }
+      case 'ficha-pend-descartar-ok': { closeModal(); if (fichaPendente(s)) { const e = s.desc.etapa, f = s.desc.fichas[e.fichaIdx]; if (f && !f.travada) s.desc.fichas.splice(e.fichaIdx, 1); s.desc.etapa = null; touch(s); save(); toast('Ficha descartada'); } return go('relatorio'); }
       case 'legado-encerrar': s.tri.interrompida = true; s.status = 'interrompida'; s.tri.revelado = true; touch(s); return go('relatorio');
     }
   });
