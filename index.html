@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.21">
+<meta name="ocr-build" content="v2.22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -445,6 +445,24 @@ table.t td.num{text-align:right}
   ];
   /* as seis ordens de apresentação (posições 1·2·3) — ISO 4120:2021 §7.1 */
   const ORDERS = [['A', 'A', 'B'], ['A', 'B', 'A'], ['B', 'A', 'A'], ['A', 'B', 'B'], ['B', 'A', 'B'], ['B', 'B', 'A']];
+  /* ---------- regras do app num lugar só (desde a v2.22) ----------
+     Critérios que a análise, o relatório, as exportações e a configuração usam. São regras do app, não da norma: a
+     estatística (p₀, α, β) fica nas funções abaixo. Mudar um valor aqui muda em todos os lugares; os textos que citam
+     o corte usam CORTE_TXT. */
+  const REGRAS = Object.freeze({
+    /* ficha que entra na análise: travada e com A/B atribuídos. No modo sozinho, só depois de "qual fundo estava à
+       esquerda"; a ficha "não sei qual estava à esquerda" (semLado) fica com o lado pendente e nunca entra */
+    fichaValida: f => !!f && !!f.travada && !f.ladoPendente,
+    /* mudança de intensidade que conta, B − A na média das fichas: "Reobservar", previsão, Torra × xícara, entre sessões */
+    CORTE_DELTA: 1, CORTE_TXT: '1 ponto',
+    mudou: d => d != null && Math.abs(d) >= REGRAS.CORTE_DELTA,
+    /* direção de B em relação a A: 'mais' · 'menos' · 'igual' (abaixo do corte) · null (sem dado) */
+    direcao: d => d == null ? null : d >= REGRAS.CORTE_DELTA ? 'mais' : d <= -REGRAS.CORTE_DELTA ? 'menos' : 'igual',
+    /* janela de prova, em min desde a água: começa aos 8 (protocolo SCA) e fecha aos 14 (regra do app) */
+    JANELA: Object.freeze([8, 14]),
+    /* teto de rodadas do triângulo: semelhança pede séries longas (pd 20 % ⇒ ~86 rodadas para 80 % de chance) */
+    NMAX: 90
+  });
 
   /* ---------- estatística ---------- */
   function lgamma(z) {
@@ -508,8 +526,8 @@ table.t td.num{text-align:right}
    * (k = avaliadores, para repetições iguais), e devolvem o primeiro n que DE FATO cumpre — nunca "n ≥ X".
    * Devolvem null se nada até NMAX cumprir.
    */
-  const NMAX = 90;
-  const passoDe = (desde, k) => { k = k || 1; return { k, n0: Math.ceil(Math.max(6, desde || 6) / k) * k }; };
+  const NMAX = REGRAS.NMAX;
+  const passoDe =(desde, k) => { k = k || 1; return { k, n0: Math.ceil(Math.max(6, desde || 6) / k) * k }; };
   /** primeiro n (múltiplo de k, a partir de desde) com chance ≥ alvo de concluir semelhança quando as torras são iguais */
   function nForSim(pdMax, beta, alvo, k, desde) {
     const p = passoDe(desde, k);
@@ -613,8 +631,22 @@ table.t td.num{text-align:right}
   }
 
   /* ---------- sessão ---------- */
+  /* campos de torra digitáveis, numa tabela só (desde a v2.22): ordem e rótulo do formulário; arq = o campo do .alog que o
+     valor digitado substitui na tabela Torra A × B e no resumo (gás e ar não: seguem os passos do .alog); dep = o que sai
+     da comparação quando o campo é editado à mão (o 1º é o próprio campo; os outros são calculados dele) */
+  const CAMPOS_TORRA = Object.freeze([
+    { k: 'gas', rot: 'Gás (mbar) — trajetória ou passos', arq: null, dep: ['gas'] },
+    { k: 'ar', rot: 'Airflow (AR)', arq: null, dep: ['ar'] },
+    { k: 'fc', rot: 'Primeiro crack (tempo · BT)', arq: 'fc', dep: ['fc', 'dev', 'dtr', 'maillard', 'gasUlt'] },
+    { k: 'drop', rot: 'DROP (tempo · BT)', arq: 'drop', dep: ['drop', 'total', 'dev', 'dtr'] },
+    { k: 'dev', rot: 'Tempo de desenvolvimento', arq: 'dev', dep: ['dev', 'dtr'] },
+    { k: 'dtr', rot: 'DTR (%)', arq: 'dtr', dep: ['dtr'] },
+    { k: 'ror', rot: 'Trajetória do RoR', arq: 'rorFc', dep: ['rorFc', 'rorSec', 'rorMai', 'rorDev'] },
+    { k: 'perda', rot: 'Perda de massa (%)', arq: 'perda', dep: ['perda'] },
+    { k: 'cor', rot: 'Cor (quando medida)', arq: 'cor', dep: ['cor'] }
+  ].map(Object.freeze));
   function emptyField() { return { v: '', o: '' }; }
-  function emptyRoast() { return { alog: '', gas: emptyField(), ar: emptyField(), fc: emptyField(), drop: emptyField(), dev: emptyField(), dtr: emptyField(), ror: emptyField(), perda: emptyField(), cor: emptyField(), obs: '' }; }
+  function emptyRoast() { const r = { alog: '' }; CAMPOS_TORRA.forEach(c => { r[c.k] = emptyField(); }); r.obs = ''; return r; }
   function newSession(f) {
     f = f || {};
     const now = Date.now();
@@ -760,16 +792,18 @@ table.t td.num{text-align:right}
     const res = saveStore(store, ls);
     return { store, migrated: imported > 0, imported, error: res.ok ? null : res.error, warning, copia: warning ? raw : null };
   }
-  function saveStore(store, ls) {
+  /* grava e confere relendo. anterior: o texto que esta tela gravou ou leu por último; se nada mudou, não grava de novo */
+  function saveStore(store, ls, anterior) {
     ls = ls || getLS();
     if (!ls) return { ok: false, error: 'armazenamento indisponível' };
     const txt = JSON.stringify(store);
+    if (anterior != null && txt === anterior) return { ok: true, error: null, txt };
     try { ls.setItem(STORE_KEY, txt); } catch (e) { return { ok: false, error: (e && e.name) || 'falha ao gravar' }; }
     let back = null; try { back = ls.getItem(STORE_KEY); } catch (e) { /* */ }
-    return back === txt ? { ok: true, error: null } : { ok: false, error: 'conferência da gravação falhou' };
+    return back === txt ? { ok: true, error: null, txt } : { ok: false, error: 'conferência da gravação falhou' };
   }
 
-  const api = { STORE_KEY, LEGACY_ACTIVE, LEGACY_ARCH, GRIND_KEY, P0, AXES, ORDERS,
+  const api = { STORE_KEY, LEGACY_ACTIVE, LEGACY_ARCH, GRIND_KEY, P0, AXES, ORDERS, REGRAS, CAMPOS_TORRA,
     tailP, critical, power, pdBounds, pdBand, nForSmallPd, nSmallPd, kAvaliadores, NMAX, simRule, nForSim, binTail, cryptoRng, shuffle, uid, buildPlan, appendReplacement, oddOf, triStats,
     newSession, emptyRoast, migrateLegacy, syncLegacy, loadStore, saveStore, parseJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCR = api;
@@ -1180,7 +1214,8 @@ table.t td.num{text-align:right}
 (function (root) {
   'use strict';
   const C = (typeof module !== 'undefined' && module.exports) ? require('./core.js') : root.OCR;
-  const SINAIS = ['secura no final', 'amargor áspero', 'papel', 'cereal cru', 'vegetal', 'fumaça', 'apagado / plano'];
+  const R = C.REGRAS;
+  const SINAIS =['secura no final', 'amargor áspero', 'papel', 'cereal cru', 'vegetal', 'fumaça', 'apagado / plano'];
   const FASES = ['fragrância (pó seco)', 'aroma (molhado)', 'sabor', 'finalização', 'sensação na boca', 'ao esfriar'];
   const ALT_GERAIS = ['lote / processamento do grão', 'armazenamento e idade pós-torra', 'preparo (moagem, dose, água, tempo)', 'temperatura em que foi provado'];
   /* histórico local — coffee-roast-master v3.4 (§12 e §16). Xícara relatada pelo operador, nunca às cegas. */
@@ -1205,7 +1240,7 @@ table.t td.num{text-align:right}
       proximo: 'Olhar se o RoR achatou ou estagnou antes do 1C e o tempo total; repetir a prova cega.' }
   ];
 
-  function fichas(s) { return ((s.desc && s.desc.fichas) || []).filter(f => f.travada && !f.ladoPendente); }
+  function fichas(s) { return ((s.desc && s.desc.fichas) || []).filter(R.fichaValida); }
   function alocOf(s, f) { return f.alocacao || (s.desc && s.desc.alocacao) || ['A', 'B']; }
 
   function profile(s) {
@@ -1272,7 +1307,7 @@ table.t td.num{text-align:right}
      não é reinterpretado. O campo e o que se calcula dele saem do Δ e das hipóteses. Gás e ar são exceção (v2.19): a comparação
      usa os passos (eventos) do .alog, que a edição do texto não muda, e entradasDif avisa "confira"; só um 1º crack editado
      tira o que depende dele (fase depois do 1C, último ajuste após o 1C). */
-  const ED_DEP = { fc: ['fc', 'dev', 'dtr', 'maillard', 'gasUlt'], drop: ['drop', 'total', 'dev', 'dtr'], dev: ['dev', 'dtr'], dtr: ['dtr'], ror: ['rorFc', 'rorSec', 'rorMai', 'rorDev'], perda: ['perda'], cor: ['cor'], gas: ['gas'], ar: ['ar'] };
+  const ED_DEP = Object.fromEntries(C.CAMPOS_TORRA.map(c => [c.k, c.dep]));
   function foraEditados(torra) {
     const out = {};
     ['A', 'B'].forEach(L => Object.keys((torra && torra[L] && torra[L].editados) || {}).forEach(k => (ED_DEP[k] || []).forEach((c, i) => {
@@ -1440,8 +1475,8 @@ table.t td.num{text-align:right}
     if (!eixos.length) return [];
     const P = profile(s);
     return eixos.map(a => {
-      const p = pv[a.k], d = P.delta[a.k], v = p === 'menos' ? -d : d;
-      const st = d == null ? 'sem-dado' : p === 'igual' ? (Math.abs(d) < 1 ? 'confirma' : 'mudou') : v >= 1 ? 'confirma' : v <= -1 ? 'contraria' : 'nao-apareceu';
+      const p = pv[a.k], d = P.delta[a.k], dir = R.direcao(d);
+      const st = d == null ? 'sem-dado' : p === 'igual' ? (dir === 'igual' ? 'confirma' : 'mudou') : dir === 'igual' ? 'nao-apareceu' : dir === p ? 'confirma' : 'contraria';
       return { k: a.k, nome: a.name, prev: p, seta: PREV_SETA[p], d, st, txt: a.name.toLowerCase() + ' ' + PREV_SETA[p] + ' → ' + (d == null ? 'sem dado' : fmtSg(d)) + ', ' + PREV_ST[st] };
     });
   }
@@ -1456,7 +1491,7 @@ table.t td.num{text-align:right}
     const linha = (atributo, xic) => out.push({ atributo, xicara: xic, torra: torra.slice(),
       txt: xic + (torra.length ? ' — ao lado de: ' + torra.join(' · ') + '. Hipótese (associação, não causa).' : ' — sem diferença marcante de torra nos .alog para associar.') });
     [['docura', 'Doçura'], ['finalizacao', 'Finalização (retrogosto)']].forEach(([k, rot]) => { const d = P.delta[k];
-      if (d != null && Math.abs(d) >= 1) linha(rot, rot + ' ' + B + ' ' + fmtSg(d) + ' em relação a A'); });
+      if (R.mudou(d)) linha(rot, rot + ' ' + B + ' ' + fmtSg(d) + ' em relação a A'); });
     const aroma = { A: [], B: [] };
     fs.forEach(f => { const al = alocOf(s, f); (f.descritores || []).forEach(d => { const L = al[d.pos];
       if ((L === 'A' || L === 'B') && /aroma|fragr/i.test(d.fase || '') && d.termo && !aroma[L].includes(d.termo)) aroma[L].push(d.termo); }); });
@@ -1496,12 +1531,12 @@ table.t td.num{text-align:right}
       estado: (s.lote ? 'lote ' + s.lote : 'lote não informado') + (cafeDif ? ' · café A ' + cA + ' × B ' + cB : cA && cB ? ' · mesmo café nos dois .alog' : '') + (pesoDif ? ' · peso verde A ' + fmtNum(pA.v) + ' × B ' + fmtNum(pB.v) + ' ' + pA.u : ''),
       decide: cafeDif ? 'confirmar que A e B vieram do mesmo lote verde' : s.lote ? 'mesmo lote verde nas duas' : 'registrar o lote verde de A e de B' });
     /* preparo: a marcação manual e quando cada ficha começou (temperatura da xícara) */
-    const ini = fichas(s).map(f => f.minInicio).filter(x => typeof x === 'number');
-    const cedo = ini.filter(x => x < 8).length, faixa = ini.length > 1 ? Math.max(...ini) - Math.min(...ini) : 0;
-    const relogio = !ini.length ? 'sem relógio nas fichas' : 'fichas começaram ' + (ini.length > 1 ? 'entre ' + fmtNum(Math.min(...ini)) + ' e ' + fmtNum(Math.max(...ini)) : 'aos ' + fmtNum(ini[0])) + ' min após a água' + (cedo ? ' (' + cedo + ' antes dos 8 min)' : '');
+    const ini = fichas(s).map(f => f.minInicio).filter(x => typeof x === 'number'), J = R.JANELA;
+    const cedo = ini.filter(x => x < J[0]).length, faixa = ini.length > 1 ? Math.max(...ini) - Math.min(...ini) : 0;
+    const relogio = !ini.length ? 'sem relógio nas fichas' : 'fichas começaram ' + (ini.length > 1 ? 'entre ' + fmtNum(Math.min(...ini)) + ' e ' + fmtNum(Math.max(...ini)) : 'aos ' + fmtNum(ini[0])) + ' min após a água' + (cedo ? ' (' + cedo + ' antes dos ' + J[0] + ' min)' : '');
     const prepAt = !!pr.destoou || cedo > 0 || faixa >= 6;
     out.push({ k: 'preparo', rot: 'Preparo', atencao: prepAt, estado: (pr.destoou ? 'você marcou que o preparo destoou · ' : 'mesma receita para A e B · ') + relogio,
-      decide: prepAt ? 'repetir com o preparo padronizado e as fichas na mesma janela (8 a 14 min)' : !ini.length ? 'ligar o relógio de cupping para registrar quando cada ficha começa' : 'preparo sem sinal de desvio registrado' });
+      decide: prepAt ? 'repetir com o preparo padronizado e as fichas na mesma janela (' + J[0] + ' a ' + J[1] + ' min)' :!ini.length ? 'ligar o relógio de cupping para registrar quando cada ficha começa' : 'preparo sem sinal de desvio registrado' });
     return out;
   }
 
@@ -1528,9 +1563,9 @@ table.t td.num{text-align:right}
         const g = grupos[chave] || (grupos[chave] = { chave, k: i.k, rot: ROT_AP[i.k][i.d > 0 ? 0 : 1], sessoes: [], eixos: {}, pref: { A: 0, B: 0, nenhuma: 0 } });
         (porSessao[s.id] = porSessao[s.id] || []).push({ chave, rot: g.rot });
         g.sessoes.push({ id: s.id, rotulo: s.par.A.ocr + ' × ' + s.par.B.ocr, em: s.criadaEm, d: i.d, un: i.un });
-        C.AXES.forEach(a => { const d = P.delta[a.k]; if (d == null) return;
+        C.AXES.forEach(a => { const dir = R.direcao(P.delta[a.k]); if (dir == null) return;
           const e = g.eixos[a.k] || (g.eixos[a.k] = { nome: a.name, mais: 0, igual: 0, menos: 0 });
-          if (d >= 1) e.mais++; else if (d <= -1) e.menos++; else e.igual++; });
+          e[dir]++; });
         g.pref[escolha]++;
       });
     });
@@ -1669,7 +1704,7 @@ table.t td.num{text-align:right}
     add('filtro', filtro, 'O objetivo é coado e a prova foi em cupping: validar em filtro numa sessão própria, com o preparo registrado.');
     const pr = s.preparo || {};
     /* o que observar: os eixos que mudaram ≥ 1 ponto nesta sessão, com a direção; nenhuma nota é prevista */
-    const Pf = profile(s), obs = C.AXES.map(a => ({ a, d: Pf.delta[a.k] })).filter(x => x.d != null && Math.abs(x.d) >= 1).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+    const Pf = profile(s), obs = C.AXES.map(a => ({ a, d: Pf.delta[a.k] })).filter(x => R.mudou(x.d)).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
     /* intensidade não é qualidade: os eixos que mudaram são para reobservar, nunca critério de sucesso (o critério é o objetivo) */
     const observar = obs.length ? ' Reobservar: ' + obs.map(x => x.a.name.toLowerCase() + ' (' + B + ' ' + fmtSg(x.d) + ')').join(', ') + ' — conferir se a diferença se repete; intensidade não é qualidade.' : '';
     /* próxima prova proporcional: a comparação cega A/B (curta) quando falta preferência ou o triângulo não concluiu; triângulo só para confirmar */
@@ -1757,8 +1792,8 @@ table.t td.num{text-align:right}
    ============================================================ */
 (function () {
   'use strict';
-  const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG;
-  const VERSAO = 'v2.21';
+  const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
+  const VERSAO = 'v2.22';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -1771,16 +1806,50 @@ table.t td.num{text-align:right}
   let ST = null;               // store
   let UI = { cur: null, view: 'home', draft: null, lexFam: null, lexQ: '', open: {} };
 
-  /* ---------------- persistência ---------------- */
-  let READONLY = false;
-  function save(quiet) {
-    if (READONLY) return false;
-    const r = C.saveStore(ST);
+  /* ---------------- persistência ----------------
+     Gravação adiada (desde a v2.22): mexer na ficha, na configuração ou redesenhar a mesma tela só marca o que mudou, e a
+     gravação acontece 400 ms depois do último toque (saveLater). Grava na hora ao trocar de tela, nas ações que fecham uma
+     etapa (save() explícito: invalidar, apagar, restaurar, campo do relatório…) e ao sair ou esconder o app (gravarJa, em
+     pagehide e visibilitychange). Antes de gravar, confere se o aparelho ainda guarda o que esta tela gravou ou leu por
+     último: se outra aba ou janela gravou, esta para de gravar, como no evento storage. */
+  let READONLY = false, pendente = false, timerGravar = 0, ultimoTxt = null;
+  const ADIAR_MS = 400;
+  function save() {
+    clearTimeout(timerGravar); timerGravar = 0;
+    if (READONLY || outraAbaGravou()) return false;
+    const r = C.saveStore(ST, null, ultimoTxt);
     if (!r.ok) showSaveError(r.error);
-    else { const b = $('#saveErr'); if (b) b.remove(); }
+    else { ultimoTxt = r.txt; pendente = false; const b = $('#saveErr'); if (b) b.remove(); }
     saveUI();
     return r.ok;
   }
+  function saveLater() { if (READONLY) return; pendente = true; clearTimeout(timerGravar); timerGravar = setTimeout(save, ADIAR_MS); }
+  /* o aparelho guarda outra coisa que não o último texto desta tela: outra aba ou janela gravou (o evento storage não chega
+     a uma página congelada ou devolvida pelo botão voltar). Chave ausente (dados limpos) não conta: grava de novo o que está aqui. */
+  function outraAbaGravou() {
+    let atual = null; try { atual = localStorage.getItem(C.STORE_KEY); } catch (e) { return false; }
+    if (atual == null || atual === ultimoTxt) return false;
+    paraDeGravar(); return true;
+  }
+  /* outra aba ou janela do app gravou o histórico: esta para de gravar e pede recarga (evita uma apagar o que a outra fez) */
+  function paraDeGravar() {
+    if (READONLY) return;
+    READONLY = true; clearTimeout(timerGravar); timerGravar = 0;
+    let naoGravado = true; try { naoGravado = JSON.stringify(ST) !== ultimoTxt; } catch (e) { /* */ }
+    const d = document.createElement('div'); d.id = 'syncBanner'; d.className = 'note danger wrap'; d.setAttribute('role', 'alert');
+    d.innerHTML = '<b>O Triângulo OCR foi alterado em outra aba ou janela.</b> Esta tela parou de gravar para não apagar o que foi feito lá. ' +
+      (naoGravado ? 'A última alteração feita aqui não chegou a ser gravada: se precisar dela, baixe o que está nesta tela antes de recarregar. <button class="btn ghost" type="button" data-act="exportar-tudo">Baixar o que está nesta tela (JSON)</button> ' : '') +
+      '<button class="btn ghost" type="button" data-act="recarregar">Recarregar</button>';
+    document.body.insertBefore(d, $('#app'));
+  }
+  /* sair ou esconder o app grava na hora o que estava para gravar, inclusive um campo de texto do relatório ainda em edição:
+     o change só chega ao sair do campo, e defaultValue guarda o último valor desenhado ou aplicado (aplicaCampoRel) */
+  function gravarJa() {
+    if (UI.view === 'relatorio') $$('#app input[data-bind], #app textarea[data-bind]').forEach(el => { if (el.value !== el.defaultValue) aplicaCampoRel(el); });
+    if (pendente) save();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gravarJa(); });
+  window.addEventListener('pagehide', gravarJa);
   /* ponteiro de retomada; na configuração leva o rascunho junto (inclui .alog importados antes de travar) */
   function saveUI() {
     if (READONLY) return;
@@ -1834,21 +1903,22 @@ table.t td.num{text-align:right}
     const app = $('#app');
     setTimeout(() => LOCKS.clear(), 0);
     app.innerHTML = html;
-    const h = app.querySelector('h1,h2'); const head = h ? h.textContent : '';
-    if (head !== lastHead) settle();
+    const h = app.querySelector('h1,h2'); const head = h ? h.textContent : '', novaTela = head !== lastHead;
+    if (novaTela) settle();
     lastHead = head;
     setStage(stage);
     const f = focusSel ? $(focusSel) : app.querySelector('h1,h2');
     if (f) { if (!f.hasAttribute('tabindex')) f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
     window.scrollTo(0, 0);
-    save(true);
+    /* trocar de tela fecha uma etapa (travar, confirmar, revelar…): grava na hora; redesenhar a mesma tela grava daqui a pouco */
+    if (novaTela) save(); else saveLater();
   }
   function go(view) { UI.view = view; draw(); }
 
   /* ---------------- relógio de cupping ----------------
      Conta desde a água servida. Protocolo SCA: quebrar a crosta ao fim da infusão e começar a provar
      aos 8 min (≈ 71 °C). O teto de 14 min é regra do app: todas as rodadas provadas na mesma faixa. */
-  const JANELA = [8, 14], ESCALA = 16;
+  const JANELA = R.JANELA, ESCALA = 16;
   function infusaoMin(s) { const v = parseFloat(String((s && s.preparo && s.preparo.infusao) || '').replace(',', '.')); return v >= 2 && v <= 6 ? v : 4; }
   /* ctx 'tri': uma decisão dentro da janela. ctx 'desc': a ficha segue enquanto esfria — depois do teto, o lugar é "Ao esfriar". */
   function clockPhase(min, inf, ctx) {
@@ -2022,8 +2092,7 @@ table.t td.num{text-align:right}
     const it = [p.dose && p.agua ? p.dose + ' / ' + p.agua : p.dose || p.agua, p.temp, p.moagem ? 'moagem ' + p.moagem + (p.moedor ? ' (' + p.moedor + ')' : '') : '', p.infusao ? 'infusão ' + p.infusao : ''].filter(Boolean);
     return it.length ? '<p class="small receita"><b>Receita, igual nas ' + (nx === 3 ? 'três' : 'duas') + ':</b> ' + esc(it.join(' · ')) + '</p>' : '';
   }
-  const RFIELDS = [['gas', 'Gás (mbar) — trajetória ou passos'], ['ar', 'Airflow (AR)'], ['fc', 'Primeiro crack (tempo · BT)'], ['drop', 'DROP (tempo · BT)'],
-    ['dev', 'Tempo de desenvolvimento'], ['dtr', 'DTR (%)'], ['ror', 'Trajetória do RoR'], ['perda', 'Perda de massa (%)'], ['cor', 'Cor (quando medida)']];
+  const RFIELDS = C.CAMPOS_TORRA.map(c => [c.k, c.rot]);
   function roastFields(prefix, obj, L) {
     return '<label class="f" for="' + prefix + L + '_alog">Referência do .alog (' + L + ')</label><input type="text" id="' + prefix + L + '_alog" data-bind="' + (prefix === 'd' ? 'draft.' : '') + 'torra.' + L + '.alog" value="' + esc(obj.alog) + '" placeholder="ex.: Logs_OCR/OCR 369.alog">' +
       RFIELDS.map(([k, lab]) => '<label class="f" for="' + prefix + L + '_' + k + '">' + lab + '</label><div class="rfield"><input type="text" id="' + prefix + L + '_' + k + '" data-bind="' + (prefix === 'd' ? 'draft.' : '') + 'torra.' + L + '.' + k + '.v" value="' + esc(obj[k].v) + '">' +
@@ -2063,7 +2132,7 @@ table.t td.num{text-align:right}
       desenho: 'diferenca', pdMax: (s.tri && s.tri.pdMax) || 0.3,
       preparo: Object.fromEntries(['metodo', 'moedor', 'dose', 'agua', 'temp', 'infusao'].filter(k => p[k] != null && p[k] !== '').map(k => [k, p[k]])), prefill: fmtDate(s.criadaEm) };
   }
-  const NMAX = 90;   // semelhança pede séries longas (pd 20 % ⇒ ~86 rodadas para 80 % de chance)
+  const NMAX = R.NMAX;
   /* plano de semelhança: regra travada e chance realista de concluir */
   /* A chance de concluir oscila em dente de serra com n (binomial discreta): procurar, de múltiplo em múltiplo
      do número de avaliadores, o primeiro n a partir de "desde" que de fato chega a 80 %. */
@@ -2090,8 +2159,8 @@ table.t td.num{text-align:right}
   }
   /* ================= IMPORTAR .alog (lido no aparelho; nada é enviado nem executado) ================= */
   const ORIGEM = { medido: 'medido (sensor)', marcado: 'marcado no Artisan', artisan: 'calculado pelo Artisan', app: 'calculado pelo app', registro: 'digitado no Artisan', editado: 'editado à mão' };
-  /* campos do .alog (importado.campos) ↔ campos de torra editáveis (RFIELDS) */
-  const ALOG_RF = { fc: 'fc', drop: 'drop', dev: 'dev', dtr: 'dtr', rorFc: 'ror', perda: 'perda', cor: 'cor' };
+  /* campos do .alog (importado.campos) ↔ campos de torra editáveis (RFIELDS), lidos da tabela única do núcleo */
+  const ALOG_RF = Object.fromEntries(C.CAMPOS_TORRA.filter(c => c.arq).map(c => [c.arq, c.k]));
   const fmtSeg = x => x == null ? '—' : (x < 0 ? '−' : '') + Math.floor(Math.abs(x) / 60) + ':' + String(Math.round(Math.abs(x) % 60)).padStart(2, '0');
   const num1 = v => v == null ? '—' : String(Math.round(v * 10) / 10).replace('.', ',');
   const CAMPOS_ALOG = [['carga', 'Carga (BT)'], ['tp', 'Ponto de virada (TP)'], ['amarelo', 'Fim da secagem'], ['fc', '1º crack'], ['drop', 'DROP'], ['total', 'Tempo total'],
@@ -2304,7 +2373,7 @@ table.t td.num{text-align:right}
     const aguas = (s.desc.sorteios || []).map(x => x.aguaEm).concat([s.desc.aguaEm]).filter(x => x && x >= ini && x <= fim);
     const agua = aguas.length ? Math.min(...aguas) : null, total = (fim - ini) / 60000;
     return { total, preparo: agua ? (agua - ini) / 60000 : null, prova: agua ? (fim - agua) / 60000 : null,
-      pares: Math.max((s.desc.sorteios || []).length, s.desc.alocacao ? 1 : 0), fichas: s.desc.fichas.filter(f => f.travada && !f.ladoPendente).length,
+      pares: Math.max((s.desc.sorteios || []).length, s.desc.alocacao ? 1 : 0), fichas: s.desc.fichas.filter(R.fichaValida).length,
       triades: s.modulos.tri ? (s.tri.rodadas || []).length : 0, valida: total <= 120 };
   }
   function fmtBancada(tb) {
@@ -2373,7 +2442,7 @@ table.t td.num{text-align:right}
       (d.previstoDe ? '<p class="tiny">' + esc(d.previstoDe) + '</p>' : '') +
       '<div class="prev-grid">' + C.AXES.map(a => '<div class="prev-row"><span class="pn" id="prevN_' + a.k + '">' + a.name + '</span><div class="seg prev-seg" role="group" aria-labelledby="prevN_' + a.k + '">' +
         [['menos', 'menos'], ['igual', 'igual'], ['mais', 'mais']].map(([v, l]) => '<button type="button" data-prev="' + a.k + '" data-dir="' + v + '" aria-pressed="' + (pv[a.k] === v) + '">' + l + '</button>').join('') + '</div></div>').join('') + '</div>' +
-      '<p class="tiny">B em relação a A, em intensidade (mais não é melhor). Fica travado com o plano; depois da revelação, o relatório confere a direção na ficha cega (diferença de pelo menos 1 ponto), ao lado da preferência. Não aparece nas telas de prova; se outra pessoa vai provar, marque sem ela ver. Toque de novo para desmarcar.</p></div></details>';
+      '<p class="tiny">B em relação a A, em intensidade (mais não é melhor). Fica travado com o plano; depois da revelação, o relatório confere a direção na ficha cega (diferença de pelo menos ' + R.CORTE_TXT + '), ao lado da preferência. Não aparece nas telas de prova; se outra pessoa vai provar, marque sem ela ver. Toque de novo para desmarcar.</p></div></details>';
   }
   /* toques que só mudam a própria configuração: redesenha sem pular para o topo; o controle tocado fica no mesmo lugar da tela, com o foco */
   function vSetupKeep(el, focoSel) {
@@ -2813,9 +2882,9 @@ table.t td.num{text-align:right}
     const s = S(), f = curFicha(s); if (!f) return;
     const parts = path.split('.'); let o = f;
     for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
-    o[parts[parts.length - 1]] = val; touch(s); save(true);
+    o[parts[parts.length - 1]] = val; touch(s); saveLater();
   }
-  function restauraSinais(p, antes) { const s = S(), f = s && curFicha(s); if (!f || f.travada) return; f.sinais[p] = antes; touch(s); save(true); refreshFicha(); }
+  function restauraSinais(p, antes) { const s = S(), f = s && curFicha(s); if (!f || f.travada) return; f.sinais[p] = antes; touch(s); saveLater(); refreshFicha(); }
   function refreshFicha() { const s = S(); const y = window.scrollY; const a = document.activeElement && document.activeElement.id; render(vFichaHtml(s, curFicha(s)), 'provar', 'h2'); window.scrollTo(0, y); if (a && $('#' + a)) $('#' + a).focus({ preventScroll: true }); }
   const travarFicha = guard(f0 => travarFichaImpl(false)); const travarSemPref = guard(f0 => travarFichaImpl(true));
   function travarFichaImpl(force) {
@@ -2930,16 +2999,16 @@ table.t td.num{text-align:right}
     const critTxt = String(prox.criterio || ''), geradoV217 = critTxt.startsWith(critBase + ' Observar: ') && critTxt.endsWith('; sucesso se a direção se repetir na ficha cega.');
     if (!prox.criterioEditado && critTxt !== D.proximo.criterio && (critTxt === critBase || critTxt.startsWith(critBase + ' Reobservar: ') || geradoV217)) prox.criterio = D.proximo.criterio;
     if (prox.manterTxt == null && JSON.stringify(prox.manter) !== JSON.stringify(D.proximo.manter)) prox.manter = D.proximo.manter.slice();
-    const fichas = s.desc.fichas.filter(f => f.travada && !f.ladoPendente);
+    const fichas = s.desc.fichas.filter(R.fichaValida);
     /* fichas sem lado ("não sei qual fundo estava à esquerda"): guardadas, fora da análise */
     const nSemLado = s.desc.fichas.filter(x => x.semLado).length;
     const triLine =!st ? 'Sem triângulo nesta sessão.' : (!st.complete ? 'Série incompleta (' + st.valid + ' de ' + st.nPlanejado + ' rodadas válidas) — sem conclusão estatística.' :
       simPrefixo(st) + st.hits + ' de ' + st.valid + ' acertos · limiar ' + st.crit + ' · p = ' + AN.fmtP(st.p) + ' · ' + st.distinctTasters + (st.distinctTasters === 1 ? ' avaliador' : ' avaliadores') + ' (' + Object.entries(st.repsPer).map(([k, v]) => esc(k) + ' ' + v).join(', ') + ')' +
       (st.exploratory.length ? ' · leitura exploratória: ' + esc(st.exploratory.join(', ')) : '') + (pdInfo(st) ? ' · ' + pdInfo(st).curto : ''));
-    const bigDeltas = C.AXES.map(a => ({ a, d: P.delta[a.k] })).filter(x => x.d != null && Math.abs(x.d) >= 1).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+    const bigDeltas = C.AXES.map(a => ({ a, d: P.delta[a.k] })).filter(x => R.mudou(x.d)).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
     const cupLine = !fichas.length ? 'Ninguém preencheu a ficha descritiva.' :
       ((st && st.complete && st.sig === false) ? 'Os perfis são observações desta sessão: o triângulo não detectou diferença. ' : '') +
-      (bigDeltas.length ? 'Δ B − A: ' + bigDeltas.slice(0, 3).map(x => x.a.name.toLowerCase() + ' ' + fmtSigned(x.d)).join(' · ') : C.AXES.some(a => P.delta[a.k] != null) ? 'Diferenças de intensidade abaixo de 1 ponto em todos os eixos pontuados' : 'Nenhum eixo pontuado nas duas amostras') + ' (' + fichasTxt(fichas) + ').';
+      (bigDeltas.length ? 'Δ B − A: ' + bigDeltas.slice(0, 3).map(x => x.a.name.toLowerCase() + ' ' + fmtSigned(x.d)).join(' · ') : C.AXES.some(a => P.delta[a.k] != null) ? 'Diferenças de intensidade abaixo de ' + R.CORTE_TXT + ' em todos os eixos pontuados' : 'Nenhum eixo pontuado nas duas amostras') + ' (' + fichasTxt(fichas) + ').';
     const prefLine = T.total ? A + ' (A): ' + T.A + ' · ' + B + ' (B): ' + T.B + ' · sem preferência: ' + T.nenhuma + (T.semResposta ? ' · sem resposta: ' + T.semResposta : '') : (fichas.length ? 'Ninguém escolheu pelo objetivo (sem resposta ' + T.semResposta + ').' : 'Ninguém avaliou preferência.');
     const diagLine = H.length ? H.map(h => 'hipótese em ' + h.amostra + ': ' + h.titulo.toLowerCase()).join(' · ') + '. ' + H.map(h => h.observado).join(' ') :
       (s.anotacoesLegadas.length ? 'Sem sinais registrados nas fichas novas.' : 'Nenhum sinal observável registrado.');
@@ -2968,7 +3037,7 @@ table.t td.num{text-align:right}
       (torraNot.length ? 'B − A: ' + torraNot.map(i => i.rot + ' ' + AN.fmtDif(i)).join(' · ') : 'Sem diferença marcante nos dados importados') + (gasAr.length ? ' · ' + gasAr.join(' · ') : '') +
       (D2.semGas.length ? ' · gás não registrado durante a torra em ' + D2.semGas.join(' e ') : '') + (D2.lacunas.length ? ' · faltam ' + D2.lacunas.join(' e ') : '') +
       (D2.fora.length ? ' · fora da comparação: ' + D2.fora.map(f => f.rot).join(', ') + ' (' + [...new Set(D2.fora.map(f => /^unidade/.test(f.motivo) ? 'unidade diferente' : 'editado à mão'))].join(' ou ') + ')' : '') + '.';
-    const descTxt = bigDeltas.length ? B + ': ' + bigDeltas.slice(0, 3).map(x => (x.d > 0 ? 'mais' : 'menos') + ' ' + x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')').join(' · ') : 'intensidades parecidas (diferenças abaixo de 1 ponto)';
+    const descTxt = bigDeltas.length ? B + ': ' + bigDeltas.slice(0, 3).map(x => (x.d > 0 ? 'mais' : 'menos') + ' ' + x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')').join(' · ') : 'intensidades parecidas (diferenças abaixo de ' + R.CORTE_TXT + ')';
     /* o que se percebeu em cada xícara: os 2 descritores mais citados de cada lado, marcando os de aroma/fragrância */
     const topDesc = L => { const m = {}; fichas.forEach(f => (f.descritores || []).forEach(d => { if (f.alocacao[d.pos] !== L || !d.termo) return;
       const c = m[d.termo] || (m[d.termo] = { n: 0, aroma: false }); c.n++; if (/aroma|fragr/i.test(d.fase || '')) c.aroma = true; }));
@@ -3045,7 +3114,7 @@ table.t td.num{text-align:right}
       C.AXES.map(ax => { const a = P.A[ax.k], b = P.B[ax.k]; const np = a.naoPercebido + b.naoPercebido, na = a.naoAvaliado + b.naoAvaliado;
         const pk = PVr.find(x => x.k === ax.k);
         return '<tr><td>' + ax.name + '</td><td class="num">' + fmt(a.mean) + '</td><td class="num">' + fmt(b.mean) + '</td><td class="num">' + fmtSigned(P.delta[ax.k]) + '</td><td class="tiny">' + (pk ? 'previsto ' + esc(pk.seta + ' ' + prevMarca(pk)) + (np || na ? ' · ' : '') : '') + (np ? np + ' não percebido ' : '') + (na ? na + ' não avaliado' : '') + '</td></tr>'; }).join('') + '</table>' +
-      (PVr.length ? '<p class="small" id="rPrevDet"><b>Previsão registrada antes da prova</b> (B em relação a A): ' + esc(PVr.map(x => x.txt).join(' · ')) + '. <span class="tiny">Mudança = diferença de pelo menos 1 ponto na média das fichas. Uma sessão mostra a direção; ela vale se se repetir em outro dia. A preferência pelo objetivo é registrada à parte.</span></p>' : '');
+      (PVr.length ? '<p class="small" id="rPrevDet"><b>Previsão registrada antes da prova</b> (B em relação a A): ' + esc(PVr.map(x => x.txt).join(' · ')) + '. <span class="tiny">Mudança = diferença de pelo menos ' + R.CORTE_TXT + ' na média das fichas. Uma sessão mostra a direção; ela vale se se repetir em outro dia. A preferência pelo objetivo é registrada à parte.</span></p>' : '');
     const descCount = L => { const m = {}; fichas.forEach(f => f.descritores.forEach(d => { if (f.alocacao[d.pos] === L) m[d.termo] = (m[d.termo] || 0) + 1; })); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
     senso += '<h3>Descritores predominantes</h3><div class="grid2">' + ['A', 'B'].map(L => '<div><span class="tag ' + L + '">' + L + ' · ' + esc(s.par[L].ocr) + '</span><p class="small">' + (descCount(L).map(([t, c]) => esc(t) + (c > 1 ? ' ×' + c : '')).join(', ') || 'nenhum') + '</p></div>').join('') + '</div>';
     const cron = fichas.filter(f => f.minInicio != null || f.minFim != null);
@@ -3137,13 +3206,13 @@ table.t td.num{text-align:right}
   function aprendHtml() {
     const G = AN.aprendizado(ST.sessoes);
     if (!G.length) return '<p class="small">Aparece quando houver comparações reveladas, com ficha cega e os dois .alog importados: o app junta as sessões pela diferença de torra B − A (DTR maior, DROP mais quente…) e mostra o que a ficha cega acompanhou.</p>';
-    return '<p class="tiny">Cada número conta sessões. ↑ B ficou 1 ponto ou mais acima de A na média das fichas, ↓ abaixo, = parecido. Associação entre sessões, não causa: em cada sessão outras decisões também mudaram, e uma ou duas sessões dizem pouco. Serve para escolher o que testar na próxima batelada.</p>' +
+    return '<p class="tiny">Cada número conta sessões. ↑ B ficou ' + R.CORTE_TXT + ' ou mais acima de A na média das fichas, ↓ abaixo, = parecido. Associação entre sessões, não causa: em cada sessão outras decisões também mudaram, e uma ou duas sessões dizem pouco. Serve para escolher o que testar na próxima batelada.</p>' +
       G.map(g => { const n = g.sessoes.length;
         const ax = Object.values(g.eixos).filter(e => e.mais || e.menos).map(e => '<span class="ax">' + esc(e.nome.toLowerCase()) + ' ' + [e.mais ? '↑' + e.mais : '', e.menos ? '↓' + e.menos : '', e.igual ? '=' + e.igual : ''].filter(Boolean).join(' ') + '</span>').join('');
         return '<div class="aprend"><b>Em B: ' + esc(g.rots.join(' · ')) + '</b> <span class="tiny">· ' + n + (n === 1 ? ' sessão' : ' sessões') + '</span>' +
           (g.rots.length > 1 ? '<p class="tiny">Vieram juntas ' + (n === 1 ? 'nesta sessão' : 'nestas sessões') + ': a ficha não separa o efeito de cada uma.</p>' : '') +
           (g.outras && g.outras.length ? '<p class="tiny">Nas mesmas sessões também mudou: ' + esc(g.outras.slice(0, 3).map(o => o.rot + ' (' + o.n + ' de ' + n + ')').join(' · ')) + (g.outras.length > 3 ? ' e mais ' + (g.outras.length - 3) : '') + '.</p>' : '') +
-          '<p class="small">' + (ax || 'nenhum eixo mudou 1 ponto ou mais') + '</p>' +
+          '<p class="small">' + (ax || 'nenhum eixo mudou ' + R.CORTE_TXT + ' ou mais') + '</p>' +
           '<p class="small">Escolha pelo objetivo: B ' + g.pref.B + ' · A ' + g.pref.A + ' · sem preferência ' + g.pref.nenhuma + '</p>' +
           '<p class="tiny">' + g.sessoes.map(x => esc(x.rotulo) + ' (' + fmtDate(x.em) + ': ' + esc(x.difs.join(', ')) + ')').join(' · ') + '</p></div>'; }).join('');
   }
@@ -3268,7 +3337,7 @@ table.t td.num{text-align:right}
       const gasTxt = marcaEd(tr, 'gas') ? tr.gas.v + ' [' + marcaEd(tr, 'gas') + ']' : trajetoria(I, 'gas', !!marcaEd(tr, 'fc'));
       L.push('Torra ' + X + ' (' + I.arquivo + (I.cafe ? ', ' + I.cafe : '') + '): ' + ['fc', 'drop', 'total', 'dev', 'dtr', 'rorFc', 'perda'].filter(k => I.campos[k]).map(k => ({ fc: '1C', drop: 'DROP', total: 'total', dev: 'dev', dtr: 'DTR', rorFc: 'RoR 1C', perda: 'perda' })[k] + ' ' + val(k)).join(' · ') +
         (gasTxt ? ' · gás ' + gasTxt : '') + (I.avisos.length ? ' · lacunas: ' + I.avisos.join('; ') : '')); });
-    const fichas = s.desc.fichas.filter(f => f.travada && !f.ladoPendente);
+    const fichas = s.desc.fichas.filter(R.fichaValida);
     if (fichas.length) L.push('Descritiva (' + fichasTxt(fichas) + ', escala OCR 1–10 de intensidade): Δ B−A ' + C.AXES.map(x => x.name.toLowerCase() + ' ' + fmtSigned(P.delta[x.k])).join(' · '));
     const PVx = fichas.length ? AN.previsao(s) : [];
     if (PVx.length) L.push('Previsão (registrada antes da prova, B em relação a A): ' + PVx.map(x => x.txt).join(' · '));
@@ -3295,7 +3364,7 @@ table.t td.num{text-align:right}
     if (PVc.length) { rows.push([]); rows.push(['previsao', 'eixo', 'prevista', 'delta_B_menos_A', 'resultado']); PVc.forEach(x => rows.push(['previsao', x.nome, x.prev, x.d == null ? '' : String(x.d), x.st])); }
     rows.push([]); rows.push(['ficha', 'avaliador', 'amostra', 'ocr', 'eixo', 'estado', 'valor', 'preferencia', 'min_inicio', 'min_trava']);
     /* ficha com lado pendente (fundo à esquerda ainda sem resposta) fica fora: A/B ainda não estão atribuídos */
-    s.desc.fichas.filter(f => f.travada && !f.ladoPendente).forEach((f, i) => [0, 1].forEach(p => C.AXES.forEach(ax => { const L = f.alocacao[p]; const e = f.eixos[p][ax.k];
+    s.desc.fichas.filter(R.fichaValida).forEach((f, i) => [0, 1].forEach(p => C.AXES.forEach(ax => { const L = f.alocacao[p]; const e = f.eixos[p][ax.k];
       rows.push(['ficha', f.avaliador, L, s.par[L].ocr, ax.name, e.estado, e.v == null ? '' : e.v, f.preferencia.escolha == null ? 'sem resposta' : f.preferencia.escolha === 'nenhuma' ? 'nenhuma' : f.alocacao[Number(f.preferencia.escolha)],
         f.minInicio != null ? String(f.minInicio) : '', f.minFim != null ? String(f.minFim) : '']); })));
     if (s.demo) rows.unshift(['DEMONSTRAÇÃO — dados fictícios']);
@@ -3315,7 +3384,7 @@ table.t td.num{text-align:right}
       const st = rev ? C.triStats(s) : null;
       rows.push([fmtDate(s.criadaEm), s.origem, s.demo ? 'sim' : 'nao', s.par.A.ocr, s.par.B.ocr, s.par.objetivo || s.par.pergunta || '', s.status,
         st ? st.valid : '', st ? st.hits : '', st ? st.crit : '', st && st.p != null ? st.p.toFixed(4) : '', !s.modulos.tri ? 'comparação A/B (observação)' : !rev ? 'oculto (em andamento)' : st.complete ? resultadoCurto(st) : 'incompleta',
-        s.desc.revelada ? s.desc.fichas.filter(f => f.travada && !f.ladoPendente).length : '', (tb => tb && tb.valida ? Math.round(tb.total) : '')(tempoBancada(s)),
+        s.desc.revelada ? s.desc.fichas.filter(R.fichaValida).length : '', (tb => tb && tb.valida ? Math.round(tb.total) : '')(tempoBancada(s)),
         s.status === 'revelada' || s.status === 'interrompida' ? AN.confianca(s).nivel : '', s.desc.revelada ? prevResumo(s) : '']);
     });
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
@@ -3420,13 +3489,13 @@ table.t td.num{text-align:right}
       const c = $('#histBuscaN'); if (c) c.textContent = q ? (n ? n + (n === 1 ? ' sessão' : ' sessões') : 'nenhuma sessão com esse texto') : ''; return; }
     if (t.id === 'lexBusca') { const add = !!$('#modalRoot .modal'); if (!add) UI.lexQ = t.value; $('#lexResultados').innerHTML = lexResults(t.value, add ? UI.lexModalFam : UI.lexFam, add); return; }
     if (t.dataset.axis) { const s = S(), f = curFicha(s), n = Number(t.value);
-      f.eixos[t.dataset.pos][t.dataset.axis] = n === 0 ? { estado: 'nao_percebido', v: null } : { estado: 'valor', v: n }; touch(s); save(true);
+      f.eixos[t.dataset.pos][t.dataset.axis] = n === 0 ? { estado: 'nao_percebido', v: null } : { estado: 'valor', v: n }; touch(s); saveLater();
       const v = $('#val_' + t.dataset.pos + '_' + t.dataset.axis); v.className = 'val'; v.textContent = String(n); t.classList.remove('unset');
       t.setAttribute('aria-valuetext', n === 0 ? 'não percebido' : String(n));
       $$('[data-eixo="' + t.dataset.axis + '"][data-pos="' + t.dataset.pos + '"]').forEach(b => { b.disabled = false; });
       const fl = $('#fichaFalta'); if (fl) fl.textContent = faltaTxt(f, PASSOS_FICHA[passoFicha(s)]); return; }
     const b = t.dataset.bind; if (!b) return;
-    if (b.startsWith('draft.')) { setPath(UI, b, t.value); marcaEditado(UI.draft.torra, b); saveUI(); return; }
+    if (b.startsWith('draft.')) { setPath(UI, b, t.value); marcaEditado(UI.draft.torra, b); saveLater(); return; }
     if (b.startsWith('ficha.')) { setFichaField(b.slice(6), t.value); return; }
   });
   document.addEventListener('change', e => {
@@ -3450,19 +3519,23 @@ table.t td.num{text-align:right}
     if (t.dataset.bind && t.dataset.bind.startsWith('draft.') && t.tagName === 'SELECT') { setPath(UI, t.dataset.bind, t.value); return; }
     if (t.dataset.sigfase != null || t.dataset.sigint != null) {
       const f = curFicha(s), p = t.dataset.pos, it = f && f.sinais[p].itens[Number(t.dataset.sigfase != null ? t.dataset.sigfase : t.dataset.sigint)];
-      if (it && !f.travada) { if (t.dataset.sigfase != null) it.fase = t.value; else it.intensidade = t.value; touch(s); save(true); } return; }
+      if (it && !f.travada) { if (t.dataset.sigfase != null) it.fase = t.value; else it.intensidade = t.value; touch(s); saveLater(); } return; }
     if (t.dataset.bindcheck && s) { setPath(s, t.dataset.bindcheck, t.checked); touch(s); save(); vRelatorioKeep(t.id); return; }
-    if (t.dataset.bind && s && UI.view === 'relatorio') {
-      const b = t.dataset.bind;
-      if (b === 'proximo.manterTxt') { s.proximo.manterTxt = t.value; } else setPath(s, b, t.value);
-      if (b === 'proximo.controle') s.proximo.controleEditado = true;
-      if (b === 'proximo.prova') s.proximo.provaEditado = true;
-      if (b === 'proximo.criterio') s.proximo.criterioEditado = true;
-      if (b === 'proximo.mudanca') s.proximo.mudancaEditado = true;
-      /* correção de um valor do .alog: marca "editado à mão" e refaz só a tabela Torra A × B (sem redesenhar a tela) */
-      if (marcaEditado(s.torra, b)) { const box = $('#torraAB'); if (box) box.outerHTML = tabelaTorra(s, s.par.A.ocr, s.par.B.ocr); }
-      touch(s); if (save()) announce('Salvo.'); return; }
+    if (t.dataset.bind && s && UI.view === 'relatorio') { if (aplicaCampoRel(t)) announce('Salvo.'); return; }
   });
+  /* campo do relatório: vale no change (ao sair do campo) e, com o campo ainda em edição, ao sair do app (gravarJa) */
+  function aplicaCampoRel(t) {
+    const s = S(), b = t.dataset.bind; if (!s || !b) return false;
+    if (b === 'proximo.manterTxt') { s.proximo.manterTxt = t.value; } else setPath(s, b, t.value);
+    if (b === 'proximo.controle') s.proximo.controleEditado = true;
+    if (b === 'proximo.prova') s.proximo.provaEditado = true;
+    if (b === 'proximo.criterio') s.proximo.criterioEditado = true;
+    if (b === 'proximo.mudanca') s.proximo.mudancaEditado = true;
+    /* correção de um valor do .alog: marca "editado à mão" e refaz só a tabela Torra A × B (sem redesenhar a tela) */
+    if (marcaEditado(s.torra, b)) { const box = $('#torraAB'); if (box) box.outerHTML = tabelaTorra(s, s.par.A.ocr, s.par.B.ocr); }
+    if (t.tagName !== 'SELECT') t.defaultValue = t.value;
+    touch(s); return save();
+  }
   function vRelatorioKeep(focusId) { const y = window.scrollY; $$('details.x').forEach(d => UI.open[d.dataset.key] = d.open); vRelatorio(S()); window.scrollTo(0, y);
     const el = focusId && document.getElementById(focusId); if (el) el.focus({ preventScroll: true }); }
   document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.key) UI.open[d.dataset.key] = d.open; }, true);
@@ -3489,22 +3562,22 @@ table.t td.num{text-align:right}
       const i = f.descritores.findIndex(x => x.pos === p && LX.fold(x.termo) === LX.fold(nome));
       const ls = livreSel(f);
       if (i >= 0) f.descritores.splice(i, 1); else f.descritores.push({ pos: p, familia: t ? t.familia : null, termo: nome, fase: ls.fase || '', intensidade: ls.int || '', livre: !t });
-      touch(s); save(true); refreshFicha(); announce((i >= 0 ? 'Removido: ' : 'Anotado: ') + nome); return; }
+      touch(s); saveLater(); refreshFicha(); announce((i >= 0 ? 'Removido: ' : 'Anotado: ') + nome); return; }
     if (el.dataset.addterm) { const f = curFicha(s); const t = LX.TERMS.find(x => x.id === el.dataset.addterm);
       if (f.descritores.some(x => x.pos === Number($('#lexPos').value) && LX.fold(x.termo) === LX.fold(t.nome))) return toast('Já anotado: ' + t.nome);
-      f.descritores.push({ pos: Number($('#lexPos').value), familia: t.familia, termo: t.nome, fase: $('#lexFase').value, intensidade: $('#lexInt').value, livre: false }); touch(s); save(true); toast('Anotado: ' + t.nome); return; }
-    if (el.dataset.eixo) { const f = curFicha(s); f.eixos[el.dataset.pos][el.dataset.eixo] = { estado: el.dataset.estado, v: null }; touch(s); save(true); refreshFicha(); return; }
+      f.descritores.push({ pos: Number($('#lexPos').value), familia: t.familia, termo: t.nome, fase: $('#lexFase').value, intensidade: $('#lexInt').value, livre: false }); touch(s); saveLater(); toast('Anotado: ' + t.nome); return; }
+    if (el.dataset.eixo) { const f = curFicha(s); f.eixos[el.dataset.pos][el.dataset.eixo] = { estado: el.dataset.estado, v: null }; touch(s); saveLater(); refreshFicha(); return; }
     if (el.dataset.sinalest) { const f = curFicha(s); if (!f || f.travada) return; const p = el.dataset.pos, sg = f.sinais[p], v = el.dataset.sinalest, antes = JSON.parse(JSON.stringify(sg));
-      sg.estado = v; if (v !== 'registrado') sg.itens = []; touch(s); save(true); refreshFicha();
+      sg.estado = v; if (v !== 'registrado') sg.itens = []; touch(s); saveLater(); refreshFicha();
       if (antes.itens.length && v !== 'registrado') toastDesfazer(antes.itens.length === 1 ? 'Sinal removido: ' + antes.itens[0].sinal : antes.itens.length + ' sinais removidos', () => restauraSinais(p, antes));
       return; }
     /* sinal da lista: marca e desmarca no mesmo botão (comparação sem acento, como no léxico) */
     if (el.dataset.sinal) { const f = curFicha(s); if (!f || f.travada) return; const sg = f.sinais[el.dataset.pos]; const i = sg.itens.findIndex(x => LX.fold(x.sinal) === LX.fold(el.dataset.sinal));
       if (i >= 0) sg.itens.splice(i, 1); else sg.itens.push({ sinal: el.dataset.sinal, fase: '', intensidade: '' });
-      sg.estado = sg.itens.length ? 'registrado' : 'nao_avaliado'; touch(s); save(true); refreshFicha(); return; }
+      sg.estado = sg.itens.length ? 'registrado' : 'nao_avaliado'; touch(s); saveLater(); refreshFicha(); return; }
     if (el.dataset.invm) { UI.invMotivo = el.dataset.invm; $$('[data-invm]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
       $('#invErr').innerHTML = ''; const outro = el.dataset.invm === 'outro'; $('#invOutroBox').classList.toggle('hide', !outro); if (outro) $('#invMotivo').focus(); return; }
-    if (el.dataset.pref) { const f = curFicha(s); f.preferencia.escolha = f.preferencia.escolha === el.dataset.pref ? null : el.dataset.pref; touch(s); save(true); $$('[data-pref]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pref === f.preferencia.escolha))); const bx = $('#semPrefBox'); if (bx) bx.innerHTML = ''; return; }
+    if (el.dataset.pref) { const f = curFicha(s); f.preferencia.escolha = f.preferencia.escolha === el.dataset.pref ? null : el.dataset.pref; touch(s); saveLater(); $$('[data-pref]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pref === f.preferencia.escolha))); const bx = $('#semPrefBox'); if (bx) bx.innerHTML = ''; return; }
     if (el.dataset.lado) { const f = curFicha(s); if (!f || !f.ladoPendente) return; UI.ladoSel = { k: s.id, i: Number(el.dataset.lado) };
       $$('[data-lado]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
       const ok = $('#btnLadoOk'); if (ok) { ok.disabled = false; ok.textContent = 'Confirmar: fundo ' + (UI.ladoSel.i + 1) + ' à esquerda'; } return; }
@@ -3586,18 +3659,18 @@ table.t td.num{text-align:right}
       case 'lex-fechar': return closeModal();
       case 'desc-livre': { const v = $('#descLivre').value.trim(); if (!v) return; const f = curFicha(s);
         if (f.descritores.some(x => x.pos === Number($('#descLivrePos').value) && LX.fold(x.termo) === LX.fold(v))) { $('#descLivre').value = ''; return toast('Já anotado: ' + v); }
-        f.descritores.push({ pos: Number($('#descLivrePos').value), familia: null, termo: v, fase: $('#descLivreFase') ? $('#descLivreFase').value : '', intensidade: $('#descLivreInt').value, livre: true }); touch(s); save(true); return refreshFicha(); }
+        f.descritores.push({ pos: Number($('#descLivrePos').value), familia: null, termo: v, fase: $('#descLivreFase') ? $('#descLivreFase').value : '', intensidade: $('#descLivreInt').value, livre: true }); touch(s); saveLater(); return refreshFicha(); }
       case 'rm-desc': { const f = curFicha(s); if (!f || f.travada) return; const i = Number(el.dataset.i), x = f.descritores[i]; if (!x) return;
-        f.descritores.splice(i, 1); touch(s); save(true); refreshFicha();
-        toastDesfazer('Removido: ' + x.termo, () => { const ff = curFicha(S()); if (!ff || ff.travada) return; ff.descritores.splice(Math.min(i, ff.descritores.length), 0, x); touch(S()); save(true); refreshFicha(); }); return; }
+        f.descritores.splice(i, 1); touch(s); saveLater(); refreshFicha();
+        toastDesfazer('Removido: ' + x.termo, () => { const ff = curFicha(S()); if (!ff || ff.travada) return; ff.descritores.splice(Math.min(i, ff.descritores.length), 0, x); touch(S()); saveLater(); refreshFicha(); }); return; }
       /* sinal escrito: se for um da lista, marca o da lista; repetido não entra de novo */
       case 'sinal-outro': { const p = el.dataset.pos; const inp = $('[data-sinaloutro="' + p + '"]'); const v = inp.value.trim(); if (!v) return; const f = curFicha(s); if (!f || f.travada) return;
         const sg = f.sinais[p], da = AN.SINAIS.find(k => LX.fold(k) === LX.fold(v));
         const ja = sg.itens.find(x => LX.fold(x.sinal) === LX.fold(v)); if (ja) { inp.value = ''; return toast('Já marcado: ' + ja.sinal); }
-        sg.itens.push(da ? { sinal: da, fase: '', intensidade: '' } : { sinal: v, fase: '', intensidade: '', livre: true }); sg.estado = 'registrado'; touch(s); save(true); return refreshFicha(); }
+        sg.itens.push(da ? { sinal: da, fase: '', intensidade: '' } : { sinal: v, fase: '', intensidade: '', livre: true }); sg.estado = 'registrado'; touch(s); saveLater(); return refreshFicha(); }
       case 'sinal-rm': { const f = curFicha(s); if (!f || f.travada) return; const p = el.dataset.pos, sg = f.sinais[p], i = Number(el.dataset.i), x = sg.itens[i]; if (!x) return;
         const antes = JSON.parse(JSON.stringify(sg));
-        sg.itens.splice(i, 1); if (!sg.itens.length) sg.estado = 'nao_avaliado'; touch(s); save(true); refreshFicha();
+        sg.itens.splice(i, 1); if (!sg.itens.length) sg.estado = 'nao_avaliado'; touch(s); saveLater(); refreshFicha();
         /* foco no próximo ✕ da mesma posição; sem sinais, no estado da posição (nunca no campo de texto: o teclado abriria) */
         const nx = $('[data-act="sinal-rm"][data-pos="' + p + '"][data-i="' + Math.min(i, sg.itens.length - 1) + '"]') || $('[data-sinalest][data-pos="' + p + '"][aria-pressed="true"]');
         if (nx) nx.focus({ preventScroll: true });
@@ -3625,7 +3698,7 @@ table.t td.num{text-align:right}
         /* a adoção é gravada quando o próximo A/B travar (travar): cancelar ou descartar a configuração desiste dela */
         /* repetir o par ou torrar B de novo: a previsão parte do que a ficha mostrou (Δ ≥ 1), para conferir se se repete; mudança nova começa sem previsão */
         const vNow = AN.decide(s).proximo.variante, Pf = AN.profile(s), obsPrev = {};
-        if (repetir || vNow) C.AXES.forEach(a => { const dd = Pf.delta[a.k]; if (dd != null && Math.abs(dd) >= 1) obsPrev[a.k] = dd > 0 ? 'mais' : 'menos'; });
+        if (repetir || vNow) C.AXES.forEach(a => { const dir = R.direcao(Pf.delta[a.k]); if (dir === 'mais' || dir === 'menos') obsPrev[a.k] = dir; });
         UI.draft = newDraft({ A: ctrl, B: repetir ? s.par.B.ocr : vNow || '', objetivo: s.par.objetivo, lote: s.lote, avaliadores: semProvisorio(s.avaliadores), modo: s.modo, preparador: s.preparador,
           mod: AN.decide(s).proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc'), n: p.n || s.tri.nPlanejado,
           desenho: s.tri.desenho || 'diferenca', pdMax: s.tri.pdMax || 0.3,
@@ -3645,7 +3718,7 @@ table.t td.num{text-align:right}
       case 'exp-caderno': download('historico_triangulo_ocr_' + fileStamp() + '.csv', cadernoCsv(), 'text/csv'); return toast('Download do histórico iniciado');
       case 'baixar-bruto': download('triangulo_ocr_dados_' + fileStamp() + '.json', UI.raw || '', 'application/json'); return;
       case 'exportar-tudo': download('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json');
-        if (!READONLY) { ST.ultimoBackupEm = Date.now(); save(true); if (UI.view === 'historico') vHistorico(); }
+        if (!READONLY) { ST.ultimoBackupEm = Date.now(); saveLater(); if (UI.view === 'historico') vHistorico(); }
         return toast('Download do backup iniciado');
       case 'restaurar': if (!READONLY) $('#fileRestaurar').click(); return;
       case 'alog-escolher': { const inp = $('[data-alogfile="' + el.dataset.l + '"][data-alvo="' + el.dataset.alvo + '"]'); if (inp) inp.click(); return; }
@@ -3701,14 +3774,10 @@ table.t td.num{text-align:right}
       case 'legado-encerrar-ok': closeModal(); s.tri.interrompida = true; s.status = 'interrompida'; s.tri.revelado = true; s.desc.revelada = true; touch(s); return go('relatorio');
     }
   });
-  /* outra aba ou janela do app gravou o histórico: esta para de gravar e pede recarga (evita uma apagar o que a outra fez) */
-  window.addEventListener('storage', e => {
-    if (e.key !== C.STORE_KEY || READONLY) return;
-    READONLY = true;
-    const d = document.createElement('div'); d.id = 'syncBanner'; d.className = 'note danger wrap'; d.setAttribute('role', 'alert');
-    d.innerHTML = '<b>O Triângulo OCR foi alterado em outra aba ou janela.</b> Esta tela parou de gravar para não apagar o que foi feito lá. <button class="btn ghost" type="button" data-act="recarregar">Recarregar</button>';
-    document.body.insertBefore(d, $('#app'));
-  });
+  /* outra aba ou janela do app gravou o histórico: esta para de gravar e pede recarga (paraDeGravar). O aviso pode chegar
+     atrasado: ao recarregar, a página que sai grava o pendente e o Chrome entrega o evento à página nova, que já leu esse
+     dado e gravou por cima. Por isso só conta se o aparelho guarda agora outra coisa que não o último texto desta tela. */
+  window.addEventListener('storage', e => { if (e.key === C.STORE_KEY) outraAbaGravou(); });
   window.addEventListener('afterprint', () => { $$('details.x').forEach(d => { if (d.dataset.wasOpen != null) d.open = d.dataset.wasOpen === '1'; }); });
 
   /* ---------------- retomar (tela neutra quando o tablet pode estar com quem prova) ---------------- */
@@ -3757,6 +3826,8 @@ table.t td.num{text-align:right}
   /* ---------------- boot ---------------- */
   function boot() {
     const r = C.loadStore(); ST = r.store;
+    /* o que o aparelho guarda agora: a gravação seguinte só sobrescreve se ninguém mais gravou desde então */
+    try { ultimoTxt = localStorage.getItem(C.STORE_KEY); } catch (e) { /* */ }
     if (r.error) showSaveError(r.error);
     if (r.readOnly) { READONLY = true; banner('roBanner', r.warning, r.raw); }
     else if (r.warning) banner('warnBanner', r.warning, r.copia != null ? r.copia : null);

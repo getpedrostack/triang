@@ -4,6 +4,64 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-12 · rodada 22 · v2.21 → v2.22 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.21 (md5 607d73f0, commit local c10d536, não publicado; arquivado como `versoes/index_v2-21_607d73f0.html`) → `index.html` v2.22 (md5 no commit). Commit local; **não enviado**.
+
+**Pedido.** Fazer aqui a tarefa do cartão "Triângulo OCR: gravação adiada e regras num lugar só", que são os itens 1 e 2 do roteiro estrutural da rodada 20.
+
+**O problema.**
+- **Gravação a cada toque:** o store inteiro era gravado a cada desenho de tela e a cada tecla ou passo de régua (`render` → `save(true)`). Com o histórico crescendo, digitar na ficha regravava tudo a cada letra.
+- **Texto do relatório:** o que se digitava num campo do relatório só era gravado ao sair do campo (`change`). Fechar o app com o campo em edição perdia o texto.
+- **Regras repetidas:**
+  - "ficha que entra na análise" em 6 lugares e o corte Δ ≥ 1 em outros 6;
+  - a janela de 8 a 14 min no OCRAN e na interface, e `NMAX` definido duas vezes;
+  - três tabelas para os mesmos campos de torra digitáveis.
+
+**Mudança aplicada.**
+- **Gravação adiada:**
+  - Ficha, rascunho da configuração e redesenho da mesma tela gravam 400 ms depois do último toque.
+  - Grava na hora ao trocar de tela, nos `save()` explícitos e ao sair ou esconder o app (`pagehide`, `visibilitychange`), inclusive o campo do relatório ainda em edição.
+  - Texto igual ao último gravado não é regravado.
+  - **Conferência antes de gravar:** o app verifica se o aparelho ainda guarda o que esta tela gravou ou leu. Se outra aba ou janela gravou, para de gravar, mesmo sem o evento `storage`. Havendo mudança não gravada, oferece baixar o que está na tela.
+- **Regras num lugar só:**
+  - `REGRAS` no núcleo: ficha válida, corte e direção da mudança (com o texto "1 ponto"), janela e `NMAX`.
+  - `CAMPOS_TORRA`: os campos digitáveis com rótulo, campo do .alog e dependências. Dela saem `emptyRoast`, `RFIELDS`, `ALOG_RF` e `ED_DEP`.
+
+**Defeito achado no teste e corrigido.** Recarregar logo depois de um toque fazia a página nova parar de gravar em silêncio.
+- A página que sai grava o pendente, e o Chrome entrega o evento `storage` à página nova da mesma aba, que já tinha lido e gravado por cima desse dado.
+- O aviso de outra aba some na recarga seguinte, por isso o defeito passava despercebido.
+- O evento agora passa pela mesma conferência do `save()`.
+
+**Evidência (no navegador do app).**
+- **Roteiro.** `node --check` ok. Roteiro de 33 telas: 33/33 a 768×1024 e a 320×640, console limpo. "Criar próximo A/B" a 375×740: 662→714.
+- **O mesmo texto de antes.** Base: 8 sessões montadas na v2.21 — 5 pares com .alog reais, previsão, "Não sei qual estava à esquerda", 1º crack e RoR editados à mão, e a demonstração com triângulo.
+  - Comparado: a tela do relatório, o resumo, o CSV, a .md e o JSON de cada sessão, mais o CSV do histórico, o bloco "entre sessões" e a tela do Histórico.
+  - Resultado: idêntico entre a v2.21 e a v2.22, exceto o número da versão impresso.
+  - A captura repetida na mesma versão também sai idêntica.
+- **Tabelas e regras** (Node, contra os literais da v2.21): `emptyRoast`, `RFIELDS`, `ALOG_RF`, `ED_DEP`, `foraEditados` em 330 combinações, corte e direção em 122 valores, estado da previsão em 186 casos. Tudo igual.
+- **Gravação:**
+  - 21 teclas seguidas na ficha: 0 gravação na hora e 1 depois de 400 ms. Régua com 31 passos: 1 gravação.
+  - Tecla seguida de página escondida, e tecla seguida de `pagehide`: gravação na hora.
+  - Recarregar logo depois de digitar a impressão livre ou de marcar as réguas do passo 1: nada perdido e nenhum aviso falso.
+  - Campo do relatório digitado sem sair dele, seguido de recarga: texto, `mudancaEditado` e `atualizadaEm` gravados. Digitar e voltar ao mesmo texto não aplica nada.
+  - Rascunho da configuração recarregado logo depois de digitar: volta como estava.
+  - 6 trocas de tela sem mudar dados: 0 gravações.
+  - Armazenamento cheio: aparece o aviso. Quando volta a caber, o aviso some e o dado é gravado.
+  - Travar e confirmar a resposta do triângulo gravam na hora; "Água servida" grava 400 ms depois.
+- **Duas abas:**
+  - A aba 2 recebeu o aviso, e a tentativa dela não apagou o que a aba 1 gravou.
+  - Gravação direta no aparelho, sem evento: o `save()` seguinte parou, manteve o dado da "outra janela" e ofereceu baixar o que estava na tela, com a alteração não gravada.
+
+**Limites.**
+- Medido no emulador; a outra aba foi simulada no mesmo navegador.
+- Entre um toque que não troca de tela e a gravação há até 400 ms. Se o navegador cair nesse intervalo, sem `pagehide`, esse último toque se perde.
+- As tabelas por campo do .alog (`CAMPOS_ALOG`, `MAPA`, `TORRA_XIC`, `ROT_AP` e os rótulos do resumo) continuam separadas: juntá-las mexeria em muita coisa por pouco ganho.
+
+**Próxima oportunidade.** Os itens 3 a 7 do roteiro estrutural da rodada 20. O próximo é `decide` devolver as partes da decisão já separadas, sem a tela depender da redação, e congelar a conclusão ao revelar.
+
+---
+
 ## 2026-12-12 · rodada 21 · v2.20 → v2.21 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.20 (md5 7072cd39, commit local 18f4110, não publicado; arquivado como `versoes/index_v2-20_7072cd39.html`) → `index.html` v2.21 (md5 no commit). Commit local; **não enviado**.
