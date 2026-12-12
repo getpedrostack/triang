@@ -4,6 +4,94 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-12 · rodada 20 · v2.19 → v2.20 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.19 (md5 320aa95e, igual ao publicado; arquivado como `versoes/index_v2-19_320aa95e.html`) → `index.html` v2.20 (md5 no commit). Commit local; **não enviado**.
+
+**Pedido.** "Nos sinais observáveis, melhore o sistema de cadastramento de sinais. Se eu cadastrar um sinal e desistir, não consigo excluir depois. Examine além disso toda questão estrutural do aplicativo."
+
+**O problema dos sinais.**
+- Um sinal escrito em "outro sinal" não tinha como sair. A linha dele só tinha "quando?" e "intensidade".
+- A única saída era "Nenhum percebido", que apagava sem aviso todos os sinais daquela posição.
+- Os sinais da lista saíam com um novo toque, mas nada mostrava isso.
+- Os selects eram ligados pelo nome, e o mesmo sinal podia entrar duas vezes.
+
+**Exame estrutural.** Dois revisores independentes leram a v2.19 inteira (provas em Node, sem navegador): um pela reversibilidade e pelos fluxos, outro pelos dados, pelo estado e pelo código.
+- 14 achados de fluxo (F1–F14) e 8 de dados (D1–D8), alguns em comum.
+- 10 itens de dívida estrutural (E1–E10), com um roteiro.
+- Cada defeito foi conferido no código antes de corrigir.
+
+**Mudança aplicada.**
+- **Sinais:**
+  - Todo sinal marcado tem linha com quando, intensidade e ✕.
+  - Remover e trocar para "Nenhum percebido"/"Não avaliado" mostram "Desfazer" por 6 s; o mesmo vale para os descritores.
+  - O sinal da lista mostra ✓ quando marcado.
+  - O texto igual a um da lista marca o da lista (sem acento); repetido não entra.
+  - Enter anota; os selects são ligados pelo índice.
+  - "Percebi algo" sem sinal vira "não avaliado" ao travar.
+- **Fluxos:**
+  - "Qual fundo estava à esquerda" virou escolher e confirmar, com "Voltar sem virar" enquanto alguém ainda pode provar. A nova opção "Não sei qual estava à esquerda" deixa as fichas do par guardadas e fora da análise (`semLado`), em vez de forçar um palpite.
+  - Quem viu o mapa ou já travou ficha nas xícaras da mesa recebe par novo (`fichaNoPar`), com o aviso certo ("já provou" ou "viu o mapa").
+  - A entrega sempre oferece "Descartar esta ficha". Retomar uma ficha em andamento passa pela entrega, e "Sou X" volta ao mesmo passo.
+  - O começo da ficha tem "Voltar sem nova ficha" ou "Voltar às rodadas concluídas".
+  - A adoção só é gravada quando o próximo A/B trava.
+  - "Remover .alog de X" (o digitado fica).
+  - "Encerrar como incompleta" (série da v1) pede confirmação.
+  - O nome digitado só vira avaliador com a ficha travada.
+  - O preparador só vale no modo dedicado.
+  - Descritor repetido não entra; a escolha pelo objetivo desmarca com novo toque.
+  - Sair da configuração pergunta também quando só há idades, torra digitada ou previsão.
+- **Dados:**
+  - A variante e a mudança gerada da próxima batelada acompanham a decisão atual (`mudancaEditado` protege texto seu).
+  - "Acrescentar ficha" retoma a ficha pendente em vez de abandoná-la, e o fundo resolve só as fichas do par na mesa (`ladoDoPar`).
+  - Série completa não oferece "Interromper".
+  - Duas abas: quando a outra grava, esta para de gravar e pede recarga (evento `storage`).
+  - O modo só leitura não cria sessão que se perderia, e a cópia de dados ilegíveis pode ser baixada.
+  - O DTR sai junto quando o desenvolvimento foi editado.
+  - `navigator.storage.persist()` na abertura.
+  - Lembrete do último backup no Histórico (`ST.ultimoBackupEm`).
+  - Memória para `nSmallPd`.
+  - A sessão guarda `app` (versão que criou) e `reveladoCom`.
+  - Encerrar a série da v1 também marca `desc.revelada`.
+  - No Início, uma série completa aparece como "rodadas concluídas · falta revelar".
+
+**Evidência (no navegador do app).**
+- **Roteiro.** `node --check` ok. Roteiro de 33 telas (agora confirmando o fundo): 33/33 a 768×1024 e a 320×640. Primeira tela a 375×740: "Criar próximo A/B" em 682→734. Console limpo.
+- **Sinais:**
+  - "mofo leve" anotado sai no ✕ e volta com Desfazer.
+  - "Papel" + Enter marca o da lista; "MOFO LEVE" é recusado como repetido.
+  - "Nenhum percebido" com 2 sinais tem Desfazer.
+  - Linhas de 667×52 no tablet; ✕ de 52×52 no celular.
+- **Fluxos:**
+  - Na dupla, o fundo só vale depois de "Confirmar: fundo 2 à esquerda" (2 fichas → BA).
+  - A Ana de novo e a Ana (que viu o mapa) como quem prova: os dois casos sorteiam de novo (1→2, 2→3).
+  - A ficha da Carla descartada antes de revelar volta à tela "Ficha travada", e Carla não entra nos avaliadores.
+  - Recarregar no passo 2 leva à entrega ("Continuar a ficha") e volta ao passo 2.
+  - A/B + triângulo: sem "Interromper" na série completa, e "Voltar às rodadas concluídas" funciona.
+  - Adoção: tocar e desistir não grava; a semelhança 0/6 adotada fica gravada só ao travar OCR 802 × OCR 803.
+  - Remover o `.alog` mantém a cor digitada.
+- **Dados:**
+  - A preferência passada para A zera a variante e a mudança gravadas.
+  - O evento `storage` mostra o aviso, e "Travar" é recusado em só leitura.
+  - O lembrete de backup passa a "hoje" depois de baixar.
+  - "Não sei" → "1 ficha ficou fora da análise".
+  - A série da v1 é encerrada com confirmação, e a chave da v1 fica intacta.
+
+**Não feito (roteiro estrutural, em ordem).**
+1. Gravação adiada (E1): hoje o store inteiro é gravado a cada desenho e a cada tecla; o plano é gravar ~400 ms depois e descarregar em `pagehide`.
+2. Regras num lugar só (E7): o critério de "ficha válida" está em 6 lugares e o corte Δ ≥ 1 em 5; há seis tabelas de campos de torra.
+3. `decide` devolvendo as partes da decisão já separadas, sem a tela depender da redação (E5), e congelar a conclusão ao revelar (E4).
+4. Fusão por sessão com `rev` e registro de apagadas na restauração (E3, F14).
+5. Módulo puro de transições com testes em Node, e OCRAN sem `window` (E6).
+6. As versões arquivadas em `versoes/` usam a mesma chave do armazenamento (E9): abrir uma delas no aparelho grava com regras antigas.
+7. Reiniciar o relógio (F13).
+
+**Limites.** Medido no emulador; o evento de duas abas foi simulado. O roteiro estrutural (1–7) muda a forma de gravar e precisa de rodada própria.
+
+**Próxima oportunidade.** Item 1 do roteiro (gravação adiada com descarga ao sair), que também protege o texto digitado no relatório quando o app fecha.
+
+---
+
 ## 2026-12-08 · rodada 19 · v2.18 → v2.19 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.18 (md5 9918f8cf, commit local 373ced4, não publicado; arquivado como `versoes/index_v2-18_9918f8cf.html`) → `index.html` v2.19 (md5 no commit).

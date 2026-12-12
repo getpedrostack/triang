@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.19">
+<meta name="ocr-build" content="v2.20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -238,7 +238,12 @@ details.x > .in{padding:0 16px 16px}
 .sig{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .sig button{min-height:52px;border-radius:22px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink-2);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
 .sig button[aria-pressed=true]{border-color:var(--em);background:var(--em-soft);color:var(--ink)}
-.sigitem{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.sigitem{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr 52px;grid-template-areas:"n f i x";gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.sigitem .sig-nome{grid-area:n;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.sigitem .sig-fase{grid-area:f}.sigitem .sig-int{grid-area:i}
+.sig-rm{grid-area:x;width:52px;height:52px;min-height:52px;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font-size:18px;cursor:pointer;font-family:inherit;padding:0}
+.toast-acao{display:flex;align-items:center;gap:12px;bottom:calc(112px + env(safe-area-inset-bottom));padding:6px 6px 6px 18px;max-width:calc(100vw - 24px)}
+.toast-acao .btn{min-height:52px;background:#061518;color:var(--ink);border-color:#061518;white-space:nowrap}
 .descs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .descs .chip{font-size:14px}
 .prefs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
@@ -381,7 +386,7 @@ table.t td.num{text-align:right}
   .prefs button{min-height:56px}
   .stages li{font-size:12px}
   .posbar{top:58px}
-  .sigitem{grid-template-columns:1fr}
+  .sigitem{grid-template-columns:1fr 1fr 52px;grid-template-areas:"n n x" "f i i"}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{
@@ -507,10 +512,13 @@ table.t td.num{text-align:right}
     return null;
   }
   /** primeiro n (múltiplo de k, a partir de desde) em que acertos no nível do acaso (n/3) já dão pd < 25 % com 95 % */
+  /* função pura de (k, desde): o relatório pede o mesmo valor muitas vezes por desenho, então guarda o resultado */
+  const memoSmallPd = new Map();
   function nSmallPd(k, desde) {
-    const p = passoDe(desde, k);
-    for (let n = p.n0; n <= NMAX; n += p.k) if (pdBounds(n, Math.round(n / 3), 0.95).pdUpper < 0.25) return n;
-    return null;
+    const key = k + ':' + desde; if (memoSmallPd.has(key)) return memoSmallPd.get(key);
+    const p = passoDe(desde, k); let r = null;
+    for (let n = p.n0; n <= NMAX; n += p.k) if (pdBounds(n, Math.round(n / 3), 0.95).pdUpper < 0.25) { r = n; break; }
+    memoSmallPd.set(key, r); return r;
   }
   function nForSmallPd() { return nSmallPd(1, 6); }
   /** repetições iguais: no revezamento e com preparador dedicado, n múltiplo do número de avaliadores */
@@ -745,7 +753,7 @@ table.t td.num{text-align:right}
     const imported = syncLegacy(store, la, lb);
     store.migracao.sessoes = imported;
     const res = saveStore(store, ls);
-    return { store, migrated: imported > 0, imported, error: res.ok ? null : res.error, warning };
+    return { store, migrated: imported > 0, imported, error: res.ok ? null : res.error, warning, copia: warning ? raw : null };
   }
   function saveStore(store, ls) {
     ls = ls || getLS();
@@ -1259,7 +1267,7 @@ table.t td.num{text-align:right}
      não é reinterpretado. O campo e o que se calcula dele saem do Δ e das hipóteses. Gás e ar são exceção (v2.19): a comparação
      usa os passos (eventos) do .alog, que a edição do texto não muda, e entradasDif avisa "confira"; só um 1º crack editado
      tira o que depende dele (fase depois do 1C, último ajuste após o 1C). */
-  const ED_DEP = { fc: ['fc', 'dev', 'dtr', 'maillard', 'gasUlt'], drop: ['drop', 'total', 'dev', 'dtr'], dev: ['dev'], dtr: ['dtr'], ror: ['rorFc', 'rorSec', 'rorMai', 'rorDev'], perda: ['perda'], cor: ['cor'], gas: ['gas'], ar: ['ar'] };
+  const ED_DEP = { fc: ['fc', 'dev', 'dtr', 'maillard', 'gasUlt'], drop: ['drop', 'total', 'dev', 'dtr'], dev: ['dev', 'dtr'], dtr: ['dtr'], ror: ['rorFc', 'rorSec', 'rorMai', 'rorDev'], perda: ['perda'], cor: ['cor'], gas: ['gas'], ar: ['ar'] };
   function foraEditados(torra) {
     const out = {};
     ['A', 'B'].forEach(L => Object.keys((torra && torra[L] && torra[L].editados) || {}).forEach(k => (ED_DEP[k] || []).forEach((c, i) => {
@@ -1700,7 +1708,7 @@ table.t td.num{text-align:right}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG;
-  const VERSAO = 'v2.19';
+  const VERSAO = 'v2.20';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -1758,7 +1766,13 @@ table.t td.num{text-align:right}
 
   /* ---------------- utilidades de tela ---------------- */
   function announce(t) { const el = $('#srStatus'); el.textContent = ''; setTimeout(() => el.textContent = t, 30); }
-  function toast(t) { const r = $('#toastRoot'); r.innerHTML = '<div class="toast" role="status">' + esc(t) + '</div>'; setTimeout(() => { r.innerHTML = ''; }, 2200); }
+  function toast(t) { const r = $('#toastRoot'); r.innerHTML = '<div class="toast" role="status">' + esc(t) + '</div>'; const el = r.firstChild; desfazerFn = null; setTimeout(() => { if (r.firstChild === el) r.innerHTML = ''; }, 2200); }
+  /* remover sem pedir confirmação, mas com "Desfazer" por 6 s (sinais, descritores): o que saiu volta como estava */
+  let desfazerFn = null;
+  function toastDesfazer(t, fn) {
+    const r = $('#toastRoot'); r.innerHTML = '<div class="toast toast-acao" role="status"><span>' + esc(t) + '</span><button class="btn ghost" id="btnDesfazer" type="button" data-act="desfazer">Desfazer</button></div>';
+    const el = r.firstChild; desfazerFn = fn; setTimeout(() => { if (r.firstChild === el) { r.innerHTML = ''; desfazerFn = null; } }, 6000);
+  }
   function setStage(st) {
     const ol = $('#stages'); const order = ['preparar', 'provar', 'registrar', 'interpretar'];
     if (!st) { ol.classList.add('hide'); return; }
@@ -1848,6 +1862,11 @@ table.t td.num{text-align:right}
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   });
   document.addEventListener('click', e => { if (e.target.classList && e.target.classList.contains('modal')) closeModal(); });
+  /* Enter (ou "concluído" do teclado) no campo "outro sinal" anota, como o botão */
+  document.addEventListener('keydown', e => {
+    const t = e.target; if (e.key !== 'Enter' || !t.dataset || t.dataset.sinaloutro == null) return;
+    e.preventDefault(); const b = $('#btnSinalOutro' + t.dataset.sinaloutro); if (b) b.click();
+  });
   /* xícaras: setas movem e marcam, como num grupo de rádio */
   document.addEventListener('keydown', e => {
     const c = e.target.closest && e.target.closest('.cup'); if (!c) return;
@@ -1877,7 +1896,7 @@ table.t td.num{text-align:right}
   function fichaPendente(s) {
     const e = s && s.desc && s.desc.etapa; if (!e || e.fichaIdx == null || OPEN.includes(s.status)) return false;
     const f = (s.desc.fichas || [])[e.fichaIdx];
-    return !!f && (!f.travada || !!f.ladoPendente);
+    return !!f && (!f.travada || (!!f.ladoPendente && !f.semLado));
   }
   function openSessions() { return ST.sessoes.filter(s => OPEN.includes(s.status) || fichaPendente(s)).sort((a, b) => b.atualizadaEm - a.atualizadaEm); }
   function sessLabel(s) { return (s.demo ? 'DEMONSTRAÇÃO · ' : '') + (s.par.A.ocr || 'A') + ' × ' + (s.par.B.ocr || 'B'); }
@@ -1900,7 +1919,7 @@ table.t td.num{text-align:right}
     const open = openSessions();
     const list = open.length ? '<div class="open-list">' + open.map(s => {
       const st = s.status === 'legado-aberta' ? 'aberta na v1' : s.status === 'descritiva' ? 'ficha descritiva' : fichaPendente(s) ? 'ficha descritiva depois de revelar' :
-        'rodada ' + (s.tri.rodadas.filter(r => r.status !== 'invalidada').length + 1) + ' de ' + s.tri.nPlanejado;
+        nextPlanIdx(s) == null ? 'rodadas concluídas · falta revelar' : 'rodada ' + (s.tri.rodadas.filter(r => r.status !== 'invalidada').length + 1) + ' de ' + s.tri.nPlanejado;
       return '<div class="open-item"><div><b>' + esc(sessLabel(s)) + '</b><div class="tiny">' + esc(st) + ' · ' + fmtDate(s.atualizadaEm) + '</div></div>' +
         '<button class="btn ghost" type="button" data-act="retomar" data-id="' + esc(s.id) + '">Retomar</button></div>';
     }).join('') + '</div>' : '';
@@ -1927,6 +1946,8 @@ table.t td.num{text-align:right}
       planoEscolhido: false,
       /* previsão antes da prova (opcional, v2.18): eixo → mais · igual · menos; previstoDe diz de onde veio, quando veio preenchida */
       previsto: {}, previstoDe: '',
+      /* "Adotar B e criar próximo A/B": id da sessão de origem; a adoção é gravada nela só quando este plano trava */
+      adotarDe: '',
       preparo: { metodo: 'Cupping SCA (imersão)', moedor: 'Mahlkönig EK43', moagem: grindDefault(), dose: '8,25 g', agua: '150 ml', temp: '93 °C', infusao: '4 min', idadeA: '', idadeB: '', obs: '' },
       torra: { A: C.emptyRoast(), B: C.emptyRoast() }, bench: {}, err: '' };
     return Object.assign(d, base || {});
@@ -1935,7 +1956,9 @@ table.t td.num{text-align:right}
   function rascunhoComConteudo(d) {
     if (!d) return false;
     const t = d.torra || {};
-    return ['A', 'B', 'objetivo', 'pergunta', 'lote', 'mudancas'].some(k => String(d[k] == null ? '' : d[k]).trim() !== '') || !!((t.A && t.A.importado) || (t.B && t.B.importado));
+    const pr = d.preparo || {}, temTorra = ['A', 'B'].some(L => t[L] && (RFIELDS.some(([k]) => t[L][k] && String(t[L][k].v || '').trim()) || String(t[L].obs || '').trim()));
+    return ['A', 'B', 'objetivo', 'pergunta', 'lote', 'mudancas'].some(k => String(d[k] == null ? '' : d[k]).trim() !== '') || !!((t.A && t.A.importado) || (t.B && t.B.importado)) ||
+      temTorra || !!(String(pr.idadeA || '').trim() || String(pr.idadeB || '').trim()) || Object.keys(d.previsto || {}).length > 0;
   }
   const BENCH = ['Posições marcadas na mesa (1 · 2 na comparação A/B; 1 · 2 · 3 no triângulo)', 'Louça equivalente (mesmo modelo e cor)', 'Alças alinhadas para o mesmo lado', 'Códigos OCR embaixo e nenhuma outra pista visível'];
   /* modo "embaralhar sem olhar": mesmos índices (d.bench e s.bancada não mudam de forma), texto do que a pessoa de fato faz */
@@ -2151,10 +2174,17 @@ table.t td.num{text-align:right}
       '. Se fez parte do plano, acrescente em "O que mudou"; se não, a xícara pode refletir também essa diferença.' +
       '<div class="actions"><button class="btn ghost" type="button" id="btnAlogMud" data-act="alog-mudancas">Acrescentar a "O que mudou"</button></div></div>';
   }
+  /* tira da torra o que veio do .alog (como aplicarAlog faz ao trocar); valor corrigido à mão fica como "informado" */
+  function removerAlog(tr) {
+    const ed = tr.editados || {};
+    (tr.importCampos || []).forEach(k => { tr[k] = ed[k] && tr[k] ? { v: tr[k].v, o: 'informado' } : { v: '', o: '' }; });
+    tr.alog = ''; tr.cafe = ''; tr.editados = {}; delete tr.importado; delete tr.importCampos;
+  }
   function linhaImport(alvo, torra) {
     return '<div class="alog-row">' + ['A', 'B'].map(L => { const im = torra[L] && torra[L].importado;
       return '<div class="alog-cell"><button class="btn ghost" type="button" data-act="alog-escolher" data-l="' + L + '" data-alvo="' + alvo + '">' + (im ? 'Trocar' : 'Importar') + ' .alog de ' + L + '</button>' +
-        (im ? '<div class="tiny">✓ ' + esc(im.arquivo) + (im.cafe ? ' · ' + esc(im.cafe) : '') + (im.avisos.length ? ' · ' + im.avisos.length + ' lacuna(s)' : '') + (im.conflitos.length ? ' · ' + im.conflitos.length + ' conflito(s)' : '') + '</div>' :
+        (im ? '<div class="tiny">✓ ' + esc(im.arquivo) + (im.cafe ? ' · ' + esc(im.cafe) : '') + (im.avisos.length ? ' · ' + im.avisos.length + ' lacuna(s)' : '') + (im.conflitos.length ? ' · ' + im.conflitos.length + ' conflito(s)' : '') + '</div>' +
+          '<button class="btn quiet" type="button" data-act="alog-remover" data-l="' + L + '" data-alvo="' + alvo + '">Remover .alog de ' + L + '</button>' :
           '<div class="tiny">opcional · sugere o código e lê os dados da torra</div>') +
         '<input type="file" class="sr-only" tabindex="-1" aria-hidden="true" data-alogfile="' + L + '" data-alvo="' + alvo + '"></div>'; }).join('') + '</div>';
   }
@@ -2381,13 +2411,14 @@ table.t td.num{text-align:right}
   const travar = guard(function () {
     const d = UI.draft; d.n = Math.max(6, Math.min(NMAX, parseInt(d.n, 10) || 12));
     if (!d.avaliadores.length && d.modo === 'solo') d.avaliadores = ['Você'];
-    const err = validateDraft(d);
+    const err = READONLY ? 'Este aparelho está em modo só leitura: a sessão nova não seria gravada. Veja o aviso no topo da tela.' : validateDraft(d);
     /* a recusa fica logo acima do botão Travar: leva a tela até ela (no celular a configuração tem vários milhares de px) */
     if (err) { d.err = err; vSetup(); const e = $('#setupErr'); if (e) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center' }); } announce(err); return; }
     const s = C.newSession({ A: d.A.trim(), B: d.B.trim(), objetivo: d.objetivo.trim(), pergunta: d.pergunta, lote: d.lote.trim(),
-      mudancas: d.mudancas.split('\n').map(x => x.trim()).filter(Boolean), avaliadores: d.avaliadores.slice(), modo: d.modo, preparador: d.preparador.trim(),
+      mudancas: d.mudancas.split('\n').map(x => x.trim()).filter(Boolean), avaliadores: d.avaliadores.slice(), modo: d.modo, preparador: d.modo === 'dedicado' ? d.preparador.trim() : '',
       n: d.n, tri: d.mod !== 'desc', desc: d.mod !== 'tri', preparo: d.preparo, desenho: d.desenho, pdMax: d.pdMax });
-    s.torra = JSON.parse(JSON.stringify(d.torra));
+    s.torra = JSON.parse(JSON.stringify(d.torra)); s.app = VERSAO;
+    if (d.adotarDe) { const o = ST.sessoes.find(x => x.id === d.adotarDe); if (o && !o.adocao) { o.adocao = { controle: o.par.B.ocr, em: Date.now() }; touch(o); } }
     /* previsão antes da prova (opcional): travada com o plano; só com a ficha (o triângulo não mede atributos) */
     const pv = s.modulos.desc ? limparPrevisto(d.previsto) : null; if (pv) s.par.previsto = pv;
     s.bancada = benchItens(d.modo).slice();
@@ -2427,7 +2458,7 @@ table.t td.num{text-align:right}
       '<div class="sess-actions">' +
       '<button class="btn ghost" id="btnDesvio" type="button" data-act="desvio">Registrar desvio</button>' +
       (last && last.status !== 'invalidada' && !opts.noInv ? '<button class="btn ghost" id="btnInvalidar" type="button" data-act="invalidar">Invalidar a última rodada</button>' : '') +
-      '<button class="btn ghost" id="btnInterromper" type="button" data-act="interromper">Interromper a série</button>' +
+      (s.modulos.tri && nextPlanIdx(s) == null ? '' : '<button class="btn ghost" id="btnInterromper" type="button" data-act="interromper">Interromper a série</button>') +
       '<button class="btn quiet" id="btnApagar" type="button" data-act="apagar">Apagar sessão</button></div></div></details>';
   }
   /* Invalidação é para desvio de protocolo, decidido por quem prepara — nunca por incerteza de quem provou. */
@@ -2549,13 +2580,17 @@ table.t td.num{text-align:right}
       const prepDefault = s.modo === 'dedicado' ? s.preparador : (preps.find(a => a !== (want || avs[0])) || '');
       render('<h2>Ficha descritiva cega</h2>' +
         (e.novoSorteio ? '<div class="note warn">' + (solo ? 'As xícaras do par anterior já foram viradas. Vamos sortear um par novo: marque os fundos e embaralhe sem olhar.' :
-          esc(want) + ' viu o mapa das posições atuais. Vamos sortear novas posições, e outra pessoa monta as xícaras.') + '</div>' : '') +
+          (e.motivo === 'provou' ? esc(want) + ' já provou estas xícaras. Vamos sortear novas posições, e outra pessoa monta as xícaras.' :
+            e.motivo === 'viu' ? esc(want) + ' viu o mapa das posições atuais. Vamos sortear novas posições, e outra pessoa monta as xícaras.' :
+            'Vamos sortear novas posições para a ficha de ' + esc(want) + ', e outra pessoa monta as xícaras.')) + '</div>' : '') +
         '<p class="muted">Duas xícaras, uma de cada torra, em posições sorteadas agora. O avaliador descreve cada posição sem saber qual é qual.</p>' +
         '<label class="f" for="fDescAval">Quem preenche a ficha</label><select id="fDescAval">' + avs.map(a => '<option' + (a === want ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>' +
         (!solo ? '<label class="f" for="fDescPrep">Quem monta as xícaras (vê o mapa)</label><select id="fDescPrep">' +
           preps.concat(['Outra pessoa']).map(a => '<option' + (a === prepDefault ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>' +
           '<p class="tiny">Quem monta não preenche ficha destas posições. Entregue o tablet a essa pessoa.</p><div id="descPrepErr" role="alert"></div>' : '') +
-        '<div class="actions"><button class="btn primary big" id="btnDescVerMapa" type="button" data-act="desc-ver-mapa">' + (solo ? 'Ver como montar' : 'Quem monta: ver o mapa') + '</button></div>' +
+        '<div class="actions"><button class="btn primary big" id="btnDescVerMapa" type="button" data-act="desc-ver-mapa">' + (solo ? 'Ver como montar' : 'Quem monta: ver o mapa') + '</button>' +
+        (s.desc.fichas.some(x => x.travada) ? '<button class="btn quiet" id="btnPrepVoltar" type="button" data-act="prep-voltar">Voltar sem nova ficha</button>' :
+          s.modulos.tri && s.status === 'descritiva' && nextPlanIdx(s) == null ? '<button class="btn quiet" id="btnPrepVoltar" type="button" data-act="prep-voltar">Voltar às rodadas concluídas</button>' : '') + '</div>' +
         (s.modulos.tri ? '' : sessActionsDesc()), 'preparar');
     } else if (e.fase === 'mapa') {
       const al = s.desc.alocacao;
@@ -2565,10 +2600,12 @@ table.t td.num{text-align:right}
         (s.desc.aguaEm ? clockHtml(s.desc.aguaEm, infusaoMin(s), 'desc') : '<p class="tiny">Toque quando a água cair nas duas xícaras, juntas. O relógio acompanha a ficha até travar.</p>') +
         '<div class="actions acts-fixas">' + (s.desc.aguaEm ? '' : '<button class="btn ghost" id="btnDescAgua" type="button" data-act="desc-agua-inicio">Água servida: iniciar relógio</button>') + '<button class="btn primary big" id="btnDescMontado" type="button" data-act="desc-montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button></div>', 'preparar');
     } else if (e.fase === 'entrega') {
-      render('<div class="handoff"><h2>Entregue o tablet para ' + esc(f.avaliador) + '</h2><p class="muted">A ficha começa pela impressão livre.</p>' + descClock(s) +
-        '<div class="actions"><button class="btn primary big" id="btnDescPronto" type="button" data-act="desc-pronto">Sou ' + esc(f.avaliador) + ', vou provar</button>' +
+      /* modo sozinho sem nome ("Você"): a mesma tela, sem "entregue o tablet para Você" */
+      const semNome = f.avaliador === NOME_SOLO, seguir = e.retomar ? 'continuar a ficha' : 'vou provar';
+      render('<div class="handoff"><h2>' + (semNome ? (e.retomar ? 'Continuar a ficha' : 'Sua ficha') : 'Entregue o tablet para ' + esc(f.avaliador)) + '</h2><p class="muted">' + (e.retomar ? 'A ficha volta de onde parou.' : 'A ficha começa pela impressão livre.') + '</p>' + descClock(s) +
+        '<div class="actions"><button class="btn primary big" id="btnDescPronto" type="button" data-act="desc-pronto">' + (semNome ? (e.retomar ? 'Continuar a ficha' : 'Começar a ficha') : 'Sou ' + esc(f.avaliador) + ', ' + seguir) + '</button>' +
         (s.desc.mapaVistoPor && s.desc.mapaVistoPor.length ? '<button class="btn quiet" id="btnDescVoltarMapa" type="button" data-act="desc-voltar-mapa">Quem montou: rever o mapa</button>' : '') +
-        (s.status === 'revelada' || s.status === 'interrompida' ? '<button class="btn quiet" id="btnDescDesistir" type="button" data-act="ficha-pend-descartar">Descartar esta ficha</button>' : '') + '</div></div>', 'preparar');
+        '<button class="btn quiet" id="btnDescDesistir" type="button" data-act="ficha-pend-descartar">Descartar esta ficha</button></div></div>', 'preparar');
     } else if (e.fase === 'livre') {
       render('<h2>Impressão livre</h2><p class="muted">Escreva com suas palavras o que percebe em cada xícara, antes de qualquer lista.</p>' + descClock(s) +
         [0, 1].map(p => '<label class="f" for="livre' + p + '">' + pl[p] + '</label><textarea id="livre' + p + '" data-bind="ficha.livre.' + p + '" placeholder="o que vem primeiro à cabeça">' + esc(f.livre[p]) + '</textarea>').join('') +
@@ -2584,9 +2621,15 @@ table.t td.num{text-align:right}
         '<div class="actions"><button class="btn primary big" id="btnMesmoPar" type="button" data-act="desc-mesmo-par" data-av="' + esc(prox) + '">' + esc(prox) + ': começar a ficha</button>' +
         '<button class="btn quiet" id="btnVirarJa" type="button" data-act="desc-virar">Ninguém mais vai provar: virar as xícaras</button></div>', 'registrar');
     } else if (e.fase === 'lado') {
-      const pend = s.desc.fichas.filter(x => x.ladoPendente).map(x => x.avaliador);
+      const pend = s.desc.fichas.filter(x => ladoDoPar(s, x)).map(x => x.avaliador);
+      /* a resposta decide A e B de todas as fichas do par: escolher e confirmar, como as xícaras do triângulo */
+      const sel = UI.ladoSel && UI.ladoSel.k === s.id ? UI.ladoSel.i : null, voltar = faltamMesmoPar(s).length > 0;
       render('<h2>Vire as xícaras</h2><p class="muted">' + (pend.length > 1 ? 'As fichas de ' + esc(pend.join(' e ')) + ' estão travadas' : 'Ficha e escolha já estão travadas') + '. Agora sim: qual fundo estava à esquerda?</p><div class="prefs" style="grid-template-columns:1fr 1fr">' +
-        [0, 1].map(i => '<button type="button" data-lado="' + i + '" aria-pressed="false">Fundo ' + (i + 1) + '</button>').join('') + '</div>', 'registrar');
+        [0, 1].map(i => '<button type="button" data-lado="' + i + '" aria-pressed="' + (sel === i) + '">Fundo ' + (i + 1) + '</button>').join('') + '</div>' +
+        '<p class="tiny">Vale para ' + (pend.length > 1 ? 'todas as fichas deste par' : 'a ficha') + ' e não muda depois de confirmar.</p>' +
+        '<div class="actions acts-fixas"><button class="btn primary big" id="btnLadoOk" type="button" data-act="lado-ok"' + (sel == null ? ' disabled' : '') + '>' + (sel == null ? 'Toque no fundo que estava à esquerda' : 'Confirmar: fundo ' + (sel + 1) + ' à esquerda') + '</button></div>' +
+        '<div class="actions">' + (voltar ? '<button class="btn quiet" id="btnLadoVoltar" type="button" data-act="lado-voltar">Ainda falta alguém provar: voltar sem virar</button>' : '') +
+        '<button class="btn quiet" id="btnLadoNaoSei" type="button" data-act="lado-naosei">Não sei qual estava à esquerda</button></div>', 'registrar');
     } else if (e.fase === 'pref') {
       const ch = f.preferencia.escolha;
       render('<h2>Escolha pelo objetivo</h2><p class="lead">' + esc(s.par.objetivo) + '</p><p class="muted">Qual xícara serve melhor a esse objetivo? Isto é uma escolha, separada da descrição.</p>' + descClock(s) +
@@ -2612,6 +2655,10 @@ table.t td.num{text-align:right}
   }
   /* fora do modo sozinho: avaliadores cadastrados sem ficha travada que podem provar as xícaras da mesa.
      Quem viu o mapa (mapaVistoPor) fica fora da lista; pelo campo de nome continua recebendo posições novas, como antes. */
+  /* ficha travada desta pessoa nas xícaras que estão na mesa (criada depois do último sorteio de posições) */
+  /* ficha travada à espera de "qual fundo estava à esquerda" deste par (o sorteio que está na mesa); "sem lado" já ficou fora */
+  function ladoDoPar(s, x) { const so = (s.desc.sorteios || []).slice(-1)[0], t0 = so ? so.t : 0; return !!x.ladoPendente && !x.semLado && (x.criadaEm || 0) >= t0; }
+  function fichaNoPar(s, av) { const so = (s.desc.sorteios || []).slice(-1)[0], t0 = so ? so.t : 0; return s.desc.fichas.some(x => x.avaliador === av && x.travada && (x.criadaEm || 0) >= t0); }
   function faltamFicha(s) {
     if (s.modo === 'solo' || !s.desc.alocacao || !Array.isArray(s.desc.mapaVistoPor)) return [];
     const ja = s.desc.fichas.filter(x => x.travada).map(x => x.avaliador);
@@ -2646,14 +2693,21 @@ table.t td.num{text-align:right}
           '<button type="button" class="clr" data-eixo="' + ax.k + '" data-pos="' + p + '" data-estado="nao_avaliado" aria-label="Limpar ' + ax.name + ', ' + pl[p] + ' (não avaliado)"' + (na ? ' disabled' : '') + '>✕</button></div>';
       }).join('') + '</div></div>').join('');
     const descr = [0, 1].map(p => '<div><div class="tiny">' + pl[p] + '</div><div class="descs">' + (f.descritores.filter(x => x.pos === p).map((x, i) => '<span class="chip">' + esc(x.termo) + (x.intensidade ? ' · ' + esc(x.intensidade) : '') + (x.fase ? ' · ' + esc(x.fase) : '') + '<button type="button" aria-label="Remover ' + esc(x.termo) + '" data-act="rm-desc" data-i="' + f.descritores.indexOf(x) + '">×</button></span>').join('') || '<span class="tiny">nenhum ainda</span>') + '</div></div>').join('');
+    /* sinais (v2.20): o sinal da lista marca e desmarca no próprio botão (✓ quando marcado); todo sinal marcado, da lista ou
+       escrito, tem uma linha com quando, intensidade e ✕ para remover (com "Desfazer"). Linhas e selects por índice. */
     const sinais = [0, 1].map(p => {
-      const sg = f.sinais[p];
+      const sg = f.sinais[p], its = sg.itens || [];
       return '<div class="card tight"><b>' + pl[p] + '</b><div class="seg" style="margin-top:8px">' +
         [['registrado', 'Percebi algo'], ['nenhum', 'Nenhum percebido'], ['nao_avaliado', 'Não avaliado']].map(([v, l]) => '<button type="button" data-sinalest="' + v + '" data-pos="' + p + '" aria-pressed="' + (sg.estado === v) + '">' + l + '</button>').join('') + '</div>' +
-        '<div class="sig">' + AN.SINAIS.map(k => '<button type="button" data-sinal="' + esc(k) + '" data-pos="' + p + '" aria-pressed="' + sg.itens.some(it => it.sinal === k) + '">' + esc(k) + '</button>').join('') + '</div>' +
-        sg.itens.map(it => '<div class="sigitem"><span>' + esc(it.sinal) + '</span><select data-sinalfase="' + esc(it.sinal) + '" data-pos="' + p + '" aria-label="Quando apareceu: ' + esc(it.sinal) + '"><option value="">quando?</option>' + AN.FASES.map(x => '<option' + (it.fase === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
-          '<select data-sinalint="' + esc(it.sinal) + '" data-pos="' + p + '" aria-label="Intensidade: ' + esc(it.sinal) + '"><option value="">intensidade</option>' + ['leve', 'média', 'forte', 'em parte das provas'].map(x => '<option' + (it.intensidade === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>').join('') +
-        '<div class="addrow" style="margin-top:8px"><input type="text" placeholder="outro sinal" data-sinaloutro="' + p + '" aria-label="Outro sinal em ' + pl[p] + '"><button class="btn ghost" type="button" data-act="sinal-outro" data-pos="' + p + '">Anotar</button></div></div>';
+        '<p class="tiny" style="margin-top:8px">Toque num sinal para marcar e de novo para desmarcar; cada sinal marcado também sai no ✕.</p>' +
+        '<div class="sig">' + AN.SINAIS.map(k => { const on = its.some(x => LX.fold(x.sinal) === LX.fold(k));
+          return '<button type="button" data-sinal="' + esc(k) + '" data-pos="' + p + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(k) + '</button>'; }).join('') + '</div>' +
+        its.map((it, i) => '<div class="sigitem"><span class="sig-nome">' + esc(it.sinal) + (it.livre ? ' <span class="tiny">(seu termo)</span>' : '') + '</span>' +
+          '<select class="sig-fase" data-sigfase="' + i + '" data-pos="' + p + '" aria-label="Quando apareceu: ' + esc(it.sinal) + '"><option value="">quando?</option>' + AN.FASES.map(x => '<option' + (it.fase === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+          '<select class="sig-int" data-sigint="' + i + '" data-pos="' + p + '" aria-label="Intensidade: ' + esc(it.sinal) + '"><option value="">intensidade</option>' + ['leve', 'média', 'forte', 'em parte das provas'].map(x => '<option' + (it.intensidade === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+          '<button type="button" class="sig-rm" data-act="sinal-rm" data-pos="' + p + '" data-i="' + i + '" aria-label="Remover ' + esc(it.sinal) + '">✕</button></div>').join('') +
+        (sg.estado === 'registrado' && !its.length ? '<p class="tiny">Marque ao menos um sinal ou escreva o seu; sem nenhum, a posição fica "não avaliado".</p>' : '') +
+        '<div class="addrow" style="margin-top:8px"><input type="text" id="sinalOutro' + p + '" placeholder="outro sinal" data-sinaloutro="' + p + '" enterkeyhint="done" aria-label="Outro sinal em ' + pl[p] + '"><button class="btn ghost" id="btnSinalOutro' + p + '" type="button" data-act="sinal-outro" data-pos="' + p + '">Anotar</button></div></div>';
     }).join('');
     let corpo = '';
     if (P.eixos) corpo = '<p class="tiny escala">Intensidade, não qualidade: mais não é melhor. 0 = não percebido · ✕ = não avaliado.</p>' + axes;
@@ -2707,6 +2761,7 @@ table.t td.num{text-align:right}
     for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
     o[parts[parts.length - 1]] = val; touch(s); save(true);
   }
+  function restauraSinais(p, antes) { const s = S(), f = s && curFicha(s); if (!f || f.travada) return; f.sinais[p] = antes; touch(s); save(true); refreshFicha(); }
   function refreshFicha() { const s = S(); const y = window.scrollY; const a = document.activeElement && document.activeElement.id; render(vFichaHtml(s, curFicha(s)), 'provar', 'h2'); window.scrollTo(0, y); if (a && $('#' + a)) $('#' + a).focus({ preventScroll: true }); }
   const travarFicha = guard(f0 => travarFichaImpl(false)); const travarSemPref = guard(f0 => travarFichaImpl(true));
   function travarFichaImpl(force) {
@@ -2715,6 +2770,10 @@ table.t td.num{text-align:right}
       $('#semPrefBox').innerHTML = '<div class="note warn">Nenhuma escolha marcada. A ficha fica sem preferência (não avaliada). <button class="btn ghost" id="confirmSemPref" type="button" data-act="travar-sem-pref">Travar assim</button></div>';
       $('#confirmSemPref').focus(); return;
     }
+    /* "Percebi algo" sem nenhum sinal marcado é "não avaliado" (não vira registro vazio na análise) */
+    [0, 1].forEach(p => { const sg = f.sinais[p]; if (sg && sg.estado === 'registrado' && !(sg.itens || []).length) sg.estado = 'nao_avaliado'; });
+    /* quem entrou por "Outra pessoa vai preencher…" passa a avaliador da sessão só com a ficha travada */
+    if (f.avaliador && !s.avaliadores.includes(f.avaliador)) s.avaliadores.push(f.avaliador);
     f.travada = true; f.travadaEm = Date.now(); f.aposRevelacaoTri = !!s.tri.revelado; f.minFim = minDesde(s.desc.aguaEm); touch(s);
     if (s.modo === 'solo') { f.ladoPendente = true;
       /* par embaralhado e ninguém viu o mapa: os outros avaliadores provam as MESMAS xícaras antes de virar */
@@ -2742,7 +2801,7 @@ table.t td.num{text-align:right}
     const aberta = s.desc.fichas.find(f => !f.travada);
     if (aberta) { s.desc.fichas.splice(s.desc.fichas.indexOf(aberta), 1); }
     if (s.modulos.tri) { s.tri.revelado = true; s.tri.reveladoEm = Date.now(); s.tri.etapa = null; }
-    s.desc.revelada = true; s.desc.etapa = null; if (!s.desc.reveladaEm) s.desc.reveladaEm = Date.now();
+    s.desc.revelada = true; s.desc.etapa = null; if (!s.desc.reveladaEm) s.desc.reveladaEm = Date.now(); if (!s.reveladoCom) s.reveladoCom = VERSAO;
     if (s.status !== 'interrompida') s.status = 'revelada';
     touch(s); go('relatorio'); announce('Resultados revelados.');
   });
@@ -2806,6 +2865,9 @@ table.t td.num{text-align:right}
     if (D.proximo.adotavel && prox.controle === B && !s.adocao && !prox.controleEditado) prox.controle = A;
     /* adoção registrada: a próxima batelada parte do controle adotado, salvo se você trocou o controle à mão */
     if (s.adocao && !prox.controleEditado && prox.controle !== D.proximo.controle) prox.controle = D.proximo.controle;
+    /* variante (não editável) e mudança gerada pelo app acompanham a decisão atual (mais fichas, preparo destoou); mudança escrita por você fica */
+    if ((prox.variante || '') !== (D.proximo.variante || '')) prox.variante = D.proximo.variante;
+    if (!prox.mudancaEditado && (prox.mudanca || '') !== (D.proximo.mudanca || '') && (!prox.mudanca || /^repetir .+ \(confirmação\)$/.test(prox.mudanca))) prox.mudanca = D.proximo.mudanca;
     /* n e plano da prova são derivados da estatística: acompanham a regra atual, salvo se você editou o plano à mão */
     if (!prox.provaEditado && (prox.n !== D.proximo.n || prox.prova !== D.proximo.prova)) { prox.n = D.proximo.n; prox.prova = D.proximo.prova; }
     /* critério e "manter" gerados pelo app acompanham a regra atual (eixos que mudaram, idade pós-torra); texto editado por você fica */
@@ -2815,7 +2877,9 @@ table.t td.num{text-align:right}
     if (!prox.criterioEditado && critTxt !== D.proximo.criterio && (critTxt === critBase || critTxt.startsWith(critBase + ' Reobservar: ') || geradoV217)) prox.criterio = D.proximo.criterio;
     if (prox.manterTxt == null && JSON.stringify(prox.manter) !== JSON.stringify(D.proximo.manter)) prox.manter = D.proximo.manter.slice();
     const fichas = s.desc.fichas.filter(f => f.travada && !f.ladoPendente);
-    const triLine = !st ? 'Sem triângulo nesta sessão.' : (!st.complete ? 'Série incompleta (' + st.valid + ' de ' + st.nPlanejado + ' rodadas válidas) — sem conclusão estatística.' :
+    /* fichas sem lado ("não sei qual fundo estava à esquerda"): guardadas, fora da análise */
+    const nSemLado = s.desc.fichas.filter(x => x.semLado).length;
+    const triLine =!st ? 'Sem triângulo nesta sessão.' : (!st.complete ? 'Série incompleta (' + st.valid + ' de ' + st.nPlanejado + ' rodadas válidas) — sem conclusão estatística.' :
       simPrefixo(st) + st.hits + ' de ' + st.valid + ' acertos · limiar ' + st.crit + ' · p = ' + AN.fmtP(st.p) + ' · ' + st.distinctTasters + (st.distinctTasters === 1 ? ' avaliador' : ' avaliadores') + ' (' + Object.entries(st.repsPer).map(([k, v]) => esc(k) + ' ' + v).join(', ') + ')' +
       (st.exploratory.length ? ' · leitura exploratória: ' + esc(st.exploratory.join(', ')) : '') + (pdInfo(st) ? ' · ' + pdInfo(st).curto : ''));
     const bigDeltas = C.AXES.map(a => ({ a, d: P.delta[a.k] })).filter(x => x.d != null && Math.abs(x.d) >= 1).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
@@ -2867,7 +2931,8 @@ table.t td.num{text-align:right}
     const prevOk = PVr.filter(x => x.st === 'confirma').length;
     const xicara = '<ul class="xic" id="rSintese">' +
       (st ? '<li><b>Distinguir (triângulo)</b>' + (st.complete ? st.hits + ' de ' + st.valid + ' provas acertaram a xícara diferente (por acaso, cerca de ' + Math.round(st.valid / 3) + ')' : 'série incompleta: ' + st.valid + ' de ' + st.nPlanejado + ' rodadas') + '</li>' : '') +
-      '<li><b>Descrição</b>' + (fichas.length ? esc(descTxt) + ' <span class="tiny">· ' + esc(fichasTxt(fichas)) + '</span>' + (descLado ? '<span class="desc-lado" title="' + esc(descLado) + '">' + esc(descLado) + '</span>' : '') + (prevLine ? '<span class="prev-linha" id="rPrevisao" style="display:block">' + esc(prevLine) + '</span>' : '') : 'sem ficha descritiva nesta sessão') + '</li>' +
+      '<li><b>Descrição</b>' + (fichas.length ? esc(descTxt) + ' <span class="tiny">· ' + esc(fichasTxt(fichas)) + '</span>' + (descLado ? '<span class="desc-lado" title="' + esc(descLado) + '">' + esc(descLado) + '</span>' : '') + (prevLine ? '<span class="prev-linha" id="rPrevisao" style="display:block">' + esc(prevLine) + '</span>' : '') :
+        nSemLado ? 'nenhuma ficha entra na análise: ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' sem lado (o fundo à esquerda não foi informado)' : 'sem ficha descritiva nesta sessão') + '</li>' +
       '<li><b>Preferência para o objetivo</b>' + esc(prefLine) + '</li></ul>';
     const quick = '<ul class="quick">' +
       '<li><b>' + (st && st.sim ? 'Semelhantes?' : 'Distinguimos?') + '</b><span>' + triLine + '</span></li>' +
@@ -2919,7 +2984,8 @@ table.t td.num{text-align:right}
             '<td class="num" data-label="min após água">' + (r.minAgua != null ? fmt(r.minAgua, 1) + (r.foraJanela ? ' · fora' : '') : '—') + '</td><td><b>' + (r.status === 'invalidada' ? 'invalidada' : r.acerto ? 'acerto' : 'erro') + '</b></td></tr>').join('') + '</table>', false);
     } else triBody = '<p>Sessão sem triângulo.</p>';
     /* sensorial */
-    let senso = '<p class="tiny">Escala OCR própria de intensidade (1–10), não é a escala da SCA. Δ = B − A: positivo, B mais intenso; intensidade não é qualidade.</p>' +
+    let senso ='<p class="tiny">Escala OCR própria de intensidade (1–10), não é a escala da SCA. Δ = B − A: positivo, B mais intenso; intensidade não é qualidade.' +
+      (nSemLado ? ' ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' fora da análise: o fundo à esquerda não foi informado.' : '') + '</p>' +
       profChart(P, A, B) +
       '<table class="t"><tr><th>Eixo</th><th class="num">A</th><th class="num">B</th><th class="num">Δ B − A</th><th>Notas</th></tr>' +
       C.AXES.map(ax => { const a = P.A[ax.k], b = P.B[ax.k]; const np = a.naoPercebido + b.naoPercebido, na = a.naoAvaliado + b.naoAvaliado;
@@ -3001,7 +3067,7 @@ table.t td.num{text-align:right}
       det('rel-torra', 'Torra · Atilla 5 kg e Artisan', torra) + det('rel-prox', 'Próxima batelada', nxt) + det('rel-como', 'Como cheguei à decisão', como) +
       '<h3 class="no-print">Exportar</h3><div class="row no-print"><button class="btn ghost" id="expResumo" type="button" data-act="exp-resumo">Copiar resumo (ROAST_HISTORY)</button>' +
       '<button class="btn ghost" id="expCsv" type="button" data-act="exp-csv">CSV</button><button class="btn ghost" id="expJson" type="button" data-act="exp-json">JSON</button><button class="btn ghost" id="expMd" type="button" data-act="exp-md">Nota .md</button></div>' +
-      (s.modulos.desc || fichas.length ? '<div class="row no-print" style="margin-top:10px"><button class="btn ghost" type="button" data-act="add-ficha-rel">Acrescentar ficha de outro avaliador</button></div>' : '') +
+      ((s.modulos.desc || fichas.length) && !fichaPendente(s) ? '<div class="row no-print" style="margin-top:10px"><button class="btn ghost" type="button" data-act="add-ficha-rel">Acrescentar ficha de outro avaliador</button></div>' : '') +
       '<div class="sess-actions no-print"><button class="btn quiet" id="btnApagar" type="button" data-act="apagar">Apagar sessão</button></div>', 'interpretar', 'h2');
   }
 
@@ -3029,6 +3095,10 @@ table.t td.num{text-align:right}
       '<div class="row" style="margin-top:18px"><button class="btn ghost" id="btnExportCaderno" type="button" data-act="exp-caderno">Exportar histórico (CSV)</button>' +
       '<button class="btn ghost" id="btnDemo" type="button" data-act="demo">Ver relatório de demonstração</button></div>' +
       '<div class="card tight"><h3 style="margin-top:0">Backup deste aparelho</h3><p class="small muted">As sessões ficam só neste navegador. Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.</p>' +
+      /* lembrete: o histórico só existe neste navegador (limpeza de dados, troca de aparelho, Safari sem uso por 7 dias) */
+      (() => { const ub = ST.ultimoBackupEm, dias = ub ? Math.floor((Date.now() - ub) / 864e5) : null, reais = ST.sessoes.filter(x => !x.demo).length, alerta = reais > 0 && (ub == null || dias >= 14);
+        const txt = (ub ? 'Último backup baixado aqui: ' + fmtDate(ub) + (dias ? ' (há ' + dias + (dias === 1 ? ' dia)' : ' dias)') : ' (hoje)') : 'Nenhum backup baixado neste aparelho ainda.') + (alerta ? ' Vale baixar um agora.' : '');
+        return alerta ? '<div class="note warn" id="histBackup">' + esc(txt) + '</div>' : '<p class="tiny" id="histBackup">' + esc(txt) + '</p>'; })() +
       '<div class="row"><button class="btn ghost" id="btnBackup" type="button" data-act="exportar-tudo">Baixar backup (JSON)</button>' +
       '<button class="btn ghost" id="btnRestaurar" type="button" data-act="restaurar"' + (READONLY ? ' disabled aria-disabled="true"' : '') + '>Restaurar backup</button></div>' +
       '<input type="file" id="fileRestaurar" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true">' +
@@ -3303,9 +3373,9 @@ table.t td.num{text-align:right}
         vSetupKeep(a && a.closest && a.closest('#app') ? a : null); }, 450);
       return; }
     if (t.dataset.bind && t.dataset.bind.startsWith('draft.') && t.tagName === 'SELECT') { setPath(UI, t.dataset.bind, t.value); return; }
-    if (t.dataset.sinalfase != null || t.dataset.sinalint != null) {
-      const f = curFicha(s), p = t.dataset.pos, k = t.dataset.sinalfase != null ? t.dataset.sinalfase : t.dataset.sinalint;
-      const it = f.sinais[p].itens.find(x => x.sinal === k); if (it) { if (t.dataset.sinalfase != null) it.fase = t.value; else it.intensidade = t.value; touch(s); save(true); } return; }
+    if (t.dataset.sigfase != null || t.dataset.sigint != null) {
+      const f = curFicha(s), p = t.dataset.pos, it = f && f.sinais[p].itens[Number(t.dataset.sigfase != null ? t.dataset.sigfase : t.dataset.sigint)];
+      if (it && !f.travada) { if (t.dataset.sigfase != null) it.fase = t.value; else it.intensidade = t.value; touch(s); save(true); } return; }
     if (t.dataset.bindcheck && s) { setPath(s, t.dataset.bindcheck, t.checked); touch(s); save(); vRelatorioKeep(t.id); return; }
     if (t.dataset.bind && s && UI.view === 'relatorio') {
       const b = t.dataset.bind;
@@ -3313,6 +3383,7 @@ table.t td.num{text-align:right}
       if (b === 'proximo.controle') s.proximo.controleEditado = true;
       if (b === 'proximo.prova') s.proximo.provaEditado = true;
       if (b === 'proximo.criterio') s.proximo.criterioEditado = true;
+      if (b === 'proximo.mudanca') s.proximo.mudancaEditado = true;
       /* correção de um valor do .alog: marca "editado à mão" e refaz só a tabela Torra A × B (sem redesenhar a tela) */
       if (marcaEditado(s.torra, b)) { const box = $('#torraAB'); if (box) box.outerHTML = tabelaTorra(s, s.par.A.ocr, s.par.B.ocr); }
       touch(s); if (save()) announce('Salvo.'); return; }
@@ -3345,20 +3416,23 @@ table.t td.num{text-align:right}
       if (i >= 0) f.descritores.splice(i, 1); else f.descritores.push({ pos: p, familia: t ? t.familia : null, termo: nome, fase: ls.fase || '', intensidade: ls.int || '', livre: !t });
       touch(s); save(true); refreshFicha(); announce((i >= 0 ? 'Removido: ' : 'Anotado: ') + nome); return; }
     if (el.dataset.addterm) { const f = curFicha(s); const t = LX.TERMS.find(x => x.id === el.dataset.addterm);
+      if (f.descritores.some(x => x.pos === Number($('#lexPos').value) && LX.fold(x.termo) === LX.fold(t.nome))) return toast('Já anotado: ' + t.nome);
       f.descritores.push({ pos: Number($('#lexPos').value), familia: t.familia, termo: t.nome, fase: $('#lexFase').value, intensidade: $('#lexInt').value, livre: false }); touch(s); save(true); toast('Anotado: ' + t.nome); return; }
     if (el.dataset.eixo) { const f = curFicha(s); f.eixos[el.dataset.pos][el.dataset.eixo] = { estado: el.dataset.estado, v: null }; touch(s); save(true); refreshFicha(); return; }
-    if (el.dataset.sinalest) { const f = curFicha(s); const sg = f.sinais[el.dataset.pos]; sg.estado = el.dataset.sinalest; if (sg.estado !== 'registrado') sg.itens = []; touch(s); save(true); refreshFicha(); return; }
-    if (el.dataset.sinal) { const f = curFicha(s); const sg = f.sinais[el.dataset.pos]; const i = sg.itens.findIndex(x => x.sinal === el.dataset.sinal);
+    if (el.dataset.sinalest) { const f = curFicha(s); if (!f || f.travada) return; const p = el.dataset.pos, sg = f.sinais[p], v = el.dataset.sinalest, antes = JSON.parse(JSON.stringify(sg));
+      sg.estado = v; if (v !== 'registrado') sg.itens = []; touch(s); save(true); refreshFicha();
+      if (antes.itens.length && v !== 'registrado') toastDesfazer(antes.itens.length === 1 ? 'Sinal removido: ' + antes.itens[0].sinal : antes.itens.length + ' sinais removidos', () => restauraSinais(p, antes));
+      return; }
+    /* sinal da lista: marca e desmarca no mesmo botão (comparação sem acento, como no léxico) */
+    if (el.dataset.sinal) { const f = curFicha(s); if (!f || f.travada) return; const sg = f.sinais[el.dataset.pos]; const i = sg.itens.findIndex(x => LX.fold(x.sinal) === LX.fold(el.dataset.sinal));
       if (i >= 0) sg.itens.splice(i, 1); else sg.itens.push({ sinal: el.dataset.sinal, fase: '', intensidade: '' });
       sg.estado = sg.itens.length ? 'registrado' : 'nao_avaliado'; touch(s); save(true); refreshFicha(); return; }
     if (el.dataset.invm) { UI.invMotivo = el.dataset.invm; $$('[data-invm]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
       $('#invErr').innerHTML = ''; const outro = el.dataset.invm === 'outro'; $('#invOutroBox').classList.toggle('hide', !outro); if (outro) $('#invMotivo').focus(); return; }
-    if (el.dataset.pref) { const f = curFicha(s); f.preferencia.escolha = el.dataset.pref; touch(s); save(true); $$('[data-pref]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); const bx = $('#semPrefBox'); if (bx) bx.innerHTML = ''; return; }
-    if (el.dataset.lado) { const f = curFicha(s); const left = Number(el.dataset.lado); /* fundo à esquerda */
-      if (!f || !f.ladoPendente) return;
-      /* uma resposta vale para todas as fichas do par embaralhado (mesmas xícaras, mesma esquerda) */
-      const al = s.desc.alocacao; s.desc.fichas.filter(x => x.ladoPendente).forEach(x => { x.alocacao = [al[left], al[1 - left]]; x.ladoPendente = false; });
-      s.desc.etapa.fase = 'travada'; touch(s); vDesc(s); announce('Ficha travada.'); return; }
+    if (el.dataset.pref) { const f = curFicha(s); f.preferencia.escolha = f.preferencia.escolha === el.dataset.pref ? null : el.dataset.pref; touch(s); save(true); $$('[data-pref]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pref === f.preferencia.escolha))); const bx = $('#semPrefBox'); if (bx) bx.innerHTML = ''; return; }
+    if (el.dataset.lado) { const f = curFicha(s); if (!f || !f.ladoPendente) return; UI.ladoSel = { k: s.id, i: Number(el.dataset.lado) };
+      $$('[data-lado]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
+      const ok = $('#btnLadoOk'); if (ok) { ok.disabled = false; ok.textContent = 'Confirmar: fundo ' + (UI.ladoSel.i + 1) + ' à esquerda'; } return; }
     const act = el.dataset.act; if (!act) return;
     switch (act) {
       case 'home': if (UI.view === 'setup' && rascunhoComConteudo(UI.draft)) return openModal('<h3 id="mTitle">Descartar a configuração?</h3><p class="small">O que você preencheu' +
@@ -3407,10 +3481,14 @@ table.t td.num{text-align:right}
       case 'apagar': return openModal('<h3 id="mTitle">Apagar esta sessão?</h3><p class="small">Remove ' + esc(sessLabel(s)) + ' deste aparelho: rodadas, fichas e relatório. Não dá para desfazer. Os dados da v1 não são tocados.</p><div class="actions-2"><button class="btn ghost" id="rmCancel" type="button" data-act="fechar">Cancelar</button><button class="btn danger" id="rmConfirm" type="button" data-act="apagar-ok">Apagar</button></div>', '#rmCancel');
       case 'apagar-ok': if (s && s.legadoChave) (ST.legadoIgnorado = ST.legadoIgnorado || []).push(s.legadoChave); ST.sessoes = ST.sessoes.filter(x => x.id !== UI.cur); UI.cur = null; closeModal(); save(); toast('Sessão apagada'); return go('home');
       case 'fechar': return closeModal();
+      case 'recarregar': location.reload(); return;
       case 'ir-descritiva': s.status = 'descritiva'; s.desc.etapa = { fase: 'prep', fichaIdx: null }; touch(s); return go('desc');
       case 'desc-ver-mapa': { const av = $('#fDescAval').value; const prep = s.modo === 'solo' ? null : ($('#fDescPrep') ? $('#fDescPrep').value : null);
         if (prep && prep === av) { $('#descPrepErr').innerHTML = '<div class="note danger">Quem monta as xícaras vê o mapa; escolha outra pessoa para montar ou para preencher.</div>'; $('#fDescPrep').focus(); return; }
-        const novo = !s.desc.alocacao || (s.desc.etapa && s.desc.etapa.novoSorteio);
+        /* quem viu o mapa destas posições ou já travou ficha nestas xícaras recebe um par novo (quem monta não prova; uma ficha por par) */
+        const viuOuProvou = !!s.desc.alocacao && !(s.desc.etapa && s.desc.etapa.novoSorteio) && ((s.desc.mapaVistoPor || []).includes(av) || fichaNoPar(s, av));
+        const novo = !s.desc.alocacao || (s.desc.etapa && s.desc.etapa.novoSorteio) || viuOuProvou;
+        if (viuOuProvou) toast(av + ((s.desc.mapaVistoPor || []).includes(av) ? ' viu o mapa' : ' já provou estas xícaras') + ': posições novas sorteadas');
         if (novo) { s.desc.alocacao = C.cryptoRng()() < 0.5 ? ['A', 'B'] : ['B', 'A']; s.desc.mapaVistoPor = []; s.desc.aguaEm = null; /* xícaras novas, relógio novo */ (s.desc.sorteios = s.desc.sorteios || []).push({ t: Date.now(), alocacao: s.desc.alocacao.slice() }); }
         if (prep && !(s.desc.mapaVistoPor = s.desc.mapaVistoPor || []).includes(prep)) s.desc.mapaVistoPor.push(prep);
         const nf = blankFicha(av, s.desc.alocacao.slice()); nf.cega = true; nf.montadaPor = prep || (s.modo === 'solo' ? 'embaralhada sem olhar' : null);
@@ -3424,25 +3502,41 @@ table.t td.num{text-align:right}
         s.desc.fichas.push(nf); s.desc.etapa = { fase: 'entrega', fichaIdx: s.desc.fichas.length - 1 }; touch(s); return vDesc(s); }
       case 'desc-virar': if (s.desc.etapa.fase !== 'aguarda') return; s.desc.etapa.fase = 'lado'; touch(s); return vDesc(s);
       case 'desc-montado': s.desc.etapa.fase = s.modo === 'solo' ? 'livre' : 'entrega'; if (s.modo === 'solo') marcaInicioFicha(s); touch(s); return vDesc(s);
-      case 'desc-pronto': s.desc.etapa.fase = 'livre'; marcaInicioFicha(s); touch(s); return vDesc(s);
+      case 'desc-pronto': s.desc.etapa.fase = s.desc.etapa.retomar || 'livre'; delete s.desc.etapa.retomar; marcaInicioFicha(s); touch(s); return vDesc(s);
       case 'livre-ok': s.desc.etapa.fase = 'ficha'; s.desc.etapa.passo = 0; touch(s); return vDesc(s);
       case 'ficha-passo': s.desc.etapa.passo = Math.max(0, Math.min(PASSOS_FICHA.length - 1, passoFicha(s) + Number(el.dataset.dir))); touch(s); return vDesc(s);
       case 'ficha-ok': s.desc.etapa.fase = 'pref'; touch(s); return vDesc(s);
       case 'voltar-ficha': s.desc.etapa.fase = 'ficha'; return vDesc(s);
       case 'lex-abrir': return openLexModal();
       case 'lex-fechar': return closeModal();
-      case 'desc-livre': { const v = $('#descLivre').value.trim(); if (!v) return; const f = curFicha(s); f.descritores.push({ pos: Number($('#descLivrePos').value), familia: null, termo: v, fase: $('#descLivreFase') ? $('#descLivreFase').value : '', intensidade: $('#descLivreInt').value, livre: true }); touch(s); save(true); return refreshFicha(); }
-      case 'rm-desc': { const f = curFicha(s); f.descritores.splice(Number(el.dataset.i), 1); touch(s); save(true); return refreshFicha(); }
-      case 'sinal-outro': { const p = el.dataset.pos; const inp = $('[data-sinaloutro="' + p + '"]'); const v = inp.value.trim(); if (!v) return; const f = curFicha(s); f.sinais[p].itens.push({ sinal: v, fase: '', intensidade: '', livre: true }); f.sinais[p].estado = 'registrado'; touch(s); save(true); return refreshFicha(); }
+      case 'desc-livre': { const v = $('#descLivre').value.trim(); if (!v) return; const f = curFicha(s);
+        if (f.descritores.some(x => x.pos === Number($('#descLivrePos').value) && LX.fold(x.termo) === LX.fold(v))) { $('#descLivre').value = ''; return toast('Já anotado: ' + v); }
+        f.descritores.push({ pos: Number($('#descLivrePos').value), familia: null, termo: v, fase: $('#descLivreFase') ? $('#descLivreFase').value : '', intensidade: $('#descLivreInt').value, livre: true }); touch(s); save(true); return refreshFicha(); }
+      case 'rm-desc': { const f = curFicha(s); if (!f || f.travada) return; const i = Number(el.dataset.i), x = f.descritores[i]; if (!x) return;
+        f.descritores.splice(i, 1); touch(s); save(true); refreshFicha();
+        toastDesfazer('Removido: ' + x.termo, () => { const ff = curFicha(S()); if (!ff || ff.travada) return; ff.descritores.splice(Math.min(i, ff.descritores.length), 0, x); touch(S()); save(true); refreshFicha(); }); return; }
+      /* sinal escrito: se for um da lista, marca o da lista; repetido não entra de novo */
+      case 'sinal-outro': { const p = el.dataset.pos; const inp = $('[data-sinaloutro="' + p + '"]'); const v = inp.value.trim(); if (!v) return; const f = curFicha(s); if (!f || f.travada) return;
+        const sg = f.sinais[p], da = AN.SINAIS.find(k => LX.fold(k) === LX.fold(v));
+        const ja = sg.itens.find(x => LX.fold(x.sinal) === LX.fold(v)); if (ja) { inp.value = ''; return toast('Já marcado: ' + ja.sinal); }
+        sg.itens.push(da ? { sinal: da, fase: '', intensidade: '' } : { sinal: v, fase: '', intensidade: '', livre: true }); sg.estado = 'registrado'; touch(s); save(true); return refreshFicha(); }
+      case 'sinal-rm': { const f = curFicha(s); if (!f || f.travada) return; const p = el.dataset.pos, sg = f.sinais[p], i = Number(el.dataset.i), x = sg.itens[i]; if (!x) return;
+        const antes = JSON.parse(JSON.stringify(sg));
+        sg.itens.splice(i, 1); if (!sg.itens.length) sg.estado = 'nao_avaliado'; touch(s); save(true); refreshFicha();
+        /* foco no próximo ✕ da mesma posição; sem sinais, no estado da posição (nunca no campo de texto: o teclado abriria) */
+        const nx = $('[data-act="sinal-rm"][data-pos="' + p + '"][data-i="' + Math.min(i, sg.itens.length - 1) + '"]') || $('[data-sinalest][data-pos="' + p + '"][aria-pressed="true"]');
+        if (nx) nx.focus({ preventScroll: true });
+        toastDesfazer('Removido: ' + x.sinal, () => restauraSinais(p, antes)); return; }
+      case 'desfazer': { const fn = desfazerFn; desfazerFn = null; $('#toastRoot').innerHTML = ''; if (fn) fn(); return; }
       case 'travar-ficha': return travarFicha();
       case 'travar-sem-pref': return travarSemPref();
-      case 'outra-ficha': { const v = (el.dataset.av || $('#fOutroAval').value).trim(); if (!v) { $('#fOutroAval').focus(); return; } if (!s.avaliadores.includes(v)) s.avaliadores.push(v);
+      case 'outra-ficha': { const v = (el.dataset.av || $('#fOutroAval').value).trim(); if (!v) { $('#fOutroAval').focus(); return; }
         /* sem registro de quem montou (sessão antiga), modo sozinho (xícaras já viradas) ou quem viu o mapa: novas posições */
-        const viu = s.modo === 'solo' || !s.desc.alocacao || !Array.isArray(s.desc.mapaVistoPor) || s.desc.mapaVistoPor.includes(v);
-        if (viu) { s.desc.etapa = { fase: 'prep', fichaIdx: null, avaliador: v, novoSorteio: true }; if (s.status !== 'revelada' && s.status !== 'interrompida') s.status = 'descritiva'; touch(s); UI.view = 'desc'; return vDesc(s); }
+        const viu = s.modo === 'solo' || !s.desc.alocacao || !Array.isArray(s.desc.mapaVistoPor) || s.desc.mapaVistoPor.includes(v) || fichaNoPar(s, v);
+        if (viu) { s.desc.etapa = { fase: 'prep', fichaIdx: null, avaliador: v, novoSorteio: true, motivo: fichaNoPar(s, v) ? 'provou' : (s.desc.mapaVistoPor || []).includes(v) ? 'viu' : '' }; if (s.status !== 'revelada' && s.status !== 'interrompida') s.status = 'descritiva'; touch(s); UI.view = 'desc'; return vDesc(s); }
         const nf = blankFicha(v, s.desc.alocacao.slice()); nf.cega = true; nf.montadaPor = (s.desc.mapaVistoPor || []).join(', ') || null;
         s.desc.fichas.push(nf); s.desc.etapa = { fase: 'entrega', fichaIdx: s.desc.fichas.length - 1 }; if (s.status !== 'revelada' && s.status !== 'interrompida') s.status = 'descritiva'; touch(s); UI.view = 'desc'; return vDesc(s); }
-      case 'add-ficha-rel': { s.desc.etapa = { fase: 'travada', fichaIdx: null }; UI.view = 'desc'; if (!s.desc.alocacao) { s.desc.etapa = { fase: 'prep', fichaIdx: null }; } return vDesc(s); }
+      case 'add-ficha-rel': { if (fichaPendente(s)) return resume(s.id); s.desc.etapa = { fase: 'travada', fichaIdx: null }; UI.view = 'desc'; if (!s.desc.alocacao) { s.desc.etapa = { fase: 'prep', fichaIdx: null }; } return vDesc(s); }
       case 'revelar': return openModal('<h3 id="mTitle">Revelar os resultados?</h3><p class="small">Depois disso as respostas e fichas desta sessão não mudam mais' +
         (s.desc.fichas.some(f => !f.travada) ? ', e a ficha em andamento é descartada' : '') + '. Confira se todos terminaram.</p>' +
         '<div class="actions-2"><button class="btn ghost" id="revelarCancel" type="button" data-act="fechar">Ainda não</button><button class="btn primary" id="revelarOk" type="button" data-act="revelar-ok">Revelar</button></div>', '#revelarCancel');
@@ -3453,15 +3547,15 @@ table.t td.num{text-align:right}
         /* "Repetir este A/B": o mesmo par, as mesmas mudanças e as duas torras, para outro dia ou outra pessoa; nunca adota B */
         const repetir = el.dataset.repetir === '1' && !s.adocao;
         const adotar = !repetir && el.dataset.controle === 'B', ctrl = repetir ? s.par.A.ocr : adotar ? s.par.B.ocr : (p.controle || s.par.A.ocr);
-        if (adotar) { s.adocao = { controle: s.par.B.ocr, em: Date.now() }; touch(s); save(); }
+        /* a adoção é gravada quando o próximo A/B travar (travar): cancelar ou descartar a configuração desiste dela */
         /* repetir o par ou torrar B de novo: a previsão parte do que a ficha mostrou (Δ ≥ 1), para conferir se se repete; mudança nova começa sem previsão */
-        const Pf = AN.profile(s), obsPrev = {};
-        if (repetir || p.variante) C.AXES.forEach(a => { const dd = Pf.delta[a.k]; if (dd != null && Math.abs(dd) >= 1) obsPrev[a.k] = dd > 0 ? 'mais' : 'menos'; });
-        UI.draft = newDraft({ A: ctrl, B: repetir ? s.par.B.ocr : p.variante || '', objetivo: s.par.objetivo, lote: s.lote, avaliadores: semProvisorio(s.avaliadores), modo: s.modo, preparador: s.preparador,
+        const vNow = AN.decide(s).proximo.variante, Pf = AN.profile(s), obsPrev = {};
+        if (repetir || vNow) C.AXES.forEach(a => { const dd = Pf.delta[a.k]; if (dd != null && Math.abs(dd) >= 1) obsPrev[a.k] = dd > 0 ? 'mais' : 'menos'; });
+        UI.draft = newDraft({ A: ctrl, B: repetir ? s.par.B.ocr : vNow || '', objetivo: s.par.objetivo, lote: s.lote, avaliadores: semProvisorio(s.avaliadores), modo: s.modo, preparador: s.preparador,
           mod: AN.decide(s).proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc'), n: p.n || s.tri.nPlanejado,
           desenho: s.tri.desenho || 'diferenca', pdMax: s.tri.pdMax || 0.3,
           mudancas: repetir ? (s.par.mudancas || []).join('\n') : p.mudanca && !/^repetir/.test(p.mudanca) ? p.mudanca + (p.fase ? ' (fase: ' + p.fase + ')' : '') : p.fase && !p.mudanca ? 'mudança na fase: ' + p.fase : '',
-          preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, previsto: obsPrev,
+          preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, adotarDe: adotar ? s.id : '', previsto: obsPrev,
           previstoDe: Object.keys(obsPrev).length ? 'Preenchido com o que a ficha mostrou em ' + s.par.A.ocr + ' × ' + s.par.B.ocr + ' (' + fmtDate(s.criadaEm) + '), para conferir se se repete. Mude ou desmarque à vontade.' : '' });
         /* idades pós-torra são do dia da prova: nunca repetidas (nem o checklist de bancada, que newDraft já zera) */
         Object.assign(UI.draft.preparo, { destoou: false, idadeA: '', idadeB: '' });
@@ -3475,7 +3569,9 @@ table.t td.num{text-align:right}
       case 'exp-md': download('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.md', mdText(s), 'text/markdown'); return toast('Download da nota iniciado');
       case 'exp-caderno': download('historico_triangulo_ocr_' + fileStamp() + '.csv', cadernoCsv(), 'text/csv'); return toast('Download do histórico iniciado');
       case 'baixar-bruto': download('triangulo_ocr_dados_' + fileStamp() + '.json', UI.raw || '', 'application/json'); return;
-      case 'exportar-tudo': download('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json'); return toast('Download do backup iniciado');
+      case 'exportar-tudo': download('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json');
+        if (!READONLY) { ST.ultimoBackupEm = Date.now(); save(true); if (UI.view === 'historico') vHistorico(); }
+        return toast('Download do backup iniciado');
       case 'restaurar': if (!READONLY) $('#fileRestaurar').click(); return;
       case 'alog-escolher': { const inp = $('[data-alogfile="' + el.dataset.l + '"][data-alvo="' + el.dataset.alvo + '"]'); if (inp) inp.click(); return; }
       case 'alog-aplicar': return aplicarAlog();
@@ -3491,12 +3587,52 @@ table.t td.num{text-align:right}
       /* sessão revelada abre no relatório, mesmo com ficha acrescentada em andamento (o relatório oferece continuar ou descartar) */
       case 'abrir': { const x = ST.sessoes.find(y => y.id === el.dataset.id); if (!x) return; UI.cur = x.id; if (OPEN.includes(x.status)) return resume(x.id); return go('relatorio'); }
       case 'ficha-pend-continuar': return resume(s.id);
-      case 'ficha-pend-descartar': { if (!fichaPendente(s)) return go('relatorio'); const f = s.desc.fichas[s.desc.etapa.fichaIdx];
+      case 'ficha-pend-descartar': { const f = curFicha(s); if (!f || f.travada) return go(s.status === 'revelada' || s.status === 'interrompida' ? 'relatorio' : 'desc');
         return openModal('<h3 id="mTitle">Descartar a ficha de ' + esc(f.avaliador || 'outro avaliador') + '?</h3><p class="small">O que foi marcado nela se perde. As fichas travadas, a análise e o relatório não mudam.</p>' +
           '<div class="actions"><button class="btn primary" type="button" id="btnFichaPendOk" data-act="ficha-pend-descartar-ok">Descartar a ficha</button><button class="btn ghost" type="button" data-act="fechar">Cancelar</button></div>'); }
-      case 'ficha-pend-descartar-ok': { closeModal(); if (fichaPendente(s)) { const e = s.desc.etapa, f = s.desc.fichas[e.fichaIdx]; if (f && !f.travada) s.desc.fichas.splice(e.fichaIdx, 1); s.desc.etapa = null; touch(s); save(); toast('Ficha descartada'); } return go('relatorio'); }
-      case 'legado-encerrar': s.tri.interrompida = true; s.status = 'interrompida'; s.tri.revelado = true; touch(s); return go('relatorio');
+      case 'ficha-pend-descartar-ok': { closeModal(); const e = s.desc.etapa, f = curFicha(s);
+        if (f && !f.travada) { s.desc.fichas.splice(e.fichaIdx, 1); toast('Ficha descartada'); }
+        if (s.status === 'revelada' || s.status === 'interrompida') { s.desc.etapa = null; touch(s); save(); return go('relatorio'); }
+        /* antes de revelar: volta para onde a sessão estava sem essa ficha (par embaralhado à espera, fichas travadas ou o começo) */
+        const li = s.desc.fichas.findIndex(x => ladoDoPar(s, x));
+        s.desc.etapa = li >= 0 ? { fase: faltamMesmoPar(s).length ? 'aguarda' : 'lado', fichaIdx: li } : s.desc.fichas.some(x => x.travada) ? { fase: 'travada', fichaIdx: null } : { fase: 'prep', fichaIdx: null };
+        touch(s); save(); return go('desc'); }
+      case 'lado-ok': { const f = curFicha(s); if (!f || !f.ladoPendente || !UI.ladoSel || UI.ladoSel.k !== s.id) return; const left = UI.ladoSel.i; UI.ladoSel = null;
+        /* uma resposta vale para todas as fichas do par embaralhado (mesmas xícaras, mesma esquerda) */
+        const al = s.desc.alocacao; s.desc.fichas.filter(x => ladoDoPar(s, x)).forEach(x => { x.alocacao = [al[left], al[1 - left]]; x.ladoPendente = false; });
+        s.desc.etapa.fase = 'travada'; touch(s); vDesc(s); announce('Ficha travada.'); return; }
+      case 'lado-naosei': return openModal('<h3 id="mTitle">Não sabe qual fundo estava à esquerda?</h3><p class="small">Sem isso não dá para saber qual xícara era A e qual era B. As fichas deste par ficam guardadas, mas fora da análise. Não vale adivinhar: um palpite errado troca A e B.</p>' +
+        '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Voltar</button><button class="btn danger" id="btnNaoSeiOk" type="button" data-act="lado-naosei-ok">Deixar fora da análise</button></div>', '[data-act=fechar]');
+      case 'lado-naosei-ok': { closeModal(); if (!s.desc.etapa || s.desc.etapa.fase !== 'lado') return;
+        s.desc.fichas.filter(x => ladoDoPar(s, x)).forEach(x => { x.semLado = true; }); UI.ladoSel = null;
+        s.desc.etapa = { fase: 'travada', fichaIdx: null }; touch(s); save(); toast('Fichas deste par fora da análise'); return vDesc(s); }
+      case 'lado-voltar': if (s.desc.etapa && s.desc.etapa.fase === 'lado' && faltamMesmoPar(s).length) { UI.ladoSel = null; s.desc.etapa.fase = 'aguarda'; touch(s); } return vDesc(s);
+      /* começo da ficha sem saída (A/B + triângulo, ou outra ficha depois de travar): volta sem criar ficha */
+      case 'prep-voltar': { if (!s.desc.etapa || s.desc.etapa.fase !== 'prep') return;
+        if (s.desc.fichas.some(x => x.travada)) { s.desc.etapa = { fase: 'travada', fichaIdx: null }; touch(s); return go('desc'); }
+        if (s.modulos.tri && nextPlanIdx(s) == null && s.status === 'descritiva') { s.status = 'triangulo'; s.tri.etapa = { planoIdx: null, fase: 'fim' }; touch(s); return go('tri'); }
+        return; }
+      /* .alog importado por engano: sai o que veio do arquivo, fica o que foi digitado */
+      case 'alog-remover': { UI.alogRm = { L: el.dataset.l, alvo: el.dataset.alvo }; const tr = el.dataset.alvo === 'sessao' ? s && s.torra[el.dataset.l] : UI.draft && UI.draft.torra[el.dataset.l];
+        if (!tr || !tr.importado) return;
+        return openModal('<h3 id="mTitle">Remover o .alog de ' + esc(el.dataset.l) + '?</h3><p class="small">' + esc(tr.importado.arquivo) + ': os dados que vieram do arquivo saem da sessão; o que foi digitado à mão fica. Dá para importar de novo depois.</p>' +
+          '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Cancelar</button><button class="btn danger" id="btnAlogRmOk" type="button" data-act="alog-remover-ok">Remover</button></div>', '[data-act=fechar]'); }
+      case 'alog-remover-ok': { const r = UI.alogRm; UI.alogRm = null; closeModal(); if (!r) return;
+        if (r.alvo === 'sessao') { if (!s || !s.torra[r.L]) return; removerAlog(s.torra[r.L]); touch(s); save(); vRelatorioKeep(); }
+        else { if (!UI.draft) return; removerAlog(UI.draft.torra[r.L]); saveUI(); vSetup(); }
+        return toast('.alog de ' + r.L + ' removido'); }
+      case 'legado-encerrar': return openModal('<h3 id="mTitle">Encerrar a série como incompleta?</h3><p class="small">O parcial é revelado agora, sem conclusão estatística. Rodadas que você ainda fizer na v1 não entram mais nesta sessão.</p>' +
+        '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Voltar</button><button class="btn danger" id="btnLegadoOk" type="button" data-act="legado-encerrar-ok">Encerrar</button></div>', '[data-act=fechar]');
+      case 'legado-encerrar-ok': closeModal(); s.tri.interrompida = true; s.status = 'interrompida'; s.tri.revelado = true; s.desc.revelada = true; touch(s); return go('relatorio');
     }
+  });
+  /* outra aba ou janela do app gravou o histórico: esta para de gravar e pede recarga (evita uma apagar o que a outra fez) */
+  window.addEventListener('storage', e => {
+    if (e.key !== C.STORE_KEY || READONLY) return;
+    READONLY = true;
+    const d = document.createElement('div'); d.id = 'syncBanner'; d.className = 'note danger wrap'; d.setAttribute('role', 'alert');
+    d.innerHTML = '<b>O Triângulo OCR foi alterado em outra aba ou janela.</b> Esta tela parou de gravar para não apagar o que foi feito lá. <button class="btn ghost" type="button" data-act="recarregar">Recarregar</button>';
+    document.body.insertBefore(d, $('#app'));
   });
   window.addEventListener('afterprint', () => { $$('details.x').forEach(d => { if (d.dataset.wasOpen != null) d.open = d.dataset.wasOpen === '1'; }); });
 
@@ -3515,6 +3651,8 @@ table.t td.num{text-align:right}
     if (s.status === 'descritiva' || fichaPendente(s)) {
       const e = s.desc.etapa || (s.desc.etapa = { fase: 'prep', fichaIdx: null });
       if (e.fase === 'mapa') { const f = curFicha(s); if (f && !f.travada) s.desc.fichas.splice(e.fichaIdx, 1); s.desc.etapa = { fase: 'prep', fichaIdx: null }; }
+      /* ficha em andamento volta pela entrega (tela de quem prepara, com "Descartar esta ficha"), como a prova do triângulo; "Sou X" retoma onde parou */
+      else if (['livre', 'ficha', 'pref'].includes(e.fase) && curFicha(s) && !curFicha(s).travada) { e.retomar = e.fase; e.fase = 'entrega'; }
       return go('desc');
     }
     return go('relatorio');
@@ -3546,7 +3684,9 @@ table.t td.num{text-align:right}
     const r = C.loadStore(); ST = r.store;
     if (r.error) showSaveError(r.error);
     if (r.readOnly) { READONLY = true; banner('roBanner', r.warning, r.raw); }
-    else if (r.warning) banner('warnBanner', r.warning, null);
+    else if (r.warning) banner('warnBanner', r.warning, r.copia != null ? r.copia : null);
+    /* pede ao navegador para não apagar os dados sozinho (o histórico só existe aqui) */
+    try { if (!READONLY && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* */ }
     if (r.imported) setTimeout(() => toast(r.imported + ' sessão(ões) trazida(s) da versão anterior'), 300);
     let ptr = null; try { ptr = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); } catch (e) { /* */ }
     const s = ptr && ST.sessoes.find(x => x.id === ptr.cur);
