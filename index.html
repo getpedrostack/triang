@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.20">
+<meta name="ocr-build" content="v2.21">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -343,6 +343,11 @@ table.t td.num{text-align:right}
 @media print{.prof-bars .A i{background:#888}.prof-bars .B i{background:#222}.prof-leg span::before{background:#888}.prof-leg span.B::before{background:#222}}
 .hist-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
 .hist-item .meta{font-size:14px;color:var(--muted)}
+.hist-item[hidden]{display:none!important}
+/* entre sessões (v2.21): um bloco por diferença de torra */
+.aprend{border-top:1px solid var(--line);padding:10px 0}
+.aprend:first-of-type{border-top:0}
+.aprend .ax{display:inline-block;margin-right:14px;white-space:nowrap}
 
 /* modais */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(3,12,14,.8);display:flex;align-items:center;justify-content:center;padding:18px}
@@ -1500,6 +1505,51 @@ table.t td.num{text-align:right}
     return out;
   }
 
+  /*
+   * Entre sessões (desde a v2.21): o que as diferenças marcantes de torra (B − A, lidas nos .alog) acompanharam na ficha
+   * cega. Agrupa por diferença e direção (ex.: "DTR maior"), contando por eixo as sessões em que B ficou 1 ponto ou mais
+   * acima ou abaixo de A (média das fichas, o mesmo corte do "Reobservar") e a escolha pelo objetivo. Só sessões reais,
+   * reveladas, com ficha e os dois .alog. Associação entre sessões, nunca causa nem teste: em cada sessão outras decisões
+   * também mudaram, e cada uma vale pela própria estatística. Serve para escolher o que testar na próxima batelada.
+   */
+  const ROT_AP = { dev: ['desenvolvimento mais longo', 'desenvolvimento mais curto'], dtr: ['DTR maior', 'DTR menor'], drop: ['DROP mais quente', 'DROP mais frio'],
+    total: ['torra mais longa', 'torra mais curta'], fc: ['1º crack mais tarde', '1º crack mais cedo'], seca: ['secagem mais longa', 'secagem mais curta'],
+    maillard: ['Maillard mais longa', 'Maillard mais curta'], carga: ['carga mais quente', 'carga mais fria'], rorFc: ['RoR maior no 1º crack', 'RoR menor no 1º crack'],
+    gasUlt: ['último ajuste de gás mais tarde', 'último ajuste de gás mais cedo'] };
+  function aprendizado(sessoes) {
+    const grupos = {}, porSessao = {};
+    (sessoes || []).forEach(s => {
+      if (!s || s.demo || s.origem !== 'v3' || !(s.desc && s.desc.revelada) || !fichas(s).length) return;
+      const D = difsTorra(s); if (!D) return;
+      const P = profile(s), T = prefTally(s);
+      const escolha = T.B > T.A && T.B > T.nenhuma ? 'B' : T.A > T.B && T.A > T.nenhuma ? 'A' : 'nenhuma';
+      D.itens.filter(i => i.notavel && ROT_AP[i.k] && i.d !== 0).forEach(i => {
+        const chave = i.k + (i.d > 0 ? '+' : '-');
+        const g = grupos[chave] || (grupos[chave] = { chave, k: i.k, rot: ROT_AP[i.k][i.d > 0 ? 0 : 1], sessoes: [], eixos: {}, pref: { A: 0, B: 0, nenhuma: 0 } });
+        (porSessao[s.id] = porSessao[s.id] || []).push({ chave, rot: g.rot });
+        g.sessoes.push({ id: s.id, rotulo: s.par.A.ocr + ' × ' + s.par.B.ocr, em: s.criadaEm, d: i.d, un: i.un });
+        C.AXES.forEach(a => { const d = P.delta[a.k]; if (d == null) return;
+          const e = g.eixos[a.k] || (g.eixos[a.k] = { nome: a.name, mais: 0, igual: 0, menos: 0 });
+          if (d >= 1) e.mais++; else if (d <= -1) e.menos++; else e.igual++; });
+        g.pref[escolha]++;
+      });
+    });
+    /* diferenças que vieram sempre nas mesmas sessões (DROP mais tarde → desenvolvimento, DTR e total maiores) formam um bloco só:
+       a ficha não separa o efeito de cada uma, e mostrá-las em blocos iguais pareceria vários achados independentes */
+    const blocos = {};
+    Object.values(grupos).forEach(g => {
+      const ids = g.sessoes.map(x => x.id).sort().join('|');
+      const b = blocos[ids] || (blocos[ids] = { rots: [], chaves: [], eixos: g.eixos, pref: g.pref, sessoes: g.sessoes.map(x => ({ id: x.id, rotulo: x.rotulo, em: x.em, difs: [] })) });
+      b.rots.push(g.rot); b.chaves.push(g.chave);
+      g.sessoes.forEach(x => { const t = b.sessoes.find(y => y.id === x.id); if (t) t.difs.push(fmtDif({ d: x.d, un: x.un })); });
+    });
+    /* o que mais mudou nas mesmas sessões (só em parte delas): explicação alternativa para o mesmo resultado */
+    Object.values(blocos).forEach(b => { const o = {};
+      b.sessoes.forEach(x => (porSessao[x.id] || []).forEach(d => { if (!b.chaves.includes(d.chave)) o[d.rot] = (o[d.rot] || 0) + 1; }));
+      b.outras = Object.entries(o).sort((x, y) => y[1] - x[1]).map(([rot, n]) => ({ rot, n })); });
+    return Object.values(blocos).sort((x, y) => y.sessoes.length - x.sessoes.length || y.rots.length - x.rots.length || x.rots[0].localeCompare(y.rots[0]));
+  }
+
   const fmtP = p => p == null ? '—' : (p < 0.001 ? '< 0,001' : p.toFixed(3).replace('.', ','));
   const pct = v => Math.round(v * 100) + ' %';
   /* Semelhança inconclusiva: se esta série já tinha 80 % de chance de concluir (n válido), a próxima mira 90 %;
@@ -1697,7 +1747,7 @@ table.t td.num{text-align:right}
       (ressalvas.length ? ' Ressalvas: ' + ressalvas.join(', ') + '.' : '') + painel);
   }
 
-  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados };
+  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados, aprendizado };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
 
@@ -1708,7 +1758,7 @@ table.t td.num{text-align:right}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG;
-  const VERSAO = 'v2.20';
+  const VERSAO = 'v2.21';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2618,6 +2668,10 @@ table.t td.num{text-align:right}
       if (!prox) { e.fase = 'lado'; return vDesc(s); }
       render('<div class="ack"><div class="ring" aria-hidden="true">✓</div><h2>Ficha de ' + esc(feitas.join(' e ')) + ' travada</h2>' +
         '<p class="lead">Não vire nem mexa nas xícaras: ' + esc(prox) + ' prova a mesma esquerda e a mesma direita.</p></div>' + descClock(s) +
+        /* a xícara esfria: quanto mais a segunda ficha demora, mais diferente a temperatura (o relatório mostra o intervalo) */
+        (() => { const ini = s.desc.fichas.filter(x => ladoDoPar(s, x) && typeof x.minInicio === 'number').map(x => x.minInicio), agora = s.desc.aguaEm ? (Date.now() - s.desc.aguaEm) / 60000 : null;
+          const atraso = ini.length && agora != null ? agora - Math.min(...ini) : 0;
+          return atraso >= 4 ? '<p class="small">A primeira ficha começou aos ' + fmt(Math.min(...ini), 0) + ' min; agora são ' + fmt(agora, 0) + ' min desde a água. A xícara esfria: ' + esc(prox) + ' deve começar logo.</p>' : ''; })() +
         '<div class="actions"><button class="btn primary big" id="btnMesmoPar" type="button" data-act="desc-mesmo-par" data-av="' + esc(prox) + '">' + esc(prox) + ': começar a ficha</button>' +
         '<button class="btn quiet" id="btnVirarJa" type="button" data-act="desc-virar">Ninguém mais vai provar: virar as xícaras</button></div>', 'registrar');
     } else if (e.fase === 'lado') {
@@ -3079,6 +3133,20 @@ table.t td.num{text-align:right}
   }
 
   /* ================= HISTÓRICO ================= */
+  /* Histórico (v2.21): o que as diferenças de torra acompanharam na xícara cega, entre sessões (associação, não causa) */
+  function aprendHtml() {
+    const G = AN.aprendizado(ST.sessoes);
+    if (!G.length) return '<p class="small">Aparece quando houver comparações reveladas, com ficha cega e os dois .alog importados: o app junta as sessões pela diferença de torra B − A (DTR maior, DROP mais quente…) e mostra o que a ficha cega acompanhou.</p>';
+    return '<p class="tiny">Cada número conta sessões. ↑ B ficou 1 ponto ou mais acima de A na média das fichas, ↓ abaixo, = parecido. Associação entre sessões, não causa: em cada sessão outras decisões também mudaram, e uma ou duas sessões dizem pouco. Serve para escolher o que testar na próxima batelada.</p>' +
+      G.map(g => { const n = g.sessoes.length;
+        const ax = Object.values(g.eixos).filter(e => e.mais || e.menos).map(e => '<span class="ax">' + esc(e.nome.toLowerCase()) + ' ' + [e.mais ? '↑' + e.mais : '', e.menos ? '↓' + e.menos : '', e.igual ? '=' + e.igual : ''].filter(Boolean).join(' ') + '</span>').join('');
+        return '<div class="aprend"><b>Em B: ' + esc(g.rots.join(' · ')) + '</b> <span class="tiny">· ' + n + (n === 1 ? ' sessão' : ' sessões') + '</span>' +
+          (g.rots.length > 1 ? '<p class="tiny">Vieram juntas ' + (n === 1 ? 'nesta sessão' : 'nestas sessões') + ': a ficha não separa o efeito de cada uma.</p>' : '') +
+          (g.outras && g.outras.length ? '<p class="tiny">Nas mesmas sessões também mudou: ' + esc(g.outras.slice(0, 3).map(o => o.rot + ' (' + o.n + ' de ' + n + ')').join(' · ')) + (g.outras.length > 3 ? ' e mais ' + (g.outras.length - 3) : '') + '.</p>' : '') +
+          '<p class="small">' + (ax || 'nenhum eixo mudou 1 ponto ou mais') + '</p>' +
+          '<p class="small">Escolha pelo objetivo: B ' + g.pref.B + ' · A ' + g.pref.A + ' · sem preferência ' + g.pref.nenhuma + '</p>' +
+          '<p class="tiny">' + g.sessoes.map(x => esc(x.rotulo) + ' (' + fmtDate(x.em) + ': ' + esc(x.difs.join(', ')) + ')').join(' · ') + '</p></div>'; }).join('');
+  }
   function vHistorico() {
     UI.cur = null;
     const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm);
@@ -3086,12 +3154,16 @@ table.t td.num{text-align:right}
       const st = s.modulos.tri && (s.tri.revelado || s.status === 'interrompida') ? C.triStats(s) : null;
       const res = !s.modulos.tri ? 'comparação A/B (observação)' : s.status === 'interrompida' ? 'incompleta' : !s.tri.revelado ? 'em andamento (oculto)' :
         st.complete ? resultadoCurto(st) : 'incompleta';
-      return '<div class="hist-item"><div><b>' + esc(sessLabel(s)) + '</b> ' + (s.origem !== 'v3' ? '<span class="tag leg">legado v1</span>' : '') + (s.demo ? '<span class="tag leg">demonstração</span>' : '') +
-        '<div class="meta">' + fmtDate(s.criadaEm) + ' · ' + esc(res) + (s.status === 'revelada' || s.status === 'interrompida' ? ' · confiança: ' + esc(CONF_CURTA[AN.confianca(s).nivel]) : '') + (tb => tb && tb.valida ? ' · ' + fmtMin(tb.total) + ' de bancada' : '')(tempoBancada(s)) + (s.par.objetivo ? ' · ' + esc(s.par.objetivo) : s.par.pergunta ? ' · ' + esc(s.par.pergunta) : '') + '</div></div>' +
+      const busca = LX.fold([sessLabel(s), s.par.objetivo, s.par.pergunta, (s.par.mudancas || []).join(' '), s.lote, fmtDate(s.criadaEm)].filter(Boolean).join(' '));
+      return '<div class="hist-item" data-busca="' + esc(busca) + '"><div><b>' + esc(sessLabel(s)) + '</b> ' + (s.origem !== 'v3' ? '<span class="tag leg">legado v1</span>' : '') + (s.demo ? '<span class="tag leg">demonstração</span>' : '') +
+        '<div class="meta">' + fmtDate(s.criadaEm) + ' · ' + esc(res) + (s.status === 'revelada' || s.status === 'interrompida' ? ' · confiança: ' + esc(CONF_CURTA[AN.confianca(s).nivel]) : '') + (tb => tb && tb.valida ? ' · ' + fmtMin(tb.total) + ' de bancada' : '')(tempoBancada(s)) + (s.desc && s.desc.revelada && prevResumo(s) ? ' · previsão: ' + esc(prevResumo(s)) : '') + (s.par.objetivo ? ' · ' + esc(s.par.objetivo) : s.par.pergunta ? ' · ' + esc(s.par.pergunta) : '') + '</div></div>' +
         '<button class="btn ghost" type="button" data-act="abrir" data-id="' + esc(s.id) + '">Abrir</button></div>';
     };
     render('<h2>Histórico</h2><p class="muted">Cada sessão vale pela própria estatística. Comparar muitas sessões entre si aumenta a chance de achar diferença por acaso.</p>' +
+      /* com muitas sessões, a busca filtra na hora por código OCR, objetivo, mudança, lote ou data (sem acento) */
+      (all.length > 4 ? '<label class="f" for="histBusca">Buscar</label><input type="search" id="histBusca" placeholder="código OCR, objetivo, mudança, lote ou data" autocomplete="off"><p class="tiny" id="histBuscaN" aria-live="polite"></p>' : '') +
       (all.length ? all.map(item).join('') : '<p>Nenhuma sessão ainda. Comece uma nova comparação.</p>') +
+      det('hist-aprend', 'O que a torra fez na xícara, entre sessões', aprendHtml()) +
       '<div class="row" style="margin-top:18px"><button class="btn ghost" id="btnExportCaderno" type="button" data-act="exp-caderno">Exportar histórico (CSV)</button>' +
       '<button class="btn ghost" id="btnDemo" type="button" data-act="demo">Ver relatório de demonstração</button></div>' +
       '<div class="card tight"><h3 style="margin-top:0">Backup deste aparelho</h3><p class="small muted">As sessões ficam só neste navegador. Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.</p>' +
@@ -3343,6 +3415,9 @@ table.t td.num{text-align:right}
   });
   document.addEventListener('input', e => {
     const t = e.target;
+    if (t.id === 'histBusca') { const q = LX.fold(t.value.trim()); let n = 0;
+      $$('.hist-item').forEach(it => { const ok = !q || (it.dataset.busca || '').includes(q); it.hidden = !ok; if (ok) n++; });
+      const c = $('#histBuscaN'); if (c) c.textContent = q ? (n ? n + (n === 1 ? ' sessão' : ' sessões') : 'nenhuma sessão com esse texto') : ''; return; }
     if (t.id === 'lexBusca') { const add = !!$('#modalRoot .modal'); if (!add) UI.lexQ = t.value; $('#lexResultados').innerHTML = lexResults(t.value, add ? UI.lexModalFam : UI.lexFam, add); return; }
     if (t.dataset.axis) { const s = S(), f = curFicha(s), n = Number(t.value);
       f.eixos[t.dataset.pos][t.dataset.axis] = n === 0 ? { estado: 'nao_percebido', v: null } : { estado: 'valor', v: n }; touch(s); save(true);

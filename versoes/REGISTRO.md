@@ -4,6 +4,49 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-12 · rodada 21 · v2.20 → v2.21 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.20 (md5 7072cd39, commit local 18f4110, não publicado; arquivado como `versoes/index_v2-20_7072cd39.html`) → `index.html` v2.21 (md5 no commit). Commit local; **não enviado**.
+
+**Oportunidades.** A da rodada 20 (gravação adiada) é estrutural e fica para uma rodada própria; o cartão proposto foi retirado para não haver dois editores no `index.html`. A desta rodada vinha adiada desde a rodada 18: aprender, entre sessões, o que cada diferença de torra fez na xícara cega.
+
+**Mudança aplicada.**
+- **Histórico · "O que a torra fez na xícara, entre sessões"** (`OCRAN.aprendizado`, `aprendHtml`).
+  - **Entram:** só sessões reais, reveladas, com ficha cega e os dois `.alog`.
+  - **Agrupa:** pelas diferenças marcantes de torra B − A de `difsTorra`, com direção (DTR maior, DROP mais quente, carga mais fria, último ajuste de gás mais tarde…).
+  - **Conta:** por eixo, as sessões em que B ficou 1 ponto ou mais acima ou abaixo de A, e a escolha pelo objetivo.
+  - **Juntas:** diferenças que vieram sempre nas mesmas sessões formam um bloco só ("Vieram juntas: a ficha não separa o efeito de cada uma"); em sessões diferentes, mostrar blocos com os mesmos números pareceria vários achados independentes.
+  - **Também mudou:** cada bloco diz o que mais mudou nas mesmas sessões (as 3 mais frequentes, "e mais N").
+  - **Rastro:** lista as sessões com os valores de B − A.
+  - **Aviso:** associação entre sessões, não causa nem teste.
+- **Histórico:**
+  - Busca a partir de 5 sessões, sem acento, por código, objetivo, mudança, lote ou data, com contagem.
+  - A linha de cada sessão mostra "previsão: X de Y na direção prevista".
+- **Dupla no "Embaralhar sem olhar":** a espera do segundo provador avisa quando a xícara já esfriou ("A primeira ficha começou aos 8 min; agora são 15 min desde a água…").
+
+**Evidência (no navegador do app).**
+- **Roteiro.** `node --check` ok. Roteiro de 33 telas: 33/33 a 768×1024 e a 320×640. Console limpo.
+- **Entre sessões** (5 comparações com `.alog` reais: 342 × 343, 349 × 350, 344 × 345, 359 × 360, 355 × 356):
+  - O bloco "torra mais longa · desenvolvimento mais longo · DTR maior · DROP mais quente" (2 sessões) diz "Vieram juntas" e "também mudou: RoR menor no 1º crack (2 de 2)".
+  - "Carga mais fria" e "RoR menor no 1º crack" (3 sessões cada) mostram o que mais mudou nas mesmas sessões.
+  - A sessão de demonstração fica fora.
+  - Sem nada passando da borda a 375 e a 320 px.
+- **Busca:**
+  - "359" → 1 sessão; "teste 342" (mudança) → 1.
+  - "doçura" acha "Mais doçura" sem depender de acento; "zzz" → "nenhuma sessão com esse texto".
+- **Previsão no Histórico:** "previsão: 0 de 2 na direção prevista" na linha da sessão.
+- **Dupla:** com a água há 15 min e a primeira ficha aos 8, o aviso aparece na espera.
+
+**Limites.**
+- O corte de 1 ponto e "diferença marcante" seguem as regras do app.
+- Com poucas sessões o bloco diz pouco, e o texto diz isso.
+- O agrupamento usa só o que os `.alog` mediram; o texto livre de "O que mudou" não entra.
+- Medido no emulador.
+
+**Próxima oportunidade.** O roteiro estrutural da rodada 20, a começar pela gravação adiada (descarga ao sair) e pelas regras num lugar só.
+
+---
+
 ## 2026-12-12 · rodada 20 · v2.19 → v2.20 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.19 (md5 320aa95e, igual ao publicado; arquivado como `versoes/index_v2-19_320aa95e.html`) → `index.html` v2.20 (md5 no commit). Commit local; **não enviado**.
