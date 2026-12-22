@@ -4,6 +4,35 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-22 · rodada 25 · v2.24 → v2.25 (`index.html` + `sw.js`)
+
+**Origem → entrega.** `index.html` v2.24 (md5 550a8551, publicado; arquivado como `versoes/index_v2-24_550a8551.html`) → `index.html` v2.25 (md5 3c702a8a) e `sw.js`, novo. Commit local; **não enviado**.
+
+**O problema.** O rodapé dizia "Funciona sem internet" desde a v2.0, e nunca foi testado. Aberto, o app funciona até o relatório. Fechado, só reabria até 10 minutos depois do último carregamento, que é a validade do cache do GitHub Pages. Se o celular fechasse o app no meio de uma prova sem sinal, ele só voltava com a rede.
+
+**Mudança aplicada.** `sw.js` guarda a página no aparelho. Rede primeiro, com limite de 3 s, como na agenda. O rodapé só faz a promessa depois de achar a cópia guardada.
+
+| Situação | v2.24 | v2.25 |
+|---|---|---|
+| fechado, sem internet, mais de 10 min depois | não abre | abre, com a configuração pela metade no lugar |
+| site com erro ou fora do ar | mostra o erro | abre a cópia |
+| rede que não responde | continua esperando depois de 12 s | abre a cópia em 3 s |
+| versão nova no ar, app reaberto em menos de 10 min | mostra a antiga | mostra a nova |
+
+**Dois erros meus que o teste pegou.** Com o armazenamento do aparelho falhando, a primeira versão do `sw.js` impedia o app de abrir até com internet; agora a rede não depende da cópia. E exigir que a página **terminasse** em `</html>` prenderia o aparelho na versão antiga no dia em que alguém pusesse um comentário depois dele.
+
+**Verificação que ficou.** `testes/semrede.py` (roteiro `semrede`): um site falso, em outro processo, que cai, trava, devolve erro, corta a página e publica versão nova; navegador fechado e aberto de verdade. Falhou na v2.24 antes de o código existir e acusou os 12 defeitos plantados.
+
+**Medida que enganou.** Comparar o tempo total de abertura com o computador dividido com outra sessão deu +140 ms, depois 70 ms, depois o contrário. Medido passo a passo: 17 ms por abertura, 43 ms com o processador 6× mais lento. Nada foi otimizado por causa do número errado.
+
+**Evidência, no código final.** 14 roteiros de `rodar.py` contra a v2.24 sem falha; `conclusao.js` 50/50; `decide_cmp.js` igual em 4.000 sessões; 33 telas em 390×844 e 768×1024 iguais às da v2.24, menos o número da versão.
+
+**Limites.** Medido no Edge do computador. Falta ver no celular: abrir uma vez com internet, conferir a frase no rodapé, ligar o modo avião e reabrir.
+
+**Próxima oportunidade.** A mesma da rodada 24: uma prova real com o app no celular e no tablet, anotando onde a mão hesita.
+
+---
+
 ## 2026-12-22 · rodada 24 · v2.23 → v2.24 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.23 (md5 364faeef, publicado; arquivado como `versoes/index_v2-23_364faeef.html`) → `index.html` v2.24 (md5 550a8551). Commits 658a849 e 7fa3445. **Publicado em 22/12/2026**, a pedido.

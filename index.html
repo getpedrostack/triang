@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.24">
+<meta name="ocr-build" content="v2.25">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -498,6 +498,7 @@ table.contagem{table-layout:fixed} table.contagem th,table.contagem td{padding:v
 .assina-t{display:grid;gap:var(--e1);font:600 1rem/1rem var(--fonte);letter-spacing:.08em;color:var(--brand-pessego)} .assina-t small{font:500 .75rem/.75rem var(--fonte);letter-spacing:.08em;color:var(--brand-caramelo)}
 .rodape{display:grid;gap:var(--e4);margin-top:auto;padding-top:var(--e6);border-top:var(--traco) solid var(--linha)}
 @media (min-width:600px){.rodape{grid-template-columns:auto auto;justify-content:space-between;align-items:center}}
+html:not(.tem-copia) .com-copia{display:none}
 
 /* ---------- janela: folha que sobe no celular, caixa no centro nas telas maiores ---------- */
 .modal{position:fixed;inset:0;z-index:var(--z-janela);display:flex;align-items:flex-end;justify-content:center;background:var(--cortina);animation:surge var(--d2) var(--curva)}
@@ -2035,7 +2036,7 @@ table.contagem{table-layout:fixed} table.contagem th,table.contagem td{padding:v
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.24';
+  const VERSAO = 'v2.25';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2375,7 +2376,7 @@ table.contagem{table-layout:fixed} table.contagem th,table.contagem td{padding:v
         item('historico', ' id="btnHistorico"', 'historico', 'Histórico', reais ? reais + (reais === 1 ? ' sessão neste aparelho' : ' sessões neste aparelho') : 'Suas sessões ficam aqui') +
         item('biblioteca', ' id="btnBiblioteca"', 'livro', 'Biblioteca sensorial', LX.TERMS.length + ' termos, do geral ao específico') +
         item('treino', ' id="btnTreino"', 'alvo', 'Treino', 'Sensações que se confundem, lado a lado') + '</ul>') +
-      '<footer class="rodape">' + assinatura() + '<p class="tiny">Funciona sem internet. Os dados ficam neste aparelho. ' + esc(VERSAO) + '.</p></footer></div>', null);
+      '<footer class="rodape">' + assinatura() + '<p class="tiny"><span class="com-copia">Funciona sem internet. </span>Os dados ficam neste aparelho. ' + esc(VERSAO) + '.</p></footer></div>', null);
   }
 
   /* ================= PREPARAR · configuração ================= */
@@ -4256,6 +4257,13 @@ table.contagem{table-layout:fixed} table.contagem th,table.contagem td{padding:v
     document.getElementById('modalRoot').innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><h2 id="mTitle">Instalar na tela de início</h2>' +
       '<p>1. Toque em Compartilhar. 2. Escolha Adicionar à Tela de Início. 3. Confirme.</p><div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div></div></div>';
   });
+  /* sw.js guarda a página neste aparelho, para o app abrir sem internet. O rodapé só promete depois de achar a cópia guardada.
+     Uma versão arquivada em versoes/ não se instala. */
+  (async () => {
+    if (location.pathname.includes('/versoes/')) return;
+    await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    if (await caches.match('./')) document.documentElement.classList.add('tem-copia');
+  })().catch(() => { /* navegador sem suporte ou sw.js que não chegou: o app funciona igual, só não promete */ });
 })();
 
 </script>

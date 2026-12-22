@@ -196,6 +196,7 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 - `cola(txt)` não deixa separar "OCR 349", "−1,5", "39 s" e "p = 0,02" entre linhas.
 - Datas: 22 dez 2026, 14:05 · hoje, 14:05. Nas exportações, 22/12/2026.
 - Na prova e na ficha nunca aparece OCR, cor de amostra ou acerto.
+- Promessa só com prova: "Funciona sem internet" aparece no rodapé da tela inicial quando a cópia já está neste aparelho (`html.tem-copia` mostra `.com-copia`).
 
 ---
 

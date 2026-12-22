@@ -1,7 +1,7 @@
 """Roteiros de tela do Triângulo OCR no Edge sem janela (Playwright), ao mesmo tempo, cada um com o seu armazenamento.
 
 uso: python testes/rodar.py <pasta dos .alog> [--base versoes/index_vX.html] [roteiro ...]
-roteiros: telas768 telas320 estados768 estados320 acesso teclado390 teclado768 relatorio conclusao gravacao series; com --base, também comparar (os mesmos textos) e atualizar (de lá para cá)
+roteiros: telas768 telas320 estados768 estados320 acesso teclado390 teclado768 relatorio conclusao gravacao series semrede; com --base, também comparar (os mesmos textos) e atualizar (de lá para cá)
 """
 import asyncio, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time, urllib.parse
 from playwright.async_api import async_playwright
@@ -10,6 +10,8 @@ AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 CHAVE = 'triangulo_ocr_v3'
 ler = lambda nome: (AQUI / nome).read_text(encoding='utf-8')
+# o app guarda a cópia que abre sem internet logo depois de abrir, e aí o rodapé muda; esperar por ela deixa cada tela sempre igual
+COPIA = "async()=>{ for(let i=0;i<200 && !location.pathname.includes('/versoes/') && !document.documentElement.classList.contains('tem-copia');i++) await new Promise(r=>setTimeout(r,20)); }"
 
 
 class Servidor(http.server.SimpleHTTPRequestHandler):
@@ -25,6 +27,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
 
 class Fila(http.server.ThreadingHTTPServer):
     request_queue_size, daemon_threads = 64, True   # vários roteiros abrem páginas juntos; a fila padrão (5) recusa conexões
+    def handle_error(self, *a):
+        if not isinstance(sys.exc_info()[1], ConnectionError): super().handle_error(*a)   # o navegador fechou no meio de um pedido
 
 
 class Tela:
@@ -47,7 +51,7 @@ class Tela:
         pg.on('response', lambda r: self.erros.append('%d %s' % (r.status, r.url)) if r.status >= 400 and not re.search(r'/favicon\.ico|/versoes/', r.url) else None)
         return pg
     async def abre(self, caminho='/index.html', pg=None):
-        pg = pg or self.pg; await pg.goto(self.url + caminho); await pg.evaluate('window.PASSO=40;' + ler('aud.js'))
+        pg = pg or self.pg; await pg.goto(self.url + caminho); await pg.evaluate('window.PASSO=40;' + ler('aud.js')); await pg.evaluate(COPIA)
         if self.fonte: await pg.evaluate("f=>{document.documentElement.style.fontSize=f+'px'}", self.fonte)
         return pg
     async def guarda(self, store):
@@ -174,7 +178,7 @@ async def series(nav, url):
 async def gravacao(nav, url, antigas):
     """Sessões de antes da v2.23 (gravadas na abertura, sem virar edição), duas abas e recarga no meio do relatório."""
     async with Tela(nav, url, 768, 1024) as t:
-        await t.guarda(antigas); antes = json.loads(antigas)['sessoes']; t0 = time.time(); await t.abre(); dt = time.time() - t0; depois = (await t.store())['sessoes']
+        await t.guarda(antigas); antes = json.loads(antigas)['sessoes']; await t.abre(); dt = await t.js("performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd") / 1000; depois = (await t.store())['sessoes']
         t.ok('%d sessões antigas: todas gravadas ao abrir o app (%.1f s)' % (len(antes), dt), all(s['conclusao']['motivo'] == 'abertura' for s in depois))
         t.ok('nada mais mudou nelas (nem atualizadaEm)', all({k: v for k, v in b.items() if k != 'conclusao'} == a for a, b in zip(antes, depois)))
         await t.js("()=>{ window.__g=0; const o=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k==='%s') window.__g++; return o.call(this,k,v); }; }" % CHAVE)
@@ -269,15 +273,17 @@ async def principal(logs, base, quais):
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        import acesso
-        R = {'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'series': lambda: series(nav, url)}
+        import acesso, semrede
+        R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'series': lambda: series(nav, url)}
         if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48)); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()
             try: s = await R[nome]()
             except Exception as e: s = getattr(e, 'saida', []) + ['FALHA  ' + type(e).__name__ + ': ' + str(e)[:900]]
             return nome, s, time.time() - t0
-        res = await asyncio.gather(*[um(n) for n in (quais or R)]); await nav.close()
+        nomes = quais or list(R); res = await asyncio.gather(*[um(n) for n in nomes if n != 'semrede'])
+        if 'semrede' in nomes: res.append(await um('semrede'))   # abre outros navegadores e mede tempo: sozinho, depois dos outros
+        await nav.close()
     ruins = 0
     for nome, s, dt in res:
         print('== %s (%.0f s)' % (nome, dt)); [print('  ' + x) for x in s]; ruins += sum(x.startswith('FALHA') for x in s)
