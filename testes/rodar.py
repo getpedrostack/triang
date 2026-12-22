@@ -1,7 +1,7 @@
 """Roteiros de tela do Triângulo OCR no Edge sem janela (Playwright), ao mesmo tempo, cada um com o seu armazenamento.
 
 uso: python testes/rodar.py <pasta dos .alog> [--base versoes/index_vX.html] [roteiro ...]
-roteiros: telas768 telas320 estados768 estados320 relatorio conclusao gravacao series; com --base, também comparar (os mesmos textos) e atualizar (de lá para cá)
+roteiros: telas768 telas320 estados768 estados320 acesso teclado390 teclado768 relatorio conclusao gravacao series; com --base, também comparar (os mesmos textos) e atualizar (de lá para cá)
 """
 import asyncio, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time, urllib.parse
 from playwright.async_api import async_playwright
@@ -30,11 +30,12 @@ class Fila(http.server.ThreadingHTTPServer):
 class Tela:
     """Uma aba com armazenamento próprio, os ajudantes de aud.js e a coleta de erros do console."""
     fonte = None   # tamanho da letra raiz em px, para conferir com a letra do aparelho ampliada (20 = 125 %, 24 = 150 %)
+    nitidez = 1    # pontos por px da foto (2 = tela de celular); a disposição da página não muda
     def __init__(self, nav, url, largura, altura):
         self.nav, self.url, self.tam, self.erros, self.saida = nav, url, (largura, altura), [], []
     async def __aenter__(self):
         l, a = self.tam; cel = l < 768
-        self.ctx = await self.nav.new_context(viewport={'width': l, 'height': a}, is_mobile=cel, has_touch=cel)
+        self.ctx = await self.nav.new_context(viewport={'width': l, 'height': a}, is_mobile=cel, has_touch=cel, device_scale_factor=self.nitidez)
         self.pg = await self.aba(); return self
     async def __aexit__(self, tipo, erro, tb):
         if erro: erro.saida = self.saida   # o que já passou aparece junto com a falha
@@ -268,7 +269,8 @@ async def principal(logs, base, quais):
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        R = {'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'series': lambda: series(nav, url)}
+        import acesso
+        R = {'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'series': lambda: series(nav, url)}
         if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48)); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()

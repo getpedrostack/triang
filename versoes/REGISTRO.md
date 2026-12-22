@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-22 · rodada 24 · v2.23 → v2.24 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.23 (md5 364faeef, publicado; arquivado como `versoes/index_v2-23_364faeef.html`) → `index.html` v2.24 (md5 050d9d87). Commit local; **não enviado**.
+**Origem → entrega.** `index.html` v2.23 (md5 364faeef, publicado; arquivado como `versoes/index_v2-23_364faeef.html`) → `index.html` v2.24 (md5 550a8551). Commits locais 658a849 e o seguinte; **não enviado**.
 
 **Pedido.** Revisão profunda do design visual, UI e UX, com sistema visual permanente.
 
@@ -16,11 +16,27 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 **Correções de comportamento.** "Adotar B" só é a ação principal com semelhança demonstrada (antes também aparecia com preparo destoado ou várias mudanças). "Sem dado" deixou de ser contado como fora do previsto. No papel, "O preparo destoou" sai com a marca.
 
-**Evidência.** No código final: 10 roteiros de `rodar.py` contra a v2.23, `conclusao.js` 50/50, `desenho.js` ok. Antes dos últimos ajustes (acessibilidade, papel, "Entre sessões"): 33 telas em 13 tamanhos e `decide_cmp.js` em 4.000 sessões.
+**Última passada (olhar as fotos do código pronto).** Doze defeitos achados no olho, e mais alguns que as regras novas acusaram; todos corrigidos. O pior era regressão da própria v2.24: janela comprida abria no meio, com o título escondido. Também: aviso espremido em poucas letras por linha no computador; colunas em px que cortavam texto com a letra a 150 %; "maçã vermelha no léxico" lido como uma frase só.
 
-**Limites.** Medido no Edge sem janela; aparelho Galaxy, teclado virtual e TalkBack não testados. Falta repetir no código final as fotos, a letra a 150 % e o roteiro de teclado.
+**Verificação que ficou.** `aud.js` acusa palavra partida, opção cortada e janela que abre rolada. Roteiros novos em `rodar.py`: `acesso` (semântica das 33 telas), `teclado390` e `teclado768` (a A/B inteira sem tocar na tela). `fotos.py` tem sorteio e relógio fixos e `--contra`. Cada regra nova acusou um defeito plantado antes de entrar.
 
-**Próxima oportunidade.** Fechar essa última rodada de fotos e montar o comparativo antes/depois.
+**Antes → depois** (33 telas, a mesma sessão, a mesma auditoria):
+
+| Medida | 390×844 | 768×1024 | 1440×900 |
+|---|---|---|---|
+| telas sem defeito | 28 → 33 | 23 → 33 | 23 → 33 |
+| tamanhos de letra | 16 → 9 | 18 → 8 | 18 → 8 |
+| pesos · raios | 12 → 3 · 7 → 4 | 12 → 3 · 7 → 4 | 12 → 3 · 7 → 4 |
+| caixas por tela | 18,8 → 9,9 | 18,8 → 9,9 | 18,8 → 9,9 |
+| inícios de linha por tela | 6,5 → 2,8 | 4,6 → 2,7 | 4,6 → 2,4 |
+
+"Criar próximo A/B" inteiro na primeira tela do relatório, em 48 sessões: 412×915 de 47 para 48; 390×844 de 41 para 45; 375×740 de 23 para 29.
+
+**Evidência, no código final.** 13 roteiros de `rodar.py` contra a v2.23 sem falha (48 sessões com os mesmos dados e exportações); `conclusao.js` 50/50; `decide_cmp.js` igual em 4.000 sessões; 33 telas em 13 tamanhos, de 320×568 a 1920×1080, e a 150 % em 360×800 e 768×1024; 54 estados raros em 4 tamanhos. Com 48 sessões guardadas (medianas de 9): abrir o app 95 → 102 ms, histórico 31 → 48 ms, relatório 40 → 25 ms. O arquivo foi de 399 para 486 KB, por causa da letra embutida.
+
+**Limites.** Tudo medido no Edge sem janela. Num Galaxy de verdade faltam: teclado virtual sobre os campos, TalkBack, área segura e toque com a mão molhada.
+
+**Próxima oportunidade.** Uma prova real com o app no celular e no tablet, anotando onde a mão hesita. É o único dado que falta sobre ergonomia.
 
 ---
 

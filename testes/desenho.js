@@ -55,7 +55,9 @@ cada(/(?:linear|radial|conic)-gradient\(/g, (m, i) => { if (!/repeating-|var\(--
 const raiz = semCom.match(/:root\{[^}]*\}/)[0], T = Object.fromEntries([...raiz.matchAll(/--([\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1], m[2].trim()]));
 const usa = new Set([...html.matchAll(/var\(--([\w-]+)/g)].map(m => m[1])), postos = new Set([...js.matchAll(/--([a-z][\w-]*)\s*[:'"]/g)].map(m => m[1]));
 Object.keys(T).filter(k => !usa.has(k)).forEach(k => erros.push('token sem uso: --' + k));
-[...usa].filter(k => !(k in T) && !postos.has(k) && !/^i-/.test(k)).forEach(k => erros.push('token sem definição: --' + k));
+const LOCAIS = ['pe', 'larg'];   // medida que muda com o lugar: --pe, o que a barra de ações cobre embaixo; --larg, a largura do próprio aviso
+LOCAIS.filter(k => !new RegExp('--' + k + ':').test(semCom)).forEach(k => erros.push('medida local sem uso: --' + k));
+[...usa].filter(k => !(k in T) && !postos.has(k) && !LOCAIS.includes(k) && !/^i-/.test(k)).forEach(k => erros.push('token sem definição: --' + k));
 const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
 const razao = (a, b) => { const x = lum(T[a]), y = lum(T[b]); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }; let menor = 99;
 for (const [a, b, min] of PARES) { if (!T[a] || !T[b]) { erros.push('par de cores sem token: ' + a + ' / ' + b); continue; } const r = razao(a, b); if (min === 4.5) menor = Math.min(menor, r); if (r < min) erros.push('contraste ' + r.toFixed(2) + ' < ' + min + ': --' + a + ' sobre --' + b); }

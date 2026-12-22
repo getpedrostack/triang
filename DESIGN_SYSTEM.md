@@ -75,6 +75,7 @@ Números que se comparam ou que mudam sozinhos usam `font-variant-numeric:tabula
 - **Sombra**: só no que flutua. `--sombra-2` aviso · `--sombra-3` janela.
 - **Tempo**: `--d1` 120 ms cor · `--d2` 180 ms estado e abertura · `--d3` 240 ms janela, com `--curva`. Tudo parado em `prefers-reduced-motion`.
 - **Camadas**: `--z-acoes` 10 · `--z-barra` 20 · `--z-janela` 60 · `--z-aviso` 80.
+- **Medidas locais**, que mudam com o lugar e por isso não ficam no `:root`: `--pe`, o que a barra de ações cobre embaixo; `--larg`, a largura do próprio aviso, de onde sai a margem do texto.
 
 ---
 
@@ -90,6 +91,7 @@ Três larguras, dois pontos de quebra:
 
 - **Por que 1248:** é a página de 1152 com duas margens de 48. Um tablet deitado (1180, 1024) fica na faixa de tablet: é tocado, não clicado.
 - **Até 359**: linhas de rótulo e botões empilham. **Altura até 480** (celular deitado): barra e ações rolam com a página.
+- **A coluna acompanha a letra.** Rótulo e campo lado a lado têm largura em `rem` e passam para baixo quando não cabem (`flex-wrap`, `auto-fit`). Largura em px corta o texto de quem usa letra grande.
 - **Um eixo à esquerda.** Texto, campo, linha e botão começam na mesma vertical. Exceções: tela de momento (centralizada) e o texto dentro de recado e de lista.
 - **Títulos de tela são a tarefa** ("Monte as duas xícaras") **ou a pergunta** ("Qual xícara é diferente?").
 
@@ -164,7 +166,7 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 
 ### Sobreposição
 
-- `openModal(html, foco)`: pergunta ou leitura curta. A última fileira de botões fica fixa. O foco começa na opção **segura** quando a outra apaga. Abrir uma janela tira o aviso da tela.
+- `openModal(html, foco)`: pergunta ou leitura curta. A última fileira de botões fica fixa. O foco começa na opção **segura** quando a outra apaga. Abre sempre no topo: o botão do rodapé recebe o foco sem rolar o conteúdo. Abrir uma janela tira o aviso da tela, e nenhum aviso entra por cima dela sozinho.
 - `toast(texto)` 2,2 s · `toastDesfazer(texto, fn)` 6 s, no lugar de pedir confirmação. O aviso fica acima da barra de ações.
 
 ---
@@ -176,11 +178,12 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 | Repouso | o que se toca tem fundo (`--s2`) ou cor de ação; o que não se toca, não |
 | Cursor | um passo de superfície acima; só com `hover:hover` |
 | Toque | muda na hora (120 ms) |
-| Foco | anel de 2 px em `--acao-cursor`, com 2 px de folga; no campo, o próprio contorno. Nunca atrás da barra (`scroll-padding`) |
+| Foco | anel de 2 px em `--acao-cursor`, com 2 px de folga; no campo, o próprio contorno. Nunca atrás da barra (`--pe`) |
 | Marcado | fundo, anel, peso e sinal |
 | Desativado | `--s1` com `--ink-3`; o texto do botão diz o que falta ("Toque no fundo da esquerda") |
 | Erro | ícone, frase com a saída e foco no que falta |
 | Vazio | `.vazio` com a próxima ação |
+| Espera | não existe: nada vem da rede. O que pode falhar neste aparelho (ler .alog, restaurar, gravar) diz o motivo e o que ficou como estava |
 | Só leitura | recado no topo e botões que gravam desativados |
 
 ---
@@ -202,7 +205,7 @@ WCAG 2.2 AA como piso:
 
 - Texto ≥ 4,5:1 e contorno de campo ≥ 3:1. O verificador recusa menos.
 - Alvo de 52 px; 44 só dentro de chip e aviso.
-- Letra do aparelho até 150 % sem perder conteúdo nem função.
+- Letra do aparelho até 150 % sem perder conteúdo nem função: nenhuma palavra partida, opção cortada ou página mais larga que a tela. Só a tabela de dados rola, dentro da caixa dela.
 - No triângulo, as xícaras são grupo de rádio (setas movem e marcam); na escolha e no "qual fundo", são botões `aria-pressed` num grupo com o nome da pergunta.
 - O nome acessível contém o texto visível. `campo('', …)` sem id vira `<p class="rot">`, nunca `<label>` solto.
 - Alto contraste do sistema (`forced-colors`): os tokens viram as cores do sistema; peça desenhada ou preenchida nova (régua, ponto, selo) entra na lista de `forced-color-adjust:none`.
@@ -218,7 +221,7 @@ WCAG 2.2 AA como piso:
 
 - **Lucide** (licença ISC), grade de 24, traço de 1,75, em `ICO`; usar `ico('nome')`. São 27. Os que o CSS usa como máscara (`--i-ok`, `--i-info`…) saem do mesmo desenho.
 - Ícone acompanha palavra. Sozinho só em ✕, seta de voltar, − e +, com `aria-label`.
-- Escudo e assinatura (`escudo()`, `assinatura()`) no rodapé da tela inicial e no relatório impresso ou no topo dele. Não são botão nem enfeite de tela de prova.
+- Escudo e assinatura (`escudo()`, `assinatura()`) no rodapé da tela inicial e do relatório e no topo do relatório impresso. Não são botão nem enfeite de tela de prova.
 
 ---
 
@@ -249,9 +252,10 @@ WCAG 2.2 AA como piso:
 | Comando | O que pega |
 |---|---|
 | `node testes/desenho.js` | valor solto, token sem uso, contraste, símbolo no lugar de ícone, classe sem uso |
-| `python testes/rodar.py LOGS --base versoes/index_vX.html` | todas as telas e 54 estados raros a 768×1024 e 320×640: nada fora da borda, texto cortado, alvo pequeno, linha longa; mais dados e exportações |
-| `python testes/fotos.py LOGS index.html SAIDA 390x844 768x1024 1440x900` | fotografa as 33 telas do roteiro e mede (`medidas.json`) |
+| `python testes/rodar.py LOGS --base versoes/index_vX.html` | todas as telas e 54 estados raros a 768×1024 e 320×640: nada fora da borda, texto cortado, palavra partida, alvo pequeno, linha longa, janela que abre rolada; semântica; a A/B inteira pelo teclado; mais dados e exportações |
+| `python testes/fotos.py LOGS index.html SAIDA 390x844 768x1024 1440x900` | fotografa as 33 telas do roteiro e mede (`medidas.json`). Com `--contra OUTRA_SAIDA`, lista as que mudaram |
 | `python testes/estados.py LOGS SAIDA 390x844` | fotografa os estados raros: vazio, erro, só leitura, cada tipo de conclusão |
 | `--fonte 24` nos dois últimos | letra do aparelho a 150 % |
+| `python testes/comparativo.py …` | pranchas de antes e depois, com a mesma sessão nas duas versões |
 
-**Olhar as fotos faz parte.** O verificador não vê desalinhamento, repetição nem hierarquia. Tamanhos de referência: 320×568, 360×800, 390×844, 412×915, 430×932, 768×1024, 1366×768, 1440×900 e 1920×1080.
+**Olhar as fotos faz parte.** O verificador não vê desalinhamento, repetição nem hierarquia. Defeito que só o olho pegou vira regra em `testes/aud.js`, quando dá para medir. Tamanhos de referência: 320×568, 360×800, 390×844, 412×915, 430×932, 768×1024, 1366×768, 1440×900 e 1920×1080.
