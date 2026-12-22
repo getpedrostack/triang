@@ -1,0 +1,38 @@
+(async()=>{ const R=['vw '+document.documentElement.clientWidth+'×'+innerHeight+' · '+document.querySelector('meta[name="ocr-build"]').content];
+const fechaJanela=async re=>{ const b=[...document.querySelectorAll('[role=dialog] button')].find(x=>re.test(x.textContent.trim())); if(b) await tap(b); };
+R.push(audit('home'));
+await tap('[data-act="nova"]'); setv('#fA','OCR 349'); setv('#fB','OCR 350'); setv('#fObjetivo','Mais doçura sem perder acidez'); setv('#fMudancas','DROP mais tarde');
+for (const n of ['Ana','Bruno']) { setv('#fAval',n); await tap('#btnAddAval'); }
+await tap(btn(/^Preparador dedicado/)); R.push(audit('setup dedicado')); await tap(btn(/^Revezamento/)); await tap(btn(/^Só triângulo/)); await tap(btn(/^Semelhança/)); R.push(audit('setup semelhança'));
+await tap(btn(/^Comparação cega A\/B/)); await tap(btn(/^Embaralhar/));
+document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(); R.push(audit('setup A/B embaralhar aberto'));
+await put('OCR 349.alog','A'); R.push(audit('janela prévia .alog')); await tap('#alogAplicar'); await put('OCR 350.alog','B'); await tap('#alogAplicar'); R.push(audit('setup com .alog'));
+await tap('#helpBtn'); R.push(audit('janela Por quê?')); await fechaJanela(/Entendi/);
+[...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await tap('#btnTravar');
+R.push(audit('prep')); await tap('[data-act="desc-ver-mapa"]'); await tap('[data-act="desc-agua-inicio"]'); R.push(audit('mapa')); await tap('[data-act="desc-montado"]');
+[...document.querySelectorAll('#app textarea')].filter(e=>e.checkVisibility()).forEach((t,i)=>{t.value=i?'chocolate amargo, seco':'caramelo, maçã vermelha'; t.dispatchEvent(new Event('input',{bubbles:true}));}); R.push(audit('livre')); await tap('[data-act="livre-ok"]');
+[...document.querySelectorAll('#app input[type=range]')].filter(e=>e.checkVisibility()).forEach((e,i)=>{e.value=[6,5,7,4,6,5][i]; e.dispatchEvent(new Event('input',{bubbles:true}));}); R.push(audit('passo1')); await tap(prox());
+[...document.querySelectorAll('#app input[type=range]')].filter(e=>e.checkVisibility()).forEach((e,i)=>{e.value=[5,6,0,4,6,7][i]; e.dispatchEvent(new Event('input',{bubbles:true}));}); R.push(audit('passo2')); await tap(prox());
+await tap(document.querySelector('[data-livresug="caramelo"]')); R.push(audit('passo3'));
+await tap('#btnLexAbrir'); setv('#lexBusca','caramelo'); await w(300); R.push(audit('janela léxico')); await fechaJanela(/Fechar/);
+await tap(prox()); await tap(btn(/^Percebi algo/)); const sg=document.querySelector('[data-sinal][data-pos="0"]'); if(sg) await tap(sg); R.push(audit('passo4'));
+await tap('[data-act="ficha-ok"]'); R.push(audit('escolha')); await tap(btn(/^Esquerda$/)); await tap('#btnTravarFicha'); R.push(audit('aguarda'));
+await tap('#btnMesmoPar'); R.push(audit('entrega')); await tap('[data-act="desc-pronto"]'); await tap('[data-act="livre-ok"]');
+for(let i=0;i<3;i++){ [...document.querySelectorAll('#app input[type=range]')].filter(e=>e.checkVisibility()).forEach(e=>{e.value=5; e.dispatchEvent(new Event('input',{bubbles:true}));}); await tap(prox()); }
+for (const b of [...document.querySelectorAll('#app button')].filter(b=>b.checkVisibility()&&/Nenhum percebido/.test(b.textContent))) await tap(b);
+await tap('[data-act="ficha-ok"]'); await tap(btn(/^Sem preferência/)); await tap('#btnTravarFicha'); R.push(audit('lado')); await tap(document.querySelector('[data-lado="0"]')); await tap('#btnLadoOk'); R.push(audit('travada'));
+await tap('[data-act="revelar"]'); R.push(audit('janela revelar')); await fechaJanela(/^Revelar$/);
+R.push(audit('relatório A/B fechado')); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(300); R.push(audit('relatório A/B aberto'));
+await tap('[data-act="home"]'); await tap('[data-act="nova"]'); setv('#fA','OCR 701'); setv('#fB','OCR 702'); setv('#fObjetivo','x');
+await tap(btn(/^Revezamento/)); await tap(btn(/^A\/B \+ triângulo/)); await tap(document.querySelector('[data-nset]')); [...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await tap('#btnTravar');
+R.push(audit('tri rodada')); await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility())[0]); const ag=document.querySelector('[data-act="agua-inicio"]'); if(ag) await tap(ag); R.push(audit('tri mapa'));
+await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility())[0]); R.push(audit('tri entrega')); await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility())[0]); R.push(audit('tri prova'));
+await tap(document.querySelector('.cup')); await tap('#btnConfirmar'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(); R.push(audit('tri registrada'));
+await tap('[data-act="home"]'); await tap('[data-act="historico"]'); R.push(audit('histórico'));
+let blob=null; const oc=URL.createObjectURL; URL.createObjectURL=b=>{blob=b; return oc.call(URL,b);}; const ac=HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click=function(){};
+await tap(btn(/Baixar backup/)); HTMLAnchorElement.prototype.click=ac; URL.createObjectURL=oc;
+const st=JSON.parse(await blob.text()); st.sessoes.forEach(x=>{x.id=x.id+'_c'; x.atualizadaEm=1;}); const inp=document.querySelector('#fileRestaurar'); const dt=new DataTransfer(); dt.items.add(new File([JSON.stringify(st)],'backup.json',{type:'application/json'})); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true})); await w(600);
+R.push(audit('janela restaurar')); await fechaJanela(/Cancelar|Nada/);
+await tap('[data-act="demo"]'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(300); R.push(audit('demonstração aberta'));
+await tap('[data-act="home"]'); await tap('[data-act="biblioteca"]'); R.push(audit('biblioteca')); await tap('[data-act="home"]'); await tap('[data-act="treino"]'); R.push(audit('treino'));
+const ruins=R.slice(1).filter(x=>!/: ok$/.test(x)); return [R[0], 'ok '+(R.length-1-ruins.length)+' de '+(R.length-1)].concat(ruins); })()

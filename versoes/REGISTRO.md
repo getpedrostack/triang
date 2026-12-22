@@ -4,6 +4,47 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-21 · rodada 23 · v2.22 → v2.23 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.22 (md5 59c0b5bc, commit local 26bc3f6, não publicado; arquivado como `versoes/index_v2-22_59c0b5bc.html`) → `index.html` v2.23 (md5 no commit). Commit local; **não enviado**.
+
+**Pedido.** Fazer aqui a tarefa do cartão "decisão em partes e conclusão congelada", o item 3 do roteiro estrutural da rodada 20 (E5 e E4).
+
+**O problema.**
+- A tela dividia "O que faço agora" recortando o texto da decisão por expressão regular: mudar a redação podia tirar a ação de perto dos botões.
+- O relatório recalculava a decisão e a confiança a cada abertura. Uma regra nova numa versão futura mudaria a conclusão de sessões antigas sem aviso.
+
+**Mudança aplicada.**
+- **Decisão em partes.** `decide` devolve `partes` (ação, complemento, aviso do .alog) e um código do que foi decidido (`chave`, `complementos`). `decisao` é a junção das partes, com o texto de antes.
+- **Conclusão gravada ao revelar** (`s.conclusao`), com a versão e a impressão dos dados lidos:
+  - Dados iguais e regra nova: vale a gravada. O relatório avisa e só troca por escolha.
+  - Dados novos: a conclusão é refeita, e o relatório e o resumo contam o que mudou, por quê e qual era a da revelação.
+- **Ficha acrescentada depois de revelar (decisão).** Entra na análise e a conclusão é refeita, porque o dado é válido (quem prova segue às cegas). Mas fica dito que a ficha veio depois da revelação, mesmo quando a conclusão se mantém.
+- **Sessões antigas** são gravadas quando o app abre, para a próxima mudança de regra não as alcançar.
+- **Testes na pasta `testes/`.** Os roteiros ficavam numa pasta temporária do Windows, que foi limpa no meio desta rodada; foram recuperados e agora rodam juntos em cerca de 20 s, com o Edge sem janela.
+
+**Refeito durante a rodada.** O primeiro desenho comparava as conclusões pelo texto: qualquer ajuste de redação numa versão futura faria todas as sessões antigas avisarem. O botão "Criar próximo A/B" também seguiria a regra nova com a decisão antiga na tela. As duas coisas foram trocadas antes dos testes.
+
+**Muda na tela.**
+- Quando a decisão tem uma frase só, a frase da previsão passa para depois dos botões, como nos outros casos.
+- "Como cheguei à decisão" diz quando a conclusão foi gravada e com que versão.
+- O JSON ganha `sessao.conclusao` e, em `analise.decisao`, `partes`, `chave` e `complementos`.
+
+**Evidência.**
+- **O mesmo texto da v2.22:** decisão, síntese, passos, próxima batelada e confiança iguais em 8.000 sessões geradas, nos 16 ramos (Node). Tela inteira do relatório com tudo aberto, campos, resumo, CSV, .md, JSON e Histórico iguais em 48 sessões (navegador), fora o que está em "Muda na tela". Controle negativo: contra a v2.20 a comparação acusa a diferença.
+- **Conclusão gravada:** 48 casos no Node e 22 na tela, com três versões simuladas (só redação, corte da previsão, regra da preferência). Ficha que mantém e que muda a conclusão, preparo marcado e desmarcado, adoção, .alog importado depois, série interrompida, série da v1, conclusão malformada e com HTML num backup.
+- **Da v2.19 publicada para a v2.23**, no mesmo aparelho: sessões iguais, série de triângulo e configuração pela metade continuam. 40 sessões antigas gravadas na abertura em 0,3 s, sem mudar `atualizadaEm`.
+- **Roteiro:** 33/33 a 768×1024 e a 320×640, console limpo. "Criar próximo A/B" a 375×740: 682→734, também com o aviso de outra versão.
+- **Duas abas:** em 30 de 30 vezes a segunda foi avisada, em até 0,3 s com o processador cheio, e não gravou por cima.
+
+**Limites.**
+- Medido no Edge sem janela, não num celular real.
+- Uma conclusão gravada numa versão e lida noutra só foi testada com versões simuladas: a primeira mudança real de regra é que vai mostrar o aviso em uso.
+
+**Próxima oportunidade.** Publicar e usar numa bancada de verdade. O app acumula quatro rodadas desde o que está no ar (v2.19), e os itens 4 a 7 do roteiro estrutural (fusão na restauração, transições puras, chave das versões arquivadas, reiniciar o relógio) rendem menos do que o que uma prova real vai mostrar.
+
+---
+
 ## 2026-12-12 · rodada 22 · v2.21 → v2.22 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.21 (md5 607d73f0, commit local c10d536, não publicado; arquivado como `versoes/index_v2-21_607d73f0.html`) → `index.html` v2.22 (md5 no commit). Commit local; **não enviado**.

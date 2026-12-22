@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.22">
+<meta name="ocr-build" content="v2.23">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1596,6 +1596,7 @@ table.t td.num{text-align:right}
   /* Desde a v2.7 a próxima sessão NÃO é escalada sozinha para dezenas de tríades: repete o plano usado.
      Quanto custaria confirmar com mais rodadas aparece como informação nos passos da decisão. */
   function nSugerido(st, nPlan) { return nPlan; }
+  const textoDecisao = p => [p.acao, p.mais, p.atencao].filter(Boolean).join(' ');
   function decide(s) {
     const passos = [];
     const add = (regra, aplica, texto) => passos.push({ regra, aplica: !!aplica, texto });
@@ -1603,7 +1604,12 @@ table.t td.num{text-align:right}
     const pt = prefTally(s);
     const A = (s.par && s.par.A.ocr) || 'A', B = (s.par && s.par.B.ocr) || 'B';
     const mud = ((s.par && s.par.mudancas) || []).filter(Boolean);
-    let sintese = '', decisao = '', confirmarB = false, controleProx = (s.par && s.par.A.ocr) || 'A';
+    let sintese = '', confirmarB = false, controleProx = (s.par && s.par.A.ocr) || 'A';
+    /* a decisão em três partes (desde a v2.23), cada uma com o seu lugar na tela: a ação (decisão e passo imediato, antes dos
+       botões), o complemento (depois deles) e o aviso do .alog. decisao junta as três nessa ordem; a tela usa as partes e não
+       depende da redação. ramo é o código do que foi decidido: a conclusão gravada compara por ele, nunca pelo texto. */
+    const fr = { acao: [], mais: [], atencao: [] }, acao = (...t) => fr.acao.push(...t), mais = (...t) => fr.mais.push(...t);
+    let ramo = '';
     const sm = st && st.sim, pdT = sm ? Math.round(sm.pdMax * 100) + ' %' : '';
     const k = C.kAvaliadores(s.modo, s.avaliadores), nPlan = (s.tri && s.tri.nPlanejado) || 12;
     const faixaTri = Math.ceil(6 / k) * k + ' a ' + Math.ceil(9 / k) * k; /* planos curtos, em múltiplos do número de avaliadores */
@@ -1624,11 +1630,11 @@ table.t td.num{text-align:right}
     add('execucao', incompleta, 'A série não chegou ao n planejado: repetir a prova cega antes de decidir.');
     add('preparo', s.preparo && s.preparo.destoou, 'O preparo destoou entre A e B: corrigir e repetir antes de mudar o perfil.');
     add('isolar', mud.length > 1, 'A variante mudou ' + mud.length + ' decisões de torra (' + mud.join(', ') + '): isolar uma por vez.');
-    if (incompleta) decisao = 'Sem conclusão: repetir a prova cega até o n planejado.';
-    else if (s.preparo && s.preparo.destoou) decisao = 'Corrigir o preparo e repetir a prova antes de mudar o perfil.';
-    else if (mud.length > 1) decisao = 'Isolar uma mudança antes de tirar conclusão sobre o perfil.';
+    if (incompleta) { ramo = 'incompleta'; acao('Sem conclusão: repetir a prova cega até o n planejado.'); }
+    else if (s.preparo && s.preparo.destoou) { ramo = 'preparo'; acao('Corrigir o preparo e repetir a prova antes de mudar o perfil.'); }
+    else if (mud.length > 1) { ramo = 'isolar'; acao('Isolar uma mudança antes de tirar conclusão sobre o perfil.'); }
     else if (sm) {
-      if (st.sig) { decisao = 'A mudança altera a xícara (diferença detectada): manter o controle (' + A + ').'; add('sim-descartada', true, 'Pergunta de semelhança, mas os acertos passaram do limiar de diferença: as torras não são equivalentes.'); }
+      if (st.sig) { ramo = 'sim-diferenca'; acao('A mudança altera a xícara (diferença detectada): manter o controle (' + A + ').'); add('sim-descartada', true, 'Pergunta de semelhança, mas os acertos passaram do limiar de diferença: as torras não são equivalentes.'); }
       else if (sm.similar) {
         /* semelhança diz que a troca não altera a xícara além da margem; NÃO diz que B é melhor nem decide a troca */
         const pb = C.pdBounds(st.valid, st.hits, 0.95);
@@ -1636,34 +1642,34 @@ table.t td.num{text-align:right}
         add('sim-ok', true, 'Acertos dentro do máximo travado no plano (' + sm.kmax + '): a diferença, se existe, fica abaixo de ' + pdT + ' de distinguidores.');
         if (s.adocao && s.adocao.controle) {
           /* a adoção foi escolha registrada do usuário: decisão, próxima batelada e ROAST_HISTORY passam a partir de B */
-          controleProx = s.adocao.controle;
-          decisao = 'Você adotou ' + s.adocao.controle + ' como controle em ' + new Date(s.adocao.em).toLocaleDateString('pt-BR') + ', com base na semelhança demonstrada: ' + margem + '. O próximo A/B parte de ' + s.adocao.controle + '.';
+          ramo = 'sim-adotou'; controleProx = s.adocao.controle;
+          acao('Você adotou ' + s.adocao.controle + ' como controle em ' + new Date(s.adocao.em).toLocaleDateString('pt-BR') + ', com base na semelhança demonstrada: ' + margem + '.', 'O próximo A/B parte de ' + s.adocao.controle + '.');
           add('adocao', true, 'Adoção registrada por você. O teste sustenta que a troca não altera a xícara além da margem; não diz que ' + B + ' é melhor.');
-        } else {
-          decisao = 'Semelhança demonstrada para estes avaliadores: ' + margem + '. ' +
-            'Trocar ' + A + ' por ' + B + ' fica sustentado se o motivo da mudança se mantém' + (mud.length ? ' (' + mud.join(', ') + ')' : '') + '; a escolha é sua. ' + A + ' segue como controle até você decidir.';
+        } else { ramo = 'sim-ok';
+          acao('Semelhança demonstrada para estes avaliadores: ' + margem + '.',
+            'Trocar ' + A + ' por ' + B + ' fica sustentado se o motivo da mudança se mantém' + (mud.length ? ' (' + mud.join(', ') + ')' : '') + '; a escolha é sua.', A + ' segue como controle até você decidir.');
           add('adocao', true, 'Semelhança não é preferência: o teste não diz que ' + B + ' é melhor. Adotar ' + B + ' é uma decisão pelo motivo da mudança, tomada por você ("Adotar ' + B + ' e criar próximo A/B").');
         } }
       else {
         /* nenhum critério atendido: só o que os dados sustentam — o intervalo de pd —, sem nomear um tamanho de diferença */
-        const pb = C.pdBounds(st.valid, st.hits, 0.95), nx = nSimProximo(st, k);
-        decisao = 'Sem conclusão: nem semelhança (máximo ' + sm.kmax + ' acertos) nem diferença (limiar ' + st.crit + ') foram demonstradas com ' + st.hits + ' de ' + st.valid + '. ' +
-          'Os dados são compatíveis tanto com torras iguais quanto com até ' + pct(pb.pdUpper) + ' de distinguidores (95 %). Manter o controle (' + A + '). ' +
-          'Passo prático: repetir a comparação cega A/B em outro dia. ' +
-          (nx.n ? 'Demonstrar semelhança por teste exigiria n = ' + nx.n + ' tríades (' + Math.round(nx.alvo * 100) + ' % de chance, se as torras forem iguais), divisíveis em várias sessões — só vale se a mudança importa.' :
+        const pb = C.pdBounds(st.valid, st.hits, 0.95), nx = nSimProximo(st, k); ramo = 'sim-inconclusivo';
+        acao('Sem conclusão: nem semelhança (máximo ' + sm.kmax + ' acertos) nem diferença (limiar ' + st.crit + ') foram demonstradas com ' + st.hits + ' de ' + st.valid + '.',
+          'Os dados são compatíveis tanto com torras iguais quanto com até ' + pct(pb.pdUpper) + ' de distinguidores (95 %).', 'Manter o controle (' + A + ').');
+        mais('Passo prático: repetir a comparação cega A/B em outro dia.',
+          nx.n ? 'Demonstrar semelhança por teste exigiria n = ' + nx.n + ' tríades (' + Math.round(nx.alvo * 100) + ' % de chance, se as torras forem iguais), divisíveis em várias sessões — só vale se a mudança importa.' :
             'Nem ' + C.NMAX + ' rodadas dariam ' + Math.round(nx.alvo * 100) + ' % de chance com esta margem.');
         add('sim-nao', true, 'Acertos acima do máximo para semelhança (' + sm.kmax + '), sem chegar ao limiar de diferença (' + st.crit + '): resultado inconclusivo para esta pergunta. Não indica o tamanho de uma diferença.'); }
       add('repeticoes', st.distinctTasters < st.valid, 'Repetições da mesma pessoa entram como provas independentes; a ASTM E1885 desaconselha somá-las. A semelhança vale para estes avaliadores, como indicação forte, não como painel.');
       add('preferencia-sim', pt.total > 0, 'Em semelhança a preferência não decide: ela fica registrada como observação.');
     }
     else if (st && st.sig) {
-      if (!pt.total) { decisao = 'Diferença perceptível. Falta a escolha pelo objetivo: fazer a comparação cega A/B (ficha e preferência) com o mesmo par antes de decidir.'; add('preferencia', true, 'Sem preferência registrada, a diferença não diz qual torra serve ao objetivo.'); }
-      else if (pt.B > pt.A && pt.B > pt.nenhuma) { decisao = 'A variante (' + B + ') serviu melhor ao objetivo nesta sessão. Confirmar com nova prova cega antes de adotá-la como controle.'; confirmarB = true; add('vantagem', true, 'Diferença detectada e a maioria das escolhas pelo objetivo foi ' + B + '.'); }
-      else { decisao = 'Diferença perceptível sem vantagem da variante para o objetivo: manter o controle (' + A + ').'; add('sem-vantagem', true, 'Houve diferença, mas a escolha pelo objetivo não favoreceu ' + B + '.'); }
+      if (!pt.total) { ramo = 'dif-sem-escolha'; acao('Diferença perceptível.', 'Falta a escolha pelo objetivo: fazer a comparação cega A/B (ficha e preferência) com o mesmo par antes de decidir.'); add('preferencia', true, 'Sem preferência registrada, a diferença não diz qual torra serve ao objetivo.'); }
+      else if (pt.B > pt.A && pt.B > pt.nenhuma) { ramo = 'dif-B'; acao('A variante (' + B + ') serviu melhor ao objetivo nesta sessão.', 'Confirmar com nova prova cega antes de adotá-la como controle.'); confirmarB = true; add('vantagem', true, 'Diferença detectada e a maioria das escolhas pelo objetivo foi ' + B + '.'); }
+      else { ramo = 'dif-controle'; acao('Diferença perceptível sem vantagem da variante para o objetivo: manter o controle (' + A + ').'); add('sem-vantagem', true, 'Houve diferença, mas a escolha pelo objetivo não favoreceu ' + B + '.'); }
     } else if (st && st.sig === false) {
-      const pb = C.pdBounds(st.valid, st.hits, 0.95), curto = pb.pdUpper >= 0.25;
-      decisao = 'Manter o controle (' + A + '): a mudança não chegou à xícara de forma detectável neste n.' +
-        (curto ? ' O teste não descarta uma diferença ' + C.pdBand(pb.pdUpper) + ' — se a mudança importa, não a descarte por este resultado: repita a comparação cega A/B em outro dia; um triângulo novo, em série separada, só se precisar confirmar.' : ' Os dados limitam a diferença a no máximo ' + pct(pb.pdUpper) + ' de distinguidores (95 %), para estes avaliadores; demonstrar semelhança pede o desenho próprio, travado antes.');
+      const pb = C.pdBounds(st.valid, st.hits, 0.95), curto = pb.pdUpper >= 0.25; ramo = curto ? 'nula-curta' : 'nula-limite';
+      acao('Manter o controle (' + A + '): a mudança não chegou à xícara de forma detectável neste n.',
+        curto ? 'O teste não descarta uma diferença ' + C.pdBand(pb.pdUpper) + ' — se a mudança importa, não a descarte por este resultado: repita a comparação cega A/B em outro dia; um triângulo novo, em série separada, só se precisar confirmar.' : 'Os dados limitam a diferença a no máximo ' + pct(pb.pdUpper) + ' de distinguidores (95 %), para estes avaliadores; demonstrar semelhança pede o desenho próprio, travado antes.');
       add('nao-detectada', true, 'Diferença não detectada nas condições desta prova. Isso não mostra que são iguais — semelhança pede um desenho próprio.');
       add('borda', st.p != null && st.p <= 0.15, 'p de borda (' + fmtP(st.p) + '): se a mudança importa, rodar uma série nova com n maior — nunca somar rodadas a esta.');
       add('alcance', curto, 'Até ' + Math.round(pb.pdUpper * 100) + ' % dos provadores poderiam distinguir (limite de 95 %, ISO 4120): diferença ' + C.pdBand(pb.pdUpper) + ' não descartada.' +
@@ -1672,33 +1678,38 @@ table.t td.num{text-align:right}
       /* comparação cega A/B (caminho principal): observação de bancada, ação proporcional e confirmação depois */
       const nf = fichas(s).length;
       add('observacao', true, 'Comparação cega A/B: ' + nf + ' ficha(s). Mostra o que foi percebido e preferido nesta sessão; não testa se a diferença se repete. Goles, temperaturas e releituras das mesmas xícaras não são provas independentes.');
-      if (!nf) decisao = 'Nenhuma ficha travada: sem observação para decidir. Fazer a comparação cega A/B.';
-      else if (pt.B > pt.A && pt.B > pt.nenhuma) { confirmarB = true;
-        decisao = 'Observação de bancada a favor de ' + B + ' para o objetivo. Próxima batelada: torrar ' + B + ' de novo e repetir a comparação cega em outro dia (ou com outra pessoa) antes de fixá-la no perfil. Para saber se a diferença é perceptível, um triângulo curto (' + faixaTri + ' tríades) pode confirmar; se não detectar, isso não quer dizer que são iguais.';
+      if (!nf) { ramo = 'obs-sem-ficha'; acao('Nenhuma ficha travada: sem observação para decidir.', 'Fazer a comparação cega A/B.'); }
+      else if (pt.B > pt.A && pt.B > pt.nenhuma) { ramo = 'obs-B'; confirmarB = true;
+        acao('Observação de bancada a favor de ' + B + ' para o objetivo.', 'Próxima batelada: torrar ' + B + ' de novo e repetir a comparação cega em outro dia (ou com outra pessoa) antes de fixá-la no perfil.');
+        mais('Para saber se a diferença é perceptível, um triângulo curto (' + faixaTri + ' tríades) pode confirmar; se não detectar, isso não quer dizer que são iguais.');
         add('confirmar', true, 'Uma sessão curta pode favorecer B por acaso: a repetição em outro dia é o que separa preferência real de variação de bancada.'); }
-      else if (pt.A > pt.B && pt.A > pt.nenhuma) decisao = 'Observação de bancada a favor de ' + A + ': manter o controle. A mudança não trouxe vantagem para o objetivo nesta sessão.';
-      else decisao = 'Sem preferência clara entre ' + A + ' e ' + B + ': manter o controle. Isso não mostra que são iguais; se a mudança importa, repetir a comparação em outro dia.';
+      else if (pt.A > pt.B && pt.A > pt.nenhuma) { ramo = 'obs-A'; acao('Observação de bancada a favor de ' + A + ': manter o controle.', 'A mudança não trouxe vantagem para o objetivo nesta sessão.'); }
+      else { ramo = 'obs-empate'; acao('Sem preferência clara entre ' + A + ' e ' + B + ': manter o controle.', 'Isso não mostra que são iguais; se a mudança importa, repetir a comparação em outro dia.'); }
     }
     /* previsão registrada antes da prova (opcional): conferida com a ficha cega, ao lado da preferência; nunca decide sozinha */
     const PV = fichas(s).length ? previsao(s).filter(x => x.st !== 'sem-dado') : [];
     add('previsao', PV.length, 'Previsão registrada antes da prova: ' + PV.map(x => x.txt).join(' · ') + '. Uma sessão mostra a direção, não a confirma.');
-    if (PV.length && decisao && !incompleta && !(s.preparo && s.preparo.destoou)) {
+    if (PV.length && !incompleta && !(s.preparo && s.preparo.destoou)) {
       const ok = PV.filter(x => x.st === 'confirma'), contra = PV.filter(x => x.st === 'contraria' || x.st === 'mudou');
       const prefB = pt.B > pt.A && pt.B > pt.nenhuma, prefA = pt.A > pt.B && pt.A > pt.nenhuma;
-      decisao += ' Previsão feita antes da prova: ' + ok.length + ' de ' + PV.length + ' na direção prevista (' +
-        PV.map(x => x.nome.toLowerCase() + ' ' + x.seta + ' ' + (x.st === 'confirma' ? 'sim' : x.st === 'nao-apareceu' ? 'não apareceu' : x.st === 'mudou' ? 'mudou' : 'não')).join(', ') + ').' +
-        /* uma frase só, pelo caso: hipótese de trabalho, nunca causa */
-        (prefB && contra.length && !ok.length ? ' ' + B + ' foi escolhido, mas não pelo que se previu: veja nos descritores o que mudou antes de fixar a mudança.' :
-          prefB && contra.length ? ' A mudança mexeu também em ' + contra.map(x => x.nome.toLowerCase() + ' (' + fmtSg(x.d) + ')').join(' e ') + ', fora do previsto: confira se isso pesa no objetivo antes de fixar.' :
-          prefB && !ok.length ? ' ' + B + ' foi escolhido, mas o previsto não apareceu na ficha: o motivo da escolha está em outro atributo (veja os descritores).' :
-          prefA && ok.length && !contra.length ? ' A mudança fez na xícara o que se previu e ainda assim não serviu ao objetivo: talvez a dose da mudança, ou o objetivo pede outra coisa.' :
-          prefA && contra.length ? ' A previsão falhou em ' + contra.map(x => x.nome.toLowerCase()).join(' e ') + ' e ' + A + ' serviu melhor: rever a ideia da mudança antes de repetir.' :
-          !ok.length && !contra.length ? ' Nada do previsto apareceu na ficha: a mudança pode ter sido pequena demais para chegar à xícara.' : '');
+      /* a previsão é complemento: vai depois dos botões, qualquer que seja o tamanho da decisão */
+      mais('Previsão feita antes da prova: ' + ok.length + ' de ' + PV.length + ' na direção prevista (' +
+        PV.map(x => x.nome.toLowerCase() + ' ' + x.seta + ' ' + (x.st === 'confirma' ? 'sim' : x.st === 'nao-apareceu' ? 'não apareceu' : x.st === 'mudou' ? 'mudou' : 'não')).join(', ') + ').');
+      /* uma frase só, pelo caso: hipótese de trabalho, nunca causa */
+      const caso = prefB && contra.length && !ok.length ? B + ' foi escolhido, mas não pelo que se previu: veja nos descritores o que mudou antes de fixar a mudança.' :
+        prefB && contra.length ? 'A mudança mexeu também em ' + contra.map(x => x.nome.toLowerCase() + ' (' + fmtSg(x.d) + ')').join(' e ') + ', fora do previsto: confira se isso pesa no objetivo antes de fixar.' :
+        prefB && !ok.length ? B + ' foi escolhido, mas o previsto não apareceu na ficha: o motivo da escolha está em outro atributo (veja os descritores).' :
+        prefA && ok.length && !contra.length ? 'A mudança fez na xícara o que se previu e ainda assim não serviu ao objetivo: talvez a dose da mudança, ou o objetivo pede outra coisa.' :
+        prefA && contra.length ? 'A previsão falhou em ' + contra.map(x => x.nome.toLowerCase()).join(' e ') + ' e ' + A + ' serviu melhor: rever a ideia da mudança antes de repetir.' :
+        !ok.length && !contra.length ? 'Nada do previsto apareceu na ficha: a mudança pode ter sido pequena demais para chegar à xícara.' : '';
+      if (caso) mais(caso);
     }
     /* decisões de entrada que os .alog mostram diferentes e "O que mudou" não declara: explicação alternativa, nunca causa provada */
     const nd = entradasDif(s.torra, mud).filter(x => !x.declarada);
     add('nao-declarada', nd.length, 'Os .alog mostram decisões de torra diferentes que não estão em "O que mudou": ' + nd.map(x => x.txt).join(' · ') + '. O que se percebeu na xícara pode vir também daí.');
-    if (nd.length && decisao) decisao += ' Atenção: os .alog mostram também ' + nd.map(x => x.txt).join(' · ') + ', fora de "O que mudou" — o resultado vale para essas diferenças juntas, não só para a mudança declarada. Para isolar, igualar ao controle na próxima batelada.';
+    if (nd.length) fr.atencao.push('Atenção: os .alog mostram também ' + nd.map(x => x.txt).join(' · ') + ', fora de "O que mudou" — o resultado vale para essas diferenças juntas, não só para a mudança declarada.',
+      'Para isolar, igualar ao controle na próxima batelada.');
+    const partes = { acao: fr.acao.join(' '), mais: fr.mais.join(' '), atencao: fr.atencao.join(' ') };
     const obj = (s.par && s.par.objetivo) || '';
     const filtro = /coad|filtr|v60|pour|kalita|chemex|hario|melitta/i.test(obj) && /cupping/i.test((s.preparo && s.preparo.metodo) || '');
     add('filtro', filtro, 'O objetivo é coado e a prova foi em cupping: validar em filtro numa sessão própria, com o preparo registrado.');
@@ -1719,7 +1730,10 @@ table.t td.num{text-align:right}
         st && st.sig ? 'comparação cega A/B com o mesmo par e o mesmo preparo (2 xícaras), para registrar descrição e preferência; o triângulo já detectou a diferença.' :
         'comparação cega A/B com o mesmo preparo (2 xícaras), em outro dia ou com outra pessoa; triângulo de ' + faixaTri + ' tríades só se precisar confirmar a diferença.')
     };
-    return { sintese, decisao, passos, proximo, stats: st, pref: pt };
+    /* chave: o que foi decidido e o próximo passo; complementos: a conferência da previsão e as diferenças fora do plano */
+    const chave = [ramo, 'controle ' + (controleProx !== A ? 'B' : 'A'), confirmarB ? 'variante B' : 'variante livre', proxAB ? 'próxima A/B' : 'próxima com triângulo'].join(' · ');
+    const complementos = PV.map(x => x.k + ' ' + x.st).concat(nd.map(x => 'fora do plano: ' + x.k)).join(' · ');
+    return { sintese, decisao: textoDecisao(partes), partes, chave, complementos, passos, proximo, stats: st, pref: pt };
   }
 
   /*
@@ -1782,7 +1796,98 @@ table.t td.num{text-align:right}
       (ressalvas.length ? ' Ressalvas: ' + ressalvas.join(', ') + '.' : '') + painel);
   }
 
-  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados, aprendizado };
+  /* ---------- conclusão gravada (desde a v2.23) ----------
+   * Ao revelar (ou interromper a série), o que foi concluído fica em s.conclusao: a decisão em partes, a síntese, a confiança,
+   * a próxima batelada proposta, a versão do app e a impressão dos dados lidos. Daí em diante:
+   *  · dados iguais: vale a gravada. Se as regras desta versão leem a sessão de outro jeito, o relatório mostra a diferença e
+   *    só troca por escolha da pessoa. Mudar só a redação não conta como outra leitura;
+   *  · dados mudaram (ficha acrescentada, preparo, adoção, .alog): a conclusão é refeita com os dados novos, e a da revelação
+   *    fica em original, para o relatório contar o que mudou e por quê.
+   * A comparação é pelos códigos de decide (chave, complementos) e pela confiança, nunca pelo texto. Funções puras; gravar ou
+   * rever não é edição da sessão: quem chama não mexe em atualizadaEm, que decide a restauração de backup.
+   */
+  const IMPRESSAO_V = 'e1';
+  function impressao(x) { const t = JSON.stringify(x); let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
+  /* só o que decide e confianca leem, em dois grupos (sessão e torra). Ao mudar o que entra aqui, subir IMPRESSAO_V */
+  function entradasConclusao(s) {
+    const t = s.tri || {}, p = s.par || {}, pv = p.previsto || {};
+    const sessao = [s.origem || '', s.modo || '', s.avaliadores || [], !!(s.modulos && s.modulos.tri), p.A && p.A.ocr, p.B && p.B.ocr, (p.mudancas || []).filter(Boolean), C.AXES.map(a => pv[a.k] || ''),
+      !!(s.preparo && s.preparo.destoou), s.adocao ? [s.adocao.controle, s.adocao.em] : null,
+      [t.nPlanejado, t.alpha, t.desenho, t.pdMax, t.beta, !!t.interrompida, (t.desvios || []).length, (t.rodadas || []).map(r => [r.status, !!r.acerto, r.taster || ''])],
+      fichas(s).map(f => [f.avaliador, alocOf(s, f), [0, 1].map(i => C.AXES.map(a => { const e = (f.eixos && f.eixos[i] && f.eixos[i][a.k]) || {}; return [e.estado || '', e.v == null ? null : e.v]; })), (f.preferencia && f.preferencia.escolha) || null])];
+    const torra = ['A', 'B'].map(L => { const x = (s.torra && s.torra[L]) || {}, e = x.editados || {}; return [x.importado || null, !!e.gas, !!e.ar]; });
+    return IMPRESSAO_V + ':' + impressao(sessao) + ':' + impressao(torra);
+  }
+  const fatosDe = s => ({ fichas: fichas(s).length, destoou: !!(s.preparo && s.preparo.destoou), adocao: (s.adocao && s.adocao.controle) || '' });
+  /* formato completo: um backup restaurado pode trazer qualquer coisa; a que não serve é gravada de novo na abertura */
+  function conclusaoOk(c) {
+    const o = x => !!x && typeof x === 'object' && !Array.isArray(x), t = (x, ...ks) => o(x) && ks.every(k => typeof x[k] === 'string');
+    return t(c, 'versao', 'motivo', 'chave', 'complementos', 'sintese', 'entradas') && typeof c.em === 'number' && t(c.partes, 'acao', 'mais', 'atencao') && !!c.partes.acao &&
+      t(c.confianca, 'nivel', 'titulo', 'porque', 'tipo') && t(c.proximo, 'controle', 'variante', 'mudanca', 'criterio', 'prova') && Array.isArray(c.proximo.manter) && o(c.fatos);
+  }
+  const gravada = s => conclusaoOk(s.conclusao) ? s.conclusao : null;
+  const daRevelacao = c => c && conclusaoOk(c.original) ? c.original : null;
+  const mesmaConfianca = (x, y) => x.nivel === y.nivel && x.tipo === y.tipo;
+  const mesmaConclusao = (x, y) => x.chave === y.chave && mesmaConfianca(x.confianca, y.confianca);
+  function dadosMudaram(s, c) {
+    const a = c.entradas.split(':'), b = entradasConclusao(s).split(':');
+    if (a[0] === b[0]) return a[1] !== b[1] || a[2] !== b[2];
+    /* impressão de outro cálculo: vale só o que dá para comparar */
+    const f = fatosDe(s); return Object.keys(f).some(k => f[k] !== c.fatos[k]);
+  }
+  /* motivo: 'revelacao' · 'abertura' (revelada antes da v2.23) · 'dados' (refeita) · 'regras' (a pessoa escolheu a desta versão) */
+  function gravarConclusao(s, versao, motivo, original) {
+    const D = decide(s), CF = confianca(s);
+    s.conclusao = { em: Date.now(), versao, motivo, chave: D.chave, complementos: D.complementos, partes: D.partes, sintese: D.sintese,
+      confianca: { nivel: CF.nivel, titulo: CF.titulo, porque: CF.porque, tipo: CF.tipo }, proximo: D.proximo, entradas: entradasConclusao(s), fatos: fatosDe(s) };
+    if (original) s.conclusao.original = original;
+    return s.conclusao;
+  }
+  /* na abertura do relatório (e do app, para o que foi revelado antes): grava a que falta e refaz a que perdeu os dados */
+  function reverConclusao(s, versao) {
+    const c = gravada(s);
+    if (!c) return gravarConclusao(s, versao, 'abertura');
+    if (!dadosMudaram(s, c)) return c;
+    const o = daRevelacao(c), nova = gravarConclusao(s, versao, 'dados', o || c);
+    /* voltou aos dados da revelação (marca de preparo desfeita): vale a da revelação, sem história */
+    if (o && !dadosMudaram(s, o) && mesmaConclusao(o, nova)) return (s.conclusao = o);
+    /* o que mudou não pesa na conclusão (o aviso do .alog, por exemplo): o texto acompanha, sem história nova */
+    if (mesmaConclusao(c, nova) && c.fatos.fichas === nova.fatos.fichas) {
+      Object.assign(nova, { em: c.em, versao: c.versao, motivo: c.motivo }); if (o) nova.original = o; else delete nova.original; }
+    return nova;
+  }
+  /* "Usar a conclusão desta versão": troca por escolha; a da revelação continua guardada */
+  function usarRegraAtual(s, versao) { const c = gravada(s); return gravarConclusao(s, versao, 'regras', daRevelacao(c) || c); }
+  /* a que vale para mostrar e exportar, sem gravar nada: a gravada, se os dados são os mesmos; senão, a calculada agora.
+     outra: a leitura desta versão, quando difere da gravada */
+  function conclusaoVigente(s) {
+    const D = decide(s), CF = confianca(s), c = gravada(s);
+    if (!c || dadosMudaram(s, c)) return { D, CF, c: null, outra: null };
+    const difere = !mesmaConclusao(c, { chave: D.chave, confianca: CF }) || c.complementos !== D.complementos;
+    return { D: Object.assign({}, D, { decisao: textoDecisao(c.partes), partes: c.partes, sintese: c.sintese }, difere ? { chave: c.chave, complementos: c.complementos, proximo: c.proximo } : {}),
+      CF: c.confianca, c, outra: difere ? { D, CF } : null };
+  }
+  /* só a confiança (Histórico e CSV) */
+  function confiancaVigente(s) { const CF = confianca(s), c = gravada(s); return !c || mesmaConfianca(c.confianca, CF) || dadosMudaram(s, c) ? CF : c.confianca; }
+  const confiancaTxt = c => c.nivel === 'observacao' ? c.titulo : c.tipo + ' · ' + c.titulo;
+  /* o que aconteceu com a conclusão desde a revelação, em texto; null quando ela é a mesma e nenhuma ficha entrou depois */
+  function historiaConclusao(c) {
+    const o = daRevelacao(c); if (!o) return null;
+    const nf = c.fatos.fichas - o.fatos.fichas, manteve = mesmaConclusao(o, c) && c.motivo !== 'regras'; if (manteve && !nf) return null;
+    const dia = t => new Date(t).toLocaleDateString('pt-BR'), a = o.entradas.split(':'), b = c.entradas.split(':'), por = [];
+    if (nf > 0) por.push(nf === 1 ? 'ficha acrescentada depois da revelação' : nf + ' fichas acrescentadas depois da revelação');
+    if (c.fatos.destoou !== o.fatos.destoou) por.push(c.fatos.destoou ? 'preparo marcado como destoante' : 'marca de preparo destoante retirada');
+    if (c.fatos.adocao && c.fatos.adocao !== o.fatos.adocao) por.push('adoção de ' + c.fatos.adocao + ' registrada');
+    if (a[0] === b[0] && a[2] !== b[2]) por.push('dados de torra mudaram');
+    if (c.versao !== o.versao) por.push((c.motivo === 'regras' ? 'você escolheu as regras da ' : 'refeita com as regras da ') + c.versao);
+    const titulo = manteve ? 'Dados novos em ' + dia(c.em) + ': a conclusão se manteve' : 'Conclusão revista em ' + dia(c.em);
+    /* titulo e detalhe vão para a tela; as exportações juntam os dois */
+    const motivo = por.join('; ') || 'dados da sessão mudaram';
+    return { titulo, detalhe: motivo[0].toUpperCase() + motivo.slice(1) + '.' + (manteve ? '' : ' ' + (o.motivo === 'abertura' ? 'Antes' : 'Na revelação') + ', em ' + dia(o.em) + ', com a ' + o.versao + ': ' + o.partes.acao + ' Confiança: ' + confiancaTxt(o.confianca) + '.') };
+  }
+
+  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados, aprendizado,
+    gravarConclusao, reverConclusao, usarRegraAtual, conclusaoVigente, confiancaVigente, confiancaTxt, historiaConclusao, conclusaoOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
 
@@ -1793,7 +1898,7 @@ table.t td.num{text-align:right}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.22';
+  const VERSAO = 'v2.23';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2926,6 +3031,7 @@ table.t td.num{text-align:right}
     if (s.modulos.tri) { s.tri.revelado = true; s.tri.reveladoEm = Date.now(); s.tri.etapa = null; }
     s.desc.revelada = true; s.desc.etapa = null; if (!s.desc.reveladaEm) s.desc.reveladaEm = Date.now(); if (!s.reveladoCom) s.reveladoCom = VERSAO;
     if (s.status !== 'interrompida') s.status = 'revelada';
+    AN.gravarConclusao(s, VERSAO, 'revelacao');
     touch(s); go('relatorio'); announce('Resultados revelados.');
   });
 
@@ -2980,7 +3086,10 @@ table.t td.num{text-align:right}
     return '<details class="x" data-key="' + key + '"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="in">' + body + '</div></details>';
   }
   function vRelatorio(s) {
-    const D = AN.decide(s), P = AN.profile(s), T = AN.prefTally(s), H = AN.hypotheses(s), SG = AN.signals(s), CF = AN.confianca(s);
+    /* a conclusão gravada ao revelar: grava a que falta, refaz se os dados mudaram; se só a regra mudou, vale a gravada (VG.outra) */
+    AN.reverConclusao(s, VERSAO);
+    const VG = AN.conclusaoVigente(s), D = VG.D, CF = VG.CF;
+    const P = AN.profile(s), T = AN.prefTally(s), H = AN.hypotheses(s), SG = AN.signals(s);
     const st = D.stats; const A = s.par.A.ocr, B = s.par.B.ocr;
     const prox = s.proximo || (s.proximo = JSON.parse(JSON.stringify(D.proximo)));
     /* a v2.0 promovia B a controle sozinha após semelhança; desfaz isso se não houve adoção nem edição manual */
@@ -3165,14 +3274,22 @@ table.t td.num{text-align:right}
       '<label class="f" for="nxMan">Manter</label><textarea id="nxMan" data-bind="proximo.manterTxt">' + esc((prox.manterTxt != null ? prox.manterTxt : prox.manter.join('\n'))) + '</textarea>' +
       '<label class="f" for="nxCrit">Critério sensorial de sucesso</label><input type="text" id="nxCrit" data-bind="proximo.criterio" value="' + esc(prox.criterio) + '">' +
       '<label class="f" for="nxProva">Plano da nova prova cega</label><input type="text" id="nxProva" data-bind="proximo.prova" value="' + esc(prox.prova) + '">';
-    const como = '<ul class="small">' + D.passos.map(p => '<li>' + (p.aplica ? '<b>aplica</b> — ' : '<span class="muted">não aplica — </span>') + esc(p.texto) + '</li>').join('') + '</ul>' +
-      '<p class="tiny">As regras olham: série completa, preparo, número de mudanças, resultado do triângulo, escolhas pelo objetivo e o método de preparo. Nenhuma medida é inventada, nenhum valor de gás é prescrito e o app não prevê nota na xícara: a previsão, quando existe, é sua, registrada antes da prova.</p>';
+    const como = (VG.outra ? '<p class="small"><b>Passos pelas regras desta versão (' + esc(VERSAO) + ').</b> A conclusão que vale foi gravada com a ' + esc(VG.c.versao) + '.</p>' : '') + '<ul class="small">' + D.passos.map(p => '<li>' + (p.aplica ? '<b>aplica</b> — ' : '<span class="muted">não aplica — </span>') + esc(p.texto) + '</li>').join('') + '</ul>' +
+      '<p class="tiny">As regras olham: série completa, preparo, número de mudanças, resultado do triângulo, escolhas pelo objetivo e o método de preparo. Nenhuma medida é inventada, nenhum valor de gás é prescrito e o app não prevê nota na xícara: a previsão, quando existe, é sua, registrada antes da prova.</p>' +
+      (VG.c ? '<p class="tiny" id="rGravada">Conclusão gravada em ' + esc(fmtDate(VG.c.em) + ', com a ' + VG.c.versao) + ': não muda sozinha se as regras do app mudarem.</p>' : '');
 
-    const DEC = partesDecisao(D.decisao);
+    /* "O que faço agora": a ação logo antes dos botões; complemento, aviso do .alog e a história da conclusão logo depois,
+       para o "Criar próximo A/B" caber na primeira tela do celular. As partes vêm de decide (D.partes), não da redação. */
+    const DEC = D.partes;
+    const outraHtml = VG.outra ? '<div class="note warn" id="rOutra"><b>Conclusão gravada em ' + esc(fmtDate(VG.c.em) + ', com a ' + VG.c.versao) + '.</b> As regras desta versão (' + esc(VERSAO) + ') leem esta sessão de outro jeito. A gravada vale até você trocar.' +
+      '<details class="conf-mais"><summary>Ver a conclusão desta versão</summary><span>' + esc(VG.outra.D.decisao + ' Confiança: ' + AN.confiancaTxt(VG.outra.CF) + '.') + '</span></details>' +
+      '<div class="actions no-print"><button class="btn ghost" type="button" id="btnConclusaoAtual" data-act="conclusao-atual">Usar a conclusão desta versão</button></div></div>' : '';
+    const HC = AN.historiaConclusao(VG.c);
+    const histHtml = HC ? '<details class="conf-mais" id="rRevista"><summary>' + esc(HC.titulo) + '</summary><span>' + esc(HC.detalhe) + '</span></details>' : '';
     render((s.demo ? '<div class="demo-flag">DEMONSTRAÇÃO — dados fictícios, não são de torra real</div>' : '') +
       assinatura('topo') + '<h2>Relatório · ' + esc(A) + ' × ' + esc(B) + '</h2><p class="tiny">' + fmtDT(s.criadaEm) + ' · ' + esc(VERSAO) + (s.status === 'interrompida' ? ' · série interrompida' : '') + '</p>' + legado + pendHtml +
       '<section class="verdict" aria-labelledby="rSintLab"><div class="lab" id="rSintLab">O que percebi na xícara</div>' + xicara +
-      '<div class="lab">Quanto os dados sustentam</div><div class="conf ' + CF.nivel + '" id="rConfianca">' +
+      '<div class="lab">Quanto os dados sustentam</div><div class="conf ' + esc(CF.nivel) + '" id="rConfianca">' +
       /* observação: "Observação prática" e "Observação de bancada, não é teste" diziam o mesmo em duas linhas */
       (CF.nivel === 'observacao' ? '<b>' + esc(CF.tipo) + ' · não é teste</b>' : '<b>' + esc(CF.tipo) + '</b><span class="nv">' + esc(CF.titulo) + '</span>') + porqueHtml(CF.porque) + '</div>' +
       '<div class="lab">O que faço agora</div><p class="dec" id="rDecisao">' + esc(DEC.acao) + '</p>' +
@@ -3181,7 +3298,7 @@ table.t td.num{text-align:right}
         '<button class="btn primary" id="btnProximoAB" type="button" data-act="proximo-ab">Criar próximo A/B</button>') +
       '<button class="btn ghost" id="btnImprimir" type="button" data-act="imprimir">Imprimir ou salvar PDF</button></div>' +
       (DEC.mais ? '<p class="dec-mais" id="rDecMais">' + esc(DEC.mais) + '</p>' : '') +
-      (DEC.atencao ? '<p class="note warn dec-atencao" id="rAtencao">' + esc(DEC.atencao) + '</p>' : '') +
+      (DEC.atencao ? '<p class="note warn dec-atencao" id="rAtencao">' + esc(DEC.atencao) + '</p>' : '') + outraHtml + histHtml +
       /* com adoção registrada, o próximo A/B parte do controle adotado ("Criar próximo A/B"); repetir o par original contradiria isso */
       (s.demo || s.adocao ? '' : '<div class="row no-print" style="margin-top:10px"><button class="btn ghost" id="btnRepetirAB" type="button" data-act="proximo-ab" data-repetir="1">Repetir este A/B (outro dia ou outra pessoa)</button></div>') + '</section>' +
       quick +
@@ -3225,7 +3342,7 @@ table.t td.num{text-align:right}
         st.complete ? resultadoCurto(st) : 'incompleta';
       const busca = LX.fold([sessLabel(s), s.par.objetivo, s.par.pergunta, (s.par.mudancas || []).join(' '), s.lote, fmtDate(s.criadaEm)].filter(Boolean).join(' '));
       return '<div class="hist-item" data-busca="' + esc(busca) + '"><div><b>' + esc(sessLabel(s)) + '</b> ' + (s.origem !== 'v3' ? '<span class="tag leg">legado v1</span>' : '') + (s.demo ? '<span class="tag leg">demonstração</span>' : '') +
-        '<div class="meta">' + fmtDate(s.criadaEm) + ' · ' + esc(res) + (s.status === 'revelada' || s.status === 'interrompida' ? ' · confiança: ' + esc(CONF_CURTA[AN.confianca(s).nivel]) : '') + (tb => tb && tb.valida ? ' · ' + fmtMin(tb.total) + ' de bancada' : '')(tempoBancada(s)) + (s.desc && s.desc.revelada && prevResumo(s) ? ' · previsão: ' + esc(prevResumo(s)) : '') + (s.par.objetivo ? ' · ' + esc(s.par.objetivo) : s.par.pergunta ? ' · ' + esc(s.par.pergunta) : '') + '</div></div>' +
+        '<div class="meta">' + fmtDate(s.criadaEm) + ' · ' + esc(res) + (s.status === 'revelada' || s.status === 'interrompida' ? ' · confiança: ' + esc((n => CONF_CURTA[n] || n)(AN.confiancaVigente(s).nivel)) : '') + (tb => tb && tb.valida ? ' · ' + fmtMin(tb.total) + ' de bancada' : '')(tempoBancada(s)) + (s.desc && s.desc.revelada && prevResumo(s) ? ' · previsão: ' + esc(prevResumo(s)) : '') + (s.par.objetivo ? ' · ' + esc(s.par.objetivo) : s.par.pergunta ? ' · ' + esc(s.par.pergunta) : '') + '</div></div>' +
         '<button class="btn ghost" type="button" data-act="abrir" data-id="' + esc(s.id) + '">Abrir</button></div>';
     };
     render('<h2>Histórico</h2><p class="muted">Cada sessão vale pela própria estatística. Comparar muitas sessões entre si aumenta a chance de achar diferença por acaso.</p>' +
@@ -3298,20 +3415,13 @@ table.t td.num{text-align:right}
     try { const blob = new Blob([text], { type: mime + ';charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 200); return true; } catch (e) { return false; }
   }
-  function analysis(s) { return { decisao: AN.decide(s), confianca: AN.confianca(s), perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s), relacoesTorraXicara: AN.relacoesXicara(s), alternativas: AN.alternativas(s), previsao: AN.previsao(s) }; }
+  function analysis(s) { const VG = AN.conclusaoVigente(s);
+    return Object.assign({ decisao: VG.D, confianca: VG.CF, perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s), relacoesTorraXicara: AN.relacoesXicara(s), alternativas: AN.alternativas(s), previsao: AN.previsao(s) },
+      VG.outra ? { conclusaoDestaVersao: { decisao: VG.outra.D.decisao, sintese: VG.outra.D.sintese, confianca: VG.outra.CF } } : {}); }
   /* previsão conferida em uma linha curta (Caderno e nota .md); só depois da revelação */
   function prevResumo(s) { const PV = AN.previsao(s).filter(x => x.st !== 'sem-dado'); return PV.length ? PV.filter(x => x.st === 'confirma').length + ' de ' + PV.length + ' na direção prevista' : ''; }
   /* "Quanto os dados sustentam" na primeira tela do celular: o dado que sustenta (1ª frase) e "Vale para…" à vista;
      as demais ressalvas num toque ("Limites desta leitura"), abertas na impressão. O texto completo segue no resumo e nas exportações. */
-  /* "O que faço agora" na tela: a ação (até 2 frases) logo antes dos botões; o complemento e o aviso do .alog logo depois,
-     à vista, para o "Criar próximo A/B" caber na primeira tela do celular. O texto exportado (D.decisao) não muda. */
-  function partesDecisao(txt) {
-    const fr = String(txt || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“])/), at = [], resto = [];
-    fr.forEach(x => (/^Atenção:/.test(x) || (at.length && /^Para isolar/.test(x)) ? at : resto).push(x));
-    /* frases sobre o controle (quem segue controle, adoção) ficam sempre na ação, antes dos botões */
-    const naAcao = (x, i) => i < 2 || /controle/i.test(x);
-    return { acao: resto.filter(naAcao).join(' '), mais: resto.filter((x, i) => !naAcao(x, i)).join(' '), atencao: at.join(' ') };
-  }
   function porqueHtml(txt) {
     const fr = String(txt || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“])/);
     let ver = fr.filter((x, i) => i === 0 || /^Vale para/.test(x)), resto = fr.filter((x, i) => !(i === 0 || /^Vale para/.test(x)));
@@ -3347,6 +3457,10 @@ table.t td.num{text-align:right}
     if (fichas.length) L.push('Outras explicações: ' + a.alternativas.map(x => x.rot.toLowerCase() + ' — ' + x.estado + ' (decide: ' + x.decide + ')').join(' · '));
     s.anotacoesLegadas.forEach(x => L.push('Anotação legada v1 (não é confirmação): ' + legTxt(x)));
     L.push('Decisão: ' + D.decisao);
+    /* a leitura desta versão, quando difere da gravada, ou o que mudou desde a revelação */
+    const HC = AN.historiaConclusao(s.conclusao);
+    if (a.conclusaoDestaVersao) L.push('Conclusão gravada em ' + fmtDate(s.conclusao.em) + ', com a ' + s.conclusao.versao + '. Pelas regras da ' + VERSAO + ' seria: ' + a.conclusaoDestaVersao.decisao);
+    else if (HC) L.push(HC.titulo + '. ' + HC.detalhe);
     L.push('Próxima prova: controle ' + prox.controle + (prox.variante ? ' · variante ' + prox.variante : '') + ' · mudança: ' + (prox.mudanca || 'a definir') + (prox.fase ? ' (fase: ' + prox.fase + ')' : '') + ' · manter: ' + (prox.manterTxt != null ? prox.manterTxt.replace(/\n/g, '; ') : prox.manter.join('; ')) + ' · critério: ' + prox.criterio + ' · plano: ' + prox.prova);
     L.push('Evidência: prova cega com placar oculto até o fim; preferência registrada separada da descrição (CVA SCA: descritiva × afetiva).');
     return L.join('\n');
@@ -3357,9 +3471,9 @@ table.t td.num{text-align:right}
       r.minAgua != null ? String(r.minAgua) : '', r.minAgua != null ? (r.foraJanela ? 'sim' : 'nao') : '']));
     const st = s.modulos.tri ? C.triStats(s) : null;
     if (st) { rows.push([]); rows.push(['estatistica', 'validas', st.valid, 'acertos', st.hits, 'limiar', st.crit, 'p', st.p == null ? '' : st.p.toFixed(4), 'completa', st.complete ? 'sim' : 'nao', 'desenho', st.desenho,
-      'pd_max', st.sim ? st.sim.pdMax : '', 'max_acertos_semelhanca', st.sim ? st.sim.kmax : '', 'p_semelhanca', st.sim && st.sim.pSim != null ? st.sim.pSim.toFixed(4) : '', 'semelhante', st.sim && st.complete ? (st.sim.similar ? 'sim' : 'nao') : '', 'confianca', AN.confianca(s).nivel]); }
+      'pd_max', st.sim ? st.sim.pdMax : '', 'max_acertos_semelhanca', st.sim ? st.sim.kmax : '', 'p_semelhanca', st.sim && st.sim.pSim != null ? st.sim.pSim.toFixed(4) : '', 'semelhante', st.sim && st.complete ? (st.sim.similar ? 'sim' : 'nao') : '', 'confianca', AN.confiancaVigente(s).nivel]); }
     /* comparação A/B (sem triângulo): a confiança sai numa linha própria, com o tipo do resultado */
-    else { const CF = AN.confianca(s); rows.push([]); rows.push(['confianca', CF.nivel, CF.tipo]); }
+    else { const CF = AN.confiancaVigente(s); rows.push([]); rows.push(['confianca', CF.nivel, CF.tipo]); }
     const PVc = AN.previsao(s);
     if (PVc.length) { rows.push([]); rows.push(['previsao', 'eixo', 'prevista', 'delta_B_menos_A', 'resultado']); PVc.forEach(x => rows.push(['previsao', x.nome, x.prev, x.d == null ? '' : String(x.d), x.st])); }
     rows.push([]); rows.push(['ficha', 'avaliador', 'amostra', 'ocr', 'eixo', 'estado', 'valor', 'preferencia', 'min_inicio', 'min_trava']);
@@ -3371,7 +3485,7 @@ table.t td.num{text-align:right}
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
   }
   function mdText(s) {
-    const D = AN.decide(s), st = D.stats, CF = AN.confianca(s);
+    const VG = AN.conclusaoVigente(s), D = VG.D, st = D.stats, CF = VG.CF;
     return ['---', 'tipo: triangulo-ocr', 'versao: ' + VERSAO, 'sessao: ' + s.id, 'confianca: ' + CF.nivel + (prevResumo(s) ? '\nprevisao: "' + prevResumo(s) + '"' : ''), 'data: ' + new Date(s.criadaEm).toISOString().slice(0, 10), 'amostra_A: "' + s.par.A.ocr + '"', 'amostra_B: "' + s.par.B.ocr + '"',
       'objetivo: "' + String(s.par.objetivo || '').replace(/"/g, "'") + '"', st ? 'desenho: ' + st.desenho + '\nacertos: ' + st.hits + '\nvalidas: ' + st.valid + '\nlimiar: ' + st.crit + '\np: ' + (st.p == null ? 'null' : st.p.toFixed(4)) +
         (st.sim ? '\npd_max: ' + st.sim.pdMax + '\nmax_acertos_semelhanca: ' + st.sim.kmax + '\nsemelhante: ' + (st.complete ? (st.sim.similar ? 'sim' : 'nao') : 'null') : '') : 'triangulo: nao', s.demo ? 'demonstracao: true' : 'demonstracao: false', '---', '',
@@ -3385,7 +3499,7 @@ table.t td.num{text-align:right}
       rows.push([fmtDate(s.criadaEm), s.origem, s.demo ? 'sim' : 'nao', s.par.A.ocr, s.par.B.ocr, s.par.objetivo || s.par.pergunta || '', s.status,
         st ? st.valid : '', st ? st.hits : '', st ? st.crit : '', st && st.p != null ? st.p.toFixed(4) : '', !s.modulos.tri ? 'comparação A/B (observação)' : !rev ? 'oculto (em andamento)' : st.complete ? resultadoCurto(st) : 'incompleta',
         s.desc.revelada ? s.desc.fichas.filter(R.fichaValida).length : '', (tb => tb && tb.valida ? Math.round(tb.total) : '')(tempoBancada(s)),
-        s.status === 'revelada' || s.status === 'interrompida' ? AN.confianca(s).nivel : '', s.desc.revelada ? prevResumo(s) : '']);
+        s.status === 'revelada' || s.status === 'interrompida' ? AN.confiancaVigente(s).nivel : '', s.desc.revelada ? prevResumo(s) : '']);
     });
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
   }
@@ -3409,6 +3523,8 @@ table.t td.num{text-align:right}
     const alogRuim = new Map();
     /* previsão (v2.18): só eixos conhecidos e direções válidas; o resto sai sem afetar a sessão */
     ok.forEach(s => { if (s.par.previsto == null) return; const pv = limparPrevisto(s.par.previsto); if (pv) s.par.previsto = pv; else delete s.par.previsto; });
+    /* conclusão gravada (v2.23): malformada sai e volta a ser gravada na primeira abertura do relatório */
+    ok.forEach(s => { if (s.conclusao == null) return; if (!AN.conclusaoOk(s.conclusao)) delete s.conclusao; else if (s.conclusao.original != null && !AN.conclusaoOk(s.conclusao.original)) delete s.conclusao.original; });
     ok.forEach(s => ['A', 'B'].forEach(L => { const tr = s.torra[L];
       if (typeof tr.alog !== 'string') tr.alog = ''; if (typeof tr.obs !== 'string') tr.obs = '';
       RFIELDS.forEach(([k]) => { if (!obj(tr[k])) tr[k] = { v: '', o: '' }; });
@@ -3625,7 +3741,7 @@ table.t td.num{text-align:right}
         if (!s.tri.etapa || s.tri.etapa.fase === 'fim' || s.tri.etapa.planoIdx == null) s.tri.etapa = { planoIdx: nextPlanIdx(s), fase: 'rodada' };
         touch(s); save(); closeModal(); vTri(s); toast('Rodada invalidada; reposição incluída'); }))();
       case 'interromper': return openModal('<h3 id="mTitle">Interromper a série?</h3><p class="small">A série fica incompleta, sem conclusão estatística. As respostas registradas são preservadas e aparecem no relatório como incompletas.</p><div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Continuar a série</button><button class="btn danger" id="intOk" type="button" data-act="interromper-ok">Interromper</button></div>', '[data-act=fechar]');
-      case 'interromper-ok': s.tri.interrompida = true; s.tri.interrompidaEm = Date.now(); s.status = 'interrompida'; s.tri.revelado = true; s.tri.etapa = null; s.desc.revelada = true; touch(s); closeModal(); return go('relatorio');
+      case 'interromper-ok': s.tri.interrompida = true; s.tri.interrompidaEm = Date.now(); s.status = 'interrompida'; s.tri.revelado = true; s.tri.etapa = null; s.desc.revelada = true; AN.gravarConclusao(s, VERSAO, 'revelacao'); touch(s); closeModal(); return go('relatorio');
       case 'apagar': return openModal('<h3 id="mTitle">Apagar esta sessão?</h3><p class="small">Remove ' + esc(sessLabel(s)) + ' deste aparelho: rodadas, fichas e relatório. Não dá para desfazer. Os dados da v1 não são tocados.</p><div class="actions-2"><button class="btn ghost" id="rmCancel" type="button" data-act="fechar">Cancelar</button><button class="btn danger" id="rmConfirm" type="button" data-act="apagar-ok">Apagar</button></div>', '#rmCancel');
       case 'apagar-ok': if (s && s.legadoChave) (ST.legadoIgnorado = ST.legadoIgnorado || []).push(s.legadoChave); ST.sessoes = ST.sessoes.filter(x => x.id !== UI.cur); UI.cur = null; closeModal(); save(); toast('Sessão apagada'); return go('home');
       case 'fechar': return closeModal();
@@ -3690,17 +3806,20 @@ table.t td.num{text-align:right}
         '<div class="actions-2"><button class="btn ghost" id="revelarCancel" type="button" data-act="fechar">Ainda não</button><button class="btn primary" id="revelarOk" type="button" data-act="revelar-ok">Revelar</button></div>', '#revelarCancel');
       case 'revelar-ok': closeModal(); return revelar();
       case 'ver-relatorio': return go('relatorio');
-      case 'proximo-ab': { const p = s.proximo || AN.decide(s).proximo;
+      /* conclusão gravada × regras desta versão: trocar é escolha sua, registrada (a anterior fica em original) */
+      case 'conclusao-atual': if (!s) return; AN.usarRegraAtual(s, VERSAO); touch(s); save(); vRelatorioKeep(); announce('Conclusão desta versão aplicada.'); return;
+      /* parte da conclusão que vale (a gravada, se só a regra mudou), a mesma que a tela mostra */
+      case 'proximo-ab': { const DV = AN.conclusaoVigente(s).D, p = s.proximo || DV.proximo;
         /* adotar B só por escolha explícita (botão "Adotar B…"), nunca como efeito do resultado */
         /* "Repetir este A/B": o mesmo par, as mesmas mudanças e as duas torras, para outro dia ou outra pessoa; nunca adota B */
         const repetir = el.dataset.repetir === '1' && !s.adocao;
         const adotar = !repetir && el.dataset.controle === 'B', ctrl = repetir ? s.par.A.ocr : adotar ? s.par.B.ocr : (p.controle || s.par.A.ocr);
         /* a adoção é gravada quando o próximo A/B travar (travar): cancelar ou descartar a configuração desiste dela */
         /* repetir o par ou torrar B de novo: a previsão parte do que a ficha mostrou (Δ ≥ 1), para conferir se se repete; mudança nova começa sem previsão */
-        const vNow = AN.decide(s).proximo.variante, Pf = AN.profile(s), obsPrev = {};
+        const vNow = DV.proximo.variante, Pf = AN.profile(s), obsPrev = {};
         if (repetir || vNow) C.AXES.forEach(a => { const dir = R.direcao(Pf.delta[a.k]); if (dir === 'mais' || dir === 'menos') obsPrev[a.k] = dir; });
         UI.draft = newDraft({ A: ctrl, B: repetir ? s.par.B.ocr : vNow || '', objetivo: s.par.objetivo, lote: s.lote, avaliadores: semProvisorio(s.avaliadores), modo: s.modo, preparador: s.preparador,
-          mod: AN.decide(s).proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc'), n: p.n || s.tri.nPlanejado,
+          mod: DV.proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc'), n: p.n || s.tri.nPlanejado,
           desenho: s.tri.desenho || 'diferenca', pdMax: s.tri.pdMax || 0.3,
           mudancas: repetir ? (s.par.mudancas || []).join('\n') : p.mudanca && !/^repetir/.test(p.mudanca) ? p.mudanca + (p.fase ? ' (fase: ' + p.fase + ')' : '') : p.fase && !p.mudanca ? 'mudança na fase: ' + p.fase : '',
           preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, adotarDe: adotar ? s.id : '', previsto: obsPrev,
@@ -3771,7 +3890,7 @@ table.t td.num{text-align:right}
         return toast('.alog de ' + r.L + ' removido'); }
       case 'legado-encerrar': return openModal('<h3 id="mTitle">Encerrar a série como incompleta?</h3><p class="small">O parcial é revelado agora, sem conclusão estatística. Rodadas que você ainda fizer na v1 não entram mais nesta sessão.</p>' +
         '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Voltar</button><button class="btn danger" id="btnLegadoOk" type="button" data-act="legado-encerrar-ok">Encerrar</button></div>', '[data-act=fechar]');
-      case 'legado-encerrar-ok': closeModal(); s.tri.interrompida = true; s.status = 'interrompida'; s.tri.revelado = true; s.desc.revelada = true; touch(s); return go('relatorio');
+      case 'legado-encerrar-ok': closeModal(); s.tri.interrompida = true; s.status = 'interrompida'; s.tri.revelado = true; s.desc.revelada = true; AN.gravarConclusao(s, VERSAO, 'revelacao'); touch(s); return go('relatorio');
     }
   });
   /* outra aba ou janela do app gravou o histórico: esta para de gravar e pede recarga (paraDeGravar). O aviso pode chegar
@@ -3833,6 +3952,9 @@ table.t td.num{text-align:right}
     else if (r.warning) banner('warnBanner', r.warning, r.copia != null ? r.copia : null);
     /* pede ao navegador para não apagar os dados sozinho (o histórico só existe aqui) */
     try { if (!READONLY && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* */ }
+    /* sessões reveladas antes da v2.23: a conclusão fica gravada já, para uma regra futura não a mudar sem aviso */
+    if (!READONLY) ST.sessoes.forEach(s => { if (s.conclusao != null || (s.status !== 'revelada' && s.status !== 'interrompida')) return;
+      try { AN.reverConclusao(s, VERSAO); } catch (e) { /* sessão incompleta: fica como está */ } });
     if (r.imported) setTimeout(() => toast(r.imported + ' sessão(ões) trazida(s) da versão anterior'), 300);
     let ptr = null; try { ptr = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); } catch (e) { /* */ }
     const s = ptr && ST.sessoes.find(x => x.id === ptr.cur);
