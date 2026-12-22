@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-22 · rodada 24 · v2.23 → v2.24 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.23 (md5 364faeef, publicado; arquivado como `versoes/index_v2-23_364faeef.html`) → `index.html` v2.24 (md5 550a8551). Commits locais 658a849 e o seguinte; **não enviado**.
+**Origem → entrega.** `index.html` v2.23 (md5 364faeef, publicado; arquivado como `versoes/index_v2-23_364faeef.html`) → `index.html` v2.24 (md5 550a8551). Commits 658a849 e 7fa3445. **Publicado em 22/12/2026**, a pedido.
 
 **Pedido.** Revisão profunda do design visual, UI e UX, com sistema visual permanente.
 
