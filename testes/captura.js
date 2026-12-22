@@ -10,8 +10,8 @@
   for (const id of ids) {
     await hist(); await tap('[data-act="abrir"][data-id="' + id + '"]');
     const o = { resumo: await exporta('exp-resumo'), csv: await exporta('exp-csv'), md: await exporta('exp-md'), json: await exporta('exp-json') };
-    /* a divisão da decisão em ação e complemento pode mudar de versão; o texto das duas juntas, não */
-    const partes = ['rDecisao', 'rDecMais', 'rAtencao'].map(i => document.getElementById(i)).filter(Boolean); o.decisao = partes.map(e => e.textContent).join(' '); partes.forEach(e => e.remove());
+    /* a decisão vem do JSON: na tela, a redação e a divisão em manchete, ação e complemento mudam de versão para versão */
+    o.decisao = JSON.parse(o.json).analise.decisao.decisao; ['rDecisao', 'rDecMais', 'rAtencao'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
     abre(); o.tela = app().innerText; o.campos = [...app().querySelectorAll('input[data-bind],textarea[data-bind],select[data-bind]')].map(e => e.dataset.bind + '=' + e.value).join('\n'); out.sess[id] = o;
   }
   await hist(); out.csvHistorico = await exporta('exp-caderno'); abre(); out.historico = app().innerText;

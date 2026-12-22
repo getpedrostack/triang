@@ -1,7 +1,7 @@
 """Roteiros de tela do Triângulo OCR no Edge sem janela (Playwright), ao mesmo tempo, cada um com o seu armazenamento.
 
 uso: python testes/rodar.py <pasta dos .alog> [--base versoes/index_vX.html] [roteiro ...]
-roteiros: telas768 telas320 relatorio conclusao gravacao series; com --base, também comparar (os mesmos textos) e atualizar (de lá para cá)
+roteiros: telas768 telas320 estados768 estados320 relatorio conclusao gravacao series; com --base, também comparar (os mesmos textos) e atualizar (de lá para cá)
 """
 import asyncio, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time, urllib.parse
 from playwright.async_api import async_playwright
@@ -29,6 +29,7 @@ class Fila(http.server.ThreadingHTTPServer):
 
 class Tela:
     """Uma aba com armazenamento próprio, os ajudantes de aud.js e a coleta de erros do console."""
+    fonte = None   # tamanho da letra raiz em px, para conferir com a letra do aparelho ampliada (20 = 125 %, 24 = 150 %)
     def __init__(self, nav, url, largura, altura):
         self.nav, self.url, self.tam, self.erros, self.saida = nav, url, (largura, altura), [], []
     async def __aenter__(self):
@@ -45,7 +46,9 @@ class Tela:
         pg.on('response', lambda r: self.erros.append('%d %s' % (r.status, r.url)) if r.status >= 400 and not re.search(r'/favicon\.ico|/versoes/', r.url) else None)
         return pg
     async def abre(self, caminho='/index.html', pg=None):
-        pg = pg or self.pg; await pg.goto(self.url + caminho); await pg.evaluate('window.PASSO=40;' + ler('aud.js')); return pg
+        pg = pg or self.pg; await pg.goto(self.url + caminho); await pg.evaluate('window.PASSO=40;' + ler('aud.js'))
+        if self.fonte: await pg.evaluate("f=>{document.documentElement.style.fontSize=f+'px'}", self.fonte)
+        return pg
     async def guarda(self, store):
         """Põe um histórico pronto no aparelho, antes de abrir o app."""
         await self.pg.goto(self.url + '/icon.svg'); await self.pg.evaluate('([k,v])=>localStorage.setItem(k,v)', [CHAVE, store])
@@ -56,10 +59,20 @@ class Tela:
         self.saida.append(('ok     ' if cond else 'FALHA  ') + nome + ('' if cond else ' · ' + str(extra)[:400]))
 
 
+def gerar_sessoes(logs, n):
+    """Um histórico com n sessões reveladas (testes/app.js)."""
+    return subprocess.run(['node', str(AQUI / 'app.js'), str(RAIZ / 'index.html'), logs, str(n)], capture_output=True, encoding='utf-8', check=True).stdout
+
 async def telas(nav, url, l, a):
     async with Tela(nav, url, l, a) as t:
         await t.abre(); r = await t.roda('walk.js')
         t.ok(' · '.join(r), len(r) == 2); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+
+async def raros(nav, url, l, a, pronto):
+    """Os estados que o roteiro das telas não alcança (testes/estados.py), sem fotos. O preparo serve às duas larguras."""
+    import estados
+    rs = await estados.estados(nav, url, l, a, await pronto()); ruins = [r for r in rs if not r.endswith(': ok')]
+    return [('ok     ' if rs and not ruins else 'FALHA  ') + '%d estados raros a %d×%d: %d ok' % (len(rs), l, a, len(rs) - len(ruins))] + ['       ' + r for r in ruins]
 
 async def relatorio(nav, url):
     """Primeira tela do relatório a 375×740: "Criar próximo A/B" visível, com previsão e com o aviso de outra versão."""
@@ -99,7 +112,7 @@ async def conclusao(nav, url):
         await t.js("""async()=>{ await tap('[data-act="revelar"]'); await tap([...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Revelar')); }""")
         s = (await t.store())['sessoes'][0]; c = s.get('conclusao') or {}
         t.ok('revelar grava a conclusão', c.get('motivo') == 'revelacao' and c.get('chave', '').startswith('obs-B'), c)
-        dec = await t.js(TXT, '#rDecisao'); t.ok('a tela mostra a gravada', dec == c['partes']['acao'] and await t.js(TXT, '#rDecMais') == c['partes']['mais'], dec)
+        dec = await t.js(TXT, '#rDecisao'); t.ok('a tela mostra a gravada', dec == (c['partes']['forte'] + ' ' + c['partes']['resto']).strip() and await t.js(TXT, '#rDecMais') == c['partes']['complemento'], dec)
         t.ok('sem avisos', not await t.js("!!document.querySelector('#rOutra,#rRevista')")); t.ok('"Como cheguei" diz quando foi gravada', (await t.js(TXT, '#rGravada')).startswith('Conclusão gravada em '))
         await t.abre(); s2 = (await t.store())['sessoes'][0]; t.ok('reabrir não muda a sessão', s2 == s, [k for k in s if s.get(k) != s2.get(k)])
 
@@ -122,7 +135,7 @@ async def conclusao(nav, url):
 
         # ficha acrescentada depois de revelar
         await t.js("""async()=>{ await tap('[data-act="add-ficha-rel"]'); }""")
-        passos = await t.js("""async()=>{ const R=[]; for(let i=0;i<8;i++){ R.push(document.querySelector('#app h2').textContent); if(document.querySelector('[data-act="livre-ok"]')) return R;
+        passos = await t.js("""async()=>{ const R=[]; for(let i=0;i<8;i++){ R.push(document.querySelector('#app h1').textContent); if(document.querySelector('[data-act="livre-ok"]')) return R;
             const b=document.querySelector('[data-act="outra-ficha"],[data-act="desc-ver-mapa"],[data-act="desc-montado"],[data-act="desc-pronto"]'); if(!b) return R.concat('sem botão: '+[...document.querySelectorAll('#app button')].filter(b=>b.checkVisibility()).map(b=>b.dataset.act).join(',')); if(b.dataset.act==='outra-ficha') document.querySelector('#fOutroAval').value='Bruno'; await tap(b); } return R; }""")
         t.ok('acrescentar ficha chega à impressão livre: ' + ' → '.join(passos), await t.js('''!!document.querySelector('[data-act="livre-ok"]')'''), passos)
         await t.js(FICHA, ['Bruno', [[6, 7, 6, 5, 6, 5], [6, 5, 6, 5, 6, 5]], 'A']); await t.js("""async()=>{ const b=btn(/relatório/i)||document.querySelector('[data-act="ver-relatorio"]'); if(b) await tap(b); }""")
@@ -186,21 +199,41 @@ def normaliza(r):
     for o in r['sess'].values():
         j = json.loads(o['json']); j['sessao'].pop('conclusao', None); j['meta'].pop('exportadoEm', None)
         for k in ('partes', 'chave', 'complementos'): j['analise']['decisao'].pop(k, None)
+        for p in (j['analise']['decisao']['proximo'], j['sessao'].get('proximo') or {}): p.pop('adotavel', None)   # v2.24: só no ramo sim-ok (conferido em decide_cmp.js)
         o['json'] = json.dumps(j, ensure_ascii=False)
         o['tela'] = re.sub(r'\n*Conclusão gravada em \d\d/\d\d/\d{4}, com a v[\d.]+: não muda sozinha se as regras do app mudarem\.', '', o['tela'])
+        o['campos'] = '\n'.join(sorted(o['campos'].split('\n')))   # a ordem dos campos na tela pode mudar
         for k in o: o[k] = f(o[k])
     for k in ('csvHistorico', 'historico'): r[k] = f(r[k])
     return r
 
+def antes_do_redesenho(base):
+    v = re.search(r'index_v(\d+)-(\d+)', base or ''); return bool(v) and (int(v[1]), int(v[2])) < (2, 24)
+DADOS = re.compile(r'(?:OCR )?\d+(?:[.,:/]\d+)*')
+def perdidos(a, b):
+    """Dados (códigos e números) da tela antiga que não estão na nova. Serve para versões com desenhos diferentes: o texto e a ordem mudam, os dados não."""
+    dia = lambda d, m, a: '%d %s %s' % (int(d), 'jan fev mar abr mai jun jul ago set out nov dez'.split()[int(m) - 1], a)
+    datas = lambda x: re.sub(r'\b(\d\d)/(\d\d)/(\d{4})\b', lambda m: dia(*m.groups()), re.sub(r'\b(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d)(?::\d\d)?)?', lambda m: dia(m[3], m[2], m[1]) + (', ' + m[4] if m[4] else ''), re.sub(r'\b(\d\d:\d\d):\d\d\b', r'\1', x)))
+    a = a.replace('Escala OCR própria de intensidade (1–10)', '')   # legenda, não dado: sem ficha, a v2.24 não a mostra
+    a = re.sub(r'e mais \d+', '', a)   # a contagem do que a tela antiga escondia; a nova mostra os itens
+    novos = set(DADOS.findall(datas(b).replace('\xa0', ' '))); return sorted({x for x in DADOS.findall(datas(a).replace('\xa0', ' ')) if x not in novos})
+
 async def comparar(nav, url, base, store):
-    """As mesmas sessões na versão antiga e na atual: tela inteira do relatório, campos, resumo, CSV, .md, JSON e Histórico."""
+    """As mesmas sessões na versão antiga e na atual: tela inteira do relatório, campos, resumo, CSV, .md, JSON e Histórico.
+    Entre versões de antes e de depois do redesenho (v2.24), as exportações continuam iguais letra por letra e a tela é conferida pelos dados."""
     A, B = await asyncio.gather(captura(nav, url, '/' + base, store), captura(nav, url, '/index.html', store)); saida, dif = [], []
     na, nb = A.pop('conclusoes'), B.pop('conclusoes'); ea, eb = A.pop('erros'), B.pop('erros'); A, B = normaliza(A), normaliza(B)
     def cmp(nome, a, b):
         if a == b: return
         i = next((i for i, (x, y) in enumerate(zip(a or '', b or '')) if x != y), min(len(a or ''), len(b or ''))); dif.append(nome + ': «' + (a or '')[max(0, i - 80):i + 80].replace('\n', '⏎') + '» × «' + (b or '')[max(0, i - 80):i + 80].replace('\n', '⏎') + '»')
-    for k in A['sess']: [cmp(k + ' ' + c, A['sess'][k][c], B['sess'][k][c]) for c in A['sess'][k]]
-    cmp('CSV do histórico', A['csvHistorico'], B['csvHistorico']); cmp('Histórico', A['historico'], B['historico'])
+    outro = antes_do_redesenho(base)
+    def tela(nome, a, b):
+        if not outro: return cmp(nome, a, b)
+        p = perdidos(a, b)
+        if p: dif.append(nome + ': sem ' + ', '.join(p[:12]))
+    for k in A['sess']: [(tela if c == 'tela' else cmp)(k + ' ' + c, A['sess'][k][c], B['sess'][k][c]) for c in A['sess'][k]]
+    cmp('CSV do histórico', A['csvHistorico'], B['csvHistorico'])
+    if not outro: cmp('Histórico', A['historico'], B['historico'])   # no redesenho a linha da sessão passou a ter a conclusão; o CSV acima garante os dados
     n = len(A['sess']); saida.append(('ok     ' if not dif and n == len(B['sess']) and n else 'FALHA  ') + '%d sessões × (tela, campos, decisão, resumo, CSV, .md, JSON) + Histórico: %s' % (n, 'iguais' if not dif else '%d diferenças' % len(dif)))
     saida += ['       ' + d for d in dif[:8]]; saida.append(('ok     ' if not ea + eb else 'FALHA  ') + 'console sem erros' + ('' if not ea + eb else ' · ' + str((ea + eb)[:3]))); return saida
 
@@ -215,22 +248,27 @@ async def atualizar(nav, url, base):
         await t.js("""async()=>{ await tap('[data-act="desc-ver-mapa"]'); await tap('[data-act="desc-montado"]'); await tap('[data-act="desc-pronto"]'); }"""); await t.js(FICHA, ['Ana', [[6, 5, 6, 5, 6, 5], [6, 7, 6, 5, 6, 5]], 'B'])
         await t.js("""async()=>{ await tap('[data-act="revelar"]'); await tap([...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Revelar')); document.querySelectorAll('#app details').forEach(d=>d.open=true);
           await put('OCR 349.alog','A','sessao'); await tap('#alogAplicar'); await put('OCR 350.alog','B','sessao'); await tap('#alogAplicar'); }""")
-        le = lambda: t.js("()=>['rDecisao','rDecMais','rAtencao'].map(i=>document.getElementById(i)).filter(Boolean).map(e=>e.textContent).join(' ')"); dec = await le()
+        le = lambda: t.js("()=>['rDecisao','rDecMais','rAtencao'].map(i=>document.getElementById(i)).map(e=>e?e.textContent.replace(/\\s+/g,' ').trim():'')"); dec = await le()
         await t.js("tap('[data-act=\"home\"]')"); await t.js(NOVA, ['OCR 711', 'OCR 712', 'Só triângulo']); await t.js(PRIMARIO, 3); await t.js("async()=>{ await tap('.cup'); await tap('#btnConfirmar'); }")
         await t.js("""async()=>{ await tap('[data-act="home"]'); await tap('[data-act="nova"]'); setv('#fA','OCR 777'); setv('#fObjetivo','objetivo pela metade'); await w(600); }"""); antes = (await t.store())['sessoes']; versao = await t.js("document.querySelector('meta[name=\"ocr-build\"]').content")
-        await t.abre(); depois = (await t.store())['sessoes']; igual = lambda a, b: {k: v for k, v in b.items() if k != 'conclusao'} == a
+        await t.abre(); depois = (await t.store())['sessoes']; sem = lambda s: {k: v for k, v in s.items() if k != 'conclusao'}; igual = lambda a, b: sem(a) == sem(b) and a.get('conclusao', b.get('conclusao')) == b.get('conclusao')
         t.ok('da %s: as %d sessões chegam iguais' % (versao, len(antes)), len(antes) == 2 and all(igual(a, b) for a, b in zip(antes, depois)), [[k for k in b if a.get(k) != b[k]] for a, b in zip(antes, depois)]); t.ok('só a revelada ganha a conclusão gravada', [('conclusao' in x) for x in depois] == [True, False])
         t.ok('a configuração pela metade volta', await t.js("document.querySelector('#fObjetivo').value") == 'objetivo pela metade' and await t.js("document.querySelector('#fA').value") == 'OCR 777')
-        await t.js("""async()=>{ await tap('[data-act="home"]'); const d=btn(/^Descartar/); if(d) await tap(d); await tap('[data-act="historico"]'); await tap(document.querySelector('[data-act="abrir"][data-id="'+JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes[0].id+'"]')); }"""); d2 = await le(); t.ok('a decisão é a mesma, com o aviso do .alog', d2 == dec and 'Atenção: os .alog' in dec, [dec, d2]); t.ok('sem aviso de regra nova nem de revisão', not await t.js("!!document.querySelector('#rOutra,#rRevista')"))
+        await t.js("""async()=>{ await tap('[data-act="home"]'); const d=btn(/^Descartar/); if(d) await tap(d); await tap('[data-act="historico"]'); await tap(document.querySelector('[data-act="abrir"][data-id="'+JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes[0].id+'"]')); }"""); d2 = await le()
+        t.ok('a decisão é a mesma, com o aviso do .alog', d2[1:] == dec[1:] and (not perdidos(dec[0], d2[0]) if antes_do_redesenho(base) else d2[0] == dec[0]) and 'Atenção: os .alog' in dec[2], [dec, d2]); t.ok('sem aviso de regra nova nem de revisão', not await t.js("!!document.querySelector('#rOutra,#rRevista')"))
         await t.js("""async()=>{ await tap('[data-act="home"]'); await tap(document.querySelector('[data-act="retomar"],[data-act="retomar-lista"]')); const r=document.querySelector('[role=dialog] [data-act="retomar"]'); if(r) await tap(r); }"""); await t.js(PRIMARIO, 3); await t.js("async()=>{ await tap('.cup'); await tap('#btnConfirmar'); }")
         n = len((await t.store())['sessoes'][1]['tri']['rodadas']); t.ok('a série de triângulo continua de onde parou', n == 2, n); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 async def principal(logs, base, quais):
     Servidor.logs = logs; srv = Fila(('127.0.0.1', 0), functools.partial(Servidor, directory=str(RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = 'http://127.0.0.1:%d' % srv.server_address[1]; gerar = lambda n: subprocess.run(['node', str(AQUI / 'app.js'), str(RAIZ / 'index.html'), logs, str(n)], capture_output=True, encoding='utf-8', check=True).stdout
+    url = 'http://127.0.0.1:%d' % srv.server_address[1]; gerar = lambda n: gerar_sessoes(logs, n)
     async with async_playwright() as pw:
-        nav = await pw.chromium.launch(channel='msedge')
-        R = {'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'series': lambda: series(nav, url)}
+        nav = await pw.chromium.launch(channel='msedge'); preparo = []
+        async def pronto():
+            import estados
+            if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
+            return await preparo[0]
+        R = {'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'series': lambda: series(nav, url)}
         if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48)); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()

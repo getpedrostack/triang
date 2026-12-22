@@ -1,0 +1,155 @@
+"""Telas que o roteiro walk.js não alcança: vazias, com erro, com aviso, relógio em cada fase, janelas raras e cada tipo de conclusão.
+
+uso: python testes/estados.py <pasta dos .alog> <pasta de saída> 390x844 768x1024 ... [--pagina index.html] [--so nome|nome] [--fonte 24]
+Cada estado parte de um armazenamento pronto e de alguns toques, passa pela auditoria de aud.js e é fotografado. Em rodar.py (estados768,
+estados320) roda sem fotos. Estado novo no app: acrescentar uma linha em ESTADOS.
+"""
+import asyncio, functools, json, pathlib, sys, threading, time
+import rodar
+from playwright.async_api import async_playwright
+
+UI = rodar.CHAVE + '_ui'
+
+async def cenas(nav, url, pagina='/index.html'):
+    """O armazenamento do app em cada tela do roteiro walk.js, para reabrir qualquer uma sem refazer o caminho."""
+    out = {}
+    async with rodar.Tela(nav, url, 768, 1024) as t:
+        async def guarda(_, nome, ls): out[nome] = json.loads(ls)
+        await t.ctx.expose_binding('guarda', guarda); await t.abre(pagina)
+        await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); window.dispatchEvent(new Event('pagehide')); await window.guarda(n, JSON.stringify(Object.assign({}, localStorage))); return r; }; }")
+        await t.roda('walk.js')
+    return out
+
+# ---------- mexer no armazenamento antes de abrir ----------
+agora = lambda: int(time.time() * 1000)
+def com(cena, f=None, inicio=False):
+    """cópia de uma cena, com as sessões alteradas por f(sessoes); inicio=True abre na tela inicial"""
+    def faz(b):
+        ls = dict(b['cenas'][cena]); st = json.loads(ls[rodar.CHAVE])
+        if f: f(st['sessoes'])
+        ls[rodar.CHAVE] = json.dumps(st)
+        if inicio: ls.pop(UI, None)
+        return ls
+    return faz
+def geradas(n, mais=None):
+    def faz(b):
+        st = json.loads(b['geradas']); st['sessoes'] = st['sessoes'][:n] + (json.loads(b['cenas'][mais][rodar.CHAVE])['sessoes'][-1:] if mais else [])
+        return {rodar.CHAVE: json.dumps(st)}
+    return faz
+vazio = lambda b: {}
+def agua_ficha(minutos):
+    def f(ss): ss[-1]['desc']['aguaEm'] = agora() - int(minutos * 60000)
+    return f
+def agua_tri(minutos):
+    def f(ss): ss[-1]['tri']['etapa']['aguaEm'] = agora() - int(minutos * 60000)
+    return f
+def cansada(ss):
+    """cada pessoa já fez vários triângulos nos últimos minutos: depois da resposta, a tela sugere pausa"""
+    tri = ss[-1]['tri']; tri['rodadas'] = [{'taster': p['taster'], 't': agora() - 60000, 'status': 'invalidada', 'planoIdx': -1} for p in tri['plano'] for _ in range(2)] + tri['rodadas']
+def outra_regra(ss):
+    c = ss[0]['conclusao']; c['chave'] = 'obs-A|' + c['chave'].split('|', 1)[-1]; c['versao'] = 'v2.22'; c['partes'] = {'acao': 'OCR 349 serviu melhor ao objetivo: manter o controle. Repetir com outra pessoa antes de fixar.', 'mais': '', 'atencao': ''}
+def primeira_espera(ss): ss[-1]['desc']['aguaEm'] = agora() - 9 * 60000; ss[-1]['desc']['fichas'][0]['minInicio'] = 3
+
+ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"
+HIST = "await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]');"
+PRONTO = "const p=document.querySelector('#btnDescPronto')||btn(/, vou provar$/); if(p) await tap(p);"
+NOVA = "await tap('[data-act=\"nova\"]');"
+ARQUIVO = "const i=document.querySelector('[data-alogfile=\"A\"]'), d=new DataTransfer(); d.items.add(new File([%s],'OCR 999.alog')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"
+
+# (nome, armazenamento, toques)
+ESTADOS = [
+    ('início com sessão aberta', geradas(6, 'passo1'), ''),
+    ('início com última comparação', geradas(6), ''),
+    ('histórico vazio', vazio, "await tap('[data-act=\"historico\"]');"),
+    ('histórico cheio', geradas(24), HIST + ABRE),
+    ('histórico, busca sem resultado', geradas(24), HIST + "setv('#histBusca','zzzz'); await w(100);"),
+    ('histórico só leitura', lambda b: {rodar.CHAVE: json.dumps({'schema': 9, 'sessoes': []})}, HIST),
+    ('biblioteca sem resultado', vazio, "await tap('[data-act=\"biblioteca\"]'); setv('#lexBusca','zzzz'); await w(300);"),
+    ('configuração recusada', vazio, NOVA + "await tap('#btnTravar');"),
+    ('configuração repetida', geradas(3), NOVA),
+    ('configuração, semelhança aberta', vazio, NOVA + "for(const n of ['Ana','Bruno','Carla']){ setv('#fAval',n); await tap('#btnAddAval'); } await tap(btn(/^Revezamento/)); await tap(btn(/^A\\/B \\+ triângulo/)); await tap(btn(/^Semelhança/)); await tap(document.querySelector('[data-nset]')); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260); document.querySelector('#fN').scrollIntoView({block:'center'});"),
+    ('janela descartar configuração', com('setup com .alog'), "await tap('[data-act=\"home\"]');"),
+    ('janela .alog ilegível', com('setup com .alog'), ARQUIVO % "'isto não é um .alog'"),
+    ('janela .alog que substitui', com('setup com .alog'), "const f=document.querySelector('[id^=\"d_\"][id*=\"dtr\"]'); await put('OCR 351.alog','A');"),
+    ('janela remover .alog', com('setup com .alog'), "await tap('[data-act=\"alog-remover\"]');"),
+    ('relógio: esfriar', com('passo1', agua_ficha(5.2)), PRONTO),
+    ('relógio: janela de prova', com('passo1', agua_ficha(10)), PRONTO),
+    ('relógio: depois da janela', com('passo1', agua_ficha(16.5)), PRONTO),
+    ('triângulo: janela de prova', com('tri prova', agua_tri(9)), PRONTO + "await tap('.cup');"),
+    ('triângulo: fora da janela', com('tri prova', agua_tri(15)), PRONTO),
+    ('montagem com relógio', com('mapa', agua_ficha(5)), "const v=document.querySelector('[data-act=\"desc-ver-mapa\"]'); if(v) await tap(v); const a=document.querySelector('[data-act=\"desc-agua\"]')||btn(/Água servida/); if(a) await tap(a);"),
+    ('dupla: a xícara esfria', com('aguarda', primeira_espera), ''),
+    ('pausa sugerida', com('tri prova', cansada), PRONTO + "await tap('.cup'); await tap('#btnConfirmar');"),
+    ('rodadas concluídas, protocolo', com('tri rodada'), ABRE),
+    ('janela registrar desvio', com('tri registrada'), ABRE + "await tap('[data-act=\"desvio\"]');"),
+    ('janela invalidar rodada', com('tri registrada'), ABRE + "await tap('[data-act=\"invalidar\"]');"),
+    ('janela interromper', com('tri registrada'), ABRE + "await tap('[data-act=\"interromper\"]');"),
+    ('janela apagar', com('prep'), "await tap('[data-act=\"apagar\"]');"),
+    ('aviso com desfazer', com('passo3'), PRONTO + "await tap('[data-act=\"rm-desc\"]');"),
+    ('janela não sei o lado', com('lado'), "await tap('[data-act=\"lado-naosei\"]');"),
+    ('escolha marcada', com('escolha'), PRONTO + "await tap(btn(/^Direita$/));"),
+    ('lado marcado', com('lado'), "await tap('[data-lado=\"0\"]');"),
+    ('relatório, outra versão', com('relatório A/B fechado', outra_regra), ''),
+    ('relatório, preparo destoou', com('relatório A/B fechado'), "document.querySelectorAll('#app details').forEach(d=>d.open=true); await tap('#pDestoou'); await w(500); scrollTo(0,0);"),
+    ('relatório, ficha em andamento', com('relatório A/B fechado'), "await tap('[data-act=\"add-ficha-rel\"]'); document.querySelector('#fOutroAval').value='Carla'; await tap('[data-act=\"outra-ficha\"]'); await tap('[data-act=\"desc-ver-mapa\"]'); await tap('[data-act=\"desc-montado\"]'); await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]'); await tap('[data-act=\"abrir\"]');"),
+    ('outra aba gravou', com('relatório A/B fechado'), "localStorage.setItem('%s', localStorage.getItem('%s').replace('OCR 349','OCR 348')); const f=document.querySelector('[data-bind=\"proximo.criterio\"]'); f.value+=' x'; f.dispatchEvent(new Event('change',{bubbles:true})); await w(600); scrollTo(0,0);" % (rodar.CHAVE, rodar.CHAVE)),
+    ('janela restaurar recusado', vazio, "await tap('[data-act=\"historico\"]'); const i=document.querySelector('#fileRestaurar'), d=new DataTransfer(); d.items.add(new File(['{\"x\":1}'],'b.json')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"),
+    ('série aberta na v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]'));"),
+    ('janela encerrar a v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]')); await tap('[data-act=\"legado-encerrar\"]');"),
+]
+
+async def tipos_de_conclusao(nav, url, geradas_json, pagina):
+    """uma sessão de cada ramo de decisão, para abrir o relatório de cada um"""
+    async with rodar.Tela(nav, url, 768, 1024) as t:
+        await t.guarda(geradas_json); await t.abre(pagina); vistos = {}
+        for s in (await t.store())['sessoes']:
+            c = s.get('conclusao') or {}; vistos.setdefault(c.get('chave', '?').split('|')[0], s)
+        return vistos
+
+async def preparar(nav, url, logs, pagina='/index.html', gerar=None):
+    g = gerar(60) if gerar else rodar.gerar_sessoes(logs, 60)
+    c, tipos = await asyncio.gather(cenas(nav, url, pagina), tipos_de_conclusao(nav, url, g, pagina))
+    return {'cenas': c, 'geradas': g, 'tipos': tipos}
+
+async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=None, so=None, abas=4):
+    """Audita (e, com foto, fotografa) cada estado numa largura. Devolve as linhas de resultado, na ordem da lista.
+    As abas são reaproveitadas: cada estado limpa o armazenamento e reabre o app, o que custa bem menos do que abrir um contexto por estado."""
+    sem = sem or asyncio.Semaphore(abas); lista = list(ESTADOS)
+    for ramo, s in base['tipos'].items():
+        lista.append(('relatório ' + ramo, lambda b, s=s: {rodar.CHAVE: json.dumps({'schema': 3, 'sessoes': [s]}), UI: json.dumps({'cur': s['id'], 'view': 'relatorio'})}, HIST + "await tap('[data-act=\"abrir\"]');"))
+    if so: lista = [x for x in lista if any(p in x[0] for p in so)]
+    fila = list(enumerate(lista)); fora = {}
+    async def um(t, i, nome, arm, js):
+        t.erros.clear()
+        try:
+            await t.pg.goto(url + '/icon.svg'); await t.js("o=>{localStorage.clear(); for(const k in o) localStorage.setItem(k,o[k]);}", arm(base)); await t.abre(pagina)
+            if js: await t.js('async()=>{' + js + '}')
+            r = await t.js("async n=>{ await Promise.all(document.getAnimations().map(x=>x.finished.catch(()=>0))); return audit(n); }", nome)
+            if foto: await foto(t, i, nome)
+            if nome.startswith('relatório '): r2 = await t.js("async n=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260); return audit(n+' aberto'); }", nome); r = r if r2.endswith(': ok') else r2
+        except Exception as e: r = nome + ': ' + str(e).split('\n')[0][:200]
+        return r + (' · console: ' + str(t.erros[:2]) if t.erros else '')
+    async def aba():
+        async with sem:
+            async with rodar.Tela(nav, url, l, a) as t:
+                while fila: i, x = fila.pop(0); fora[i] = await um(t, i, *x)
+    await asyncio.gather(*[aba() for _ in range(abas)]); return [fora[i] for i in sorted(fora)]
+
+async def principal(logs, saida, tams, pagina, so):
+    rodar.Servidor.logs = logs; srv = rodar.Fila(('127.0.0.1', 0), functools.partial(rodar.Servidor, directory=str(rodar.RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    import fotos
+    async with async_playwright() as pw:
+        nav = await pw.chromium.launch(channel='msedge'); url = 'http://127.0.0.1:%d' % srv.server_address[1]; base = await preparar(nav, url, logs, pagina); sem = asyncio.Semaphore(12); t1 = time.time(); abas = max(2, 12 // len(tams))
+        async def tam(t):
+            l, a = map(int, t.split('x')); pasta = pathlib.Path(saida) / t; pasta.mkdir(parents=True, exist_ok=True)
+            async def foto(tl, i, nome): await tl.pg.screenshot(path=str(pasta / ('%02d_%s.png' % (i + 1, fotos.nome_arq(nome)))))
+            rs = await estados(nav, url, l, a, base, pagina, foto, sem, so, abas); ruins = [r for r in rs if not r.endswith(': ok')]
+            print('%s: %d estados, %d ok' % (t, len(rs), len(rs) - len(ruins))); [print('   ' + r) for r in ruins]
+        await asyncio.gather(*[tam(t) for t in tams]); print('preparo %.0f s, telas %.0f s' % (t1 - t0, time.time() - t1))
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; pagina = '/index.html'; so = None
+    if '--pagina' in a: i = a.index('--pagina'); pagina = '/' + a[i + 1]; del a[i:i + 2]
+    if '--fonte' in a: i = a.index('--fonte'); rodar.Tela.fonte = int(a[i + 1]); del a[i:i + 2]
+    if '--so' in a: i = a.index('--so'); so = a[i + 1].split('|'); del a[i:i + 2]
+    t0 = time.time(); asyncio.run(principal(a[0], a[1], a[2:], pagina, so)); print('%.0f s' % (time.time() - t0))

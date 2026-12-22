@@ -4,6 +4,26 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-22 · rodada 24 · v2.23 → v2.24 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.23 (md5 364faeef, publicado; arquivado como `versoes/index_v2-23_364faeef.html`) → `index.html` v2.24 (md5 050d9d87). Commit local; **não enviado**.
+
+**Pedido.** Revisão profunda do design visual, UI e UX, com sistema visual permanente.
+
+**O problema.** 21 tamanhos de letra, 12 pesos, 14 raios e 144 de 265 espaços fora do passo de 4 px; caixa dentro de caixa (até 93 na biblioteca); a ação principal mudava de lugar; o relógio era o menor elemento da tela; no computador, uma coluna estreita solta.
+
+**Mudança aplicada.** Conceito "a mesa vista de cima": círculo é xícara, tempo é régua, o resto é papel. Tokens, componentes e regras em `DESIGN_SYSTEM.md`; Inter e ícones Lucide embutidos; ação principal sempre na barra de baixo; todas as telas refeitas. Também: papel (11 → 7 páginas), alto contraste do sistema, teclado, e "Entre sessões" em tabela.
+
+**Correções de comportamento.** "Adotar B" só é a ação principal com semelhança demonstrada (antes também aparecia com preparo destoado ou várias mudanças). "Sem dado" deixou de ser contado como fora do previsto. No papel, "O preparo destoou" sai com a marca.
+
+**Evidência.** No código final: 10 roteiros de `rodar.py` contra a v2.23, `conclusao.js` 50/50, `desenho.js` ok. Antes dos últimos ajustes (acessibilidade, papel, "Entre sessões"): 33 telas em 13 tamanhos e `decide_cmp.js` em 4.000 sessões.
+
+**Limites.** Medido no Edge sem janela; aparelho Galaxy, teclado virtual e TalkBack não testados. Falta repetir no código final as fotos, a letra a 150 % e o roteiro de teclado.
+
+**Próxima oportunidade.** Fechar essa última rodada de fotos e montar o comparativo antes/depois.
+
+---
+
 ## 2026-12-21 · rodada 23 · v2.22 → v2.23 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.22 (md5 59c0b5bc, commit local 26bc3f6, não publicado; arquivado como `versoes/index_v2-22_59c0b5bc.html`) → `index.html` v2.23 (md5 no commit). Commit local; **não enviado**.

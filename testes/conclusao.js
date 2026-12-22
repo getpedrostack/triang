@@ -69,4 +69,10 @@ const vale = (a, s) => a.conclusaoVigente(s), historia = (a, s) => { const h = a
   for (let i = 0; i < 1500; i++) { const s = G.sessao(), D = AN.decide(s), CF = AN.confianca(s); AN.gravarConclusao(s, 'v2.23', 'revelacao'); maior = Math.max(maior, JSON.stringify(s.conclusao).length); const l = c(s), foto = JSON.stringify(l); AN.reverConclusao(l, 'v9.9');
     const V = vale(AN, l); ramos.add(D.chave.split(' · ')[0]); if (JSON.stringify(l) !== foto || V.outra || V.D.decisao !== D.decisao || V.D.sintese !== D.sintese || JSON.stringify(V.CF) !== JSON.stringify(CF) || JSON.stringify(V.D.proximo) !== JSON.stringify(D.proximo) || AN.historiaConclusao(l.conclusao)) dif++; }
   ok('1500 sessões, ' + ramos.size + ' ramos: a gravada é a calculada', !dif && ramos.size >= 15, dif + ' diferentes'); console.log('ramos: ' + ramos.size + ' · maior conclusão gravada: ' + maior + ' caracteres'); }
+{ /* manchete (v2.24): uma frase curta por decisão, e nenhum código ou número da ação se perde na divisão manchete + resto */
+  const vistos = {}; let perdidos = 0, longa = '', ex = '';
+  for (let i = 0; i < 1500; i++) { const s = G.sessao(), D = AN.decide(s), p = D.partes, r = D.chave.split(' · ')[0], junto = p.forte + ' ' + p.resto; vistos[r] = p.forte;
+    if (p.forte.length > longa.length) longa = p.forte; if (!/[.!?]$/.test(p.forte)) ex = ex || 'sem ponto: ' + p.forte;
+    const falta = (p.acao.match(/OCR \d+|\d+(?:[.,:/]\d+)*/g) || []).filter(x => !junto.includes(x)); if (falta.length) { perdidos++; ex = ex || falta.join(', ') + ' em «' + p.acao + '» × «' + junto + '»'; } }
+  ok('manchete: nada se perde da decisão', !perdidos && !ex, ex); ok('manchete: até 80 caracteres', longa.length <= 80, longa.length + ': ' + longa); console.log('manchetes: ' + Object.keys(vistos).length + ' ramos · a mais longa tem ' + longa.length + ' caracteres'); }
 console.log(falhas ? falhas + ' de ' + feitos + ' FALHARAM' : feitos + ' de ' + feitos + ' ok'); process.exit(falhas ? 1 : 0);
