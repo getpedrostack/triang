@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-23 · rodada 27 · v2.26 → v2.27 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.26 (md5 0646c33e, commit local 0bda07b, não publicado; arquivado como `versoes/index_v2-26_0646c33e.html`) → `index.html` v2.27 (md5 c6d68567). Commit local; **não enviado**. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.26 (md5 0646c33e, commit local 0bda07b, não publicado; arquivado como `versoes/index_v2-26_0646c33e.html`) → `index.html` v2.27 (md5 c6d68567). Commit 3c7e6a0. **Publicado em 23/12/2026**, a pedido, junto com a v2.25 e a v2.26: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. `sw.js` não mudou.
 
 **O problema.** As telas estavam arrumadas; faltava olhar o que se faz toda vez e o que se perde uma vez só. Anotar um termo era o passo mais trabalhoso da ficha: de 107 palavras comuns de prova, 35 davam "Nada encontrado", sem saída dali. E no iPhone o navegador pode apagar os dados de um site depois de 7 dias sem uso, coisa que o app não dizia.
 
@@ -44,7 +44,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-23 · rodada 26 · v2.25 → v2.26 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.25 (md5 3c702a8a, commit local 144d043, não publicado; arquivado como `versoes/index_v2-25_3c702a8a.html`) → `index.html` v2.26 (md5 0646c33e). Commit local; **não enviado**. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.25 (md5 3c702a8a, commit local 144d043, não publicado; arquivado como `versoes/index_v2-25_3c702a8a.html`) → `index.html` v2.26 (md5 0646c33e). Commit 0bda07b, enviado em 23/12/2026 com a v2.27; esta versão não chegou a ficar no ar. `sw.js` não mudou.
 
 **Pedido.** Auditoria multidisciplinar e evolução incremental do visual, da interface e do uso, com revisão independente, notas antes e depois e documentação cumulativa. Problemas, motivos, medidas, 23 notas, decisões e recusas estão em `DESIGN_EVOLUTION.md`; aqui fica o resumo.
 
@@ -81,7 +81,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-22 · rodada 25 · v2.24 → v2.25 (`index.html` + `sw.js`)
 
-**Origem → entrega.** `index.html` v2.24 (md5 550a8551, publicado; arquivado como `versoes/index_v2-24_550a8551.html`) → `index.html` v2.25 (md5 3c702a8a) e `sw.js`, novo. Commit local; **não enviado**.
+**Origem → entrega.** `index.html` v2.24 (md5 550a8551, publicado; arquivado como `versoes/index_v2-24_550a8551.html`) → `index.html` v2.25 (md5 3c702a8a) e `sw.js`, novo. Commit 144d043, enviado em 23/12/2026 com a v2.27; esta versão não chegou a ficar no ar.
 
 **O problema.** O rodapé dizia "Funciona sem internet" desde a v2.0, e nunca foi testado. Aberto, o app funciona até o relatório. Fechado, só reabria até 10 minutos depois do último carregamento, que é a validade do cache do GitHub Pages. Se o celular fechasse o app no meio de uma prova sem sinal, ele só voltava com a rede.
 
