@@ -23,7 +23,7 @@ for (const b of [...document.querySelectorAll('#app button')].filter(b=>b.checkV
 await tap('[data-act="ficha-ok"]'); await tap(btn(/^Sem preferência/)); await tap('#btnTravarFicha'); R.push(await audit('lado')); await tap(document.querySelector('[data-lado="0"]')); await tap('#btnLadoOk'); R.push(await audit('travada'));
 await tap('[data-act="revelar"]'); R.push(await audit('janela revelar')); await fechaJanela(/^Revelar$/);
 R.push(await audit('relatório A/B fechado')); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(300); R.push(await audit('relatório A/B aberto'));
-await tap('[data-act="home"]'); await tap('[data-act="nova"]'); setv('#fA','OCR 701'); setv('#fB','OCR 702'); setv('#fObjetivo','x');
+await tap('[data-act="home"]'); await tap('[data-act="nova"]'); setv('#fA','OCR 701'); setv('#fB','OCR 702'); setv('#fObjetivo','x'); await dobras();
 await tap(btn(/^Revezamento/)); await tap(btn(/^A\/B \+ triângulo/)); await tap(document.querySelector('[data-nset]')); [...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await tap('#btnTravar');
 R.push(await audit('tri rodada')); await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility())[0]); const ag=document.querySelector('[data-act="agua-inicio"]'); if(ag) await tap(ag); R.push(await audit('tri mapa'));
 await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility())[0]); R.push(await audit('tri entrega')); await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility())[0]); R.push(await audit('tri prova'));

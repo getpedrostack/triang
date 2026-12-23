@@ -5,6 +5,9 @@
   const nome=e=>{ const l=e.getAttribute('aria-labelledby'); if(l) return l.split(/\s+/).map(i=>(document.getElementById(i)||{}).textContent||'').join(' ').trim(); if(e.getAttribute('aria-label')) return e.getAttribute('aria-label').trim(); if(e.labels&&e.labels.length) return [...e.labels].map(texto).join(' ').trim(); return /^(input|select|textarea)$/i.test(e.tagName)?'':texto(e); };
   /* tudo o que se opera tem nome, e todo grupo diz de quê */
   for(const e of raiz.querySelectorAll('button,a[href],input:not([type=hidden]):not([type=file]),select,textarea,summary,[role=radio],[role=button],[role=radiogroup],[role=group],[role=dialog]')){ if(!vis(e)) continue; if(e.matches('[role=group]')&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')){ P.push('grupo sem nome: '+q(e)); continue; } if(!nome(e)) P.push('sem nome: '+q(e)); }
+  /* dois campos com o mesmo nome só servem se o grupo em volta disser de qual amostra ou posição é cada um */
+  const grupo=e=>{ let s=''; for(let g=e.parentElement&&e.parentElement.closest('[role=group],[role=radiogroup],fieldset,[role=dialog]');g;g=g.parentElement&&g.parentElement.closest('[role=group],[role=radiogroup],fieldset,[role=dialog]')) s=nome(g)+' › '+s; return s; }, nomes={};
+  for(const e of raiz.querySelectorAll('button,input:not([type=hidden]):not([type=file]),select,textarea,summary')){ if(!vis(e)) continue; const n=grupo(e)+nome(e).replace(/\s+/g,' '); (nomes[n]=nomes[n]||[]).push(e); } Object.entries(nomes).filter(x=>x[1].length>1).forEach(([n,l])=>P.push('mesmo nome em '+l.length+' controles: '+n.slice(0,60)));
   /* ligações entre elementos */
   const ids={}; document.querySelectorAll('[id]').forEach(e=>{ ids[e.id]=(ids[e.id]||0)+1; }); Object.entries(ids).filter(x=>x[1]>1).forEach(x=>P.push('id repetido: '+x[0]));
   document.querySelectorAll('[for]').forEach(e=>{ if(!document.getElementById(e.htmlFor)) P.push('rótulo solto: '+q(e)+' for='+e.htmlFor); });

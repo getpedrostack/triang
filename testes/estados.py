@@ -48,6 +48,44 @@ def cansada(ss):
     tri = ss[-1]['tri']; tri['rodadas'] = [{'taster': p['taster'], 't': agora() - 60000, 'status': 'invalidada', 'planoIdx': -1} for p in tri['plano'] for _ in range(2)] + tri['rodadas']
 def outra_regra(ss):
     c = ss[0]['conclusao']; c['chave'] = 'obs-A|' + c['chave'].split('|', 1)[-1]; c['versao'] = 'v2.22'; c['partes'] = {'acao': 'OCR 349 serviu melhor ao objetivo: manter o controle. Repetir com outra pessoa antes de fixar.', 'mais': '', 'atencao': ''}
+def comprida(ss):
+    """tudo o que se digita, no maior tamanho que alguém digitaria: nome inteiro, código com nota, termo sem espaço, frase no lugar de palavra"""
+    t = json.dumps(ss, ensure_ascii=False)
+    for de, para in (('Ana', 'Maria Fernanda Albuquerque de Vasconcelos'), ('Bruno', 'Bartolomeu Cavalcanti-Montenegro')): t = t.replace('"%s"' % de, '"%s"' % para)
+    ss[:] = json.loads(t); s = ss[-1]; par = s['par']; frase = 'frutas vermelhas maduras com fim de chocolate amargo e um toque de caramelo'
+    for L, nota in (('A', ' carga alta, gás cedo'), ('B', ' carga baixa, gás tardio')): par[L]['ocr'] += nota
+    par['objetivo'] = 'mais doçura e corpo sem perder a acidez cítrica do lote de altitude'; par['mudancas'] = ['carga 10 °C abaixo, gás reduzido antes do primeiro crack', 'DROP mais tarde']
+    par['previsto'] = {k: 'mais' for k in ('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza')}
+    for f in s.get('desc', {}).get('fichas', []):
+        f['descritores'] = [{'pos': p, 'familia': None, 'termo': x, 'fase': 'fragrância (pó seco)', 'intensidade': 'média', 'livre': True} for p in (0, 1) for x in (frase, 'caramelo/rapadura/melado')]
+        f['sinais'] = {str(p): {'estado': 'registrado', 'itens': [{'sinal': 'fim levemente medicinal que some quando a xícara esfria', 'fase': 'sensação na boca', 'intensidade': 'em parte das provas', 'livre': True}]} for p in (0, 1)}
+        f['livre'] = {'0': frase, '1': 'caramelo/rapadura/melado'}; f['esfriar'] = {'0': frase, '1': frase}
+        if f['preferencia'].get('escolha') is not None: f['preferencia']['justificativa'] = frase
+    c = s.pop('conclusao', None)   # refeita ao abrir, com estes textos
+def colada(ss):
+    """nome de quem prova e código da torra numa palavra só: não há espaço onde quebrar a linha"""
+    t = json.dumps(ss, ensure_ascii=False)
+    for de, para in (('Ana', 'torrefacao.bartolomeu'), ('Bruno', 'caramelo/rapadura/melado')): t = t.replace('"%s"' % de, '"%s"' % para)
+    ss[:] = json.loads(t); ss[-1].pop('conclusao', None)
+    for L in 'AB': ss[-1]['par'][L]['ocr'] += '-lote/terreiro'
+def corrida(ss):
+    """código da torra comprido e sem nenhum lugar onde quebrar: nem espaço, nem hífen, nem barra"""
+    ss[-1].pop('conclusao', None)
+    for L in 'AB': ss[-1]['par'][L]['ocr'] = 'OCR34%sloteterreirosuspensonaturalpassa' % ('9' if L == 'A' else '50')
+def notas_juntas(ss):
+    """médias iguais, a um terço de ponto e a meio ponto: os pontos de A e B caem quase no mesmo lugar da régua"""
+    fs = ss[-1]['desc']['fichas']; fs.append(dict(json.loads(json.dumps(fs[0])), avaliador='Carla', criadaEm=fs[0]['criadaEm'] + 1))
+    for i, f in enumerate(fs):
+        for k, v in {'acidez': 5, 'docura': 6, 'corpo': 4, 'limpeza': 10, 'complexidade': 1}.items():
+            for p in ('0', '1'): f['eixos'][p][k] = {'estado': 'valor', 'v': v + (1 if i == 0 and (k, p) in (('docura', '0'), ('corpo', '1')) else 0)}
+def nota_dez(ss):
+    """a nota mais larga nas duas xícaras de todos os eixos"""
+    for f in ss[-1]['desc']['fichas']:
+        for p in ('0', '1'):
+            for k in f['eixos'][p]: f['eixos'][p][k] = {'estado': 'valor', 'v': 10}
+def dezoito(ss):
+    """a série mais comprida que ainda mostra um ponto por rodada"""
+    tri = ss[-1]['tri']; tri['plano'] = (tri['plano'] * 3)[:18]; tri['nPlanejado'] = 18
 def primeira_espera(ss): ss[-1]['desc']['aguaEm'] = agora() - 9 * 60000; ss[-1]['desc']['fichas'][0]['minInicio'] = 3
 
 ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"
@@ -81,8 +119,11 @@ ESTADOS = [
     ('dupla: a xícara esfria', com('aguarda', primeira_espera), ''),
     ('pausa sugerida', com('tri prova', cansada), PRONTO + "await tap('.cup'); await tap('#btnConfirmar');"),
     ('rodadas concluídas, protocolo', com('tri rodada'), ABRE),
+    ('dezoito rodadas: quem faz o quê', com('tri rodada', dezoito), ''),
+    ('dezoito rodadas: registrada', com('tri registrada', dezoito), ''),
     ('janela registrar desvio', com('tri registrada'), ABRE + "await tap('[data-act=\"desvio\"]');"),
     ('janela invalidar rodada', com('tri registrada'), ABRE + "await tap('[data-act=\"invalidar\"]');"),
+    ('janela invalidar, outro desvio', com('tri registrada'), ABRE + "await tap('[data-act=\"invalidar\"]'); window.rolei=true; await tap(btn(/^Outro/));"),
     ('janela interromper', com('tri registrada'), ABRE + "await tap('[data-act=\"interromper\"]');"),
     ('janela apagar', com('prep'), "await tap('[data-act=\"apagar\"]');"),
     ('aviso com desfazer', com('passo3'), PRONTO + "await tap('[data-act=\"rm-desc\"]');"),
@@ -90,10 +131,37 @@ ESTADOS = [
     ('escolha marcada', com('escolha'), PRONTO + "await tap(btn(/^Direita$/));"),
     ('lado marcado', com('lado'), "await tap('[data-lado=\"0\"]');"),
     ('relatório, outra versão', com('relatório A/B fechado', outra_regra), ''),
+    ('relatório, notas quase iguais', com('relatório A/B fechado', notas_juntas), ABRE + 'scrollTo(0,0);'),
     ('relatório, preparo destoou', com('relatório A/B fechado'), "document.querySelectorAll('#app details').forEach(d=>d.open=true); await tap('#pDestoou'); await w(500); scrollTo(0,0);"),
     ('relatório, ficha em andamento', com('relatório A/B fechado'), "await tap('[data-act=\"add-ficha-rel\"]'); document.querySelector('#fOutroAval').value='Carla'; await tap('[data-act=\"outra-ficha\"]'); await tap('[data-act=\"desc-ver-mapa\"]'); await tap('[data-act=\"desc-montado\"]'); await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]'); await tap('[data-act=\"abrir\"]');"),
     ('outra aba gravou', com('relatório A/B fechado'), "localStorage.setItem('%s', localStorage.getItem('%s').replace('OCR 349','OCR 348')); const f=document.querySelector('[data-bind=\"proximo.criterio\"]'); f.value+=' x'; f.dispatchEvent(new Event('change',{bubbles:true})); await w(600); scrollTo(0,0);" % (rodar.CHAVE, rodar.CHAVE)),
     ('janela restaurar recusado', vazio, "await tap('[data-act=\"historico\"]'); const i=document.querySelector('#fileRestaurar'), d=new DataTransfer(); d.items.add(new File(['{\"x\":1}'],'b.json')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"),
+    ('textos compridos: início', com('passo1', comprida, inicio=True), ''),
+    ('textos compridos: histórico', com('relatório A/B fechado', comprida), HIST + ABRE),
+    ('textos compridos: configuração repetida', com('relatório A/B fechado', comprida, inicio=True), NOVA + ABRE),
+    ('textos compridos: quem preenche', com('prep', comprida), ''),
+    ('textos compridos: montagem', com('mapa', comprida), "const v=document.querySelector('[data-act=\"desc-ver-mapa\"]'); if(v) await tap(v);"),
+    ('textos compridos: entrega', com('passo1', comprida), ''),
+    ('nome sem espaço: entrega', com('passo1', colada), ''),
+    ('nome sem espaço: rodada registrada', com('tri registrada', colada), ABRE),
+    ('ficha com nota 10 em tudo', com('passo1', nota_dez), PRONTO),
+    ('código sem espaço: início', com('passo1', colada, inicio=True), ''),
+    ('código sem espaço: histórico', com('relatório A/B fechado', colada), HIST + ABRE),
+    ('código sem espaço: configuração repetida', com('relatório A/B fechado', colada, inicio=True), NOVA + ABRE),
+    ('código sem espaço: montagem', com('mapa', colada), "const v=document.querySelector('[data-act=\"desc-ver-mapa\"]'); if(v) await tap(v);"),
+    ('código sem espaço: triângulo, montagem', com('tri mapa', colada), "const v=document.querySelector('[data-act=\"ver-mapa\"]'); if(v) await tap(v);"),
+    ('nome sem espaço: relatório', com('relatório A/B fechado', colada), ABRE + 'scrollTo(0,0);'),
+    ('código numa palavra só: relatório', com('relatório A/B fechado', corrida), ABRE + 'scrollTo(0,0);'),
+    ('código numa palavra só: triângulo, relatório', com('demonstração aberta', corrida), ABRE + 'scrollTo(0,0);'),
+    ('código numa palavra só: triângulo, montagem', com('tri mapa', corrida), "const v=document.querySelector('[data-act=\"ver-mapa\"]'); if(v) await tap(v);"),
+    ('código numa palavra só: histórico', com('relatório A/B fechado', corrida), HIST + ABRE),
+    ('textos compridos: descritores', com('passo3', comprida), PRONTO),
+    ('textos compridos: sinais', com('passo4', comprida), PRONTO),
+    ('textos compridos: rodada registrada', com('tri registrada', comprida), ABRE),
+    ('textos compridos: triângulo, montagem', com('tri mapa', comprida), ''),
+    ('relatório, textos compridos', com('relatório A/B fechado', comprida), ''),
+    ('relatório aberto, textos compridos', com('relatório A/B fechado', comprida), ABRE + 'scrollTo(0,0);'),
+    ('triângulo, relatório com textos compridos', com('demonstração aberta', comprida), ABRE + 'scrollTo(0,0);'),
     ('série aberta na v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]'));"),
     ('janela encerrar a v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]')); await tap('[data-act=\"legado-encerrar\"]');"),
 ]
@@ -111,7 +179,7 @@ async def preparar(nav, url, logs, pagina='/index.html', gerar=None):
     c, tipos = await asyncio.gather(cenas(nav, url, pagina), tipos_de_conclusao(nav, url, g, pagina))
     return {'cenas': c, 'geradas': g, 'tipos': tipos}
 
-async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=None, so=None, abas=4):
+async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=None, so=None, abas=4, fonte=None):
     """Audita (e, com foto, fotografa) cada estado numa largura. Devolve as linhas de resultado, na ordem da lista.
     As abas são reaproveitadas: cada estado limpa o armazenamento e reabre o app, o que custa bem menos do que abrir um contexto por estado."""
     sem = sem or asyncio.Semaphore(abas); lista = list(ESTADOS)
@@ -132,6 +200,7 @@ async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=Non
     async def aba():
         async with sem:
             async with rodar.Tela(nav, url, l, a) as t:
+                t.fonte = fonte or t.fonte
                 while fila: i, x = fila.pop(0); fora[i] = await um(t, i, *x)
     await asyncio.gather(*[aba() for _ in range(abas)]); return [fora[i] for i in sorted(fora)]
 

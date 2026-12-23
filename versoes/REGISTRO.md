@@ -4,6 +4,43 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-23 · rodada 26 · v2.25 → v2.26 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.25 (md5 3c702a8a, commit local 144d043, não publicado; arquivado como `versoes/index_v2-25_3c702a8a.html`) → `index.html` v2.26 (md5 0646c33e). Commit local; **não enviado**. `sw.js` não mudou.
+
+**Pedido.** Auditoria multidisciplinar e evolução incremental do visual, da interface e do uso, com revisão independente, notas antes e depois e documentação cumulativa. Problemas, motivos, medidas, 23 notas, decisões e recusas estão em `DESIGN_EVOLUTION.md`; aqui fica o resumo.
+
+**O problema.** O desenho da v2.24 estava bom, mas o app falhava com a mão: rolar a ficha dava nota, toques em rajada atravessavam telas até o mapa, a ação da configuração ficava no fim de uma página de quase 3.000 px. E falhava fora do tamanho padrão: 5 de 33 telas sem defeito com o celular deitado, 7 com a letra a 200 %.
+
+**Mudança aplicada.** Ação sempre na barra, com o que falta escrito nela; o que se repete da última sessão chega recolhido; celular e tablet deitados em duas colunas; tudo que depende de caber responde à letra, não ao aparelho; toque repetido, rolagem, nome, termo e ficha protegidos; relógio que se zera e que não empurra nada.
+
+| Medida | v2.25 | v2.26 |
+|---|---|---|
+| telas sem defeito, 11 tamanhos em pé e de computador | 18 a 20 de 33 | 33 |
+| telas sem defeito, deitado ou com zoom | 5 de 33 | 33 |
+| telas sem defeito, letra a 200 % | 7 e 8 de 33 | 33 |
+| telas sem defeito, deitado e com letra ampliada | 4 a 5 de 33 | 33 |
+| A/B sozinho: rolagens · palavras na tela | 3 · 910 | 1 · 761 |
+| configuração repetida a 390 px | 3.089 px | 1.960 px |
+| toque numa escolha, processador 4× mais lento | 120 a 168 ms | 144 a 184 ms |
+| abrir o Histórico com 200 sessões, só o cálculo | 278 ms | 122 ms |
+
+**Revisão independente.** Sete especialistas e um contestador sobre uma cópia congelada: 30 achados, todos reproduzidos e corrigidos, 13 deles criados por esta mesma rodada; mais quatro que só o contestador viu.
+
+**O erro que só apareceu no fim.** A trava do toque repetido engolia o lembrete de bancada: quatro caixas tocadas, nenhuma marcada. Passou por todos os roteiros e apareceu ao medir de novo um caminho inteiro. Na mesma procura saíram dois que já existiam na v2.25: o toque duplo no × tirava dois itens da ficha e "Desfazer" devolvia um; e ampliar a tela com dois dedos sobre as réguas trocava as notas (4 virou 8, 6 virou 1). Agora todo botão ignora o segundo toque no mesmo lugar, menos o − e o +, e a régua só aceita toque e arrasto para o lado.
+
+**O que só a comparação mostrou.** Com a letra a 150 e 200 %, a própria rodada tinha empurrado para fora da primeira tela o que antes cabia: as xícaras e "Sem preferência" no tablet, a primeira régua no celular. A auditoria não acusava, porque nada passava da borda; faltava perguntar o que se vê sem rolar. Três roteiros agora perguntam.
+
+**Verificação que ficou.** De 12 para 55 roteiros, 57 com a versão anterior como base; `testes/tudo.py` roda todos em 4 a 8 minutos. Entraram: tela deitada, larguras entre um aparelho e outro, letra a 125, 150 e 200 %, zoom e espaçamento da norma; toques em rajada com hora marcada, réguas com um e dois dedos, relógio, retomada, recusas, avisos, ordem do Tab, cores forçadas, papel, histórico e toques ao acaso. `desenho.js` compara o documento do sistema visual com o código. Na penúltima bateria `girar` falhou uma vez. Reproduzido com o computador carregado, era o teste: ele media 200 ms depois de mudar o tamanho da tela, e o navegador às vezes leva mais de 1 s para desenhá-la. Agora espera a tela, não o relógio.
+
+**Evidência, no código final.** 57 de 57 roteiros sem falha, com a v2.25 como base; `conclusao.js` 50 de 50; `decide_cmp.js` igual em 4.000 sessões; sessões feitas na v2.24, que está no ar, abrem iguais; 33 de 33 telas sem defeito em 34 combinações de tamanho e letra; 107 defeitos plantados, todos pegos.
+
+**Limites.** Tudo no Edge, com toque e tamanho simulados. Faltam celular e tablet de verdade, Safari, leitor de tela, alto contraste do Windows, som e tela acesa.
+
+**Próxima oportunidade.** A mesma das rodadas 24 e 25, agora com motivo: uma bancada inteira no tablet. É o que falta para qualquer nota passar de 8.
+
+---
+
 ## 2026-12-22 · rodada 25 · v2.24 → v2.25 (`index.html` + `sw.js`)
 
 **Origem → entrega.** `index.html` v2.24 (md5 550a8551, publicado; arquivado como `versoes/index_v2-24_550a8551.html`) → `index.html` v2.25 (md5 3c702a8a) e `sw.js`, novo. Commit local; **não enviado**.

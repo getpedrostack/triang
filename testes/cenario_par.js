@@ -4,10 +4,10 @@ const P = window.PAR;
 await tap('[data-act="home"]'); const bd = btn(/Descartar/); if (bd) await tap(bd);
 await tap('[data-act="nova"]'); await put('OCR ' + P.A + '.alog','A'); await tap('#alogAplicar'); await put('OCR ' + P.B + '.alog','B'); await tap('#alogAplicar');
 setv('#fObjetivo','Mais doçura'); setv('#fMudancas','teste ' + P.A + '×' + P.B);
-while(document.querySelector('[data-act="rm-aval"]')) await tap('[data-act="rm-aval"]');
+await dobras(); while(document.querySelector('[data-act="rm-aval"]')) await tap('[data-act="rm-aval"]');
 await tap(btn(/^Embaralhar/)); await tap(btn(/^Comparação cega A\/B/));
 [...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await tap('#btnTravar');
-await tap('[data-act="desc-ver-mapa"]'); await tap('[data-act="desc-montado"]');
+await verMapa(); await tap('[data-act="desc-montado"]');
 [...document.querySelectorAll('#app textarea')].filter(e=>e.checkVisibility()).forEach((t,i)=>{t.value=i?'seco':'doce'; t.dispatchEvent(new Event('input',{bubbles:true}));}); await tap('[data-act="livre-ok"]');
 const S0=JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes.slice(-1)[0], al=S0.desc.alocacao; /* posição 0/1 → A/B */
 const val = (k, p) => { const L = al[p]; return (L === 'A' ? P.n1 : P.n2)[k]; };
