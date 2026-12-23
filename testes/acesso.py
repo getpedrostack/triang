@@ -142,17 +142,19 @@ LETRAS = r"""async([foto,caixas,escala])=>{ const b=await createImageBitmap(awai
 MARCADA = r"""()=>{ const cara=e=>[e,...e.querySelectorAll('*')].slice(0,8).map(x=>{ const c=getComputedStyle(x); return [c.borderTopWidth,c.borderTopStyle,c.borderTopColor,c.color,c.backgroundColor,c.forcedColorAdjust==='none'?c.boxShadow:'',x.tagName==='svg'].join(); }).join('|'), l=[];
   for(const g of new Set([...document.querySelectorAll('#app [aria-pressed],.box [aria-pressed]')].map(e=>e.parentElement))){ const b=[...g.querySelectorAll(':scope > [aria-pressed]')].filter(e=>e.checkVisibility()), s=b.find(e=>e.ariaPressed==='true'), n=b.find(e=>e.ariaPressed==='false'); if(s&&n&&cara(s)===cara(n)) l.push(s.textContent.trim().slice(0,30)+' × '+n.textContent.trim().slice(0,30)); if(n&&!parseFloat(getComputedStyle(n).borderTopWidth)&&!n.querySelector('.disc')) l.push('sem contorno: '+n.textContent.trim().slice(0,30)); } return l; }"""
 async def forcadas(nav, url):
-    """Com as cores do sistema no lugar das do app, todo texto se lê e a opção marcada se distingue: as 33 telas, as famílias da biblioteca e os avisos."""
-    import base64, asyncio, toques
+    """Com as cores do sistema no lugar das do app, todo texto se lê, a opção marcada se distingue e a faixa das réguas de porcentagem se destaca do trilho: as 33 telas, as famílias da biblioteca e os avisos."""
+    import base64, asyncio, chances, toques
+    REGUAS = "()=>{ " + chances.TOM + " return [...document.querySelectorAll('.pc')].map(c=>[c.closest('.pd')?'pd':'chance', tom(c.querySelector('u'),c)]); }"
     async def olha(t, nome, ruins):
         caixas = await t.js(TEXTOS); foto = base64.b64encode(await t.pg.screenshot()).decode()
         ruins += ['%s: "%s" %s:1' % (nome, s, c) for c, s in await t.js(LETRAS, [foto, caixas, 2])] + ['%s: %s' % (nome, x) for x in await t.js(MARCADA)]; return len(caixas)
     async def tema(cor):
         async with rodar.Tela(nav, url, 768, 4200) as t:   # tela comprida: cada uma cabe numa foto, sem nada debaixo das barras
-            await t.ctx.close(); t.ctx = await nav.new_context(viewport={'width': 768, 'height': 4200}, device_scale_factor=2, forced_colors='active', color_scheme=cor); t.pg = await t.aba(); ruins, n = [], [0, 0]
-            async def ver(_, nome): n[0] += 1; n[1] += await olha(t, nome, ruins)
+            await t.ctx.close(); t.ctx = await nav.new_context(viewport={'width': 768, 'height': 4200}, device_scale_factor=2, forced_colors='active', color_scheme=cor); t.pg = await t.aba(); ruins, n, reguas = [], [0, 0], []
+            async def ver(_, nome): n[0] += 1; n[1] += await olha(t, nome, ruins); reguas.extend(await t.js(REGUAS))
             await t.ctx.expose_binding('ver', ver); await t.abre(); await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); await w(300); await window.ver(n); return r; }; }"); await t.roda('walk.js')
             t.ok('cores do sistema, tema %s: %d telas e %d textos legíveis, com a escolha marcada' % ('escuro' if cor == 'dark' else 'claro', n[0], n[1]), n[0] == 33 and n[1] > 900 and not ruins, [len(ruins)] + sorted(set(ruins))[:8])
+            t.ok('e a faixa das réguas de chance e de pd se destaca do trilho, 3 para 1', {x[0] for x in reguas} == {'chance', 'pd'} and all(x[1] >= 3 for x in reguas), sorted({tuple(x) for x in reguas}))
             await t.js('w(500)'); await t.js('limpar()'); await t.pg.goto('about:blank'); await t.abre(); await t.js(toques.PREPARA); ruins = []
             await t.js("(async()=>{ await tap('[data-act=\"biblioteca\"]'); await tap(document.querySelectorAll('[data-lexfam]')[2]); await w(300); })()"); await olha(t, 'biblioteca', ruins); await t.js("tap('[data-act=\"home\"]')")
             await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); await anotaTermo('mel'); await tap('[data-act=\"rm-desc\"]'); await w(300); })()"); a = await t.js("!!document.querySelector('#btnDesfazer')"); await olha(t, 'aviso com Desfazer', ruins)

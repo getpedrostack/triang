@@ -17,6 +17,9 @@ import asyncio, json, time
 
 PONTO = """s=>{ const e=[...document.querySelectorAll(s)].filter(x=>x.checkVisibility()).pop(); if(!e) throw new Error('sem alvo: '+s);
   const r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2, Math.round(r.top), Math.round(r.bottom)]; }"""
+# a hora em que a tela pedida pelo último toque ficou desenhada. O ouvinte roda depois do ouvinte do app: a tela que ele marca nunca é anterior à que o app marca, por mais ocupado que o computador esteja
+VISTA = "()=>addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{ window.vista=performance.timeOrigin+performance.now(); })))"
+DESENHADA = "()=>new Promise(r=>{ let n=0; const f=()=>window.vista||++n>120?r(window.vista||performance.timeOrigin+performance.now()):requestAnimationFrame(f); f(); })"
 TITULO = "()=>{ const m=document.querySelector('.modal h2'); return (m?'janela: '+m.textContent:document.querySelector('#app h1').textContent).replace(/\\s+/g,' '); }"
 PROXIMO = '[data-act="ficha-passo"]:not(.icone)'
 
@@ -115,7 +118,8 @@ async def rajadas(nav, url, Tela, l=390, a=844):
             await t.pg.goto(url + '/icon.svg'); await t.js("g=>{ localStorage.clear(); g.forEach(([k,v])=>localStorage.setItem(k,v)); }", partida[0]); await t.abre(); await t.js(PREPARA); await t.js("confere()"); await t.pg.wait_for_timeout(300)
             c = await t.ctx.new_cdp_session(t.pg); x, y, _, _ = await t.js(PONTO, '#btnTravar'); await gesto(t, c, time.time(), x, y); await t.pg.wait_for_timeout(250); ficou = await t.js(TITULO); t.ok('%d×%d: %s' % (l, a, nome), ficou == espera, 'ficou em "%s"' % ficou); return t.saida
     async def insiste(t, c, h, x, y):
-        for i in range(13): await toca_em(c, h + i * .25, x, y)
+        await t.js(VISTA); await toca_em(c, h, x, y); fim = await t.js(DESENHADA) / 1000 + 3; i = 1   # 3 s contados da tela desenhada, como o app conta
+        while h + i * .25 <= fim: await toca_em(c, h + i * .25, x, y); i += 1
     async def desliza(t, c, h, x, y):
         dedo = t.pg.viewport_size['width'] < 768; await toca_em(c, h, x, y, dedo)
         if dedo: await arrasta(t, 60, 420, 0, -60, 100, 5, 90, 0, h + .1)   # o dedo para antes de sair: com a página deslizando, o navegador gastaria o toque em fazê-la parar
@@ -126,9 +130,9 @@ async def rajadas(nav, url, Tela, l=390, a=844):
         relógio daqui dava falha falsa com o computador ocupado e, com folga, deixava passar uma trava de 0,9 s"""
         async with Tela(nav, url, l, a) as t:
             await t.pg.goto(url + '/icon.svg'); await t.js("g=>{ localStorage.clear(); g.forEach(([k,v])=>localStorage.setItem(k,v)); }", partida[0]); await t.abre(); await t.js(PREPARA); await t.js("confere()"); c = await t.ctx.new_cdp_session(t.pg)
-            await t.js("()=>addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{ window.vista=performance.timeOrigin+performance.now(); })),true)")
+            await t.js(VISTA)
             async def toca(alvo, ms=0):
-                h = (await t.js("()=>new Promise(r=>{ let n=0; const f=()=>window.vista||++n>120?r(window.vista||performance.timeOrigin+performance.now()):requestAnimationFrame(f); f(); })") + ms) / 1000 if ms else time.time()
+                h = (await t.js(DESENHADA) + ms) / 1000 if ms else time.time()
                 x, y, *_ = await t.js(PONTO, alvo); await t.js("()=>{ window.vista=0; }"); await toca_em(c, h, x, y)
             async def chegou(cond):
                 try: await t.pg.wait_for_function(cond, timeout=2500); return True

@@ -8,7 +8,7 @@ from toques import PREPARA, arrasta
 
 PASSO3 = "(async()=>{ await passo1(); await tap(prox()); await tap(prox()); await w(300); })()"
 # o que se vê acima da altura dada (o teclado cobre o resto), já descontado o botão de fechar quando ele está à vista
-VE = """alt=>{ const q=s=>document.querySelector(s), r=e=>e.getBoundingClientRect(), cx=r(q('.modal .box')), pe=r(q('#lexFechar').closest('.actions')), lim=Math.min(alt,pe.top), l=q('#lexResultados'), topo=Math.max(cx.top,/auto|scroll/.test(getComputedStyle(l).overflowY)?r(l).top:0);
+VE = """alt=>{ const q=s=>document.querySelector(s), r=e=>e.getBoundingClientRect(), cx=r(q('.modal .box')), pe=r(q('#lexFechar').closest('.actions')), lim=Math.min(alt,pe.top,cx.bottom), l=q('#lexResultados'), topo=Math.max(cx.top,/auto|scroll/.test(getComputedStyle(l).overflowY)?r(l).top:0);
   const it=[...l.querySelectorAll('.lex-item')].map(e=>{ const p=[...e.querySelectorAll('b,.ctx,button')].map(r); return [Math.min(...p.map(x=>x.top)),Math.max(...p.map(x=>x.bottom))]; }), b=l.querySelector('.lex-item b');
   return { campo:Math.round(r(q('#lexBusca')).top), inteiros:it.filter(([c,f])=>c>=topo-1&&f<=lim+1).length, primeiro:b?b.textContent:'', nome:b?Math.round(r(b).bottom):9999, fechar:[Math.round(pe.top),Math.round(pe.bottom)], caixa:[Math.round(cx.top),Math.round(cx.bottom)] }; }"""
 GRAVADO = """async()=>{ await w(500); return JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes.slice(-1)[0].desc.fichas.slice(-1)[0].descritores.map(x=>[['E','D'][x.pos],x.termo,x.familia||'',x.fase||'',x.intensidade||'',!!x.livre]); }"""
@@ -35,14 +35,17 @@ async def termos(nav, url, Tela):
 
     async def cabe(l, a, tec, minimo, fonte=None, encolhe=0):
         """com o teclado aberto: o que se busca aparece, e o campo não sai do lugar enquanto se escreve"""
-        async with Tela(nav, url, l, a) as t:
+        t = Tela(nav, url, l, a); t.dedo = True
+        async with t:
             t.fonte = fonte; onde = '%d×%d%s: ' % (l, a, ' com letra a %d %%' % (fonte / .16) if fonte else ''); await t.abre(); await t.js(PREPARA); await t.js(PASSO3)
             if a > 800 and not fonte:
                 m = await t.js("()=>[0,1].map(p=>{ const e=document.querySelector('#btnTermo'+p); if(!e) return 'não há'; const r=e.getBoundingClientRect(), b=document.querySelector('.acts-fixas').getBoundingClientRect(); return r.bottom<=Math.min(innerHeight,b.top)&&r.top>=0&&r.height>=52; })"); t.ok(onde + 'dá para anotar nas duas xícaras sem rolar', m == [True, True], m)
             await t.js("tap('#btnTermo0')"); await t.js(ASSENTA); m0 = await t.js(VE, a); t.ok(onde + 'a janela abre com o cursor no campo e o "Fechar" à vista', await t.js("document.activeElement.id") == 'lexBusca' and m0['fechar'][1] <= a + 1, m0)
             await t.pg.keyboard.type('ca'); await t.js('w(100)'); m = await t.js(VE, a - tec); t.ok(onde + 'o campo não anda enquanto se escreve', m['campo'] == m0['campo'] and m['caixa'] == m0['caixa'], [m0, m])
-            t.ok(onde + 'com o teclado por cima, %s' % ('%d resultado(s) ou mais inteiros' % minimo if minimo else 'o primeiro resultado aparece'), m['primeiro'] == 'Cacau' and m['inteiros'] >= minimo and m['nome'] <= a - tec, m)
-            if encolhe: await t.pg.set_viewport_size({'width': l, 'height': a - tec}); await t.pg.wait_for_function('h=>innerHeight===h', arg=a - tec); await t.js(ASSENTA); m = await t.js(VE, a - tec); t.ok(onde + 'e no aparelho em que a página encolhe também', m['inteiros'] >= encolhe and m['fechar'][1] <= a - tec + 1, m)
+            if minimo is not None: t.ok(onde + 'com o teclado por cima, %s' % ('%d resultado(s) ou mais inteiros' % minimo if minimo else 'o primeiro resultado aparece'), m['primeiro'] == 'Cacau' and m['inteiros'] >= minimo and m['nome'] <= a - tec, m)
+            if encolhe: await t.pg.set_viewport_size({'width': l, 'height': a - tec}); await t.pg.wait_for_function('h=>innerHeight===h', arg=a - tec); await t.js(ASSENTA); M = [await t.js(VE, a - tec)]; await t.pg.keyboard.press('Backspace'); await t.pg.keyboard.type('a'); await t.js('w(100)'); M.append(await t.js(VE, a - tec)); t.ok(onde + 'e no aparelho em que a página encolhe também, ao abrir o teclado e a cada letra', all(m['inteiros'] >= encolhe and m['campo'] >= m['caixa'][0] and (m['fechar'][1] <= a - tec + 1 or a - tec < 240) for m in M), M)
+            if encolhe and a - tec < 240:   # celular deitado: não cabem o campo, um resultado e o "Fechar"; ele fica no fim da lista, a uma rolagem
+                m = await t.js("()=>{ const f=document.querySelector('#lexFechar'), c=f.closest('.box').getBoundingClientRect(); f.scrollIntoView({block:'nearest'}); const r=f.getBoundingClientRect(); return [c.top,r.top,r.bottom,c.bottom].map(Math.round); }"); t.ok(onde + 'e o "Fechar" está no fim da lista', m == sorted(m), m)
             t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
     async def fluxo(l, a):
@@ -122,4 +125,4 @@ async def termos(nav, url, Tela):
             r = await t.js("()=>[...document.querySelectorAll('#app h3')].find(h=>/Descritores predominantes/.test(h.textContent)).nextElementSibling.textContent.replace(/\\s+/g,' ')"); t.ok('"mel", "Mel" e "MÉL" são um termo só, com o nome do léxico', 'Mel ×3, Cacau ×2, guaraná' in r, r)
             m = [x['termo'] for x in (await t.store())['sessoes'][0]['desc']['fichas'][0]['descritores']]; t.ok('e o que estava gravado continua como foi escrito', m == ['mel', 'Mel', 'MÉL', 'guaraná', 'cacau', 'Cacau'], m); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
-    return sum(await asyncio.gather(busca(), cabe(390, 844, 336, 2, encolhe=1), cabe(360, 640, 290, 1), cabe(390, 844, 336, 0, 32), cabe(768, 1024, 350, 3), fluxo(390, 844), fluxo(768, 1024), encaixe(320, 568), encaixe(360, 640), encaixe(390, 844, 24), encaixe(390, 844, 32), encaixe(844, 390), dedo(), teclas(), antigos(), juntos()), [])
+    return sum(await asyncio.gather(busca(), cabe(390, 844, 336, 2, encolhe=1), cabe(360, 640, 290, 1), cabe(390, 844, 336, 0, 32), cabe(768, 1024, 350, 3, encolhe=3), cabe(1024, 768, 380, 1, encolhe=1), cabe(844, 390, 200, None, encolhe=1), cabe(740, 360, 190, None, encolhe=1), fluxo(390, 844), fluxo(768, 1024), encaixe(320, 568), encaixe(360, 640), encaixe(390, 844, 24), encaixe(390, 844, 32), encaixe(844, 390), dedo(), teclas(), antigos(), juntos()), [])

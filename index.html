@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"><!-- o teclado do celular encolhe a página, em vez de cobrir a ação e os avisos -->
 <meta name="description" content="Triângulo OCR — da montagem da mesa à decisão de torra. Teste triangular cego (ISO 4120), ficha descritiva cega e escolha pelo objetivo. Original Coffee Roaster.">
 <meta name="theme-color" content="#0a1c20">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.27">
+<meta name="ocr-build" content="v2.28">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -71,6 +71,7 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);scroll-padding:calc(var(--topo,var(--h-barra)) + var(--e4)) 0 var(--pe,0px)}
 /* --topo e --pe, postos por medir(): o que as barras cobrem em cima e embaixo. O campo com foco para entre elas; o botão que está na barra já se vê e não rola nada */
 .acts-fixas *,.box > :is(.actions,.actions-2):last-child *{scroll-margin-bottom:calc(-1*var(--pe,0px))}
+textarea,input:not([type=range],[type=checkbox]){scroll-margin-bottom:var(--e3)} /* o campo trazido à vista não encosta na barra */
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:var(--t-corpo);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
@@ -170,9 +171,8 @@ ul.small::marker,ul.small li::marker{color:var(--ink-3)}
 /* o app parou de gravar: o aviso é a última linha da barra, à vista em qualquer ponto da página */
 #topbar > .note{display:grid;grid-template-columns:var(--ico) minmax(0,1fr) auto;align-items:center;gap:var(--e2) var(--e3);margin-bottom:var(--e2);padding:var(--e2) var(--e2) var(--e2) var(--e4)}
 #topbar > .note::before{position:static} #topbar > .note > *{margin:0} @container barra (width < 36rem){#topbar > .note > .row{grid-column:2/-1}}
-/* tela baixa: a barra do topo sai de cena ao rolar, e só o aviso dela fica. Se também é estreita, a de ações rola com a página, para sobrar mesa; larga (celular deitado), vira duas colunas (adiante) */
+/* tela baixa: a barra do topo sai de cena ao rolar, e só o aviso dela fica. Larga (celular deitado), vira duas colunas (adiante) */
 @media (max-height:480px),(max-height:540px) and (min-width:600px) and (max-width:1247px){#topbar{top:calc(-1*var(--h-tb,var(--toque)))} .brand{min-height:var(--toque)}}
-@media (max-height:480px) and (max-width:599px){.acts-fixas{position:static}}
 .acts-fixas.solta{position:static} /* com a letra muito ampliada, ou deitado com o teclado aberto, ela tomaria metade da tela (medir) */
 
 /* ---------- botões ---------- */
@@ -236,6 +236,12 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-n
 .opcoes button:has(small){align-items:start}
 /* custo do plano em colunas iguais: dá para comparar um plano com o outro de cima para baixo */
 .custo{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));max-width:25rem;gap:0 var(--e1);margin-top:var(--e1);font:var(--t-apoio);font-variant-numeric:tabular-nums}
+.chance{display:grid;grid-template-columns:minmax(0,1fr) 7rem;align-items:center;gap:var(--e3);max-width:25rem;margin-top:var(--e2);font:var(--t-apoio-f);font-variant-numeric:tabular-nums} @container pagina (width < 20rem){.chance{grid-template-columns:minmax(0,1fr);gap:var(--e1)}}
+.pc{position:relative;display:block;height:var(--e2);border-radius:var(--r1);background:var(--s3)} .pc u{position:absolute;inset:0 auto 0 var(--x);width:var(--w);border-radius:var(--r1);background:var(--ink-2)} .pc b{position:absolute;inset:calc(-1*var(--e1)) auto;left:var(--x);width:var(--traco-f);margin-left:calc(-1*var(--traco));background:var(--ink-3)}
+.pc b::after{content:attr(data-n);position:absolute;top:100%;left:0;color:var(--ink-3);font:var(--t-apoio);font-variant-numeric:tabular-nums} .pc b.fim::after{left:auto;right:0}
+.pc i{position:absolute;top:calc(-1*var(--traco-f));left:var(--x);width:var(--e3);height:var(--e3);margin-left:calc(var(--e3)/-2);border-radius:var(--rx);background:var(--ink);box-shadow:0 0 0 var(--traco-f) var(--bg)}
+.pd .pc{margin:var(--e4) calc(var(--e3)/2) calc(1.25rem + var(--e3))} .pd .pc u{background:var(--contorno)} /* embaixo, a linha dos números */
+@media screen{.pd .pc{background:var(--s2)}} /* a faixa a 3 para 1 do trilho; no papel, s2 é branco */
 .o-m{width:var(--ico);height:var(--ico);border:var(--traco-f) solid var(--contorno);border-radius:var(--rx)}
 [aria-pressed=true] > .o-m{border:.375rem solid var(--acao)}
 .sig,.lex-fams,.chips{display:flex;flex-wrap:wrap;gap:var(--e2)}
@@ -435,7 +441,7 @@ input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-
   .tela > .acts-fixas{grid-area:6/1;align-self:end;margin:0;padding-inline:0}
   .tela:not(.momento) .clock{--hora:4rem;gap:var(--e1) var(--e3);padding-block:var(--e2)} .tela:not(.momento) .clock-t{font:var(--t-secao);font-variant-numeric:tabular-nums}
   .tela > :is(.corpo,.lado) h2{font:var(--t-sub)} /* um corpo abaixo do título da tela, que aqui também desce */
-  .anc-d{display:none} .prova > .corpo{align-content:center;padding:0} .tela .disc{max-width:min(176px,36vh)} textarea.alto{min-height:96px} .anel{width:48px;height:48px;margin-bottom:var(--e2)}
+  .anc-d{display:none} .prova > .corpo{align-content:center;padding:0} .tela .disc{max-width:min(176px,36*var(--vh,1vh))} textarea.alto{min-height:96px} .anel{width:48px;height:48px;margin-bottom:var(--e2)}
   /* na configuração, o lembrete continua no fim do que se preenche, e a recusa ocupa o lugar do apoio do título */
   .setup > .cab{grid-area:1/1} .setup > .corpo{grid-row:1/6} .setup > .lado{grid-area:6/2;margin-block:var(--e4) var(--e6)} .setup > .acts-fixas{grid-row:1/-1} .setup:has(> .acts-fixas > .err) > .cab > .lead{display:none}
   /* telas de espera: o aviso à esquerda, no meio do que sobra acima da ação; o relógio e o resto à direita */
@@ -562,8 +568,12 @@ table.t .tiny{font:var(--t-apoio)} .rodadas small{display:block;color:var(--ink-
 @container pagina (width < 9.5rem){.xic .forte,.opcoes button{font:var(--t-apoio-f)} .mapa:not(.duas) small{font-size:min(.875rem,max(14px,6.5vw))}}
 
 /* ---------- histórico: o dia numa coluna, a sessão na outra ---------- */
-.mes{padding-block:var(--e4) var(--e2);font:var(--t-apoio-f);color:var(--ink-3)} .principal > .mes:first-child{padding-top:0} #histBuscaN{margin-top:var(--e2)} #histBuscaN:empty{display:none}
-.hist-item{border-bottom:var(--traco) solid var(--linha)} .lista > .hist-item{border-top:0} .mes + .hist-item{border-top:var(--traco) solid var(--linha)}
+/* um mês do Histórico; os antigos, numa linha só, com quantas sessões têm */
+.mes > h2{padding-block:var(--e4) var(--e2)} .mes > :is(h2,summary){border-bottom:var(--traco) solid var(--linha)} .mes h2{font:var(--t-apoio-f);color:var(--ink-3)} .principal > section.mes:first-child > h2{padding-top:0}
+details.x.mes{border-top:0} details.x.mes > summary{grid-template-columns:minmax(0,1fr) auto var(--ico);min-height:var(--toque);padding-block:var(--e2)} .mes .n{font:var(--t-apoio);color:var(--ink-3)} details.x.mes h2{color:var(--ink-2)} details.x.mes > .in{display:block;padding:0}
+@container pagina (width < 16rem){details.x.mes > summary{grid-template-columns:minmax(0,1fr) var(--ico);row-gap:0} .mes .n{grid-area:2/1}}
+#histAlto{max-width:var(--foco);margin-top:var(--e4)} :is(#histAlto,#histPe):empty{display:none} #histBuscaN{margin-top:var(--e2)} #histBuscaN:empty{display:none}
+.hist-item{border-bottom:var(--traco) solid var(--linha)} .lista > .hist-item{border-top:0}
 .hist-item[hidden],.mes[hidden]{display:none!important}
 .hist-item .item{grid-template-columns:2.5rem minmax(0,1fr) var(--ico);align-items:start} .hist-item .item > .ico:last-child{margin-top:var(--e1)}
 @container pagina (width < 9.5rem){.hist-item .item{grid-template-columns:minmax(0,1fr) var(--ico)} .hist-item .item > .dia{grid-area:1/1;display:flex;align-items:baseline;gap:var(--e2)} .hist-item .item > .i-t{grid-area:2/1/auto/-1} .hist-item .item > .ico:last-child{grid-area:1/2}}
@@ -610,7 +620,7 @@ html:not(.tem-copia) .com-copia{display:none}
 /* anotar um termo: altura fixa, para o campo não andar enquanto a lista muda, e só a lista rola. Em janela baixa (letra a 200 %, celular deitado) rola tudo */
 .box:has(> .lex-topo){display:flex;flex-direction:column;height:92vh;height:92dvh} .box:has(> .lex-topo) > *{flex:none} .lex-topo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e3)}
 .ao-lado{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3)} .ao-lado > label.f{margin:0} .ao-lado > :last-child{flex:1 1 10rem;width:auto;min-width:0}   /* o nome ao lado do controle quando cabe; senão, em cima */
-.box > #lexResultados{flex:1 0 auto;margin-inline:calc(-1*var(--e5));padding-inline:var(--e5);border-top:var(--traco) solid var(--linha)} .box > #lexResultados + .sr-only + .actions{margin-top:0}
+.box > #lexResultados{flex:1 0 auto;margin-inline:calc(-1*var(--e5));padding-inline:var(--e5);border-top:var(--traco) solid var(--linha)} .box > #lexResultados + .sr-only + .actions{margin-top:0} .box > .actions.solta:last-child{position:static}
 @media (min-height:35rem){.box > #lexResultados{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}}
 .box .lex-item{gap:var(--e2) var(--e4);padding-block:var(--e3)} .box .lex-item:first-child{border-top:0} .lex-item > .lex-det{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--e2)} .lex-det select{flex:1 1 8rem;width:auto;min-width:0} .box .marcado{padding-inline:var(--e3);background:var(--selecao);box-shadow:inset 0 0 0 var(--traco-f) var(--acao);color:var(--ink)}
 .lex-ir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--traco-f);padding-block:var(--e4)} .lex-ir button{min-height:var(--toque);padding:var(--e2) var(--e1);border:0;border-radius:var(--r1);background:var(--s2);color:var(--ink);font:var(--t-apoio-f);text-wrap:balance;cursor:pointer} @container pagina (width < 20rem){.lex-ir{grid-template-columns:repeat(2,minmax(0,1fr))}} @container pagina (width < 13rem){.lex-ir{grid-template-columns:minmax(0,1fr)}}
@@ -618,9 +628,9 @@ html:not(.tem-copia) .com-copia{display:none}
 @media (min-width:600px){.modal{align-items:center;padding:var(--e6)} .box{max-height:88vh;max-height:88dvh;padding-inline:var(--e8);border-radius:var(--r6)} .box:has(> .lex-topo){height:min(88vh,var(--foco));height:min(88dvh,var(--foco))} .box > #lexResultados{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8)} .box > :is(.actions,.actions-2):last-child{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8);padding-bottom:var(--e6)}}
 @keyframes surge{from{opacity:0}} @keyframes sobe{from{transform:translateY(var(--e6))}}
 /* aviso passageiro: no pé da tela, acima da barra de ações quando ela está ali; no celular deitado, no pé da coluna da direita, longe do relógio e da ação */
-.toast{position:fixed;left:50%;bottom:calc(var(--piso,0px) + max(var(--e6),env(safe-area-inset-bottom)));z-index:var(--z-aviso);display:flex;align-items:center;gap:var(--e4);max-width:calc(100vw - 2*var(--e4));padding:var(--e3) var(--e4);transform:translateX(-50%);border-radius:var(--r3);background:var(--ink);color:var(--bg);box-shadow:var(--sombra-2);font:var(--t-apoio-f);animation:surge var(--d2) var(--curva)}
+.toast{position:fixed;left:50%;bottom:calc(max(var(--piso,0px),var(--teclado,0px)) + max(var(--e6),env(safe-area-inset-bottom)));z-index:var(--z-aviso);display:flex;align-items:center;gap:var(--e4);max-width:calc(100vw - 2*var(--e4));padding:var(--e3) var(--e4);transform:translateX(-50%);border-radius:var(--r3);background:var(--ink);color:var(--bg);box-shadow:var(--sombra-2);font:var(--t-apoio-f);animation:surge var(--d2) var(--curva)}
 .toast-acao{flex-wrap:wrap;gap:0 var(--e4);padding-block:var(--e1);padding-right:var(--e1)} .toast-acao > span{flex:1 1 0;min-width:min-content} @media (max-width:599px){.toast{left:var(--margem);right:var(--margem);max-width:none;justify-content:space-between;transform:none}} .toast .btn{background:none;color:var(--brand-petroleo);font-weight:600;white-space:nowrap} .toast .btn:focus-visible{outline-color:var(--brand-petroleo);outline-offset:calc(-1*var(--e1))}
-@media (max-height:540px) and (min-width:600px) and (max-width:1247px) and (min-height:17em){.toast{left:auto;right:var(--margem);max-width:calc(60vw - 2*var(--margem));transform:none}}
+@media (max-height:540px) and (min-width:600px) and (max-width:1247px) and (min-height:17em){.toast{left:auto;right:max(var(--margem),env(safe-area-inset-right));max-width:calc(60vw - 2*var(--margem));transform:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* alto contraste do sistema: os tokens passam a ser as cores dele, e o que é desenho (régua, xícara, ponto, sinal) continua desenhado */
@@ -628,7 +638,8 @@ html:not(.tem-copia) .com-copia{display:none}
   :root{--bg:Canvas;--s1:Canvas;--s2:ButtonFace;--s3:GrayText;--linha:GrayText;--contorno:CanvasText;--ink:CanvasText;--ink-2:CanvasText;--ink-3:CanvasText;--acao:Highlight;--acao-cursor:Highlight;--acao-toque:Highlight;--sobre-acao:HighlightText;--selecao:Canvas;--a:CanvasText;--b:Highlight;--sobre-amostra:Canvas;--cafe:Canvas;--atencao:CanvasText;--sobre-atencao:Canvas;--erro:CanvasText;--sobre-erro:Canvas}
   .btn:not(.quiet,.icone),.seg button,.opcoes button,.sig button,.lex-fams button,.lex-ir button,.chip,.box,.note,.decide,.tag{border:var(--traco) solid} .btn:disabled{color:GrayText;border-color:GrayText}
   :is(.seg,.opcoes,.sig,.lex-fams) button[aria-pressed=true],.btn.marcado{border:var(--e1) solid Highlight} .toast .btn{color:var(--bg)}
-  .btn.primary,.btn.danger,.toast,.toast *,.faixa,.am,input[type=range],input[type=checkbox],.regua,.disc,.trilha,.clock-bar,.pl,.stages li::after,.note::before,.err::before,summary::after{forced-color-adjust:none}
+  .pc{background:var(--s2)}
+  .btn.primary,.btn.danger,.toast,.toast *,.faixa,.am,input[type=range],input[type=checkbox],.regua,.disc,.trilha,.clock-bar,.pl,.pc,.stages li::after,.note::before,.err::before,summary::after{forced-color-adjust:none}
 }
 /* papel: os mesmos componentes com os tokens claros. As grades viram blocos, que o navegador sabe partir entre páginas; campo vira linha */
 .so-papel{display:none} .so-cheio{display:contents} /* grupo de campos que só vai ao papel se algum estiver preenchido */
@@ -643,7 +654,7 @@ html:not(.tem-copia) .com-copia{display:none}
   :is(input[type=text],select,textarea){min-height:0;padding:0 0 var(--e1);border:0;border-bottom:var(--traco) solid var(--linha);border-radius:0;background:none;resize:none} ::placeholder,select:has([value=""]:checked){color:transparent}
   .so-papel{display:flex;justify-content:space-between;align-items:center} #app{padding:0} .verdict > .decide{border:var(--traco) solid var(--linha)} .faixa{box-shadow:none;clip-path:none;border:var(--traco-f) solid var(--ink);background:none;color:var(--ink);padding-inline:var(--e3);margin:0 0 var(--e4)}
   .assina-t{color:var(--ink)} .assina-t small{color:var(--ink-2)}
-  .am,.pl i,.pl u,.disc,.escudo,.note::before,input[type=checkbox],input[type=checkbox]::before{print-color-adjust:exact;-webkit-print-color-adjust:exact} details > summary::after{display:none}
+  .am,.pl i,.pl u,.pc,.pc *,.disc,.escudo,.note::before,input[type=checkbox],input[type=checkbox]::before{print-color-adjust:exact;-webkit-print-color-adjust:exact} details > summary::after{display:none}
 }
 </style>
 <!-- Inter (licença OFL, marca/fontes/OFL-Inter.txt), só os caracteres do app, pesos 400 a 600: gerada por marca/gerar_fonte.py -->
@@ -771,6 +782,12 @@ html:not(.tem-copia) .com-copia{display:none}
   const nForSim = guarda((pdMax, beta, alvo, k, desde) => {
     const p = passoDe(desde, k);
     for (let n = p.n0; n <= NMAX; n += p.k) if (simRule(n, pdMax, beta).chanceIguais >= (alvo || 0.8)) return n;
+    return null;
+  });
+  /** primeiro n (múltiplo de k, a partir de desde) com chance ≥ alvo de detectar quando o acerto é pc */
+  const nForPoder = guarda((pc, alvo, k, desde) => {
+    const p = passoDe(desde, k);
+    for (let n = p.n0; n <= NMAX; n += p.k) if (power(n, pc) >= alvo) return n;
     return null;
   });
   /** primeiro n (múltiplo de k, a partir de desde) em que acertos no nível do acaso (n/3) já dão pd < 25 % com 95 % */
@@ -1040,7 +1057,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
 
   const api = { STORE_KEY, LEGACY_ACTIVE, LEGACY_ARCH, GRIND_KEY, P0, AXES, ORDERS, REGRAS, CAMPOS_TORRA,
-    tailP, critical, power, pdBounds, pdBand, nForSmallPd, nSmallPd, kAvaliadores, NMAX, simRule, nForSim, binTail, cryptoRng, shuffle, uid, buildPlan, appendReplacement, oddOf, triStats,
+    tailP, critical, power, pdBounds, pdBand, nForSmallPd, nSmallPd, kAvaliadores, NMAX, simRule, nForSim, nForPoder, binTail, cryptoRng, shuffle, uid, buildPlan, appendReplacement, oddOf, triStats,
     newSession, emptyRoast, migrateLegacy, syncLegacy, loadStore, saveStore, parseJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCR = api;
 })(this);
@@ -1754,6 +1771,7 @@ html:not(.tem-copia) .com-copia{display:none}
   const diasEntre = (a, b) => (b - a) / 864e5;
   const dataTorra = I => { const m = I && /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?/.exec(I.data || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0)).getTime() : null; };
   const fmtDias = d => { const r = Math.round(Math.abs(d)); return Math.abs(d) < 1 ? 'menos de 1 dia' : r + (r === 1 ? ' dia' : ' dias'); };
+  const loteTxt = l => /^lote(?![\wÀ-ú])/i.test(l) ? l : 'lote ' + l;   /* quem digitou "Lote 12" já disse a palavra */
   function alternativas(s) {
     const pr = s.preparo || {}, out = [], IA = s.torra && s.torra.A && s.torra.A.importado, IB = s.torra && s.torra.B && s.torra.B.importado;
     /* descanso: idade digitada; sem ela, as datas das torras nos .alog */
@@ -1776,7 +1794,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const pA = IA && IA.campos.pesoVerde, pB = IB && IB.campos.pesoVerde, pesoDif = pA && pB && pA.u === pB.u && Math.abs(pB.v - pA.v) >= 0.05;
     const cafeDif = cA && cB && cA.toLowerCase() !== cB.toLowerCase();
     out.push({ k: 'lote', rot: 'Lote', atencao: !!(cafeDif || pesoDif),
-      estado: (s.lote ? 'lote ' + s.lote : 'lote não informado') + (cafeDif ? ' · café A ' + cA + ' × B ' + cB : cA && cB ? ' · mesmo café nos dois .alog' : '') + (pesoDif ? ' · peso verde A ' + fmtNum(pA.v) + ' × B ' + fmtNum(pB.v) + ' ' + pA.u : ''),
+      estado: (s.lote ? loteTxt(s.lote) : 'lote não informado') + (cafeDif ? ' · café A ' + cA + ' × B ' + cB : cA && cB ? ' · mesmo café nos dois .alog' : '') + (pesoDif ? ' · peso verde A ' + fmtNum(pA.v) + ' × B ' + fmtNum(pB.v) + ' ' + pA.u : ''),
       decide: cafeDif ? 'confirmar que A e B vieram do mesmo lote verde' : s.lote ? 'mesmo lote verde nas duas' : 'registrar o lote verde de A e de B' });
     /* preparo: a marcação manual e quando cada ficha começou (temperatura da xícara) */
     const ini = fichas(s).map(f => f.minInicio).filter(x => typeof x === 'number'), J = R.JANELA;
@@ -1980,7 +1998,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const proximo = {
       controle: controleProx, variante: confirmarB ? B : '', n: nSugerido(st, nPlan, k), mod: proxAB ? 'desc' : null, adotavel: ramo === 'sim-ok',
       mudanca: confirmarB ? 'repetir ' + B + ' (confirmação)' : '',
-      manter: ['lote ' + (s.lote || '(informar)'), 'preparo: ' + (pr.metodo || '') + ', moagem ' + (pr.moagem || '') + ' (' + (pr.moedor || '') + '), ' + (pr.dose || '') + ' / ' + (pr.agua || '') + ', ' + (pr.temp || ''),
+      manter: [loteTxt(s.lote || '(informar)'), 'preparo: ' + (pr.metodo || '') + ', moagem ' + (pr.moagem || '') + ' (' + (pr.moedor || '') + '), ' + (pr.dose || '') + ' / ' + (pr.agua || '') + ', ' + (pr.temp || ''),
         'mesma idade pós-torra nas duas' + (pr.idadeA || pr.idadeB ? ' (nesta sessão: A ' + (pr.idadeA || '—') + ' · B ' + (pr.idadeB || '—') + ')' : '')].concat(nd.map(x => x.manter[controleProx === B && B !== A ? 'B' : 'A']), ['demais decisões de torra iguais ao controle']),
       criterio: (obj ? 'Na ficha cega: ' + obj + '. Preferência pelo objetivo registrada.' : 'Definir o objetivo sensorial antes da prova.') + observar,
       prova: (filtro ? 'Sessão em filtro, preparo registrado; depois ' : '') + (st && !proxAB ? 'triângulo cego n = ' + nSugerido(st, nPlan, k) + ' com o mesmo preparo + ficha descritiva e preferência.' :
@@ -2155,7 +2173,7 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.27';
+  const VERSAO = 'v2.28';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2300,7 +2318,10 @@ html:not(.tem-copia) .com-copia{display:none}
   function semPular(fn) { const a = $('#app'), y = a.getBoundingClientRect().top; settle(true); fn(); medir(); window.scrollBy(0, a.getBoundingClientRect().top - y); }
   /* o que fica preso na tela, na medida real: a letra do aparelho, um aviso e uma recusa mudam a altura das barras. --h-tb é a linha do app, que em
      tela baixa sai de cena; --topo e --pe, o que as barras cobrem em cima e embaixo (a de ações, só quando passa por cima do que se preenche) */
-  const presos = new ResizeObserver(medir);
+  const presos = new ResizeObserver(medir); let peEra = 0;
+  /* o campo em que se escreve, se estava à vista (até a altura dada), não fica atrás da barra de ações: nem quando o teclado abre, nem quando ela cresce com o que falta */
+  const emUso = () => { const f = document.activeElement; return f && f.matches('textarea,input:not([type=range],[type=checkbox])') ? f : null; };
+  function campoLivre(ate) { const f = emUso(), r = f && f.getBoundingClientRect(); if (r && r.top < ate && r.bottom > 0) f.scrollIntoView({ block: 'nearest' }); }
   function medir() {
     const r = document.documentElement.style, t = $('#topbar'), n = t.querySelector('.note'), b = $('#app .acts-fixas'), c = $('#app .corpo'), j = $('.box > :is(.actions,.actions-2):last-child');
     /* primeiro lê, depois escreve: escrever no meio das leituras obriga o navegador a refazer a página a cada uma */
@@ -2308,7 +2329,9 @@ html:not(.tem-copia) .com-copia{display:none}
     const cobre = !!b && (!c || c.getBoundingClientRect().left < b.getBoundingClientRect().right - 1); if (b) b.classList.toggle('solta', cobre && (b.offsetHeight > innerHeight * .45 || innerHeight - b.offsetHeight < 160));   /* 160: um campo com o nome dele */
     const pe = cobre && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0, peJ = j && j.offsetHeight;
     r.setProperty('--h-tb', linha + 'px'); r.setProperty('--topo', topo + 'px'); r.setProperty('--pe', pe + 'px');
-    if (j) j.parentElement.style.setProperty('--pe', peJ + 'px');
+    /* na janela de termos, com o celular deitado e o teclado aberto, o "Fechar" tomaria o lugar do que se procura: ele fica no fim da lista */
+    if (j) { const solta = !!$('.box > .lex-topo') && innerHeight - peJ < 160; j.classList.toggle('solta', solta); j.parentElement.style.setProperty('--pe', (solta ? 0 : peJ) + 'px'); }
+    if (pe > peEra) campoLivre(innerHeight); peEra = pe;
   }
   function observa() { presos.disconnect(); [$('#topbar'), $('#app .acts-fixas'), $('.box > :is(.actions,.actions-2):last-child')].forEach(e => { if (e) presos.observe(e); }); medir(); }
   /* virar o aparelho muda a altura de cada texto, e o navegador segura o trecho errado: o que está atrás da barra. O lugar da pessoa (marco) é o campo em uso, se está
@@ -2327,7 +2350,29 @@ html:not(.tem-copia) .com-copia{display:none}
       const m = ve(e); if (m.y >= 0 && m.h < 160) { marco = m; return; } if (!marco || m.h < marco.h) marco = m; }
   }
   window.addEventListener('scroll', marca, { passive: true }); document.addEventListener('focusin', marca);
-  window.addEventListener('resize', () => { medir(); const m = marco, larg = larguraPagina(); if (!m || m.larg === larg) return; m.larg = larg; virando++;
+  /* na janela de termos muito baixa (medir) rola tudo: o campo e o primeiro achado, juntos */
+  function primeiroAchado() { if ($('.box > .solta')) [$('#lexResultados').firstElementChild, $('#lexBusca')].forEach(e => e.scrollIntoView({ block: 'nearest' })); }
+  /* o teclado abriu e a página encolheu: dois quadros depois, porque o navegador também rola até o campo */
+  let altura = innerHeight, largura = innerWidth;
+  function teclado() { const era = altura; altura = innerHeight; largura = innerWidth; if (era - altura > 80) requestAnimationFrame(() => requestAnimationFrame(() => { campoLivre(era); primeiroAchado(); })); }
+  /* com o teclado aberto a página fica baixa, e as regras que olham a altura tomariam o tablet deitado por um celular deitado, e o em pé por um deitado: a cada campo a página trocava
+     de desenho. Em aparelho de toque, enquanto se escreve, as que iam mudar ficam como estavam (era). O navegador avisa do tamanho novo antes de refazer o estilo: nada pisca, e entrar
+     num campo não custa nada. Soltam quando o teclado fecha ou o aparelho vira; ja: a espera depois de sair do campo acabou */
+  const porAltura = [...$('style').sheet.cssRules].filter(r => r.media && /height|orientation/.test(r.media.mediaText)).map(r => ({ m: r.media, t: r.media.mediaText, q: matchMedia(r.media.mediaText) })); let preso = null;
+  porAltura.forEach(x => { x.era = x.q.matches; });
+  const poeRegra = (x, t) => { if (x.m.mediaText !== t) x.m.mediaText = t; };
+  function soltaDesenho() { if (!preso) return; porAltura.forEach(x => poeRegra(x, x.t)); document.documentElement.style.removeProperty('--vh'); preso = null; }
+  function seguraDesenho(ja) {
+    const f = emUso(); if (preso && (innerWidth !== preso.l || innerHeight >= preso.a || !f && (ja || innerHeight > preso.a - 80))) soltaDesenho();
+    if (!preso && f && navigator.maxTouchPoints && innerWidth === largura && innerHeight < altura) { preso = { l: largura, a: altura }; document.documentElement.style.setProperty('--vh', altura / 100 + 'px'); }
+    porAltura.forEach(x => { if (!preso) x.era = x.q.matches; else if (x.q.matches !== x.era) poeRegra(x, x.era ? 'all' : 'not all'); });
+  }
+  document.addEventListener('focusout', () => setTimeout(seguraDesenho, 1000, true));
+  /* onde o navegador não encolhe a página (Safari antes do 27.3), o teclado cobre o rodapé: o aviso passageiro sobe para a parte que se vê. Ampliar com dois dedos não conta */
+  const vista = window.visualViewport;
+  if (vista) ['resize', 'scroll'].forEach(e => vista.addEventListener(e, () => { const some = innerHeight - vista.height;
+    $('#toastRoot').style.setProperty('--teclado', (vista.scale < 1.05 && some > 120 ? Math.max(0, Math.round(some - vista.offsetTop)) : 0) + 'px'); }));
+  window.addEventListener('resize', () => { seguraDesenho(); medir(); teclado(); const m = marco, larg = larguraPagina(); if (!m || m.larg === larg) return; m.larg = larg; virando++;
     requestAnimationFrame(() => requestAnimationFrame(() => { virando--; const r = m.e.getBoundingClientRect(); if (!r.height) return;
       window.scrollBy(0, r.top - topoVisto() - (m.y < 0 ? m.y * r.height / m.h : m.y)); if (m.uso) m.e.scrollIntoView({ block: 'nearest' }); parada = scrollY; })); });
   const S = () => ST.sessoes.find(x => x.id === UI.cur) || null;
@@ -2369,13 +2414,15 @@ html:not(.tem-copia) .com-copia{display:none}
 
   /* ---------------- utilidades de tela ---------------- */
   function announce(t) { const el = $('#srStatus'); el.textContent = ''; setTimeout(() => el.textContent = t, 30); }
-  /* o aviso fica acima da barra de ações que estiver na tela (--piso), nunca sobre ela */
+  /* o aviso fica acima da barra de ações que estiver na tela (--piso), nunca sobre ela; nem sobre o campo em que se escreve, se couber acima dele */
   function piso() {
-    const r = $('#toastRoot'), t = r.firstChild, b = $('#modalRoot .box > :is(.actions,.actions-2):last-child') || $('.acts-fixas'); r.style.setProperty('--piso', '0px');
-    if (!t || !b || getComputedStyle(b).position !== 'sticky') return;
-    const c = b.getBoundingClientRect(), q = t.getBoundingClientRect();
-    if (c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) r.style.setProperty('--piso', Math.round(innerHeight - c.top) + 'px');
+    const r = $('#toastRoot'), t = r.firstChild, b = $('#modalRoot .box > :is(.actions,.actions-2):last-child') || $('.acts-fixas'), f = emUso(); r.style.setProperty('--piso', '0px'); if (!t) return;
+    [b && getComputedStyle(b).position === 'sticky' && b, f].forEach(e => {
+      const c = e && e.getBoundingClientRect(), q = t.getBoundingClientRect(); if (!c || e === f && c.top < q.height + 40) return;
+      if (c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) r.style.setProperty('--piso', Math.round(innerHeight - c.top) + 'px');
+    });
   }
+  document.addEventListener('focusin', () => { if (emUso() && $('#toastRoot').firstChild) piso(); });   /* só ao entrar num campo: com o toque em "Desfazer", ele não pode sair do lugar */
   function aviso(html, cls, ms, fim) {
     const r = $('#toastRoot');
     r.innerHTML = '<div class="toast' + (cls ? ' ' + cls : '') + '" role="status">' + html + '</div>'; const el = r.firstChild; piso();
@@ -2566,18 +2613,21 @@ html:not(.tem-copia) .com-copia{display:none}
     const f = (s.desc.fichas || [])[e.fichaIdx];
     return !!f && (!f.travada || (!!f.ladoPendente && !f.semLado));
   }
-  /* iPhone e iPad fora da tela de início: o navegador de lá pode apagar os dados de um site depois de 7 dias sem uso. Instalado, o app não corre esse risco, mas guarda as
-     sessões à parte: abre vazio. '' nos outros aparelhos */
-  const IOS = location.protocol === 'file:' || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? '' :
-    /ipad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /iphone|ipod/i.test(navigator.userAgent) ? 'iPhone' : '';
+  /* iPhone e iPad fora da tela de início (IOS): o navegador de lá pode apagar os dados de um site depois de 7 dias sem uso. Instalado, o app não corre esse risco, mas guarda as
+     sessões à parte: abre vazio. E ali baixar abre uma tela que só se fecha encerrando o app (bugs.webkit.org/290847): o arquivo sai pela folha de compartilhar (FOLHA).
+     '' e false nos outros aparelhos */
+  const MACA = /ipad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /iphone|ipod/i.test(navigator.userAgent) ? 'iPhone' : '',
+    INSTALADO = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  const IOS = location.protocol === 'file:' || INSTALADO ? '' : MACA, FOLHA = INSTALADO && !!MACA && !!navigator.canShare;
   const RISCO_IOS = 'No ' + IOS + ', o navegador pode apagar os dados de um site depois de 7 dias sem uso.';
   /* o que se perderia hoje: sessões mexidas depois do último backup */
   const semBackup = () => ST.sessoes.filter(s => !s.demo && !(s.atualizadaEm <= ST.ultimoBackupEm));
+  const nSess = n => n + '\u00a0' + (n === 1 ? 'sessão' : 'sessões');
+  const avisoBackup = (id, n, txt, mais) => '<div class="note warn" id="' + id + '"><b>' + nSess(n) + ' sem backup.</b> ' + esc(txt) + '<div class="row"><button class="btn ghost" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup</button>' + (mais || '') + '</div></div>';
   /* no início, só quando já há comparação terminada: no meio de uma, o que importa é retomar */
   function avisoDados() {
     const abertas = openSessions(), l = IOS && !READONLY ? semBackup() : []; if (l.every(s => abertas.includes(s))) return '';
-    return '<div class="note warn" id="avisoDados"><b>' + l.length + (l.length === 1 ? ' sessão' : ' sessões') + ' sem backup.</b> ' + RISCO_IOS + '<div class="row"><button class="btn ghost" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup</button>' +
-      '<button class="btn ghost" type="button" data-act="instalar-ios">Instalar</button></div></div>';
+    return avisoBackup('avisoDados', l.length, RISCO_IOS, '<button class="btn ghost" type="button" data-act="instalar-ios">Instalar</button>');
   }
   function openSessions() { return ST.sessoes.filter(s => OPEN.includes(s.status) || fichaPendente(s)).sort((a, b) => b.atualizadaEm - a.atualizadaEm); }
   function sessLabel(s) { return (s.demo ? 'DEMONSTRAÇÃO · ' : '') + (s.par.A.ocr || 'A') + ' × ' + (s.par.B.ocr || 'B'); }
@@ -2951,6 +3001,7 @@ html:not(.tem-copia) .com-copia{display:none}
     if (!n) return custoAB(1, false, dose);
     const xic = 3 * n; return { preparos: n, xic, cafe: (xic + 2) * dose, min: n * (3 * TEMPO.dose + TEMPO.janela + TEMPO.triade) + TEMPO.revelar };
   }
+  const pesoCafe = g => g < 1000 ? Math.round(g) + ' g' : fmt(g / 1000, 1) + ' kg';
   const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
   const META_MIN = 30;   /* meta de bancada pedida pelo usuário para a comparação cotidiana; conferida pelo tempo medido, não prometida */
   /* Tempo de bancada MEDIDO pelo app: do plano travado à revelação (preparo até a água + prova). Pausa longa (> 2 h) não vale como medida. */
@@ -2988,18 +3039,23 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   /* planos curtos de confirmação: 6, 9 e 12 tríades, levados ao múltiplo do número de avaliadores (repetições iguais) */
   function planosCurtos(d) { const k = kAval(d); return [...new Set([6, 9, 12].map(v => Math.ceil(v / k) * k))]; }
-  /* a regra que cada plano trava, numa linha. Com Semelhança é a dela (kmax, pd máx., β), não a de diferença */
+  /* a regra que cada plano trava, e a chance de ela chegar a uma conclusão. Com Semelhança é a dela (kmax, pd máx., β), não a de diferença */
+  const ehSim = d => d.desenho === 'semelhanca', chanceTri = (d, n) => ehSim(d) ? C.simRule(n, d.pdMax, 0.05).chanceIguais : C.power(n, 2 / 3);
   function regraTri(d, n) {
-    if (d.desenho !== 'semelhanca') return 'detecta com ' + C.critical(n) + ' acertos · ' + Math.round(C.power(n, 2 / 3) * 100) + ' % de chance se metade distinguisse';
-    const r = C.simRule(n, d.pdMax, 0.05), pdTxt = Math.round(d.pdMax * 100) + ' %';
-    return r.kmax < 0 ? 'não permite concluir semelhança com pd ≤ ' + pdTxt : 'conclui com até ' + r.kmax + (r.kmax === 1 ? ' acerto' : ' acertos') + ' · ' + Math.round(r.chanceIguais * 100) + ' % de chance se forem iguais';
+    if (!ehSim(d)) return 'detecta com ' + C.critical(n) + ' acertos';
+    const k = C.simRule(n, d.pdMax, 0.05).kmax; return k < 0 ? 'não permite concluir semelhança com pd ≤ ' + Math.round(d.pdMax * 100) + ' %' : k ? 'conclui com até ' + k + (k === 1 ? ' acerto' : ' acertos') : 'conclui com nenhum acerto';
   }
-  /* o plano trava a regra: cada opção mostra o custo e a regra, e nada vem marcado (o n da última sessão só aparece com a etiqueta) */
+  const chanceTxt = (d, n) => Math.round(chanceTri(d, n) * 100) + ' % de chance', seTri = d => ehSim(d) ? ' se forem iguais' : ' se metade distinguisse';
+  /* régua de 0 a 100 %: a faixa cheia (de x até ate), as marcas de referência (com o número, se vier: [posição, número, 'fim' para ele ficar antes da marca]) e o ponto da estimativa, quando há. O texto ao lado diz o mesmo */
+  const reguaPct = (x, ate, marcas, ponto) => { const em = v => Math.round(v * 1000) / 10 + '%';
+    return '<span class="pc" aria-hidden="true"><u style="--x:' + em(x) + ';--w:' + em(ate - x) + '"></u>' + marcas.map(([m, n, lado]) => '<b' + (lado ? ' class="' + lado + '"' : '') + (n ? ' data-n="' + n + '"' : '') + ' style="--x:' + em(m) + '"></b>').join('') + (ponto == null ? '' : '<i style="--x:' + em(ponto) + '"></i>') + '</span>'; };
+  /* o plano trava a regra: cada opção mostra o custo, a chance (na mesma régua, para comparar de relance) e a regra, e nada vem marcado (o n da última sessão só aparece com a etiqueta) */
   function planosTri(d, n) {
-    const dose = doseG(d), curtos = planosCurtos(d);
-    return '<div class="opcoes" role="group" aria-label="Plano do triângulo">' + [...new Set(curtos.concat([n]))].sort((a, b) => a - b).map(v => { const c = custoPlano(v, dose);
+    const dose = doseG(d), curtos = planosCurtos(d), k = kAval(d), alvo = ehSim(d) ? nSimAlvo(d.pdMax, k) : C.nForPoder(2 / 3, 0.8, k), ca = custoPlano(alvo || NMAX, dose);
+    return '<p class="small">Chance de ' + (ehSim(d) ? 'concluir semelhança, se as torras forem iguais' : 'detectar, se metade dos provadores distinguisse') + '. A marca, 80 %, é o usual para planejar.</p><div class="opcoes" role="group" aria-label="Plano do triângulo">' + [...new Set(curtos.concat([n]))].sort((a, b) => a - b).map(v => { const c = custoPlano(v, dose);
       return '<button type="button" data-nset="' + v + '" aria-pressed="' + (!!d.planoEscolhido && n === v) + '"><span class="o-m" aria-hidden="true"></span><span>' + v + ' tríades' + (!d.planoEscolhido && !curtos.includes(v) ? ' <span class="tag">última sessão</span>' : '') +
-        '<span class="custo"><span>' + c.xic + ' xícaras</span><span>' + Math.round(c.cafe) + ' g<span class="sr-only"> de café</span></span><span>' + fmtMin(c.min) + '</span></span><small>' + regraTri(d, v) + '</small></span></button>'; }).join('') + '</div>';
+        '<span class="custo"><span>' + c.xic + ' xícaras</span><span>' + pesoCafe(c.cafe) + '<span class="sr-only"> de café</span></span><span>' + fmtMin(c.min) + '</span></span><span class="chance">' + reguaPct(0, chanceTri(d, v), [[0.8]]) + '<span>' + chanceTxt(d, v) + '<span class="sr-only">' + seTri(d) + '</span></span></span><small>' + regraTri(d, v) + '</small></span></button>'; }).join('') + '</div>' +
+      (d.planoEscolhido ? '' : '<p class="small">' + (alvo ? 'Para 80 % de chance, ' + alvo + ' tríades: ' + ca.xic + ' xícaras, ' + pesoCafe(ca.cafe) + ', ' + fmtMin(ca.min) + '. Pode ser em vários dias.' : 'Nem ' + NMAX + ' tríades chegam a 80 % de chance: aceite um pd máximo maior.') + '</p>');
   }
   /* tempo de uma comparação A/B: a mediana do que foi medido com o mesmo número de fichas; sem medida, a estimativa, dita como tal */
   function tempoAB(fichas, c) { const v = medidasAB().filter(o => o.tb.fichas === fichas).map(o => o.tb.total).sort((a, b) => a - b), m = v.length >> 1;
@@ -3008,20 +3064,20 @@ html:not(.tem-copia) .com-copia{display:none}
   function tabelaPlanos(d, nAtual) {
     const dose = doseG(d), triAtivo = d.mod !== 'desc';
     const nAv = Math.max(1, d.modo === 'solo' && d.mod !== 'desc' ? 1 : d.avaliadores.length), rev = d.modo === 'revezamento';
-    const tr = (rot, c, resp, tempo) => '<tr><td><b>' + rot + '</b></td><td class="num" data-label="preparos">' + c.preparos + '</td><td class="num" data-label="xícaras">' + c.xic + '</td><td class="num" data-label="café">' + Math.round(c.cafe) + ' g</td><td class="num" data-label="tempo">' + (tempo || fmtMin(c.min)) + '</td><td class="tiny">' + resp + '</td></tr>';
+    const tr = (rot, c, resp, tempo) => '<tr><td><b>' + rot + '</b></td><td class="num" data-label="preparos">' + c.preparos + '</td><td class="num" data-label="xícaras">' + c.xic + '</td><td class="num" data-label="café">' + pesoCafe(c.cafe) + '</td><td class="num" data-label="tempo">' + (tempo || fmtMin(c.min)) + '</td><td class="tiny">' + resp + '</td></tr>';
     const obs = 'o que você percebe e prefere (observação)';
     const med = medidasAB();
     const trAB = (rot, fichas, paresNovos, resp) => { const c = custoAB(fichas, paresNovos, dose); return tr(rot, c, resp, tempoAB(fichas, c)); };
     const linhasAB = nAv === 1 ? trAB('Comparação cega A/B', 1, false, obs) :
       trAB('A/B · 1 ficha', 1, false, obs + '; ' + (rev ? 'um monta, o outro prova' : d.modo === 'solo' ? 'um prova, o par fica embaralhado' : 'um avaliador prova')) +
-      trAB('A/B · ' + nAv + ' fichas', nAv, rev, 'cada um descreve e escolhe' + (rev ? '; no revezamento quem montou precisa de um par novo, com relógio novo' : ' nas mesmas xícaras, um depois do outro no tablet'));
+      trAB('A/B · ' + nAv + ' fichas', nAv, rev, 'cada um descreve e escolhe' + (rev ? '; no revezamento quem montou precisa de um par novo, com relógio novo' : ' nas mesmas xícaras, um depois do outro no mesmo aparelho'));
     /* A/B + triângulo: total da sessão escolhida; as 2 purgas (uma por torra) contam uma vez só */
     const totalCom = fichas => { const a = custoAB(fichas, fichas > 1 && rev, dose), t = custoPlano(nAtual, dose), xic = a.xic + t.xic;
-      return (a.preparos + t.preparos) + ' preparos · ' + xic + ' xícaras · ' + Math.round((xic + 2) * dose) + ' g de café'; };
+      return (a.preparos + t.preparos) + ' preparos · ' + xic + ' xícaras · ' + pesoCafe((xic + 2) * dose) + ' de café'; };
     const total = d.mod === 'tri+desc' && d.planoEscolhido ? '<p class="small"><b>Total desta sessão (' + nAtual + ' tríades + A/B):</b> ' + totalCom(1) + (nAv > 1 ? ' com 1 ficha' +
       (totalCom(nAv) !== totalCom(1) ? '; ' + totalCom(nAv) + ' com ' + nAv + ' fichas' : ' (ou ' + nAv + ' fichas no mesmo par)') : '') + '.</p>' : '';
     const tab = linhas => '<table class="t planos"><thead><tr><th>Plano</th><th class="num">Preparos</th><th class="num">Xícaras</th><th class="num">Café</th><th class="num">Tempo</th><th>O que responde</th></tr></thead>' + linhas + '</table>';
-    const dif = { desenho: 'diferenca' }, linhasTri = () => planosCurtos(d).map(n => tr(n + ' tríades', custoPlano(n, dose), regraTri(dif, n))).join('');
+    const dif = { desenho: 'diferenca' }, linhasTri = () => planosCurtos(d).map(n => tr(n + ' tríades', custoPlano(n, dose), regraTri(dif, n) + ' · ' + chanceTxt(dif, n) + seTri(dif))).join('');
     return (triAtivo ? total : tab(linhasAB)) +
       (med.length ? '<p class="tiny"><b>Medido nas suas últimas comparações A/B:</b> ' + med.map(o => fmtMin(o.tb.total) + ' (' + o.tb.fichas + (o.tb.fichas === 1 ? ' ficha' : ' fichas') + ')').join(' · ') + '. Meta: ' + META_MIN + ' min.</p>' : '') +
       '<div>' + (triAtivo ? dica('Quanto custa a comparação A/B', tab(linhasAB)) : dica('Quanto custaria confirmar com o triângulo', tab(linhasTri()))) +
@@ -3086,7 +3142,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const modAB = 'Duas xícaras às cegas, impressão livre, intensidades e escolha pelo objetivo. Uma observação de bancada que cabe no dia a dia; confirme depois, em outra sessão, se o resultado justificar.', modTri = 'O triângulo diz se a diferença é perceptível, ao custo de 3 xícaras por tríade. Use como confirmação.';
     const quem = campo('fAval', 'Avaliadores', '<div class="addrow"><input type="text" id="fAval" data-bind="draft.aval" value="' + esc(d.aval) + '" placeholder="Nome" autocomplete="off" enterkeyhint="done" data-enter="btnAddAval"><button class="btn ghost" id="btnAddAval" type="button" data-act="add-aval">Adicionar</button></div><div class="chips">' + avs + '</div>') +
         campo('', 'Quem prepara as xícaras', opcoes('modo', d.modo, [['dedicado', 'Preparador dedicado', 'Recomendado: quem prepara nunca prova, e os avaliadores nunca veem um mapa.'], ['revezamento', 'Revezamento', 'Cada rodada, um prepara e outro prova. O que você vê ao preparar pertence à sequência do outro avaliador.'],
-          ['solo', 'Embaralhar sem olhar', d.avaliadores.length > 1 ? 'Ninguém vê o mapa: quem marca os fundos embaralha sem olhar, e ' + (d.avaliadores.length === 2 ? 'os dois provam' : 'todos provam') + ' o mesmo par, nas mesmas posições, um depois do outro no tablet. Só na comparação A/B. Provem sem comentar até todas as fichas travarem. ' + SOLO_TELA :
+          ['solo', 'Embaralhar sem olhar', d.avaliadores.length > 1 ? 'Ninguém vê o mapa: quem marca os fundos embaralha sem olhar, e ' + (d.avaliadores.length === 2 ? 'os dois provam' : 'todos provam') + ' o mesmo par, nas mesmas posições, um depois do outro no mesmo aparelho. Só na comparação A/B. Provem sem comentar até todas as fichas travarem. ' + SOLO_TELA :
             'Você monta marcando os fundos e embaralha sem olhar. A leitura sempre sai exploratória. ' + SOLO_TELA]], 'Quem prepara as xícaras')) +
         (d.modo === 'dedicado' ? campo('fPreparador', 'Nome de quem prepara (não prova)', txt('fPreparador', 'preparador', d.preparador)) : ''),
       comparar = opcoes('mod', d.mod, [['desc', 'Comparação cega A/B (recomendado)', modAB], ['tri+desc', 'A/B + triângulo de confirmação', modTri], ['tri', 'Só triângulo', modTri]], 'Como comparar') + tri + tabelaPlanos(d, n);
@@ -3254,10 +3310,10 @@ html:not(.tem-copia) .com-copia{display:none}
         acoes: (e.aguaEm ? '' : '<button class="btn ghost" id="btnAgua" type="button" data-act="agua-inicio">' + ico('gota') + 'Água servida: iniciar relógio</button>') + '<button class="btn primary big" id="btnMontado" type="button" data-act="montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button>' }), 'preparar');
       announce('Tela privativa de montagem.');
     } else if (e.fase === 'entrega') {
-      render(tela({ tipo: 'momento', anel: 'seta', titulo: 'Entregue o tablet para ' + pes(plan.taster), lead: 'Quem preparou se afasta da mesa.', lado: relogio,
+      render(tela({ tipo: 'momento', anel: 'seta', titulo: 'Entregue o aparelho para ' + pes(plan.taster), lead: 'Quem preparou se afasta da mesa.', lado: relogio,
         depois: '<div class="menores"><button class="btn quiet" id="btnVoltarMapa" type="button" data-act="ver-mapa"><span>' + pes(plan.preparer) + ': rever o mapa</span></button></div>',
         acoes: '<button class="btn primary big" id="btnProntoProvar" type="button" data-act="pronto-provar"><span>Sou ' + pes(plan.taster) + ', vou provar</span></button>' }), 'preparar');
-      announce('Entregue o tablet para quem prova.');
+      announce('Entregue o aparelho para quem prova.');
     } else if (e.fase === 'prova') {
       render(tela({ tipo: 'prova', sobre, id: 'qhead', titulo: 'Qual xícara é diferente?', lado: relogio,
         lead: solo ? 'Prove as três, enxágue entre elas. Vire só a que você isolou e toque no número do fundo.' : 'Prove 1, 2 e 3, nessa ordem. Enxágue entre elas. Não vire as xícaras.',
@@ -3346,7 +3402,7 @@ html:not(.tem-copia) .com-copia{display:none}
             e.motivo === 'viu' ? pes(want) + ' viu o mapa das posições atuais. Vamos sortear novas posições, e outra pessoa monta as xícaras.' :
             'Vamos sortear novas posições para a ficha de ' + pes(want) + ', e outra pessoa monta as xícaras.')) + '</div>' : '') +
           '<div class="listas">' + campo('fDescAval', 'Quem preenche a ficha', lista('fDescAval', avs, want)) +
-          (!solo ? campo('fDescPrep', 'Quem monta as xícaras (vê o mapa)', lista('fDescPrep', preps.concat(['Outra pessoa']), prepDefault), 'Quem monta não preenche ficha destas posições. Entregue o tablet a essa pessoa.') : '') + '</div><div id="descPrepErr" role="alert"></div>',
+          (!solo ? campo('fDescPrep', 'Quem monta as xícaras (vê o mapa)', lista('fDescPrep', preps.concat(['Outra pessoa']), prepDefault), 'Quem monta não preenche ficha destas posições. Entregue o aparelho a essa pessoa.') : '') + '</div><div id="descPrepErr" role="alert"></div>',
         depois: voltar || !s.modulos.tri ? '<div class="menores no-print">' + (voltar ? '<button class="btn quiet" id="btnPrepVoltar" type="button" data-act="prep-voltar">' + ico('volta') + voltar + '</button>' : '') + (s.modulos.tri ? '' : btnApagar) + '</div>' : '',
         acoes: '<button class="btn primary big" id="btnDescVerMapa" type="button" data-act="desc-ver-mapa">' + (solo ? 'Ver como montar' : 'Quem monta: ver o mapa') + '</button>' }), 'preparar');
     } else if (e.fase === 'mapa') {
@@ -3359,7 +3415,7 @@ html:not(.tem-copia) .com-copia{display:none}
     } else if (e.fase === 'entrega') {
       /* modo sozinho sem nome ("Você"): a mesma tela, sem "entregue o tablet para Você" */
       const semNome = f.avaliador === NOME_SOLO, seguir = e.retomar ? 'continuar a ficha' : 'vou provar';
-      render(tela({ tipo: 'momento', anel: 'seta', titulo: semNome ? (e.retomar ? 'Continuar a ficha' : 'Sua ficha') : 'Entregue o tablet para ' + pes(f.avaliador), lead: e.retomar ? 'A ficha volta de onde parou.' : 'A ficha começa pela impressão livre.', lado: descClock(s),
+      render(tela({ tipo: 'momento', anel: 'seta', titulo: semNome ? (e.retomar ? 'Continuar a ficha' : 'Sua ficha') : 'Entregue o aparelho para ' + pes(f.avaliador), lead: e.retomar ? 'A ficha volta de onde parou.' : 'A ficha começa pela impressão livre.', lado: descClock(s),
         depois: '<div class="menores">' + (s.desc.mapaVistoPor && s.desc.mapaVistoPor.length ? '<button class="btn quiet" id="btnDescVoltarMapa" type="button" data-act="desc-voltar-mapa">Quem montou: rever o mapa</button>' : '') +
           btnDescartar + '</div>',
         acoes: '<button class="btn primary big" id="btnDescPronto" type="button" data-act="desc-pronto">' + (semNome ? (e.retomar ? 'Continuar a ficha' : 'Começar a ficha') : '<span>Sou ' + pes(f.avaliador) + ', ' + seguir + '</span>') + '</button>' }), 'preparar');
@@ -3619,6 +3675,8 @@ html:not(.tem-copia) .com-copia{display:none}
           'Isso não descarta uma diferença ' + C.pdBand(b.pdUpper) + ' (' + FAIXAS + ').' +
           (C.nSmallPd(st.distinctTasters || 1, st.nPlanejado) ? ' Com n = ' + C.nSmallPd(st.distinctTasters || 1, st.nPlanejado) + ', acertos no nível do acaso já permitiriam afirmar que é pequena.' : '')) };
   }
+  /* o mesmo, desenhado: o ponto é a estimativa; a faixa, o que os dados sustentam (do limite para cima quando houve diferença, até ele quando não houve); as marcas de 25 e 35 % separam pequena, média e grande */
+  const pdHtml = (st, b) => '<div class="pd" aria-hidden="true">' + reguaPct(st.sig ? b.pdLower : 0, st.sig ? 1 : b.pdUpper, [[0, '0'], [0.25, '25', 'fim'], [0.35, '35'], [1, '100\u00a0%', 'fim']], b.pd) + '<p class="tiny">Ponto: a estimativa. Faixa: o que os dados sustentam, com 95 % de confiança.</p></div>';
   /* temperatura de prova: só fala do que foi cronometrado */
   function janelaLine(s) {
     const v = s.tri.rodadas.filter(r => r.status !== 'invalidada'), t = v.filter(r => r.minAgua != null);
@@ -3747,7 +3805,7 @@ html:not(.tem-copia) .com-copia{display:none}
         '<tr><th>p (cauda superior, acaso 1/3)</th><td class="num">' + (st.complete ? AN.fmtP(st.p) : 'não aplicável — série incompleta') + '</td></tr>' +
         '<tr><th>Rodadas invalidadas</th><td class="num">' + st.invalidated + '</td></tr>' +
         (pdInfo(st) ? '<tr><th>Distinguidores (pd)</th><td class="num">' + pct(pdInfo(st).b.pd) + ' · ' + (st.sig ? '≥ ' + pct(pdInfo(st).b.pdLower) : '≤ ' + pct(pdInfo(st).b.pdUpper)) + ' (95 %)</td></tr>' : '') + '</table>' +
-        (pdInfo(st) ? '<p class="small">' + esc(pdInfo(st).longo) + ' <span class="tiny">Intervalo exato (Clopper-Pearson), unilateral; pd = (3 × acertos/n − 1) / 2. Fala destes avaliadores e destas rodadas.</span></p>' : '') +
+        (pdInfo(st) ? pdHtml(st, pdInfo(st).b) + '<p class="small">' + esc(pdInfo(st).longo) + ' <span class="tiny">Intervalo exato (Clopper-Pearson), unilateral; pd = (3 × acertos/n − 1) / 2. Fala destes avaliadores e destas rodadas.</span></p>' : '') +
         '<h3>O que limita a leitura</h3><ul class="small">' +
         (st.exploratory.map(x => '<li>' + esc(x) + '</li>').join('')) +
         janelaLine(s) +
@@ -3766,7 +3824,7 @@ html:not(.tem-copia) .com-copia{display:none}
     let senso = !fichas.length ? '<p class="small">Nenhuma ficha entrou na análise: não há o que comparar lado a lado.</p>' + (nSemLado ? '<p class="tiny">' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' de fora: o fundo à esquerda não foi informado.</p>' : '') : '<p class="tiny">Escala OCR própria de intensidade (1–10), não é a escala da SCA. Δ = B − A: positivo, B mais intenso; intensidade não é qualidade.' +
       (nSemLado ? ' ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' fora da análise: o fundo à esquerda não foi informado.' : '') + '</p>' +
       perfilHtml(P, PVr) +
-      (PVr.length ? '<p class="tiny" id="rPrevDet">Previsão registrada antes da prova, em B em relação a A: ' + (prevResumo(s) || 'sem dado nas fichas para conferir') + '. Mudança = diferença de pelo menos ' + R.CORTE_TXT + ' na média das fichas. Uma sessão mostra a direção; ela vale se se repetir em outro dia. A preferência pelo objetivo é registrada à parte.</p>' : '');
+      (PVr.length ? '<p class="tiny" id="rPrevDet">Previsão registrada antes da prova, em B em relação a A: ' + (prevResumo(s) || 'sem dado nas fichas para conferir') + '. Mudança = diferença de pelo menos ' + R.CORTE_TXT + ' na média das fichas. Uma sessão mostra a direção; ela só vale se aparecer de novo em outro dia. A preferência pelo objetivo é registrada à parte.</p>' : '');
     if (fichas.length) senso += '<h3>Descritores predominantes</h3><div class="grid2">' + ['A', 'B'].map(L => '<div class="campo"><p class="cod">' + am(L) + esc(s.par[L].ocr) + '</p><p class="small">' + (contaTermos(fichas, L).map(c => escBarra(c.nome) + (c.n > 1 ? ' ×' + c.n : '')).join(', ') || 'nenhum') + '</p></div>').join('') + '</div>';
     const cron = fichas.filter(f => f.minInicio != null || f.minFim != null);
     if (cron.length) senso += '<h3>Tempo desde a água</h3><ul class="small">' + cron.map(f => '<li>' + pes(f.avaliador) + ': ' +
@@ -3882,41 +3940,61 @@ html:not(.tem-copia) .com-copia{display:none}
           '<div class="campo"><p class="rot">Escolha pelo objetivo, em sessões</p>' + placarHtml(g.pref, L => L === 'A' ? 'controle' : 'variante') + '</div>' +
           dica(n === 1 ? 'Ver a sessão' : 'Ver as ' + n + ' sessões', '<p>Valores de B − A' + (junto ? ', na ordem do título' : '') + '.</p>' + g.sessoes.map(x => '<p>' + diaTxt(x.em) + ', ' + esc(cola(x.rotulo + ': ' + x.difs.join(', '))) + '</p>').join('')) + '</div>'; }).join('');
   }
-  /* a busca olha o que a linha mostra, como ela mostra. Cada palavra tem de estar na sessão, em qualquer ordem; número curto no meio da frase é dia ou mês
+  /* as 8 sessões mais recentes à vista (fixo); as outras por mês, numa linha cada, com quantas são. O que caberia em 4 linhas não se recolhe. As sessões de um mês recolhido só são
+     escritas quando ele abre: todas de uma vez, 200 levavam 0,7 s num aparelho lento, e o backup ficava 30 telas abaixo */
+  let HIST = [];
+  function mesesHist(all) {
+    const mes = all.map(mesDe), H = []; let n = Math.min(8, all.length), k = n; while (k < all.length && mes[k] === mes[n - 1]) k++;
+    if (k - n <= 4) n = k; if (all.length - n <= 4) n = all.length;
+    all.forEach((s, i) => { const u = H[H.length - 1], igual = u && u.nome === mes[i], fixo = i < n; if (igual && u.fixo === fixo) u.l.push(s); else H.push({ nome: mes[i], fixo, mais: igual ? 'mais\u00a0' : '', key: 'hist-' + mes[i], l: [s] }); });
+    return H;
+  }
+  function escreveMes(d) { const c = d.querySelector('.in'); if (c.firstChild) return; c.innerHTML = HIST[d.dataset.mes].l.map(itemHist).join(''); junta(c); }
+  const buscaHist = s => LX.fold([sessLabel(s), s.par.objetivo, s.par.pergunta, (s.par.mudancas || []).join(' '), s.lote, fmtDate(s.criadaEm), diaTxt(s.criadaEm), mesDe(s), 'ocr'].filter(Boolean).join(' '));
+  const mesDe = s => { const d = new Date(s.criadaEm); return MESES[d.getMonth()] + ' de ' + d.getFullYear(); };
+  /* a busca olha o que a linha mostra, como ela mostra, em todos os meses. Cada palavra tem de estar na sessão, em qualquer ordem; número curto no meio da frase é dia ou mês
      inteiro: "2 nov 2026" não traz o dia 12 nem todo o ano de 2026 */
   function filtraHist() {
-    const p = LX.fold(UI.histQ).trim().split(/\s+/).filter(Boolean); let n = 0;
-    $$('.hist-item').forEach(it => { const b = it.dataset.busca; it.hidden = !p.every((w, i) => i < p.length - 1 && /^\d{1,2}$/.test(w) ? (' ' + b + ' ').includes(' ' + w + ' ') : b.includes(w)); if (!it.hidden) n++; });
-    $$('.mes').forEach(m => { let e = m.nextElementSibling, v = false; while (e && e.matches('.hist-item')) { if (!e.hidden) v = true; e = e.nextElementSibling; } m.hidden = !v; });
-    const c = $('#histBuscaN'); if (c) c.textContent = p.length ? (n ? n + (n === 1 ? ' sessão' : ' sessões') : 'Nenhuma sessão com esse texto. A busca olha código OCR, objetivo, mudança, lote e data.') : '';
+    const p = LX.fold(UI.histQ).trim().split(/\s+/).filter(Boolean), acha = b => p.every((w, i) => i < p.length - 1 && /^\d{1,2}$/.test(w) ? (' ' + b + ' ').includes(' ' + w + ' ') : b.includes(w)); let n = 0;
+    $$('.mes').forEach(d => { const g = HIST[d.dataset.mes], tem = p.length ? (g.busca = g.busca || g.l.map(buscaHist)).map(acha) : g.l.map(() => true), k = tem.filter(Boolean).length, abre = p.length ? k > 0 : g.fixo || !!UI.open[g.key];
+      n += k; d.hidden = !k; if (abre) escreveMes(d); if (!g.fixo) { d.open = abre; d.querySelector('.n').textContent = (p.length ? '' : g.mais) + nSess(k); } d.querySelectorAll('.hist-item').forEach((e, j) => { e.hidden = !tem[j]; }); });
+    const c = $('#histBuscaN'); if (c) c.textContent = p.length ? (n ? nSess(n) : 'Nenhuma sessão com esse texto. A busca olha código OCR, objetivo, mudança, lote e data.') : '';
+  }
+  function itemHist(s) {
+    const st = s.modulos.tri && (s.tri.revelado || s.status === 'interrompida') ? C.triStats(s) : null, aberta = OPEN.includes(s.status) || fichaPendente(s);
+    /* a mesma manchete da tela inicial e do relatório; antes de revelar, nada */
+    const fim = s.status === 'revelada' || s.status === 'interrompida', res = fim ? manchete(s).forte : 'Resultado oculto até revelar';
+    const meta = [st && fim ? st.hits + ' de ' + st.valid + ' acertos' : '', fim ? esc((n => (/^(sustentada|indicativa|limitada)$/.test(n) ? 'conclusão ' : '') + (CONF_CURTA[n] || n))(AN.confiancaVigente(s).nivel)) : '',
+      s.desc && s.desc.revelada && prevResumo(s) ? 'previsão: ' + esc(prevResumo(s).replace(' na direção prevista', '')) : '', (tb => tb && tb.valida ? fmtMin(tb.total) + ' de bancada' : '')(tempoBancada(s))].filter(Boolean).map(x => '<span>' + x + '</span>').join(' ');
+    return '<div class="hist-item"><button class="item" type="button" data-act="abrir" data-id="' + esc(s.id) + '">' + diaCol(s.criadaEm) +
+      '<span class="i-t"><span class="i-n">' + esc(sessLabel(s)) + (aberta ? ' <em class="tag viva">em andamento</em>' : '') + (s.origem !== 'v3' ? ' <em class="tag">legado v1</em>' : '') + (s.demo ? ' <em class="tag">demonstração</em>' : '') + '</span>' +
+      '<small class="i-r">' + esc(naTela(res)) + '</small>' + (meta ? '<small class="fila">' + meta + '</small>' : '') + (s.par.objetivo || s.par.pergunta ? '<small>' + esc(s.par.objetivo || s.par.pergunta) + '</small>' : '') + '</span>' + ico('dir') + '</button></div>';
+  }
+  /* o histórico só existe neste navegador (limpeza de dados, troca de aparelho). Quando há o que perder, o aviso vai no alto, com o botão; senão, a data do último fica junto dos botões de baixo */
+  function backupHtml() {
+    const ub = ST.ultimoBackupEm, dias = ub ? Math.floor((Date.now() - ub) / 864e5) : 0, fora = semBackup().length;
+    const ultimo = ub ? 'Último backup: ' + quandoTxt(ub) + (dias > 1 ? ' (há ' + dias + ' dias)' : '') + '.' : 'Nenhum backup baixado neste aparelho ainda.';
+    if (fora && (IOS || !ub || dias >= 14)) return [avisoBackup('histBackup', fora, ultimo + (IOS ? ' ' + RISCO_IOS : '')), ''];
+    return ['', '<p class="tiny" id="histBackup">' + ultimo + (ub ? ' ' + (fora ? nSess(fora) + (fora === 1 ? ' mudou' : ' mudaram') : 'Nada mudou') + ' desde então.' : '') + '</p>'];
+  }
+  /* depois de baixar: só o que fala do backup muda, e a página fica onde estava */
+  function pintaBackup() {
+    const b = $('#btnBackup'), y = b.getBoundingClientRect().top; backupHtml().forEach((h, i) => { const e = $(['#histAlto', '#histPe'][i]); e.innerHTML = h; junta(e); });
+    window.scrollBy(0, b.getBoundingClientRect().top - y); if (document.activeElement === document.body) $('#app h1').focus({ preventScroll: true });
   }
   function vHistorico() {
     UI.cur = null;
-    const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm);
-    const item = s => {
-      const st = s.modulos.tri && (s.tri.revelado || s.status === 'interrompida') ? C.triStats(s) : null, aberta = OPEN.includes(s.status) || fichaPendente(s), dt = new Date(s.criadaEm);
-      /* a mesma manchete da tela inicial e do relatório; antes de revelar, nada */
-      const fim = s.status === 'revelada' || s.status === 'interrompida', res = fim ? manchete(s).forte : 'Resultado oculto até revelar';
-      const busca = LX.fold([sessLabel(s), s.par.objetivo, s.par.pergunta, (s.par.mudancas || []).join(' '), s.lote, fmtDate(s.criadaEm), diaTxt(s.criadaEm), MESES[dt.getMonth()] + ' de ' + dt.getFullYear(), 'ocr'].filter(Boolean).join(' '));
-      const meta = [st && fim ? st.hits + ' de ' + st.valid + ' acertos' : '', fim ? esc((n => (/^(sustentada|indicativa|limitada)$/.test(n) ? 'conclusão ' : '') + (CONF_CURTA[n] || n))(AN.confiancaVigente(s).nivel)) : '',
-        s.desc && s.desc.revelada && prevResumo(s) ? 'previsão: ' + esc(prevResumo(s).replace(' na direção prevista', '')) : '', (tb => tb && tb.valida ? fmtMin(tb.total) + ' de bancada' : '')(tempoBancada(s))].filter(Boolean).map(x => '<span>' + x + '</span>').join(' ');
-      return '<div class="hist-item" data-busca="' + esc(busca) + '"><button class="item" type="button" data-act="abrir" data-id="' + esc(s.id) + '">' + diaCol(s.criadaEm) +
-        '<span class="i-t"><span class="i-n">' + esc(sessLabel(s)) + (aberta ? ' <em class="tag viva">em andamento</em>' : '') + (s.origem !== 'v3' ? ' <em class="tag">legado v1</em>' : '') + (s.demo ? ' <em class="tag">demonstração</em>' : '') + '</span>' +
-        '<small class="i-r">' + esc(naTela(res)) + '</small>' + (meta ? '<small class="fila">' + meta + '</small>' : '') + (s.par.objetivo || s.par.pergunta ? '<small>' + esc(s.par.objetivo || s.par.pergunta) + '</small>' : '') + '</span>' + ico('dir') + '</button></div>';
-    };
-    /* uma coluna para o dia, outra para a sessão; o mês separa os grupos */
-    let mes = ''; const lista = all.map(s => { const d = new Date(s.criadaEm), m = MESES[d.getMonth()] + ' de ' + d.getFullYear(), cab = m !== mes ? '<h2 class="mes">' + m[0].toUpperCase() + m.slice(1) + '</h2>' : ''; mes = m; return cab + item(s); }).join('');
-    const ub = ST.ultimoBackupEm, dias = ub ? Math.floor((Date.now() - ub) / 864e5) : 0, fora = semBackup().length, alerta = fora > 0 && (!!IOS || !ub || dias >= 14);
-    /* lembrete: o histórico só existe neste navegador (limpeza de dados, troca de aparelho). Só insiste quando há o que perder */
-    const txtBk = (ub ? 'Último backup: ' + quandoTxt(ub) + (dias > 1 ? ' (há ' + dias + ' dias)' : '') + '. ' + (fora ? fora + (fora === 1 ? ' sessão mudou' : ' sessões mudaram') : 'Nada mudou') + ' desde então.' : 'Nenhum backup baixado neste aparelho ainda.') +
-      (alerta ? ' ' + (IOS ? RISCO_IOS : 'Vale baixar um agora.') : '');
-    render('<div class="secoes duas-col"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Histórico</h1><p class="lead">Cada sessão vale pela própria estatística. Comparar muitas sessões entre si aumenta a chance de achar diferença por acaso.</p></header>' +
+    const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm); HIST = mesesHist(all);
+    const lista = HIST.map((g, i) => { const h = '<h2>' + g.nome[0].toUpperCase() + g.nome.slice(1) + '</h2>', a = g.fixo || UI.open[g.key], corpo = '<div class="in">' + (a ? g.l.map(itemHist).join('') : '') + '</div>';
+      return g.fixo ? '<section class="mes" data-mes="' + i + '">' + h + corpo + '</section>' : '<details class="x mes" data-mes="' + i + '" data-key="' + g.key + '"' + (a ? ' open' : '') + '><summary>' + h + '<span class="n">' + g.mais + nSess(g.l.length) + '</span></summary>' + corpo + '</details>'; }).join('');
+    const bk = backupHtml();
+    render('<div class="secoes duas-col"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Histórico</h1><p class="lead">Cada sessão vale pela própria estatística. Comparar muitas sessões entre si aumenta a chance de achar diferença por acaso.</p><div id="histAlto">' + bk[0] + '</div></header>' +
       '<section class="principal" aria-label="Sessões">' +
       /* com muitas sessões, a busca filtra na hora por código OCR, objetivo, mudança, lote ou data (sem acento) */
       (all.length > 4 ? campo('histBusca', 'Buscar por OCR, objetivo, lote ou data', '<input type="search" id="histBusca" autocomplete="off" value="' + esc(UI.histQ || '') + '">') + '<p class="tiny" id="histBuscaN" aria-live="polite"></p>' : '') +
       (all.length ? lista : READONLY ? '<div class="vazio">' + ico('historico') + '<p><b>As sessões continuam guardadas.</b></p><p>Esta versão não consegue abri-las. Veja o aviso no topo.</p></div>' : '<div class="vazio">' + ico('historico') + '<p><b>Nenhuma sessão ainda.</b></p><p>As comparações que você fizer ficam aqui, por data.</p><button class="btn primary" type="button" data-act="nova">Nova comparação</button></div>') + '</section>' +
       '<div class="apoio secoes">' + (all.length ? secao('Entre sessões', '<div class="dobras">' + det('hist-aprend', 'O que a torra fez na xícara', aprendHtml()) + '</div>') : '') +
-      secao('Backup deste aparelho', '<p class="small">As sessões ficam só neste navegador. Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.</p>' + (alerta ? '<div class="note warn" id="histBackup">' + esc(txtBk) + '</div>' : '<p class="tiny" id="histBackup">' + esc(txtBk) + '</p>') +
+      secao('Backup deste aparelho', '<p class="small">As sessões ficam só neste navegador. Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.' + (FOLHA ? ' Para guardar no ' + MACA + ', escolha "Salvar em Arquivos".' : '') + '</p><div id="histPe">' + bk[1] + '</div>' +
         '<div class="actions"><button class="btn ghost" id="btnBackup" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup (JSON)</button><button class="btn ghost" id="btnRestaurar" type="button" data-act="restaurar"' + (READONLY ? ' disabled aria-disabled="true"' : '') + '>' + ico('subir') + 'Restaurar backup</button></div>' +
         '<input type="file" id="fileRestaurar" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true"><p class="tiny">Restaurar só acrescenta: sessões novas entram e as que já existem ficam com a versão mais recente. Nada é apagado.</p>') +
       secao('Mais', '<div class="actions"><button class="btn ghost" id="btnExportCaderno" type="button" data-act="exp-caderno">' + ico('arquivo') + 'Exportar histórico (CSV)</button><button class="btn quiet" id="btnDemo" type="button" data-act="demo">Ver relatório de demonstração</button></div>' +
@@ -3996,6 +4074,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function pintaLex(foco, doTopo) {
     const l = $('#lexResultados'), y = doTopo ? 0 : l.scrollTop, J = lexJanela(), a = document.activeElement, meu = !foco && l.contains(a) && a.dataset.termo; l.innerHTML = J.html; junta(l); l.scrollTop = y; $('#lexN').textContent = J.diz;
+    if (doTopo) primeiroAchado();
     const b = $(foco || (meu ? '.modal [data-termo="' + CSS.escape(meu) + '"]' : null) || '#nada'); if (b) b.focus({ preventScroll: true });
   }
   function openLexModal(p, nome) {
@@ -4024,6 +4103,12 @@ html:not(.tem-copia) .com-copia{display:none}
   function download(name, text, mime) {
     try { const blob = new Blob([text], { type: mime + ';charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 200); return true; } catch (e) { return false; }
+  }
+  /* todo arquivo sai por aqui. feito só roda com o arquivo entregue: quem fecha a folha sem escolher não fez backup */
+  function entrega(nome, txt, mime, oQue, feito) {
+    const f = FOLHA && new File([txt], nome, { type: mime }), baixa = () => { download(nome, txt, mime); if (feito) feito(); toast('Download ' + oQue + ' iniciado'); };
+    if (!f || !navigator.canShare({ files: [f] })) return baixa();
+    navigator.share({ files: [f] }).then(() => { if (feito) feito(); toast('Arquivo compartilhado'); }, e => { if (!/^(?:Abort|InvalidState)Error$/.test(e.name)) baixa(); });   /* desistiu, ou a folha já estava aberta */
   }
   function analysis(s) { const VG = AN.conclusaoVigente(s);
     return Object.assign({ decisao: VG.D, confianca: VG.CF, perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s), relacoesTorraXicara: AN.relacoesXicara(s), alternativas: AN.alternativas(s), previsao: AN.previsao(s) },
@@ -4290,7 +4375,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function vRelatorioKeep(focusId) { const y = window.scrollY; $$('details.x').forEach(d => UI.open[d.dataset.key] = d.open); vRelatorio(S()); window.scrollTo(0, y);
     const el = focusId && document.getElementById(focusId); if (el) el.focus({ preventScroll: true }); }
-  document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.key) UI.open[d.dataset.key] = d.open; }, true);
+  document.addEventListener('toggle', e => { const d = e.target, mes = d.matches && d.matches('.mes'); if (mes && d.open) escreveMes(d); if (d.dataset && d.dataset.key && !(mes && UI.histQ)) UI.open[d.dataset.key] = d.open; }, true);   /* mês aberto pela busca não é escolha da pessoa */
 
   document.addEventListener('click', e => {
     const el = e.target.closest('button, [data-act]'); if (!el) return;
@@ -4451,7 +4536,7 @@ html:not(.tem-copia) .com-copia{display:none}
           mudancas: repetir ? (s.par.mudancas || []).join('\n') : p.mudanca && !/^repetir/.test(p.mudanca) ? p.mudanca + (p.fase ? ' (fase: ' + p.fase + ')' : '') : p.fase && !p.mudanca ? 'mudança na fase: ' + p.fase : '',
           repete: { de: 'de ' + s.par.A.ocr + ' × ' + s.par.B.ocr, em: s.criadaEm },
           preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, adotarDe: adotar ? s.id : '', previsto: obsPrev,
-          previstoDe: Object.keys(obsPrev).length ? 'Preenchido com o que a ficha mostrou em ' + s.par.A.ocr + ' × ' + s.par.B.ocr + ' (' + fmtDate(s.criadaEm) + '), para conferir se se repete. Mude ou desmarque à vontade.' : '' });
+          previstoDe: Object.keys(obsPrev).length ? 'Preenchido com o que a ficha mostrou em ' + s.par.A.ocr + ' × ' + s.par.B.ocr + ' (' + fmtDate(s.criadaEm) + '), para conferir se volta a aparecer. Mude ou desmarque à vontade.' : '' });
         /* idades pós-torra são do dia da prova: nunca repetidas (nem o checklist de bancada, que newDraft já zera) */
         Object.assign(UI.draft.preparo, { destoou: false, idadeA: '', idadeB: '' });
         UI.draft.torra.A = JSON.parse(JSON.stringify(ctrl === s.par.B.ocr ? s.torra.B : s.torra.A));
@@ -4459,14 +4544,14 @@ html:not(.tem-copia) .com-copia{display:none}
         return go('setup'); }
       case 'imprimir': window.print(); return;
       case 'exp-resumo': return copyText(resumoText(s), 'Resumo copiado');
-      case 'exp-csv': download('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.csv', csvText(s), 'text/csv'); return toast('Download do CSV iniciado');
-      case 'exp-json': download('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.json', JSON.stringify({ meta: { app: 'Triângulo OCR', versao: VERSAO, exportadoEm: new Date().toISOString(), demonstracao: !!s.demo }, sessao: s, analise: analysis(s) }, null, 2), 'application/json'); return toast('Download do JSON iniciado');
-      case 'exp-md': download('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.md', mdText(s), 'text/markdown'); return toast('Download da nota iniciado');
-      case 'exp-caderno': download('historico_triangulo_ocr_' + fileStamp() + '.csv', cadernoCsv(), 'text/csv'); return toast('Download do histórico iniciado');
-      case 'baixar-bruto': download('triangulo_ocr_dados_' + fileStamp() + '.json', UI.raw || '', 'application/json'); return;
-      case 'exportar-tudo': download('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json');
-        if (!READONLY) { ST.ultimoBackupEm = Date.now(); saveLater(); const f = $('#modalRoot .modal') && document.activeElement; if (UI.view === 'historico' || UI.view === 'home') draw(); if (f) f.focus(); }
-        return toast('Download do backup iniciado');
+      case 'exp-csv': return entrega('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.csv', csvText(s), 'text/csv', 'do CSV');
+      case 'exp-json': return entrega('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.json', JSON.stringify({ meta: { app: 'Triângulo OCR', versao: VERSAO, exportadoEm: new Date().toISOString(), demonstracao: !!s.demo }, sessao: s, analise: analysis(s) }, null, 2), 'application/json', 'do JSON');
+      case 'exp-md': return entrega('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.md', mdText(s), 'text/markdown', 'da nota');
+      case 'exp-caderno': return entrega('historico_triangulo_ocr_' + fileStamp() + '.csv', cadernoCsv(), 'text/csv', 'do histórico');
+      case 'baixar-bruto': return entrega('triangulo_ocr_dados_' + fileStamp() + '.json', UI.raw || '', 'application/json', 'dos dados');
+      case 'exportar-tudo': { const em = Date.now();
+        return entrega('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json', 'do backup', () => {
+          if (READONLY) return; ST.ultimoBackupEm = em; saveLater(); if (UI.view === 'historico') return pintaBackup(); const f = $('#modalRoot .modal') && document.activeElement; if (UI.view === 'home') draw(); if (f) f.focus(); }); }
       case 'restaurar': if (!READONLY) $('#fileRestaurar').click(); return;
       case 'alog-escolher': { const inp = $('[data-alogfile="' + el.dataset.l + '"][data-alvo="' + el.dataset.alvo + '"]'); if (inp) inp.click(); return; }
       case 'alog-aplicar': return aplicarAlog();
@@ -4527,6 +4612,7 @@ html:not(.tem-copia) .com-copia{display:none}
   window.addEventListener('storage', e => { if (e.key === C.STORE_KEY) outraAbaGravou(); });
   /* no papel vai tudo aberto, pelo botão ou pelo menu do navegador, menos o grupo de campos em branco; depois, cada dobra volta a ser como estava */
   window.addEventListener('beforeprint', () => {
+    soltaDesenho(); $$('details.mes').forEach(escreveMes);
     $$('details.x, details.conf-mais').forEach(d => { if (d.dataset.antes == null) d.dataset.antes = d.open ? '1' : ''; d.open = true; });
     $$('.so-cheio').forEach(b => b.toggleAttribute('data-vazio', ![...b.querySelectorAll('input,textarea')].some(i => i.value.trim())));
   });

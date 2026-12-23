@@ -4,6 +4,41 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-23 · rodada 28 · v2.27 → v2.28 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.27 (md5 c6d68567, publicado; arquivado como `versoes/index_v2-27_c6d68567.html`) → `index.html` v2.28 (md5 f3e891fe). Commit local, **não publicado**: depende de pedido. `sw.js` não mudou.
+
+**O problema.** O que mais atrapalhava não estava em nenhuma tela parada. Com o teclado aberto, a ação principal e os avisos ficavam atrás dele, em todos os lugares em que se escreve. E a v2.27, que está no ar, pede a quem usa iPhone para instalar o app e baixar o backup: ali, segundo o registro de erros do WebKit, baixar abre uma tela que não deixa voltar.
+
+**Mudança aplicada.** A página encolhe com o teclado, sem trocar de desenho. No iPhone instalado, os arquivos saem pela folha de compartilhar. Histórico com o aviso de backup no alto e os meses antigos numa linha cada. A chance de cada plano do triângulo na mesma régua, com a marca de 80 %. Faixa de pd desenhada no relatório. Problemas, motivos, medidas e notas em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.27 | v2.28 |
+|---|---|---|
+| escrever com o teclado aberto, 9 lugares, ação à vista: celular em pé · tablet deitado | 0 de 9 · 0 de 9 | 9 de 9 · 9 de 9 |
+| o mesmo no celular deitado, onde sobram 190 px | nem ação nem aviso | o campo e o aviso; a ação só em 1 de 9, porque não cabe |
+| do topo do Histórico ao botão de backup: 48 sessões · 200 sessões | 8 · 30,5 telas | já na primeira |
+| altura do Histórico a 390 px, com 48 sessões | 7.168 px | 2.332 px |
+| abrir o Histórico num aparelho 4 vezes mais lento: 48 sessões · 200 sessões | 243 · 831 ms | 111 · 197 ms |
+| processador: abrir o app com 48 sessões, 10 aberturas alternadas | 241 ms | 242 ms |
+
+**O defeito que eu mesma criei.** Fazer a página encolher resolveu o celular em pé, e o teste, escrito para o celular em pé, passou. No tablet, baixa pelo teclado, a página caía no desenho do celular deitado: o campo mudava de coluna no meio da palavra, e em três lugares ia parar atrás da barra. Só apareceu quando pus o mesmo teste nos tamanhos em que a altura escolhe o desenho. **Mudança que mexe no tamanho da página se testa em todos os tamanhos, não no que ela veio consertar.**
+
+**O conserto que saiu caro.** Para o desenho não mudar com o teclado, o app passou a segurar as regras de altura ao entrar em qualquer campo. Funcionava, e entrar num campo passou de 22 para 116 ms num aparelho lento, porque refazia o estilo da página inteira. O `resize` chega antes de o navegador refazer o estilo: dá para agir só quando o teclado abre, e só nas regras que iam mudar. **Medir o custo do conserto, e não só se ele conserta.**
+
+**O verificador que valeu por uma leitura.** Recusar a mesma palavra duas vezes seguidas e a palavra "tablet" na tela custou duas regras e achou oito textos, alguns de muitas versões atrás. Nenhuma foto tinha mostrado: o olho pula a palavra repetida.
+
+**O "antes" não se escreve de memória.** O rascunho desta entrada dizia três coisas falsas sobre a v2.27: que a chance do plano só aparecia depois de escolher, que as opções de semelhança falavam de diferença e que a busca por data era nova. As pranchas de antes e depois e o código arquivado desmentiram as três. **Cada "antes" se confere na versão arquivada.**
+
+**Defeitos plantados: 41 de 41 pegos, no código final.** Cinco passaram na primeira vez, e o furo era do teste.
+
+**Evidência, no código final.** Bateria: 66 roteiros, 0 falhas, 7 min, com a v2.27 como base (`comparar` e `atualizar` incluídos). `conclusao.js`: 50 de 50. `decide_cmp.js`: 4.000 sessões, 16 ramos, tudo igual. `desenho.js` sem erro. Das 33 telas fotografadas em quatro tamanhos, mudaram só as esperadas: configuração, as duas entregas, Histórico e relatório com triângulo. Pranchas em `comparativos/v2-27_v2-28/`.
+
+**Limites.** Tudo no Edge, com toque, teclado, áreas seguras e folha de compartilhar simulados. Faltam iPhone, Android, tablet e leitor de tela de verdade.
+
+**Próxima oportunidade.** Uma bancada inteira no tablet, com outra pessoa. Num iPhone: instalar, mandar o backup para o app Arquivos e restaurar dali.
+
+---
+
 ## 2026-12-23 · rodada 27 · v2.26 → v2.27 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.26 (md5 0646c33e, commit local 0bda07b, não publicado; arquivado como `versoes/index_v2-26_0646c33e.html`) → `index.html` v2.27 (md5 c6d68567). Commit 3c7e6a0. **Publicado em 23/12/2026**, a pedido, junto com a v2.25 e a v2.26: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. `sw.js` não mudou.

@@ -1,6 +1,6 @@
 # Sistema visual · Triângulo OCR
 
-Vale desde a v2.24; a v2.26 acrescentou a letra a 200 %, as telas deitadas e a configuração com a ação sempre à vista; a v2.27, a janela de anotar um termo, o que é próprio do iPhone e o lugar na página ao virar o aparelho. Consultar antes de criar ou mudar qualquer tela. O porquê de cada mudança, com as notas de antes e depois, está em `DESIGN_EVOLUTION.md`. O sistema mora em dois lugares do `index.html`: os tokens e componentes na folha de estilo (`:root` em diante) e as peças que montam o HTML no script (bloco "peças do sistema visual"). `node testes/desenho.js` recusa o que foge dele.
+Vale desde a v2.24; a v2.26 acrescentou a letra a 200 %, as telas deitadas e a configuração com a ação sempre à vista; a v2.27, a janela de anotar um termo, o que é próprio do iPhone e o lugar na página ao virar o aparelho; a v2.28, a página com o teclado aberto, a régua de porcentagem, os meses do Histórico e a saída de arquivos. Consultar antes de criar ou mudar qualquer tela. O porquê de cada mudança, com as notas de antes e depois, está em `DESIGN_EVOLUTION.md`. O sistema mora em dois lugares do `index.html`: os tokens e componentes na folha de estilo (`:root` em diante) e as peças que montam o HTML no script (bloco "peças do sistema visual"). `node testes/desenho.js` recusa o que foge dele.
 
 ---
 
@@ -92,11 +92,12 @@ Três larguras e quatro telas baixas. O verificador recusa um limite que esteja 
 | 1248 ou mais | 48 / 32 | conteúdo à esquerda e instrumento (relógio, checklist) à direita, sempre à vista; ação abaixo do conteúdo. Vale em qualquer altura: janela larga e baixa é computador, não celular deitado |
 | celular deitado (600 a 1247, altura até 540 e de pelo menos 17em) | 32 / 24 | duas colunas, 2 para 3 (a esquerda nunca menor que 16rem): à esquerda onde estou, o relógio e, sempre embaixo, a ação; à direita o que fazer. Título da tela e dos blocos descem um corpo cada um. A barra do app sai de cena ao rolar. Com altura até 340 (barra do navegador à vista), do relógio fica a hora e o que fazer |
 | celular deitado com letra ampliada (600 a 1247, altura até 540 e menos de 17em) | 32 / 24 | as duas colunas não cabem: fica uma, com a ação presa no rodapé e a barra do app rolando com a página. Em qualquer janela de até 540 de altura, o título da pergunta desce um corpo e a xícara vai a 36 % da altura |
-| tela baixa e estreita (altura até 480 e largura até 599) | 16 / 16 | uma coluna, e as barras rolam com a página para sobrar mesa |
+| tela baixa e estreita (altura até 480 e largura até 599) | 16 / 16 | uma coluna, e a barra do app rola com a página para sobrar mesa. A da ação fica: só `medir()` a solta |
 | tablet deitado (600 a 1247, altura de 541 ou mais) | 32 / 24 | o relógio ao lado do título, em duas colunas iguais: ele fica em cima da xícara da direita, sempre no mesmo lugar; o resto em toda a largura |
 
 - **O que se usa em cada passo cabe na primeira tela** com a letra normal, em toda faixa menos a baixa e estreita: as xícaras do mapa, os campos da impressão livre, as réguas do passo, as xícaras da pergunta. É o que os roteiros `primeira390`, `deitado844` e `deitado1024` conferem. Com a letra ampliada, o tablet mostra o mesmo, menos as réguas a partir do segundo eixo (`primeira768letra`); o celular em pé, a primeira régua do passo e as xícaras de "qual fundo estava à esquerda", e montar, escrever e escolher pedem uma rolagem (`primeira390letra`); deitado, a ação e a palavra de cada xícara (`deitado844letra`).
 - **Virar o aparelho não tira ninguém do lugar** (`marca`, desde a v2.27): a página volta a mostrar no alto o mesmo bloco, ou o campo em uso, e desvirar devolve ao ponto de partida, também com uma janela aberta. Com A e B lado a lado, vale o da esquerda. Tela nova não precisa de nada para isso.
+- **O teclado encolhe a página e não troca o desenho dela** (desde a v2.28). `interactive-widget=resizes-content` faz a página terminar onde o teclado começa: é o que mantém a ação, o campo e o aviso à vista. Baixa assim, ela cairia nas regras de tela baixa, e o campo mudaria de coluna no meio da palavra. Em aparelho de toque, enquanto se escreve, as regras de altura que iam mudar ficam como estavam (`seguraDesenho`). O que precisa reagir ao teclado se decide em `medir()`, nunca numa `@media` de altura; e tamanho em `vh` usa `var(--vh,1vh)`.
 - **Por que 1248:** é a página de 1152 com duas margens de 48. Um tablet deitado (1180, 1024) fica na faixa de tablet: é tocado, não clicado.
 - **Até 359**: linhas de rótulo e botões empilham.
 - **O aparelho decide por `@media`; o encaixe, pelo contêiner.** `@media` só para o que depende do aparelho (margem, barra no rodapé, tela deitada). O que depende de caber usa `@container pagina (width < …rem)`: a medida em `rem` responde à letra ampliada, à coluna estreita da tela deitada e ao zoom, com uma regra só. São contêiner `pagina` o `#app`, a caixa da janela e as colunas da tela deitada; `barra` é a barra do topo.
@@ -110,8 +111,8 @@ Três larguras e quatro telas baixas. O verificador recusa um limite que esteja 
 | `pagina` < 30rem | prévia do .alog em blocos |
 | `pagina` < 26rem | esquerda e direita (ou A e B) uma embaixo da outra |
 | `xicara` < 14.75rem | mede a coluna de uma xícara, e não a página, porque no computador há outra coluna ao lado. Os três estados não cabem numa linha: "Percebi algo" em cima, inteiro, e os dois sem sinal embaixo |
-| `pagina` < 20rem | anotar um termo: as famílias do léxico em duas colunas, em vez de três; uma só abaixo de 13rem. A conta é a da palavra mais comprida, "caramelizado", com a letra de 100 a 200 % |
-| `pagina` < 16rem | letra a 200 % no celular: nome e valor empilham, o nome do eixo sobe para a própria linha, cada rodada vira um bloco. A hora do relógio abre a frase da fase, na mesma linha. Sai o que o texto já diz: o cadeado da faixa e, na ficha, os pontos do passo e a régua do tempo |
+| `pagina` < 20rem | plano do triângulo: a régua da chance em cima do número, e não ao lado. Anotar um termo: as famílias do léxico em duas colunas, em vez de três; uma só abaixo de 13rem. A conta é a da palavra mais comprida, "caramelizado", com a letra de 100 a 200 % |
+| `pagina` < 16rem | letra a 200 % no celular: nome e valor empilham, o nome do eixo sobe para a própria linha, cada rodada vira um bloco. A hora do relógio abre a frase da fase, na mesma linha. No Histórico, "mais 5 sessões" desce para baixo do nome do mês. Sai o que o texto já diz: o cadeado da faixa e, na ficha, os pontos do passo e a régua do tempo |
 | `pagina` < 13rem | a régua ganha a linha inteira, com a nota embaixo; o título da prova desce para o tamanho de título comum |
 | `pagina` < 10.5rem e < 9.5rem | celular estreito com letra a 200 %: títulos e opção um tamanho abaixo, a frase da fase embaixo da hora, quatro opções em duas filas, "Anotar" embaixo do termo e, no Histórico, a data em cima do nome |
 | `barra` ≥ 20rem | celular: marca, etapas e ajuda numa linha só; menos que isso, as etapas descem |
@@ -139,7 +140,7 @@ Regra nova de encaixe: medir em qual largura **em rem** a peça deixa de caber e
 | Peça | Como usar |
 |---|---|
 | `tela({tipo, faixa, anel, sobre, id, titulo, lead, passos, lado, corpo, acoes, depois})` | **Toda tela da prova.** `sobre` linha acima do título (de quem é, passo) · `passos` a trilha, embaixo da frase que ela explica · `lado` relógio · `acoes` barra principal · `depois` saídas (voltar, descartar), acima da barra na tela e antes dela na ordem do Tab |
-| tipo `momento` | passar o tablet, resposta guardada: `anel` com ícone, tudo centralizado |
+| tipo `momento` | passar o aparelho, resposta guardada: `anel` com ícone, tudo centralizado |
 | `volta(act, rótulo)` | volta das telas de consulta, na linha acima do título. Do relatório para o Histórico, volta à mesma sessão, com a busca que estava |
 | `secao(título, html)` · `.secoes` · `.duas-col` | seções de página; em `.duas-col`, principal e apoio no computador |
 | `.faixa` | a tela inteira está num modo: "Tela privativa", "Demonstração". Uma por tela |
@@ -195,6 +196,9 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 | `dica(título, html)` | explicação que poucos procuram, no lugar de um parágrafo sempre aberto |
 | `.kv` · `.difs` · `.prox` | nome e valor · diferença alinhada à direita · rótulo em coluna |
 | `.fila` | dados curtos separados por "·", sem ponto solto no começo da linha |
+| `reguaPct(de, até, marcas, ponto)` | régua de 0 a 100 %: a faixa cheia, as marcas de referência e, quando há, o ponto da estimativa. Hoje são duas, a chance de cada plano (`.chance`) e o pd do relatório (`.pd`). O número vem sempre escrito ao lado, e o desenho é `aria-hidden`. Réguas que se comparam começam no mesmo ponto e têm o mesmo comprimento |
+| `.mes` (`mesesHist`) | mês do Histórico. As 8 sessões mais recentes ficam à vista; as outras, por mês, numa linha com a conta. O que caberia em quatro linhas não se recolhe. Um mês fechado só é escrito ao abrir (`escreveMes`); a busca abre os que têm o que se procura e depois os devolve como estavam |
+| `avisoBackup(id, n, frase, botões)` | quantas sessões estão fora do backup, com o botão: o mesmo na tela inicial e no alto do Histórico |
 | `table.t` · `.empilha` · `.tscroll` | tabela; no celular `.empilha` vira blocos com `data-label` |
 | `.traj` | gás e ar: quando, quanto e em que fase, um ajuste por linha |
 | legenda de tabela | mora na mesma dobra que a tabela e abre com ela |
@@ -218,7 +222,7 @@ Uma janela só (`openLexModal(p, nome)`) para buscar no léxico, procurar por fa
 
 | Peça | O que é |
 |---|---|
-| `.lex-topo` | "Anotar termo em", as duas xícaras e o campo. Fica parado. A caixa tem altura fixa (`.box:has(> .lex-topo)`) e só `#lexResultados` rola: o campo não anda enquanto se escreve, com ou sem teclado. Em tela com menos de 35rem de altura, a caixa inteira rola |
+| `.lex-topo` | "Anotar termo em", as duas xícaras e o campo. Fica parado. A caixa tem altura fixa (`.box:has(> .lex-topo)`) e só `#lexResultados` rola: o campo não anda enquanto se escreve, com ou sem teclado. Em tela com menos de 35rem de altura, a caixa inteira rola. Se com o teclado sobrariam menos de 160 px (celular deitado), "Fechar" vai para o fim da lista, e o campo e o primeiro achado aparecem juntos (`primeiroAchado`) |
 | `.lex-item` (`linhaTermo`) | o que decide a escolha: nome, original e definição. O botão anota e, de novo, tira. Grupo, preparo e fonte ficam na biblioteca |
 | `.lex-det` | fase e intensidade, na linha do termo já anotado e em mais nenhum lugar: são dele, não do próximo |
 | `.lex-ir` · `.lex-cab` | as famílias, com o campo vazio · a família aberta, com a volta |
@@ -231,7 +235,8 @@ Uma janela só (`openLexModal(p, nome)`) para buscar no léxico, procurar por fa
 ### Sobreposição
 
 - `openModal(html, foco)`: pergunta ou leitura curta. A última fileira de botões fica fixa. O foco começa na opção **segura** quando a outra apaga. Abre sempre no topo: o botão do rodapé recebe o foco sem rolar o conteúdo. Abrir uma janela tira o aviso da tela, e nenhum aviso entra por cima dela sozinho. No Android, "voltar" fecha a janela aberta (`vigiaVoltar`, onde o navegador tem `CloseWatcher`); sem janela, continua sendo do aparelho: criar um histórico de telas poria o mapa das xícaras a um gesto de quem prova.
-- `toast(texto)` 2,2 s · `toastDesfazer(texto, fn, volta, outra)` 6 s, no lugar de pedir confirmação; `outra` troca a palavra do botão ("Anotar"). O aviso fica no pé da janela e só sobe se a barra de ações estiver ali (`piso()`); com o celular deitado, no pé da coluna da direita. Não some debaixo do cursor nem com o foco nele. Ctrl+Z (ou Cmd+Z) fora de um campo de texto faz o mesmo que o botão, e o foco vai para `volta`. **"Desfazer" vale só na tela em que apareceu**: ao trocar de tela, o aviso sai junto. O que precisa de volta por mais tempo ganha um botão que fica ("Zerar o relógio", "Voltar à montagem").
+- `toast(texto)` 2,2 s · `toastDesfazer(texto, fn, volta, outra)` 6 s, no lugar de pedir confirmação; `outra` troca a palavra do botão ("Anotar"). O aviso fica no pé da janela e só sobe se ali estiver a barra de ações, o campo em que se escreve (`piso()`) ou, onde a página não encolhe, o teclado (`--teclado`); com o celular deitado, no pé da coluna da direita, fora do recorte da câmera. Não some debaixo do cursor nem com o foco nele. Ctrl+Z (ou Cmd+Z) fora de um campo de texto faz o mesmo que o botão, e o foco vai para `volta`. **"Desfazer" vale só na tela em que apareceu**: ao trocar de tela, o aviso sai junto. O que precisa de volta por mais tempo ganha um botão que fica ("Zerar o relógio", "Voltar à montagem").
+- `entrega(nome, texto, tipo, de quê, feito)`: **todo arquivo sai do app por aqui.** Baixa; com o app instalado no iPhone ou no iPad, abre a folha de compartilhar (`FOLHA`), porque ali baixar abre uma tela que não deixa voltar. `feito` só roda com o arquivo entregue: fechar a folha não é ter feito backup.
 - `avisoGravar(id, texto, botões)`: o aparelho parou de gravar. Fica na barra do topo, à vista em qualquer ponto da página, sem empurrar o que a pessoa está lendo (`semPular`).
 
 ---
@@ -254,7 +259,7 @@ Uma janela só (`openLexModal(p, nome)`) para buscar no léxico, procurar por fa
 | Vazio | `.vazio` com a próxima ação |
 | Espera | não existe: nada vem da rede. O que pode falhar neste aparelho (ler .alog, restaurar, gravar) diz o motivo e o que ficou como estava |
 | Só leitura | recado no topo e botões que gravam desativados |
-| Sem backup | só interrompe onde há o que perder. No iPhone e no iPad, pelo navegador, a tela inicial diz quantas sessões terminadas ainda não foram para um backup, por quê e o que fazer (`avisoDados`); nunca no meio de uma prova. O Histórico mostra sempre a data do último e o que mudou desde então, e só insiste se algo mudou e já faz 14 dias, se nunca houve um, ou se é um iPhone |
+| Sem backup | só interrompe onde há o que perder. No iPhone e no iPad, pelo navegador, a tela inicial diz quantas sessões terminadas ainda não foram para um backup, por quê e o que fazer (`avisoDados`); nunca no meio de uma prova. O Histórico mostra sempre a data do último e o que mudou desde então, numa linha junto dos botões; se algo mudou e já faz 14 dias, se nunca houve um, ou se é um iPhone, vira aviso no alto da página, com o botão |
 | Instalar no iPhone | três passos, com o backup no primeiro quando há sessões: o app instalado guarda os dados à parte e abre vazio |
 
 ---
@@ -262,6 +267,8 @@ Uma janela só (`openLexModal(p, nome)`) para buscar no léxico, procurar por fa
 ## 6. Texto na tela
 
 - Frase curta, no imperativo, com a palavra que a pessoa usa na mesa.
+- "Aparelho", nunca "tablet" ou "celular", quando pode ser qualquer um: quem lê está com ele na mão. O verificador recusa "tablet" num texto de tela.
+- A mesma palavra duas vezes seguidas ("Lote lote") é texto montado sem ler: a auditoria recusa. O que a pessoa digita pode já trazer a palavra do rótulo: `loteTxt` confere.
 - O título não se repete embaixo. Cada dado aparece uma vez por tela.
 - `naTela(txt)` adapta à tela o texto gravado (singular e plural, datas, "p < 0,001"). **As exportações não passam por ela**: o texto delas não muda por motivo visual.
 - `cola(txt)` não deixa separar "OCR 349", "doçura (−1,5)", "39 s" e "p = 0,02" entre linhas. Só cola o que é curto: "complexidade (−1,2)" inteiro não cabe numa linha com a letra a 200 %, e o que não cabe se parte em qualquer ponto. `render` e `openModal` a passam pela tela inteira (`junta`), então não é preciso lembrar dela. Ficam de fora os campos e as opções, porque o texto deles é dado, e o código sozinho num elemento.
@@ -275,7 +282,7 @@ Uma janela só (`openLexModal(p, nome)`) para buscar no léxico, procurar por fa
 
 WCAG 2.2 AA como piso:
 
-- Texto ≥ 4,5:1 e contorno de campo ≥ 3:1. O verificador recusa menos.
+- Texto ≥ 4,5:1 e contorno de campo ≥ 3:1. O verificador recusa menos. Parte de gráfico que se precisa ver (faixa, ponto e marca de uma régua) também ≥ 3:1 sobre o que está atrás, inclusive nas cores do sistema: `planos`, `distinguidores` e `forcadas` medem nas cores da página.
 - Alvo de 52 px; 44 só dentro de chip e aviso.
 - Espaçamento de texto aumentado (1.4.12) sem cortar nem sobrepor nada: altura de botão e de caixa é sempre mínima, nunca fixa.
 - Campos repetidos (torra A e B, esquerda e direita, observações) ficam num `role="group"` com nome: dois controles com o mesmo nome no mesmo grupo o verificador recusa.
@@ -303,7 +310,7 @@ WCAG 2.2 AA como piso:
 
 ## 9. Papel
 
-`@media print` troca os tokens por tinta sobre branco e esconde barra, botões e janelas. As dobras do relatório abrem antes de imprimir. Componente novo não precisa de regra de impressão se usar tokens. Duas exceções aprendidas: tabela com linha de títulos precisa de `<thead>`, que é o que se repete na folha seguinte; e margem negativa que ajusta a tela vai em `@media screen`, porque no papel os vizinhos são outros. `papel` confere os dois.
+`@media print` troca os tokens por tinta sobre branco e esconde barra, botões e janelas. As dobras do relatório abrem antes de imprimir, e no Histórico os meses fechados também. O que falta escrever se escreve ali mesmo: o navegador monta a folha assim que o `beforeprint` volta. Componente novo não precisa de regra de impressão se usar tokens. Duas exceções aprendidas: tabela com linha de títulos precisa de `<thead>`, que é o que se repete na folha seguinte; e margem negativa que ajusta a tela vai em `@media screen`, porque no papel os vizinhos são outros. `papel` confere os dois.
 
 ---
 
@@ -327,8 +334,8 @@ WCAG 2.2 AA como piso:
 
 | Comando | O que pega |
 |---|---|
-| `node testes/desenho.js` | valor solto, token sem uso, contraste, símbolo no lugar de ícone, classe sem uso, anel de foco fora da regra, limite de encaixe que este documento não descreve, expressão regular que deixa o app em branco no Safari antigo |
-| `python testes/tudo.py LOGS versoes/index_vX.html` | a bateria inteira, 59 roteiros em três filas (4 a 8 min): tudo o que está na tabela de baixo, mais os dados e as exportações iguais aos da versão base. Mostra só as falhas |
+| `node testes/desenho.js` | valor solto, token sem uso, contraste, símbolo no lugar de ícone, classe sem uso, anel de foco fora da regra, limite de encaixe que este documento não descreve, "tablet" num texto de tela, expressão regular que deixa o app em branco no Safari antigo |
+| `python testes/tudo.py LOGS versoes/index_vX.html` | a bateria inteira, 66 roteiros em três filas (4 a 8 min): tudo o que está na tabela de baixo, mais os dados e as exportações iguais aos da versão base. Mostra só as falhas |
 | `python testes/rodar.py LOGS [--base versoes/index_vX.html] roteiro …` | só os roteiros pedidos, enquanto se mexe numa tela |
 | `python testes/fotos.py LOGS index.html SAIDA 390x844 768x1024 1440x900` | fotografa as 33 telas do roteiro e mede (`medidas.json`). Com `--contra OUTRA_SAIDA`, lista as que mudaram |
 | `python testes/estados.py LOGS SAIDA 390x844` | fotografa os 84 estados raros: vazio, erro, só leitura, nome e texto compridos, série de 18 rodadas, cada tipo de conclusão |
@@ -338,7 +345,7 @@ WCAG 2.2 AA como piso:
 
 | Defeito | Roteiro do `rodar.py` |
 |---|---|
-| fora da borda, texto cortado ou maior que a caixa, texto sobre texto ou encostado na linha, palavra ou número partido, número longe da unidade ou do que ele conta, título de bloco do tamanho do da tela, vírgula ou ponto abrindo a linha, pontos da série espremidos ao lado do texto, seta fora da borda, barra de ação longe do rodapé, linha de tabela desalinhada, linha comprida, alvo pequeno, frase de botão em colunas, régua fora do centro, ação fora da tela, fim de página colado, janela que abre rolada | `telas768` `telas320` `estados768` `estados320` |
+| fora da borda, texto cortado ou maior que a caixa, texto sobre texto ou encostado na linha, palavra ou número partido, número longe da unidade ou do que ele conta, título de bloco do tamanho do da tela, vírgula ou ponto abrindo a linha, pontos da série espremidos ao lado do texto, seta fora da borda, barra de ação longe do rodapé, linha de tabela desalinhada, linha comprida, alvo pequeno, frase de botão em colunas, a mesma palavra duas vezes, régua fora do centro, ação fora da tela, fim de página colado, janela que abre rolada | `telas768` `telas320` `estados768` `estados320` |
 | o mesmo com a letra a 125, 150 e 200 %, com zoom de 200 % e com o espaçamento de texto da norma | `letra125` `letra150` `letra390` `letra768` `raros390letra` `zoom640` `espaco390` `espaco768` |
 | o mesmo nas larguras que ficam entre um aparelho e outro | `larguras` `larguras600` `larguras390letra` `larguras768letra` · `larga520` (janela de computador larga e baixa) · `deitadoletra150` `deitadoletra200` |
 | o que se usa em cada passo fora da primeira tela, em pé e deitado | `primeira390` `deitado844` `deitado800` `deitado740` `deitado667` `deitado1024` · com letra ampliada, `primeira390letra` `primeira768letra` `deitado844letra` |
@@ -348,7 +355,11 @@ WCAG 2.2 AA como piso:
 | ficha com conteúdo apagada ao sair, reabrir a montagem ou recarregar, em cada modo | `retomar` |
 | relógio que empurra o que está embaixo; toque errado sem volta; toque duplo que tira dois itens, desfaz o primeiro ou baixa dois arquivos; tela que apaga no meio da infusão ou nunca mais; quem montou recebendo o próprio par | `relogio` `saidas` |
 | configuração: ação à vista, o que falta, recusa, o que se repete recolhido, Enter, o mesmo nome escrito de outro jeito | `configurar390` `configurar768` |
-| histórico: busca por data, código e palavra, em qualquer ordem; voltar do relatório ao mesmo lugar | `historico` |
+| histórico: aviso de backup longe do topo; sessões antigas que alongam a página, somem ou faltam no papel; mês que diz um número e mostra outro; busca por data, código e palavra, em qualquer ordem e em mês fechado; voltar do relatório ao mesmo lugar | `historico` |
+| escrever com o teclado aberto: ação, campo ou aviso escondido; desenho da página que muda no meio da palavra; entrar num campo que refaz a página inteira | `digita` `digitatablet` `digitadeitado` |
+| régua ou número de porcentagem que não bate com a conta, refeita à parte; regra do plano errada por um acerto; régua sem contraste | `planos` `distinguidores` |
+| texto ou botão sob o recorte da câmera, os cantos ou a barra do sistema | `recorte` |
+| no iPhone instalado, arquivo que abre uma tela sem volta; backup dado como feito sem ter saído | `instalado` |
 | anotar um termo: o certo que não vem primeiro; busca sem saída; resultado atrás do teclado; campo que anda enquanto se escreve; fase que passa para o termo seguinte; palavra escrita que some; o mesmo termo contado duas vezes | `termos` |
 | iPhone sem aviso de que os dados podem sumir, ou aviso onde não há risco; instalar que parece perder tudo; Histórico que insiste sem motivo; "Instalar" sobre o nome do app com a letra ampliada; "voltar" que não fecha a janela; onde o toque não põe o foco no botão, página que vai ao topo ao fechar uma janela e foco que volta ao botão errado; anel de foco depois do dedo | `aparelho` |
 | nome, papel, ligação, título; a A/B inteira só pelo teclado; foco perdido ou fora de ordem, desfazer fora de alcance, texto que some no alto contraste | `acesso` `teclado390` `teclado768` `foco` `ordem390` `ordem1440` `forcadas` |

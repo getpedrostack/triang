@@ -65,6 +65,7 @@ for (const [a, b, min] of PARES) { if (!T[a] || !T[b]) { erros.push('par de core
 const ondeJs = i => onde(html.length - js.length + i);
 for (const m of js.matchAll(/style="([^"]*)/g)) if (!/^--/.test(m[1])) erros.push('linha ' + ondeJs(m.index) + ' · estilo solto no script: ' + m[0].slice(0, 90));
 const semComJs = js.replace(/\/\*[\s\S]*?\*\//g, branco).replace(/(^|[^:'"\\])\/\/[^\n]*/g, branco);
+for (const m of semComJs.matchAll(/\btablet\b/gi)) erros.push('linha ' + ondeJs(m.index) + ' · na tela é "aparelho": a mesa pode ter um celular ou um tablet');
 for (const m of semComJs.matchAll(/[✓✔✕✖✗✘●○◆▲▼►◄★☆☐☑⚠]|\p{Extended_Pictographic}\uFE0F/gu)) erros.push('linha ' + ondeJs(m.index) + ' · símbolo no lugar de ícone: ' + m[0]);
 const icones = js.match(/const ICO = \{([\s\S]*?)\};/)[1], nomes = [...icones.matchAll(/(?:^|,)\s*'?([\w-]+)'?\s*:\s*(?:CIRC \+ )?'/g)].map(m => m[1]);
 for (const m of js.matchAll(/\bico\('([\w-]+)'/g)) if (!nomes.includes(m[1])) erros.push('linha ' + ondeJs(m.index) + ' · ícone que não existe: ' + m[1]);

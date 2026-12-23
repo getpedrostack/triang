@@ -1,9 +1,9 @@
 """O que muda de um aparelho para outro: o iPhone, onde o navegador pode apagar os dados de um site sem uso, e o "voltar" do Android.
 
 aparelho: no iPhone, o início diz quantas sessões estão sem backup e cala quando não há nenhuma; instalar avisa que o app abre vazio e leva o backup junto; o Histórico
-só insiste quando algo mudou desde o último backup; o "voltar" fecha a janela aberta, uma vez só, sem mexer no resto; e fechar uma janela devolve a pessoa ao mesmo
+só insiste quando algo mudou desde o último backup; com o app instalado lá, onde baixar abre uma tela sem volta, backup e exportações saem pela folha de compartilhar; o "voltar" fecha a janela aberta, uma vez só, sem mexer no resto; e fechar uma janela devolve a pessoa ao mesmo
 lugar da página também no Safari, onde o toque não põe o foco no botão, e o anel de foco só aparece para quem usa teclado.
-O iPhone é imitado pelo que o navegador diz de si; a regra dos 7 dias é do Safari e não se mede aqui.
+O iPhone é imitado pelo que o navegador diz de si, e a folha de compartilhar, por uma que anota o que recebeu; a regra dos 7 dias e a tela sem volta são de lá e não se medem aqui.
 """
 import asyncio, json, time
 from toques import PREPARA
@@ -12,6 +12,9 @@ IPHONE = "Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (iPh
 IPAD = "Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'}); Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});"
 INSTALADO = "Object.defineProperty(navigator,'standalone',{get:()=>true});"
 DIA, CHAVE = 864e5, 'triangulo_ocr_v3'
+# a folha de compartilhar do aparelho, imitada: anota nome, tipo, conteúdo e se veio de um toque (sem toque o navegador recusa), e responde como o teste pedir
+FOLHA = """(()=>{ window.folha={ faz:'', foi:[] }; Object.defineProperty(navigator,'canShare',{configurable:true,value:d=>folha.faz!=='sem arquivos'&&!!(d&&d.files&&d.files.length)});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{ const f=d.files[0], toque=navigator.userActivation.isActive; folha.foi.push([f.name,f.type,await f.text(),toque]); if(folha.faz) throw new DOMException('',folha.faz); }}); })();"""
 # o aviso do início: o que diz, se cabe na primeira tela e se a ação principal continua à vista
 AVISO = """()=>{ const e=document.querySelector('#avisoDados'), b=document.querySelector('#btnNova').getBoundingClientRect(); if(!e) return null; const r=e.getBoundingClientRect();
   return { diz:e.textContent.replace(/\\s+/g,' '), botoes:[...e.querySelectorAll('button')].map(x=>x.textContent.trim()), alvo:Math.min(...[...e.querySelectorAll('button')].map(x=>Math.round(x.getBoundingClientRect().height))), acao:b.top>=0&&b.bottom<=innerHeight, comeca:r.top<innerHeight-60, inteiro:r.bottom<=innerHeight }; }"""
@@ -19,7 +22,7 @@ AVISO = """()=>{ const e=document.querySelector('#avisoDados'), b=document.query
 BARRA = """()=>{ const q=s=>document.querySelector(s), L=[], txt=e=>{ const g=document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }, poe=(n,e,r)=>{ if(e&&e.checkVisibility()) r.filter(x=>x.width>1).forEach(x=>L.push([n,x])); };
   poe('símbolo',q('.brand svg'),[q('.brand svg').getBoundingClientRect()]); poe('nome',q('.brand > span + span'),txt(q('.brand > span + span'))); poe('Instalar',q('#installBtn'),txt(q('#installBtn'))); poe('ajuda',q('#helpBtn svg'),[q('#helpBtn svg').getBoundingClientRect()]); document.querySelectorAll('.stages li').forEach(e=>poe('etapas',e,txt(e)));
   const ruins=[]; L.forEach(([a,x],i)=>L.slice(i+1).forEach(([b,y])=>{ if(a===b||Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)<3) return; const v=Math.round(Math.max(x.left,y.left)-Math.min(x.right,y.right)); if(v<8) ruins.push(a+' × '+b+' '+v+' px'); })); return { ruins:[...new Set(ruins)], instalar:q('#installBtn').checkVisibility() }; }"""
-HIST = "()=>{ const e=document.querySelector('#histBackup'); return [e.matches('.note.warn'), e.textContent.replace(/\\s+/g,' ')]; }"
+HIST = "()=>{ const e=document.querySelector('#histBackup'); return [e.matches('.note.warn'), e.textContent.replace(/\\s+/g,' ')]; }"   # v2.28: quando insiste, diz o mesmo que o aviso do início ("1 sessão sem backup") e a data do último
 # conta as vigias do "voltar" que estão de pé, e deixa a tecla Esc chegar só ao navegador, que a trata como o "voltar" do Android
 VIGIAS = """(()=>{ const O=window.CloseWatcher; window.vivas=0; window.CloseWatcher=class extends O{ constructor(o){ super(o); this.viva=true; window.vivas++; this.addEventListener('close',()=>this.cai()); } cai(){ if(this.viva){ this.viva=false; window.vivas--; } } destroy(){ this.cai(); super.destroy(); } };
   window.addEventListener('keydown',e=>{ if(window.voltando&&e.key==='Escape') e.stopImmediatePropagation(); },true); })()"""
@@ -31,7 +34,7 @@ JANELA = """async ([s,arq])=>{ const acha=()=>[...document.querySelectorAll(s)].
   for(let i=0;i<40&&!document.querySelector('.modal');i++) await w(25); const m=document.querySelector('.modal'); if(m){ await w(60); m.click(); } await w(80); const f=document.activeElement; return [!!m,y,Math.round(scrollY),f===acha()?'':f.id||f.tagName]; }"""
 
 
-async def aparelho(nav, url, Tela, sessoes):
+async def aparelho(nav, url, Tela, sessoes, so=''):
     async def abre(t, quem='', ub=None, mudou=(), n=2):
         """n sessões prontas, a última cópia baixada há ub dias, e as de mudou mexidas ontem; as outras, há 60 dias"""
         agora = time.time() * 1000; s = json.loads(sessoes); s['sessoes'] = s['sessoes'][:n]
@@ -81,6 +84,29 @@ async def aparelho(nav, url, Tela, sessoes):
             u.ok('e quando esta tela parou de gravar, vale o aviso de cima', m == [True, True, None], m); u.ok('console sem erros', not t.erros + u.erros, t.erros + u.erros)
         return t.saida + u.saida
 
+    async def instalado():
+        """iPhone e iPad com o app instalado: baixar abre uma tela que só fecha encerrando o app (bugs.webkit.org/290847). O arquivo sai pela folha de compartilhar, e o backup só conta quando ele foi mesmo"""
+        async def folha(nome, quem, l, a):
+            async with Tela(nav, url, l, a) as t:
+                baixou = []; t.pg.on('download', lambda d: baixou.append(d.suggested_filename)); await abre(t, quem + INSTALADO + FOLHA); await t.js("tap('[data-act=\"historico\"]')")
+                async def toca(s, faz=''):
+                    """toque de verdade, com a folha respondendo assim: [o que ela recebeu, o que foi baixado]"""
+                    await t.js("f=>{ folha.faz=f; folha.foi=[]; }", faz); baixou.clear(); await t.js("w(760)"); await t.pg.click(s); await t.js("w(300)"); return [await t.js("folha.foi"), list(baixou)]
+                feito = lambda: t.js("w(500).then(()=>!!JSON.parse(localStorage.getItem('%s')).ultimoBackupEm)" % CHAVE)
+                (f, b), m = await toca('#btnBackup', 'AbortError'), await t.js(HIST); t.ok(nome + ' instalado: o backup abre a folha de compartilhar, no próprio toque, e nada é baixado', len(f) == 1 and f[0][3] and not b, [[x[:2] + x[3:] for x in f], b])
+                t.ok(nome + ' instalado: quem desiste na folha não fez backup, e o app continua a dizer isso', not await feito() and 'Nenhum backup' in m[1], m); f, b = await toca('#btnBackup', 'InvalidStateError'); t.ok(nome + ' instalado: com a folha já aberta, outro toque não faz nada', not b and not await feito(), b)
+                f, b = await toca('#btnBackup'); j = json.loads(f[0][2]) if f else {}; m = await t.js(HIST); t.ok(nome + ' instalado: o arquivo leva todas as sessões, com nome e tipo de backup, e só então o backup conta', len(f) == 1 and f[0][0].startswith('triangulo_ocr_backup_') and f[0][0].endswith('.json') and f[0][1] == 'application/json' and len(j.get('sessoes', [])) == 2 and not b and await feito() and 'Nada mudou' in m[1], [[x[:2] for x in f], b, m])
+                f, b = await toca('#btnExportCaderno'); L = [[x[0].split('_')[0], x[0].split('.')[-1], x[1], len(x[2]) > 200] for x in f] + b; await t.js("tap('[data-act=\"abrir\"]')")
+                for s in ('#expCsv', '#expJson', '#expMd'): f, b = await toca(s); L += [[x[0].split('_')[0], x[0].split('.')[-1], x[1], len(x[2]) > 200] for x in f] + b
+                t.ok(nome + ' instalado: as quatro exportações também saem por ali', L == [['historico', 'csv', 'text/csv', True], ['triangulo', 'csv', 'text/csv', True], ['triangulo', 'json', 'application/json', True], ['triangulo', 'md', 'text/markdown', True]], L)
+                L = [await toca('#expJson', x) for x in ('NotAllowedError', 'sem arquivos')]; t.ok(nome + ' instalado: se a folha recusa o arquivo, ou o aparelho não a tem, resta baixar', [[len(f), len(b)] for f, b in L] == [[1, 1], [0, 1]], [[len(f), b] for f, b in L]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        async def baixa(nome, quem):
+            async with Tela(nav, url, 390, 844) as t:
+                await abre(t, quem + FOLHA); await t.js("tap('[data-act=\"historico\"]')")
+                async with t.pg.expect_download() as d: await t.pg.click('#btnBackup')
+                t.ok(nome + ': baixa, como sempre', (await d.value).suggested_filename.startswith('triangulo_ocr_backup_') and await t.js("folha.foi.length") == 0); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        return sum(await asyncio.gather(folha('iPhone', IPHONE, 390, 844), folha('iPad', IPAD, 820, 1180), baixa('iPhone, no navegador', IPHONE), baixa('Android ou computador com o app instalado', "const mm=window.matchMedia.bind(window); window.matchMedia=q=>/standalone/.test(q)?{matches:true,addEventListener(){}}:mm(q);")), [])
+
     async def outros():
         """o mesmo histórico em quem não corre esse risco"""
         saida = []
@@ -92,7 +118,7 @@ async def aparelho(nav, url, Tela, sessoes):
     async def historico():
         """o aviso do Histórico só insiste quando há o que perder"""
         saida = []
-        for nome, quem, ub, mudou, insiste, diz in (('nunca baixou', '', None, (0,), True, 'Nenhum backup baixado neste aparelho ainda.'), ('há 20 dias, e nada mudou', '', 20, (), False, 'Nada mudou desde então.'), ('há 20 dias, e uma sessão mudou', '', 20, (1,), True, '1 sessão mudou desde então.'),
+        for nome, quem, ub, mudou, insiste, diz in (('nunca baixou', '', None, (0,), True, 'Nenhum backup baixado neste aparelho ainda.'), ('há 20 dias, e nada mudou', '', 20, (), False, 'Nada mudou desde então.'), ('há 20 dias, e uma sessão mudou', '', 20, (1,), True, '1 sessão sem backup. Último backup:'),
                                                    ('há 3 dias, e duas mudaram', '', 3, (0, 1), False, '2 sessões mudaram desde então.'), ('no iPhone, há 3 dias, e uma mudou', IPHONE, 3, (0,), True, '7 dias')):
             async with Tela(nav, url, 390, 844) as t: await abre(t, quem, ub, mudou); await t.js("tap('[data-act=\"historico\"]')"); m = await t.js(HIST); t.ok('backup ' + nome + (': insiste' if insiste else ': só informa'), m[0] == insiste and diz in m[1], m); t.ok('console sem erros', not t.erros, t.erros); saida += t.saida
         return saida
@@ -158,5 +184,6 @@ async def aparelho(nav, url, Tela, sessoes):
             for q in ('#btnApagar', '#helpBtn', '[data-act="alog-remover"]'): L.append(['relatório', q] + await u.js(JANELA, [q, '']))
         ruins = [x for x in L if not x[2] or not x[3] or abs(x[3] - x[4]) > 1 or x[5]]; t.ok('fechar uma janela devolve a página ao mesmo lugar, e o foco a quem a abriu, mesmo onde o toque não põe o foco no botão', len(L) == 9 and not ruins, ruins); t.ok('console sem erros', not t.erros + u.erros, t.erros + u.erros); return t.saida + u.saida
 
+    if so: return await {'instalado': instalado}[so]()
     return sum(await asyncio.gather(anel('configuração', "tap('[data-act=\"nova\"]')", '#app [aria-pressed="false"]'),
         anel('ficha', "(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); await tap(prox()); })()", '[data-sinal][data-pos="1"][aria-pressed="false"]'), anel_janela(), safari(), iphone(390, 844), iphone(360, 640), iphone(390, 844, 32), barra(), calado(), outros(), historico(), restaura(), voltar()), [])

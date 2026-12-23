@@ -19,6 +19,136 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.28 · 23/12/2026
+
+**Em uma frase:** com o teclado aberto nada mais se esconde, o backup sai do iPhone sem prender a pessoa, e as chances dos planos do triângulo se comparam de relance.
+
+A rodada partiu do app em uso, não das telas paradas: escrever, guardar os dados, escolher um plano, ler um resultado. Seis alvos, do que mais pesa para o que menos pesa. O desenho continuou o mesmo; das 33 telas do roteiro mudaram a configuração, as duas entregas, o Histórico e o relatório com triângulo.
+
+### Problemas encontrados na v2.27
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| No app instalado no iPhone, baixar um arquivo abre uma tela que não deixa voltar: só fechando o app à força. E a v2.27 pede para instalar e baixar o backup | erro aberto no WebKit, [290847](https://bugs.webkit.org/show_bug.cgi?id=290847), com o mesmo relato em [275288](https://bugs.webkit.org/show_bug.cgi?id=275288) | alta | todo backup e toda exportação ali | baixo |
+| Com o teclado aberto, a ação principal e os avisos ficavam atrás dele | teclado imitado em 9 lugares em que se escreve: a ação sumia em todos, no celular em pé, no deitado e no tablet deitado; o aviso, nos dois em que há um | alta | toda sessão | médio |
+| O backup ficava longe: 8 telas abaixo do topo do Histórico com 48 sessões, 30 com 200 | medido a 390 × 844 | média | comum | médio |
+| A chance de cada plano do triângulo vinha no fim de uma frase de duas linhas, sem referência: nada dizia que os três planos curtos ficam abaixo dos 80 % usuais, nem quanto custa chegar lá | leitura da tela: 35, 56 e 63 % com duas pessoas; 80 % pede 16 tríades | média | todo triângulo | médio |
+| A faixa de pd do relatório existia só em texto: três números para comparar de cabeça | leitura da tela | baixa | todo triângulo | baixo |
+| Celular deitado: o aviso passageiro ficava sob o recorte da câmera | áreas seguras de um iPhone impostas ao navegador | baixa | raro | baixo |
+| "Entregue o tablet" num celular; "Lote lote de demonstração"; "se se repetir" | verificadores novos: 6 textos e 2 repetições | baixa | comum | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| A página encolhe com o teclado (`interactive-widget=resizes-content`) | a barra da ação e os avisos moram no pé da página; encolhendo, eles ficam em cima do teclado, onde se vê |
+| O campo em uso sobe se a barra ou um aviso caírem nele, e só então | quem escreve olha para o que escreve |
+| Abrir o teclado não troca o desenho da página | baixa pelo teclado, a página do tablet deitado virava a do celular deitado, e o campo mudava de coluna no meio da palavra |
+| Onde o navegador não encolhe a página (Safari antes do 27.3), o aviso sobe com o teclado; a ação, não | o aviso some em segundos e não volta; a ação continua lá quando o teclado fecha |
+| No iPhone instalado, backup e exportações saem pela folha de compartilhar | é o caminho do sistema, e volta ao app |
+| Backup só conta como feito depois de entregue | quem fecha a folha sem escolher não tem o arquivo |
+| Aviso de backup no alto do Histórico, com o botão, enquanto há o que perder; depois, uma linha no pé | quem precisa vê; quem não precisa não tropeça nele |
+| As 8 sessões mais recentes à vista e as outras por mês, numa linha cada | o que se procura é quase sempre recente, e o resto se acha pelo mês ou pela busca |
+| Os meses fechados só são escritos quando abrem | abrir o Histórico não paga por sessões que ninguém vai olhar |
+| A busca abre os meses em que achou, e apagada os devolve como estavam | um mês fechado não pode esconder o que se procura |
+| A chance de cada plano fica numa régua de 0 a 100 %, com a marca de 80 % e o número ao lado | preço e chance se comparam no mesmo olhar. A condição ("se metade dos provadores distinguisse") é dita uma vez, em cima, e não três |
+| Uma linha diz com quantas tríades se chega a 80 % e quanto custa | mostra que o plano curto é uma escolha, não um engano. Nada vem marcado |
+| "Conclui com nenhum acerto", no lugar de "até 0 acertos" | é assim que se fala |
+| O relatório desenha a faixa de pd na régua, com 25 e 35 % marcados | os limites que a frase usa ficam visíveis. O ponto é a estimativa; a faixa, o que os dados sustentam |
+| "Aparelho" no lugar de "tablet" | quem lê está com ele na mão |
+| O aviso do celular deitado respeita o recorte | o texto não pode ficar atrás da câmera |
+
+### Antes e depois
+
+| Medida | v2.27 | v2.28 |
+|---|---|---|
+| escrever com o teclado aberto, 9 lugares, ação à vista: celular em pé · tablet deitado | 0 de 9 · 0 de 9 | 9 de 9 · 9 de 9 |
+| o mesmo no celular deitado, onde sobram 190 px | nem ação nem aviso | o campo e o aviso; a ação só em 1 de 9, porque não cabe |
+| do topo do Histórico ao botão de backup: 48 sessões · 200 sessões | 8 · 30,5 telas | já na primeira |
+| altura do Histórico a 390 px, com 48 sessões | 7.168 px | 2.332 px |
+| abrir o Histórico num aparelho 4 vezes mais lento: 48 sessões · 200 sessões | 243 · 831 ms | 111 · 197 ms |
+| processador: abrir o app com 48 sessões, 10 aberturas alternadas | 241 ms | 242 ms |
+| processador: Histórico com 48 sessões · um relatório · uma escolha na configuração | 67 · 80 · 27,5 ms | 44,8 · 83,9 · 28,9 ms |
+| processador: abrir a janela de termos · cada letra · cada quadro de rolagem | 44,2 · 9,8 · 0,10 ms | 46,6 · 10 · 0,10 ms |
+| tela que pula sem ninguém tocar, nas 33 telas | nenhuma | nenhuma |
+| tamanho da página | 539 KB | 551 KB |
+
+O tempo de processador é o gasto pela própria página (`testes/tempo.py`); diferença menor que a faixa entre as voltas não é diferença, e é o caso de tudo aqui menos o Histórico. Os tempos do aparelho lento são de relógio, mediana de quatro voltas: valem pela ordem de grandeza. Imagens: `comparativos/v2-27_v2-28/` (fora do Git).
+
+### Revisão
+
+Revisão interna, em passadas sucessivas: direção de arte, letra e geometria, uso, acessibilidade, tamanhos de tela, código e regressão, e uma última só para derrubar as minhas conclusões. O que ela achou, tudo corrigido com o teste antes:
+
+| Defeito | De onde veio |
+|---|---|
+| a página que encolhe trocava de desenho: no tablet, em 7 dos 11 lugares em que se escreve o campo mudava de coluna ou de altura, e em 3 ficava atrás da barra | desta rodada, e o mais grave dela. O teste do celular em pé passava, porque lá o desenho não depende da altura |
+| o Histórico impresso saía com os meses fechados | desta rodada |
+| numa busca, sumia a linha entre o nome do mês e a primeira sessão achada | desta rodada |
+| "conclui com até 0 acertos" | da v2.27 ou antes |
+| "Novembro" partido no nome do mês, com a letra a 200 % | desta rodada |
+| a faixa da régua de pd quase sumia no trilho: 2,3 para 1 na tela e 1,5 nas cores do sistema | desta rodada. Agora 3 para 1 nas duas |
+| entrar num campo passou de 22 para 116 ms num aparelho lento | desta rodada: o app segurava todas as regras de altura de antemão. Agora segura só quando o teclado abre, e só as que iam mudar |
+| celular deitado com o teclado aberto: a janela de termos mostrava o campo e "Fechar", e nenhum resultado | da v2.27 ou antes. Agora o "Fechar" fica no fim da lista quando falta altura, e o primeiro achado aparece |
+| "se se repetir", "Lote lote", "tablet" | da v2.27 ou antes. Achados por verificadores escritos nesta rodada |
+
+### Decisões
+
+- **O desenho não muda enquanto se escreve.** As regras de altura ficam como estavam até o teclado fechar ou o aparelho virar.
+- **Folha de compartilhar só no iPhone e no iPad instalados.** No Android e no computador o download funciona, e a folha do Chrome [não aceita .json nem .md](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/webshare/share_service_impl.cc).
+- **O aviso de backup não conta desistência.** Fechar a folha não é erro nem backup: nada aparece, e o aviso continua.
+- **A chance não escolhe por ninguém.** Nenhum plano vem marcado nem é chamado de melhor. A régua mostra; a pessoa decide quanto quer gastar.
+- **Oito sessões à vista.** É mais que uma tela de celular. Mês com até quatro sessões de sobra não vira dobra: a linha dela ocuparia o lugar que poupa.
+
+**Pensado e recusado:** um botão para pôr as tríades dos 80 % (levaria a 16 ou mais, que é outro dia de trabalho, com um toque só); juntar os dois botões de backup do Histórico no computador, onde aparecem ao mesmo tempo (o do aviso some depois de usado).
+
+### Maturidade
+
+Pelo critério do topo, sete notas 8 da v2.27 estavam altas: os defeitos desta rodada já existiam lá. "Antes" é a nota corrigida.
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Ergonomia | 5 | 8 | a ação e os avisos à vista com o teclado aberto; falta um teclado de verdade |
+| Prevenção de erros | 6 | 8 | backup que não prende a pessoa nem conta sem ter saído; falta um iPhone instalado de verdade |
+| Responsividade | 6 | 8 | o teclado não troca o desenho; recorte da câmera conferido nos quatro lados |
+| Arquitetura da informação | 7 | 8 | backup no alto, meses recolhidos, busca que abre o mês |
+| Visualização de dados | 7 | 8 | chance e faixa de pd desenhadas, conferidas com uma conta à parte |
+| Consistência | 7 | 8 | um nome só para o aparelho; a mesma régua para toda porcentagem |
+| Acabamento estético | 7 | 8 | palavras repetidas e aviso sob o recorte |
+| Intuitividade | 7 | 7 | ninguém de fora usou o app ainda, e é isso que esta nota mede |
+| Identidade visual, Composição, Alinhamento, Geometria, Proporção, Tipografia, Harmonia cromática, Hierarquia, Iconografia, Espaçamento, Usabilidade, Acessibilidade, Desempenho, Estabilidade visual, Maturidade do design system | 8 | 8 | sem mudança que altere a nota; nenhuma passa de 8 sem aparelho de verdade e outra pessoa usando |
+
+### Testes
+
+Bateria inteira no código final, com a v2.27 como base: 66 roteiros, 0 falhas. Dados, decisões, exportações e sessões antigas iguais. `conclusao.js`: 50 de 50. `decide_cmp.js`: 4.000 sessões geradas, 16 ramos, nenhuma diferença.
+
+- **Sete roteiros novos:** `digita`, `digitatablet` e `digitadeitado` (escrever com o teclado aberto), `instalado` (iPhone e iPad com o app na tela de início), `planos` e `distinguidores` (as réguas contra uma conta refeita à parte), `recorte` (câmera e barra do sistema). `historico` saiu do `rodar.py` e ganhou os meses, o aviso de backup e a impressão.
+- **Regras novas nos verificadores:** `desenho.js` recusa "tablet" num texto de tela; a auditoria recusa a mesma palavra duas vezes seguidas e passou a cobrar a ação à vista também na tela baixa e estreita, que antes era exceção; `forcadas` mede o contraste das réguas nas cores do sistema.
+- **Defeitos plantados: 41 de 41 pegos, no código final.** Cinco tinham passado na primeira vez, e o furo era do teste: media a impressão tarde demais, buscava só em meses já abertos, não conferia o número de acertos da regra e não virava o aparelho de pé para deitado com o teclado aberto.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `comparar` | aceita a legenda nova da régua de pd e "ela só vale se aparecer de novo" no lugar de "ela vale se se repetir" | texto mudado de propósito. No Histórico, compara cada linha, na ordem, e exige que toda frase de antes continue lá |
+| `rajadas` | conta o tempo da tela desenhada, não da troca da página | é como o app conta. Com o computador ocupado, o teste tocava antes da hora e acusava falso. Travas plantadas de 0,9 e 4 s continuam pegas |
+| `termos` | no celular deitado com o teclado aberto, "Fechar" pode estar no fim da lista | em troca, exige o campo e o primeiro achado à vista, que antes faltavam |
+| `aparelho`, `macaco`, `captura` | frase do backup, "aparelho" no título da entrega, meses abertos antes de ler | acompanham a tela nova |
+
+### Limites e pendências
+
+- Tudo medido no Edge, com toque, teclado, áreas seguras e folha de compartilhar simulados. O defeito do iPhone instalado vem do registro de erros do WebKit; não foi visto acontecer, nem o conserto.
+- O teclado foi imitado encolhendo a janela, que é o que o navegador do Android faz com essa opção. Vale para o Chrome desde a versão 108, o Firefox desde a 133 e o Safari desde o 27.3 ([MDN](https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/meta/name/viewport/interactive-widget.json)). Antes disso, no iPhone, a ação continua atrás do teclado, e o aviso sobe.
+- No celular deitado com o teclado aberto sobram 190 px: cabem a barra do topo, o campo e o aviso. A ação fica uma rolagem abaixo.
+- Virar o aparelho com o teclado aberto pode pôr o tablet no desenho de celular deitado até sair do campo.
+
+### Oportunidades
+
+- Uma bancada inteira no tablet, com outra pessoa: continua sendo o que falta para qualquer nota passar de 8.
+- Num iPhone: instalar, mandar o backup pela folha de compartilhar para o app Arquivos e restaurá-lo dali.
+- Medir quanto tempo cada plano do triângulo leva de fato: o custo em minutos ainda é estimativa.
+
+---
+
 ## v2.27 · 23/12/2026
 
 **Em uma frase:** anotar o que se percebeu ficou tão simples quanto escrever uma palavra, e no iPhone o app avisa que as sessões correm risco e não perde mais o lugar na página.
