@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-23 · rodada 28 · v2.27 → v2.28 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.27 (md5 c6d68567, publicado; arquivado como `versoes/index_v2-27_c6d68567.html`) → `index.html` v2.28 (md5 f3e891fe). Commit local, **não publicado**: depende de pedido. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.27 (md5 c6d68567, publicado; arquivado como `versoes/index_v2-27_c6d68567.html`) → `index.html` v2.28 (md5 f3e891fe). Commit 978647a. **Publicado em 23/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma decisão uma sessão feita na v2.27. `sw.js` não mudou.
 
 **O problema.** O que mais atrapalhava não estava em nenhuma tela parada. Com o teclado aberto, a ação principal e os avisos ficavam atrás dele, em todos os lugares em que se escreve. E a v2.27, que está no ar, pede a quem usa iPhone para instalar o app e baixar o backup: ali, segundo o registro de erros do WebKit, baixar abre uma tela que não deixa voltar.
 
