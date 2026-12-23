@@ -45,7 +45,7 @@ async def teclado(nav, url, l, a):
                 if f and (id and f['id'] == id or any(f['nome'].startswith(x) for x in inicio)): return f
             raise RuntimeError('não alcancei %s em "%s"' % (inicio or id, await titulo()))
         async def aperta(tecla='Enter', ms=620):
-            await k.press(tecla); await t.pg.wait_for_timeout(ms)
+            await k.press(tecla); await t.js("async ms=>{ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); await new Promise(r=>setTimeout(r,ms)); }", ms)   # conta a partir da tela desenhada, como a trava do app: com o computador ocupado, a espera de fora acabava antes
             if ms > 600: telas.append(await titulo())
         tem = lambda txt: t.js("x=>[...document.querySelectorAll('#app button')].some(b=>b.textContent.includes(x))", txt)
         await ate('Nova comparação'); await aperta(); await ate(id='fA'); await k.type('OCR 901'); await ate(id='fB'); await k.type('OCR 902'); await ate('Objetivo'); await k.type('mais doçura'); await ate('Embaralhar sem olhar'); await aperta('Space', 80)
@@ -61,8 +61,8 @@ async def teclado(nav, url, l, a):
                 await k.type('caramelo'); await tab(); await k.type('floral')
             elif 'Sinais' in h: await ate('Percebi algo'); await aperta('Space', 80); await ate('secura no final'); await aperta('Space', 80)
             elif 'Descritores' in h:
-                await ate('caramelo · no l'); await aperta('Space', 80); await ate(id='descLivre'); await k.type('melado'); await aperta('Enter', 80)
-                m = await t.js("[[...document.querySelectorAll('.chip')].map(c=>c.textContent.trim()), document.activeElement.id]"); t.ok('Enter anota o termo livre e o campo continua com o foco', 'melado' in m[0] and m[1] == 'descLivre', m)
+                await ate(id='btnTermo0'); await aperta(); await k.type('kiwi'); await aperta('Enter', 80); await aperta('Enter', 120); await k.press('Escape'); await t.pg.wait_for_timeout(620)
+                m = await t.js("[[...document.querySelectorAll('.chip')].map(c=>c.textContent.trim()), document.activeElement.id]"); t.ok('Enter e Enter anotam o termo, e Esc devolve o foco ao botão da xícara', 'kiwi' in m[0] and m[1] == 'btnTermo0', m); await ate('caramelo · no l'); await aperta('Space', 80)
             else:   # eixos: as setas dão a nota
                 while not (f := await tab())['nome'].startswith(('Próximo', 'Seguir')):
                     if f['tag'] == 'input': await k.press('ArrowRight'); await k.press('ArrowRight')
@@ -96,8 +96,8 @@ async def foco(nav, url):
             await t.js('w(500)'); await t.js('limpar()'); await t.pg.goto('about:blank'); await t.abre(); await t.js(toques.PREPARA); await t.js("(async()=>{ await passo1(); const g=document.querySelectorAll('#app input[type=range]')[3]; g.value=6; g.dispatchEvent(new Event('input',{bubbles:true})); await w(60); window.alvo=g.id; const x=document.querySelector('[data-eixo=\"'+g.dataset.axis+'\"][data-pos=\"'+g.dataset.pos+'\"]'); x.focus(); })()"); antes = await quem()
             await k.press('Space'); await t.pg.wait_for_timeout(300); m = await quem(); r = await t.js("[document.activeElement.id===window.alvo, document.activeElement.getAttribute('aria-valuetext')]"); t.ok('limpar uma régua: o foco vai para ela, que diz como ficou', r == [True, 'não avaliado'] and m['visto'] and abs(m['y'] - antes['y']) < 60, [r, antes, m])
             # descritores: remover, remover o último, desfazer com Ctrl+Z e pelo botão
-            await t.js('w(500)'); await t.js('limpar()'); await t.pg.goto('about:blank'); await t.abre(); await t.js(toques.PREPARA); await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); for(const x of ['seco','papel','melado']){ setv('#descLivre',x); await tap('#btnDescLivre'); } document.querySelectorAll('[data-act=\"rm-desc\"]')[1].focus(); })()")
-            r = await t.js(vazio, '#btnDescLivre'); t.ok('"Anotar" sem termo, também', r == FALTOU, r); await t.js("document.querySelectorAll('[data-act=\"rm-desc\"]')[1].focus()")
+            await t.js('w(500)'); await t.js('limpar()'); await t.pg.goto('about:blank'); await t.abre(); await t.js(toques.PREPARA); await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); for(const x of ['seco','papel','melado']) await anotaTermo(x); await tap(prox()); })()")
+            r = await t.js(vazio, '#btnSinalOutro0'); t.ok('"Anotar" sem sinal, também', r == FALTOU, r); await t.js("tap('[data-act=\"ficha-passo\"].icone')"); await t.js("document.querySelectorAll('[data-act=\"rm-desc\"]')[1].focus()")
             await k.press('Enter'); await t.pg.wait_for_timeout(200); m = await quem(); t.ok('remover pelo teclado: o foco fica no vizinho', m['quem'] == 'Remover melado' and m['visto'], m)
             await k.press('Control+z'); await t.pg.wait_for_timeout(200); m = await quem(); n = await t.js("document.querySelectorAll('.chip').length"); t.ok('Ctrl+Z desfaz, e o foco vai para o que voltou', n == 3 and m['quem'] == 'Remover papel', [n, m])
             await k.press('Enter'); await t.pg.wait_for_timeout(200); await t.js("document.querySelector('#btnDesfazer').focus()"); await k.press('Shift'); c = await t.js("()=>{ const e=document.querySelector('#btnDesfazer'), c=getComputedStyle(e), f=getComputedStyle(e.closest('.toast')).backgroundColor, l=x=>{ const v=x.match(/[\\d.]+/g).slice(0,3).map(n=>{ n/=255; return n<=.03928?n/12.92:((n+.055)/1.055)**2.4; }); return .2126*v[0]+.7152*v[1]+.0722*v[2]; }, a=l(c.outlineColor), b=l(f); return [c.outlineStyle, Math.round((Math.max(a,b)+.05)/(Math.min(a,b)+.05)*10)/10]; }")
@@ -155,6 +155,6 @@ async def forcadas(nav, url):
             t.ok('cores do sistema, tema %s: %d telas e %d textos legíveis, com a escolha marcada' % ('escuro' if cor == 'dark' else 'claro', n[0], n[1]), n[0] == 33 and n[1] > 900 and not ruins, [len(ruins)] + sorted(set(ruins))[:8])
             await t.js('w(500)'); await t.js('limpar()'); await t.pg.goto('about:blank'); await t.abre(); await t.js(toques.PREPARA); ruins = []
             await t.js("(async()=>{ await tap('[data-act=\"biblioteca\"]'); await tap(document.querySelectorAll('[data-lexfam]')[2]); await w(300); })()"); await olha(t, 'biblioteca', ruins); await t.js("tap('[data-act=\"home\"]')")
-            await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); setv('#descLivre','mel'); await tap('#btnDescLivre'); await tap('[data-act=\"rm-desc\"]'); await w(300); })()"); a = await t.js("!!document.querySelector('#btnDesfazer')"); await olha(t, 'aviso com Desfazer', ruins)
+            await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); await anotaTermo('mel'); await tap('[data-act=\"rm-desc\"]'); await w(300); })()"); a = await t.js("!!document.querySelector('#btnDesfazer')"); await olha(t, 'aviso com Desfazer', ruins)
             t.ok('as famílias da biblioteca e o aviso com "Desfazer" também', a and not ruins, [a] + ruins[:6]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     return sum(await asyncio.gather(tema('dark'), tema('light')), [])

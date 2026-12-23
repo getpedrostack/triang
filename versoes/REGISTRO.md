@@ -4,6 +4,44 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-23 · rodada 27 · v2.26 → v2.27 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.26 (md5 0646c33e, commit local 0bda07b, não publicado; arquivado como `versoes/index_v2-26_0646c33e.html`) → `index.html` v2.27 (md5 c6d68567). Commit local; **não enviado**. `sw.js` não mudou.
+
+**O problema.** As telas estavam arrumadas; faltava olhar o que se faz toda vez e o que se perde uma vez só. Anotar um termo era o passo mais trabalhoso da ficha: de 107 palavras comuns de prova, 35 davam "Nada encontrado", sem saída dali. E no iPhone o navegador pode apagar os dados de um site depois de 7 dias sem uso, coisa que o app não dizia.
+
+**Mudança aplicada.** Uma janela só para achar o termo, procurar por família ou escrever o próprio, em cada xícara; fase e intensidade no termo já anotado. No iPhone, aviso de sessões sem backup e instalação em três passos que leva os dados junto. "Voltar" do Android fecha a janela aberta. Fechar uma janela e virar o aparelho não tiram mais a página do lugar. Problemas, motivos, medidas e notas em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.26 | v2.27 |
+|---|---|---|
+| nome digitado que vem em primeiro | 72 de 79 | 79 de 79 |
+| palavras de prova sem saída | 35 de 107 | 0 |
+| anotar uma palavra fora do léxico, na xícara da direita | 6 toques, escrita duas vezes | 3 toques, uma vez |
+| "mel" com o teclado aberto, a 390 × 844: resultados inteiros à vista | 0 de 11 | 2 de 2 |
+| blocos que saem da tela ao virar e desvirar o celular | 34 de 91 | 0 |
+| janelas que levam a página ao topo onde o toque não põe o foco | 7 de 7 | 0 de 9 |
+| processador: abrir a janela de termos · abrir o app | 67,8 · 146 ms | 48,2 · 146 ms |
+
+**O que o teste errado escondeu.** O primeiro teste de "Instalar" com letra ampliada media a caixa do botão e passava; a foto mostrava o nome do app por baixo da palavra. Agora mede o texto desenhado, e exige ter medido as 20 combinações: uma versão intermediária passava sem medir nenhuma.
+
+**A falha que não era do teste.** A bateria falhou em dois roteiros que passavam sozinhos. Em `rajadas`, era o teste: contava 0,6 s do toque, e o app conta da tela desenhada, que com o computador ocupado sai de 0,3 a 0,6 s depois (medido com o processador 4 vezes mais lento). O primeiro conserto só esperava mais, e deixou passar uma trava de 0,9 s plantada; agora a hora vai marcada no próprio toque, contada da tela desenhada, e ela é pega. Em `girar`, era o app: o roteiro olhava um bloco só, no meio da página, que quase sempre continuava à vista. Medido bloco por bloco, virar tirava a pessoa do lugar em 34 de 91 blocos, com salto de até 1.443 px. Ao pôr uma janela aberta no teste apareceu o maior: onde o toque não põe o foco no botão, fechar a janela levava a página ao topo. **Falha rara merece a mesma pergunta que falha fixa: o que ela viu?**
+
+**A falha que era do servidor de teste.** Na última bateria, dois roteiros acusaram "An unknown error occurred when fetching the script". O registro de rede do Edge mostrou conexão recusada: o servidor de teste divide o processo com quem dirige o navegador, com o computador ocupado fica até 3,5 s sem atender, e 80 pedidos não cabiam na fila de 64. Com 200, que é o máximo do Windows, nenhum foi recusado, nem com a parada provocada de propósito. O app já tratava certo: abre igual e não promete a cópia.
+
+**O que as fotos mostraram depois.** Refeitas para conferir o anel de foco, acusaram que ele continuava lá, e no botão errado: onde o toque não põe o foco no botão, o segundo toque devolvia o foco ao primeiro. O conserto que parecia pronto também não alcançava as janelas nem o iPhone anterior ao iOS 18.4. Uma regra na folha de estilo cobre tudo e tirou código. **Refazer a foto depois do conserto é parte do conserto.**
+
+**Defeitos plantados: 56, todos pegos.** Cinco passaram na primeira vez e mostraram furo no teste: termo próprio oferecido só quando nada foi achado, nome da família partido, família aberta sem nome no botão de voltar, parágrafo comprido que perde a linha ao virar e trava de 0,9 s. Reforçar o segundo achou um defeito de verdade: "caramelizado" partido com a letra a 150 e 200 %, em seis larguras. Outros dois plantados não mudaram nada: um trecho de código sobrava, e saiu; o outro é uma espera de dois quadros, mantida por cautela e escrita assim no comentário.
+
+**Medido e recusado.** Desenhar só a parte visível do Histórico (`content-visibility`): de 422 para 405 ms na primeira abertura, de 265 para 306 na segunda.
+
+**Evidência, no código final.** `tudo.py`: 59 roteiros, 0 falhas, 5 min. `decide_cmp.js`: 4.000 sessões nos 16 ramos, decisão, síntese, passos e confiança iguais aos da v2.26. `conclusao.js`: 50 de 50. `desenho.js`: sem desvio, menor contraste de texto 4,5. `comparar` e `atualizar`, dentro da bateria: dados, exportações e textos iguais, e sessões da v2.26 abertas sem mudança. Fotos das 33 telas em 390 × 844 e 768 × 1024, cada diferença explicada. `tempo.py`: abrir o app 146 → 146 ms, janela de termos 67,8 → 48,2, cada letra 16,8 → 10,7.
+
+**Limites.** Tudo no Edge, com toque, teclado e aparelho simulados. A regra dos 7 dias vem da documentação do WebKit. Faltam iPhone, Android, tablet e leitor de tela de verdade.
+
+**Próxima oportunidade.** Uma bancada inteira no tablet, com outra pessoa. Num iPhone: instalar levando o backup e conferir se o arquivo chega ao app Arquivos; se não chegar, mandar pela folha de compartilhar.
+
+---
+
 ## 2026-12-23 · rodada 26 · v2.25 → v2.26 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.25 (md5 3c702a8a, commit local 144d043, não publicado; arquivado como `versoes/index_v2-25_3c702a8a.html`) → `index.html` v2.26 (md5 0646c33e). Commit local; **não enviado**. `sw.js` não mudou.

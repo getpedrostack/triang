@@ -23,7 +23,8 @@ async def tamanho(nav, url, pagina, saida, l, a):
             if t.nitidez == 1 and med[nome]['altura'] > a + 40 and not await t.js("!!document.querySelector('.modal')"): await t.pg.screenshot(path=str(pasta / (base + '_inteira.png')), full_page=True)
         await t.ctx.expose_binding('foto', foto)
         await t.ctx.add_init_script(FIXO); await t.pg.clock.set_fixed_time(datetime.datetime(2026, 12, 22, 9, 30))
-        await t.abre(pagina); await t.pg.add_style_tag(content='#toastRoot{visibility:hidden}')   # aviso passageiro não é parte da tela
+        await t.abre(pagina); await t.js("()=>document.documentElement.classList.add('dedo')")   # como depois de um toque: o roteiro clica por script, e sem isto o anel de foco, que é de quem usa teclado, sairia na foto
+        await t.pg.add_style_tag(content='#toastRoot{visibility:hidden}')   # aviso passageiro não é parte da tela
         await t.js(rodar.ler('medidas.js').strip().rstrip(';') + ';0')
         await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); if(!/aberto|aberta$/.test(n)) scrollTo(0,0); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); await Promise.all(document.getAnimations().map(x=>x.finished.catch(()=>0))); await window.foto(n); return r; }; }")
         r = await t.roda('walk.js'); (pasta / 'medidas.json').write_text(json.dumps(med, ensure_ascii=False), encoding='utf-8')
@@ -47,11 +48,12 @@ async def principal(logs, pagina, saida, tams, contra=None):
     async with async_playwright() as pw:
         nav = await pw.chromium.launch(channel='msedge'); url = 'http://127.0.0.1:%d' % srv.server_address[1]
         for x in await asyncio.gather(*[tamanho(nav, url, '/' + pagina, saida, *map(int, t.split('x'))) for t in tams]): print(x)
-    for t in tams if contra else []: m = mudaram(pathlib.Path(contra) / t, pathlib.Path(saida) / t); print('%s: %s' % (t, ' · '.join(m) if m else 'nada mudou'))
+        for t in tams if contra else []: m = mudaram(pathlib.Path(contra) / t, pathlib.Path(saida) / t); print('%s: %s' % (t, ' · '.join(m) if m else 'nada mudou'))
+        print('%.0f s' % (time.time() - t0)); rodar.encerra()
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); t0 = time.time(); a = sys.argv[1:]; contra = None
     if '--contra' in a: i = a.index('--contra'); contra = a[i + 1]; del a[i:i + 2]
     for op in ('fonte', 'nitidez'):
         if '--' + op in a: i = a.index('--' + op); setattr(rodar.Tela, op, int(a[i + 1])); del a[i:i + 2]
-    asyncio.run(principal(a[0], a[1], a[2], a[3:], contra)); print('%.0f s' % (time.time() - t0))
+    asyncio.run(principal(a[0], a[1], a[2], a[3:], contra))

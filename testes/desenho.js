@@ -47,6 +47,7 @@ cada(/box-shadow\s*:\s*([^;}]*)/g, (m, i) => { if (!m[1].split(/,(?![^(]*\))/).e
 cada(/(?<![\w-])font\s*:\s*([^;}]*)/g, (m, i) => { if (!/^(?:var\(--t-[\w-]+\)|inherit)(?:!important)?$/.test(m[1])) erro(i, 'letra sem token --t-*', m[0]); });
 cada(/font-size\s*:[^;}]*/g, (m, i) => erro(i, 'tamanho de letra solto', m[0])); cada(/font-family\s*:[^;}]*/g, (m, i) => erro(i, 'família solta', m[0]));
 cada(/font-weight\s*:\s*([^;}!]*)/g, (m, i) => { if (!['400', '500', '600', 'inherit'].includes(m[1].trim())) erro(i, 'peso fora de 400, 500 e 600', m[0]); });
+cada(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g, (m, i) => { if (/outline\s*:\s*(?!none|var\(--traco-f\) var\(--anel\))/.test(m[2]) && m[1].trim() !== 'input:focus-visible,textarea:focus-visible,select:focus-visible') erro(i, 'anel de foco sem --anel', m[0]); });
 cada(/(?:linear|radial|conic)-gradient\(/g, (m, i) => { if (!/repeating-|var\(--linha\),var\(--linha\)|--n\)/.test(css.slice(m.index - 10, m.index + 160))) erro(i, 'degradê', css.slice(m.index - 30, m.index + 60)); });
 
 /* ---------- tokens: todo definido é usado, todo usado é definido ---------- */

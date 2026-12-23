@@ -10,13 +10,14 @@ from concurrent.futures import ThreadPoolExecutor
 AQUI = pathlib.Path(__file__).resolve().parent
 FILAS = [
     ['telas768 telas320 letra390 letra768', 'estados768 estados320 raros390letra', 'configurar390 configurar768 toques390 rajadas', 'zoom640 espaco390 espaco768 papel', 'comparar atualizar relatorio', 'deitadoletra150 deitadoletra200'],
-    ['primeira390 deitado844 deitado800 deitado740', 'deitado667 deitado1024 larguras600 larga520', 'saidas retomar recusa girar', 'avisos relogio historico conclusao', 'macaco gravacao series'],
+    ['primeira390 deitado844 deitado800 deitado740', 'termos', 'deitado667 deitado1024 larguras600 larga520', 'saidas retomar recusa girar', 'avisos relogio historico conclusao aparelho', 'macaco gravacao series'],
     ['larguras larguras390letra larguras768letra', 'letra125 letra150 forcadas', 'acesso teclado390 teclado768 foco', 'ordem390 ordem1440 semgravar anotar', 'primeira390letra primeira768letra deitado844letra'],
 ]
 
 def grupo(nomes, logs, base, saida):
-    r = subprocess.run([sys.executable, str(AQUI / 'rodar.py'), logs, '--base', base, *nomes.split()], cwd=AQUI.parent, capture_output=True, env={**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'})
-    t = r.stdout.decode('utf-8', 'replace') + r.stderr.decode('utf-8', 'replace'); (saida / (nomes.replace(' ', '-') + '.txt')).write_text(t, encoding='utf-8'); return nomes.split(), t
+    arq = saida / (nomes.replace(' ', '-') + '.txt')   # arquivo, e não um cano: o Playwright herda o cano e só o solta quando o navegador acaba de fechar
+    with arq.open('wb') as f: subprocess.run([sys.executable, str(AQUI / 'rodar.py'), logs, '--base', base, *nomes.split()], cwd=AQUI.parent, stdout=f, stderr=subprocess.STDOUT, env={**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'})
+    return nomes.split(), arq.read_text(encoding='utf-8', errors='replace')
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8')

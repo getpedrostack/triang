@@ -14,7 +14,7 @@ R.push(await audit('prep')); await tap('[data-act="desc-ver-mapa"]'); await tap(
 [...document.querySelectorAll('#app input[type=range]')].filter(e=>e.checkVisibility()).forEach((e,i)=>{e.value=[6,5,7,4,6,5][i]; e.dispatchEvent(new Event('input',{bubbles:true}));}); R.push(await audit('passo1')); await tap(prox());
 [...document.querySelectorAll('#app input[type=range]')].filter(e=>e.checkVisibility()).forEach((e,i)=>{e.value=[5,6,0,4,6,7][i]; e.dispatchEvent(new Event('input',{bubbles:true}));}); R.push(await audit('passo2')); await tap(prox());
 await tap(document.querySelector('[data-livresug="caramelo"]')); R.push(await audit('passo3'));
-await tap('#btnLexAbrir'); setv('#lexBusca','caramelo'); await w(300); R.push(await audit('janela léxico')); await fechaJanela(/Fechar/);
+await tap('#btnTermo0,#btnLexAbrir'); setv('#lexBusca','caramelo'); await w(300); R.push(await audit('janela léxico')); await fechaJanela(/Fechar/);
 await tap(prox()); await tap(btn(/^Percebi algo/)); const sg=document.querySelector('[data-sinal][data-pos="0"]'); if(sg) await tap(sg); R.push(await audit('passo4'));
 await tap('[data-act="ficha-ok"]'); R.push(await audit('escolha')); await tap(btn(/^Esquerda$/)); await tap('#btnTravarFicha'); R.push(await audit('aguarda'));
 await tap('#btnMesmoPar'); R.push(await audit('entrega')); await tap('[data-act="desc-pronto"]'); await tap('[data-act="livre-ok"]');

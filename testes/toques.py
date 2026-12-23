@@ -61,6 +61,9 @@ PREPARA = """()=>{ window.confere=()=>document.querySelectorAll('#app [data-benc
   window.nova=async(modo,mod,nomes)=>{ await tap('[data-act="nova"]'); setv('#fA','OCR 349'); setv('#fB','OCR 350'); setv('#fObjetivo','Mais doçura'); for(const n of nomes){ setv('#fAval',n); await tap('#btnAddAval'); }
     await tap(btn(modo)); await tap(btn(mod)); const p=document.querySelector('[data-nset]'); if(p) await tap(p); confere(); await w(); };
   window.segue=async n=>{ for(let i=0;i<n;i++) await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility()).pop()); };
+  /* anota um termo pela janela (desde a v2.27 o campo da página saiu): na xícara p, com o nome escrito ou o do léxico que só difere na caixa */
+  window.escolheTermo=x=>[...document.querySelectorAll('.modal [data-termo]')].find(b=>b.dataset.termo.toLowerCase()===x.toLowerCase());
+  window.anotaTermo=async(x,p=0)=>{ await tap('#btnTermo'+p); setv('#lexBusca',x); await tap(escolheTermo(x)); await tap('#lexFechar'); };
   window.passo1=async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); }; }"""
 PONTOS = [
     ('travar o plano', "nova(/^Embaralhar/,/^Comparação cega/,[])", "confere()", '#btnTravar', 'Monte as duas xícaras'),
@@ -119,13 +122,22 @@ async def rajadas(nav, url, Tela, l=390, a=844):
         else: await t.pg.mouse.wheel(0, 60)
         await toca_em(c, h + .45, x, y, dedo)
     async def decidido():
-        """quem viu a tela nova não pode ficar preso: noutro lugar da tela meio segundo basta, e no mesmo lugar menos de um segundo"""
+        """quem viu a tela nova não pode ficar preso: noutro lugar 0,6 s bastam, e no mesmo lugar, 0,85 s. A hora vai marcada no toque e conta da tela desenhada, como o app conta: esperar no
+        relógio daqui dava falha falsa com o computador ocupado e, com folga, deixava passar uma trava de 0,9 s"""
         async with Tela(nav, url, l, a) as t:
-            await t.pg.goto(url + '/icon.svg'); await t.js("g=>{ localStorage.clear(); g.forEach(([k,v])=>localStorage.setItem(k,v)); }", partida[0]); await t.abre(); await t.js(PREPARA); await t.js("confere()")
-            toca = lambda p: t.pg.touchscreen.tap(p[0], p[1]); await toca(await t.js(PONTO, '#btnTravar')); await t.pg.wait_for_timeout(600); await toca(await t.js(PONTO, '#btnDescAgua')); await t.pg.wait_for_timeout(120)
-            t.ok('0,6 s depois, um toque noutro botão vale', await t.js("!!document.querySelector('#clock')"), await t.js(TITULO)); await toca(await t.js(PONTO, '#btnDescMontado')); await t.pg.wait_for_timeout(950)
-            await toca(await t.js(PONTO, '#btnLivreOk')); await t.pg.wait_for_timeout(950); await toca(await t.js(PONTO, PROXIMO)); await t.pg.wait_for_timeout(200)
-            t.ok('e, perto de 1 s depois, no mesmo lugar também', await t.js(TITULO) == 'Finalização, complexidade e limpeza', await t.js(TITULO)); return t.saida
+            await t.pg.goto(url + '/icon.svg'); await t.js("g=>{ localStorage.clear(); g.forEach(([k,v])=>localStorage.setItem(k,v)); }", partida[0]); await t.abre(); await t.js(PREPARA); await t.js("confere()"); c = await t.ctx.new_cdp_session(t.pg)
+            await t.js("()=>addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{ window.vista=performance.timeOrigin+performance.now(); })),true)")
+            async def toca(alvo, ms=0):
+                h = (await t.js("()=>new Promise(r=>{ let n=0; const f=()=>window.vista||++n>120?r(window.vista||performance.timeOrigin+performance.now()):requestAnimationFrame(f); f(); })") + ms) / 1000 if ms else time.time()
+                x, y, *_ = await t.js(PONTO, alvo); await t.js("()=>{ window.vista=0; }"); await toca_em(c, h, x, y)
+            async def chegou(cond):
+                try: await t.pg.wait_for_function(cond, timeout=2500); return True
+                except Exception: return False
+            await toca('#btnTravar'); await toca('#btnDescAgua', 600); vale = await chegou("!!document.querySelector('#clock')"); t.ok('0,6 s depois, um toque noutro botão vale', vale, await t.js(TITULO)); await t.pg.wait_for_timeout(300)
+            if not vale: return t.saida
+            await toca('#btnDescMontado'); await toca('#btnLivreOk', 850); vale = await chegou("!!document.querySelector('%s')" % PROXIMO)
+            if vale: await toca(PROXIMO, 850)
+            t.ok('e, perto de 1 s depois, no mesmo lugar também', await chegou("document.querySelector('#app h1').textContent.startsWith('Finalização')"), await t.js(TITULO)); return t.saida
     async def marcas(l, a):
         """o toque no texto de uma caixa chega duas vezes, a do dedo e a que o navegador repassa à caixa: a segunda não é toque repetido"""
         async with Tela(nav, url, l, a) as t:
@@ -172,20 +184,18 @@ async def anotar(nav, url, Tela, tams=((360, 640), (740, 360))):
             t.ok('%d×%d: e o toque seguinte, sim' % (l, a), m['gravado'] == 'valor 4' and m['tela'] == '4', m); await t.js("(async()=>{ await tap('[data-act=\"ficha-passo\"].icone'); await w(700); })()")
             await t.js('scrollTo(0,0)'); await t.pg.wait_for_timeout(150); x, y = await onde('ax_0_acidez', 2); await arrasta(t, x, y, (await onde('ax_0_acidez', 7))[0] - x, 3); m = await le('ax_0_acidez')
             t.ok('%d×%d: arrastar para o lado dá a nota' % (l, a), m['gravado'] == 'valor 7' and m['tela'] == '7' and m['y'] == 0, m)
-            # a xícara escolhida para anotar continua escolhida depois de anotar, pelo botão, pelo Enter e no léxico
+            # cada xícara tem o seu botão, e na janela a escolhida continua escolhida depois de anotar, pelo botão e pelo Enter
             await t.js("(async()=>{ await tap(prox()); await tap(prox()); })()"); termos = lambda: t.js("JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes.slice(-1)[0].desc.fichas.slice(-1)[0].descritores.map(x=>'ED'[x.pos]+' '+x.termo)")
-            await t.pg.select_option('#descLivrePos', '1'); await t.js("(async()=>{ setv('#descLivre','seco'); await tap('#btnDescLivre'); })()"); await t.pg.fill('#descLivre', 'papel'); await t.pg.press('#descLivre', 'Enter'); await t.pg.wait_for_timeout(500)
-            t.ok('%d×%d: a xícara do termo livre fica escolhida' % (l, a), await termos() == ['D seco', 'D papel'], await termos())
-            await t.js("tap('#btnLexAbrir')"); p1 = await t.js("document.querySelector('#lexPos').value"); await t.pg.select_option('#lexPos', '0'); await t.js("tap('#lexFechar')"); p2 = await t.js("document.querySelector('#descLivrePos').value")
-            t.ok('%d×%d: e o léxico segue a mesma escolha' % (l, a), [p1, p2] == ['1', '0'], [p1, p2])
-            # quem escreve o termo e já toca em "Próximo", sem "Anotar", não pode perdê-lo calado: a ficha trava e não muda mais
-            aviso = lambda: t.js("(document.querySelector('.toast')||{}).textContent||''"); await t.js("(async()=>{ setv('#descLivre','caramelo'); await tap(prox()); })()"); av = await aviso(); await t.pg.wait_for_timeout(500)
-            t.ok('%d×%d: termo digitado e não anotado entra ao seguir, na xícara escolhida, e o app diz' % (l, a), await termos() == ['D seco', 'D papel', 'E caramelo'] and 'caramelo' in av and 'Esquerda' in av, [await termos(), av])
+            await t.js("(async()=>{ await tap('#btnTermo1'); setv('#lexBusca','seco'); await tap(escolheTermo('seco')); })()"); await t.pg.fill('#lexBusca', 'kiwi'); await t.pg.press('#lexBusca', 'Enter'); await t.pg.keyboard.press('Enter'); await t.pg.wait_for_timeout(500)
+            t.ok('%d×%d: a xícara do termo fica escolhida' % (l, a), await termos() == ['D seco', 'D kiwi'], await termos())
+            # quem escreve o termo e fecha a janela sem "Anotar" não pode perdê-lo calado: a ficha trava e não muda mais. Na janela o texto também é busca, então o app avisa e oferece
+            aviso = lambda: t.js("(document.querySelector('.toast')||{}).textContent||''"); await t.js("(async()=>{ await tap('#lexFechar'); await tap('#btnTermo0'); setv('#lexBusca','caramelo'); await tap('#lexFechar'); })()"); av = await aviso(); await t.js("tap('#btnDesfazer')"); await t.pg.wait_for_timeout(500)
+            t.ok('%d×%d: termo digitado e não anotado: o app diz, com a xícara, e anota num toque' % (l, a), await termos() == ['D seco', 'D kiwi', 'E Caramelo'] and 'Caramelo' in av and 'Esquerda' in av, [await termos(), av])
             sinais = lambda: t.js("async()=>{ await w(500); const f=JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes.slice(-1)[0].desc.fichas.slice(-1)[0]; return [0,1].map(p=>f.sinais[p].estado+' '+f.sinais[p].itens.map(x=>x.sinal).join(',')); }")
-            await t.js("(async()=>{ setv('[data-sinaloutro=\"1\"]','adstringente no fim'); await tap('#btnFichaOk'); })()"); av = await aviso(); t.ok('%d×%d: o sinal também' % (l, a), await sinais() == ['nao_avaliado ', 'registrado adstringente no fim'] and 'adstringente' in av, [await sinais(), av])
-            await t.js("(async()=>{ await tap('[data-act=\"voltar-ficha\"]'); setv('[data-sinaloutro=\"1\"]','Adstringente no FIM'); await tap('[data-act=\"ficha-passo\"].icone'); setv('#descLivre',' Caramelo '); await tap('[data-act=\"ficha-passo\"].icone'); })()")
-            t.ok('%d×%d: repetido não entra de novo, também voltando' % (l, a), await termos() == ['D seco', 'D papel', 'E caramelo'] and (await sinais())[1] == 'registrado adstringente no fim', [await termos(), await sinais()])
-            await t.js("(async()=>{ await tap(prox()); await tap(prox()); await tap('[data-act=\"ficha-passo\"].icone'); setv('#descLivre','mel'); await tap('#btnHome'); })()"); t.ok('%d×%d: sair do app pelo topo também não perde o termo' % (l, a), await termos() == ['D seco', 'D papel', 'E caramelo', 'E mel'], await termos()); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+            await t.js("(async()=>{ await tap(prox()); setv('[data-sinaloutro=\"1\"]','adstringente no fim'); await tap('#btnFichaOk'); })()"); av = await aviso(); t.ok('%d×%d: o sinal digitado e não anotado entra ao seguir, na xícara dele' % (l, a), await sinais() == ['nao_avaliado ', 'registrado adstringente no fim'] and 'adstringente' in av, [await sinais(), av])
+            await t.js("(async()=>{ await tap('[data-act=\"voltar-ficha\"]'); setv('[data-sinaloutro=\"1\"]','Adstringente no FIM'); await tap('[data-act=\"ficha-passo\"].icone'); document.querySelector('#toastRoot').innerHTML=''; await tap('#btnTermo0'); setv('#lexBusca',' CARAMELO '); await tap('#lexFechar'); })()"); av = await aviso()
+            t.ok('%d×%d: repetido não entra de novo, também voltando' % (l, a), await termos() == ['D seco', 'D kiwi', 'E Caramelo'] and (await sinais())[1] == 'registrado adstringente no fim' and not av, [await termos(), await sinais(), av])
+            await t.js("(async()=>{ await tap(prox()); setv('[data-sinaloutro=\"0\"]','gosto de giz'); await tap('#btnHome'); })()"); t.ok('%d×%d: sair do app pelo topo também não perde o sinal' % (l, a), await sinais() == ['registrado gosto de giz', 'registrado adstringente no fim'], await sinais()); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     async def dois_dedos(l, a):
         """ampliar a tela com dois dedos em cima das réguas: o navegador não avisa que é gesto (não há pointercancel), e cada dedo deixava uma nota"""
         async with Tela(nav, url, l, a) as t:
@@ -265,7 +275,7 @@ async def saidas(nav, url, Tela):
             await t.js("(async()=>{ setv('#livre0',''); await w(); })()"); t.ok('apagou o que escreveu, volta', await ve('#btnRemontar')); await t.js("(async()=>{ setv('#livre0','caramelo'); await w(); await tap('#btnLivreOk'); })()"); t.ok('na ficha, a montagem não volta', not await ve('#btnRemontar'))
             await cria(t); n0 = await t.js('window.sons'); await t.pg.touchscreen.tap(200, 200); await t.pg.wait_for_timeout(1200); n1 = await t.js('window.sons'); t.ok('recarregar com o relógio andando: o primeiro toque devolve o som', [n0, n1] == [0, 1] and await t.js('window.tela') == 1, [n0, n1, await t.js('window.tela')])
             # o aviso com "Desfazer" vale na tela em que apareceu: na seguinte ele não desfaz nada, ou traz a pessoa de volta sem pedir
-            await t.js("(async()=>{ await tap('#btnDescPronto'); await tap(prox()); await tap(prox()); setv('#descLivre','mel'); await tap('#btnDescLivre'); await tap('[data-act=\"rm-desc\"]'); })()"); a = await ve('#btnDesfazer'); await t.js("tap(prox())"); t.ok('mudou de tela, "Desfazer" sai', a and not await ve('#btnDesfazer'), [a, await h1()])
+            await t.js("(async()=>{ await tap('#btnDescPronto'); await tap(prox()); await tap(prox()); await anotaTermo('mel'); await tap('[data-act=\"rm-desc\"]'); })()"); a = await ve('#btnDesfazer'); await t.js("tap(prox())"); t.ok('mudou de tela, "Desfazer" sai', a and not await ve('#btnDesfazer'), [a, await h1()])
             await duplo(t, '[data-sinal]'); t.ok('toque duplo num sinal não o desmarca', await t.js("document.querySelector('[data-sinal]').getAttribute('aria-pressed')") == 'true'); await t.js('w(800)'); await t.js("(async()=>{ await tap('[data-act=\"sinal-rm\"]'); await tap('#btnFichaOk'); })()"); await t.pg.keyboard.press('Control+z'); await t.js('w()')
             t.ok('e Ctrl+Z também não traz de volta a tela anterior', await h1() == 'Qual xícara serve melhor ao objetivo?' and not await ve('#btnDesfazer'), await h1())
             await t.js('w(800)'); await duplo(t, '[data-pref="0"]'); t.ok('toque duplo na xícara escolhida não a desmarca', await t.js("document.querySelector('[data-pref=\"0\"]').getAttribute('aria-pressed')") == 'true'); await t.js('w(800)'); await t.js("tap('[data-pref=\"0\"]')"); t.ok('um toque depois, sim', await t.js("document.querySelector('[data-pref=\"0\"]').getAttribute('aria-pressed')") == 'false')
@@ -280,7 +290,7 @@ async def saidas(nav, url, Tela):
             r = await t.js("[...document.querySelectorAll('#app .chip')].map(c=>c.textContent.trim())"); t.ok('toque duplo no × de um nome tira um só', r == ['Eva', 'Ivo'], r); t.ok('console sem erros', not t.erros, t.erros)
         async with Tela(nav, url, 390, 844) as u:
             await cria(u); lista = lambda s: u.js("s=>[...document.querySelectorAll(s)].filter(e=>e.checkVisibility()).map(e=>e.parentElement.textContent.replace(/\\s+/g,' ').trim().slice(0,24))", s)
-            await u.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); for(const x of ['mel','uva','kiwi']){ setv('#descLivre',x); await tap('#btnDescLivre'); } await w(800); })()"); D = '[data-act="rm-desc"]'; a = await lista(D); await duplo(u, D); b = await lista(D); await u.js("tap('#btnDesfazer')"); c = await lista(D)
+            await u.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); for(const x of ['mel','uva','kiwi']) await anotaTermo(x); await w(800); })()"); D = '[data-act="rm-desc"]'; a = await lista(D); await duplo(u, D); b = await lista(D); await u.js("tap('#btnDesfazer')"); c = await lista(D)
             u.ok('toque duplo no × de um descritor tira um só, e "Desfazer" o devolve', len(a) == 3 and b == a[1:] and c == a, [a, b, c])
             await u.js("(async()=>{ await tap(prox()); for(const i of [0,1,2]) await tap(document.querySelectorAll('[data-sinal]')[i]); await w(800); })()"); D = '[data-act="sinal-rm"]'; a = await lista(D); await duplo(u, D); b = await lista(D); await u.js("tap('#btnDesfazer')"); c = await lista(D)
             u.ok('e no × de um sinal também', len(a) == 3 and b == a[1:] and c == a, [a, b, c]); u.ok('console sem erros', not u.erros, u.erros)
@@ -294,7 +304,7 @@ async def saidas(nav, url, Tela):
             for _ in range(5): await t.pg.touchscreen.tap(x, y); await t.pg.wait_for_timeout(90)
             n1 = int(await t.js("document.querySelector('#fN').value")); t.ok('cinco toques seguidos no + somam cinco', n1 == n0 + 5, [n0, n1])
             await t.js("(async()=>{ await tap(btn(/^Comparação cega/)); setv('#fA','OCR 349'); setv('#fB','OCR 350'); setv('#fObjetivo','x'); confere(); await tap('#btnTravar'); await tap('#btnDescAgua'); await w(800); })()"); await duplo(t, '#btnZerar'); r = (await sessao())['desc']['aguaEm']; t.ok('toque duplo em "Zerar o relógio" zera, e não o inicia de novo', not r and await ve('#btnDescAgua'), r)
-            await t.js("(async()=>{ await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); setv('#descLivre','mel'); await w(800); })()"); await duplo(t, '#btnDescLivre'); r = [await erro(), len((await sessao())['desc']['fichas'][0]['descritores'])]; t.ok('toque duplo em "Anotar" anota uma vez, sem reclamar do campo vazio', r == ['', 1], r)
+            await t.js("(async()=>{ await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); await tap('#btnTermo0'); setv('#lexBusca','mel'); await w(800); })()"); await duplo(t, '.modal [data-termo="Mel"]'); r = [await erro(), len((await sessao())['desc']['fichas'][0]['descritores'])]; t.ok('toque duplo em "Anotar" anota uma vez: o segundo não tira o termo', r == ['', 1], r); await t.js("(async()=>{ await tap('#lexFechar'); await tap(prox()); setv('[data-sinaloutro=\"0\"]','giz'); await w(800); })()"); await duplo(t, '#btnSinalOutro0'); r = [await erro(), (await sessao())['desc']['fichas'][0]['sinais']['0']['itens']]; t.ok('e no do sinal também, sem reclamar do campo vazio', r[0] == '' and [x['sinal'] for x in r[1]] == ['giz'], r); await t.js("tap('[data-act=\"ficha-passo\"].icone')")
             await t.js("(async()=>{ await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref=\"0\"]'); await tap('#btnTravarFicha'); await tap('[data-lado=\"0\"]'); await tap('#btnLadoOk'); await tap('#btnRevelar'); await tap('#revelarOk'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(800); })()"); await t.js("()=>{ for(const [id,re] of [['baixaCsv',/CSV/],['baixaJson',/JSON/]]) [...document.querySelectorAll('#app button')].find(b=>b.checkVisibility()&&re.test(b.textContent)).id=id; }")
             async with t.pg.expect_download(predicate=lambda d: d.suggested_filename.endswith('.json')): await duplo(t, '#baixaCsv'); await t.js("document.querySelector('#baixaJson').click()")   # o JSON sai por último: quando chega, os de antes já chegaram
             r = [n.rsplit('.', 1)[-1] for n in baixou]; t.ok('toque duplo em baixar traz um arquivo só', r == ['csv', 'json'], baixou); t.ok('console sem erros', not t.erros, t.erros); return t.saida

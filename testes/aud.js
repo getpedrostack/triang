@@ -1,11 +1,13 @@
 window.w=(ms=window.PASSO||200)=>new Promise(r=>setTimeout(r,ms));
-window.tap=async e=>{ if(typeof e==='string') e=document.querySelector(e); if(!e) throw new Error('sem alvo'); e.click(); await w(); };
+/* sem o alvo, diz qual era e como estava a tela: sem isso, uma falha que só aparece com o computador cheio não se explica depois */
+let procurado='';
+window.tap=async e=>{ if(typeof e==='string') e=document.querySelector(procurado=e); if(!e){ const h=document.querySelector('#app h1'); throw new Error('sem alvo '+procurado+' · tela: '+(h?h.textContent.trim():'?')+(document.querySelector('.modal')?' · janela aberta':'')+' · dobras fechadas: '+([...document.querySelectorAll('#app details:not([open]) > summary')].map(x=>x.textContent.trim().slice(0,24)).join(', ')||'nenhuma')); } e.click(); await w(); };
 /* abre todas as dobras da tela: o que veio da última sessão chega recolhido */
-window.dobras=()=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); return w(); };
+window.dobras=async()=>{ await Promise.all([...document.querySelectorAll('#app details:not([open])')].map(d=>new Promise(r=>{ d.addEventListener('toggle',r,{once:true}); d.open=true; }))); await w(); };   /* espera o app saber que abriram: é o que ele usa para redesenhar */
 /* sozinho, a montagem abre direto; com mais gente, antes vem a escolha de quem preenche a ficha */
 window.verMapa=async()=>{ const b=document.querySelector('[data-act="desc-ver-mapa"]'); if(b) await tap(b); };
 window.setv=(id,v)=>{ const i=document.querySelector(id); i.value=v; i.dispatchEvent(new Event('input',{bubbles:true})); };
-window.btn=re=>[...document.querySelectorAll('#app button, [role=dialog] button')].find(b=>b.checkVisibility()&&re.test(b.textContent.trim()));
+window.btn=re=>{ procurado=String(re); return [...document.querySelectorAll('#app button, [role=dialog] button')].find(b=>b.checkVisibility()&&re.test(b.textContent.trim())); };
 window.desc=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(e.textContent.trim()?' "'+e.textContent.trim().replace(/\s+/g,' ').slice(0,24)+'"':'');
 window.audit=nome=>{ const vw=document.documentElement.clientWidth; const probs=[]; const fora=new Set(); const grande=parseFloat(getComputedStyle(document.documentElement).fontSize)>20; /* letra a 150 %: tabela de dados pode rolar dentro da caixa dela */
   for (const e of [...document.querySelectorAll('#app *, #modalRoot *, #topbar *')].filter(e=>e.checkVisibility() && !(e.closest('svg') && e.tagName.toLowerCase()!=='svg'))){ const b=e.getBoundingClientRect(); if(!b.width) continue;

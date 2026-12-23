@@ -19,6 +19,131 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.27 · 23/12/2026
+
+**Em uma frase:** anotar o que se percebeu ficou tão simples quanto escrever uma palavra, e no iPhone o app avisa que as sessões correm risco e não perde mais o lugar na página.
+
+Rodada pequena, de propósito. A v2.26 arrumou as telas; esta procurou o que ainda falhava no uso. Três alvos escolhidos, do que mais pesa para o que menos pesa, e um quarto medido e descartado. No fim, uma falha da bateria que parecia ser do teste mostrou um defeito antigo, que puxou outro maior: a página saía do lugar ao virar o aparelho e, no iPhone, ao fechar qualquer janela. O resto do desenho não se mexeu: das 33 telas do roteiro, mudaram o passo dos descritores, a janela de termos e a ordem das famílias na Biblioteca e no Treino ("Outros" foi para o fim). Nas demais, só o número da versão, a frase do último backup no Histórico e o anel de foco, que não aparece mais depois de um toque.
+
+### Problemas encontrados na v2.26
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| No iPhone, o navegador pode apagar os dados de um site depois de 7 dias sem uso, e o app não dizia | [regra do WebKit](https://webkit.org/tracking-prevention/) | alta | raro, e perde tudo | baixo |
+| No iPhone, o app instalado guarda os dados à parte e abre vazio, sem aviso: parece que tudo sumiu | [WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) | alta | uma vez | baixo |
+| Palavra fora do léxico era um beco: "Nada encontrado", fechar a janela, achar outro campo, escolher a xícara e escrever de novo | 35 de 107 palavras comuns de prova | alta | toda ficha | médio |
+| O termo procurado não vinha primeiro | 7 dos 79 nomes; "mel" trazia 11 termos, com Mel em nono | média | comum | baixo |
+| Com o teclado aberto não sobrava resultado à vista, e o campo pulava na primeira letra | "mel" a 390 × 844: nenhum dos 11 cabia inteiro, e o campo subia 223 px | média | toda ficha | médio |
+| "Buscar no léxico" ficava abaixo da primeira tela | celular de 360 × 640 e, a 390 × 844, letra a 200 % | média | comum | baixo |
+| Fase e intensidade eram escolhidas antes do termo e não se corrigiam depois | leitura da tela | média | comum | médio |
+| "mel" escrito à mão e "Mel" do léxico contavam como dois termos no relatório | roteiro `termos` | média | comum | baixo |
+| Com a letra ampliada no iPhone, "Instalar" caía sobre o nome do app | 2 a 31 px de sobreposição, de 320 a 390 px | média | raro | baixo |
+| No iPhone, fechar qualquer janela levava a página ao topo: o app devolvia o foco a quem o tinha, e o Safari [não põe o foco no botão tocado](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#clicking_and_focus) | as 7 janelas medidas com um toque que não põe o foco; no relatório, de 14.760 px para 0 | alta | toda janela | baixo |
+| Virar o aparelho tirava a pessoa do lugar | 8 de 41 blocos do relatório e 26 de 50 da configuração saíam da tela ao virar e desvirar o celular; o maior salto foi de 1.443 px | média | comum no celular | baixo |
+| Fechar a ajuda, em qualquer aparelho, arrastava a página uns 300 px | roteiro `aparelho` | baixa | raro | baixo |
+| "Voltar" do Android com uma janela aberta saía da página em vez de fechar a janela | leitura do código | média | comum | baixo |
+| O Histórico pedia backup a cada 14 dias mesmo sem nada novo, e calava com sessões novas | roteiro `aparelho` | baixa | comum | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| Uma janela só para buscar, ver por família ou escrever o próprio termo | quem prova tem a palavra na cabeça; onde ela mora é problema do app |
+| O que se escreveu aparece sempre como opção, mesmo fora do léxico | nenhuma busca termina sem saída |
+| Cada xícara tem o seu "Acrescentar termo" | a xícara se escolhe com o olho, não numa lista |
+| A janela tem altura fixa e só a lista rola | o campo não anda enquanto se escreve |
+| Cada resultado mostra o que decide a escolha: nome, original e definição | cabem mais resultados acima do teclado; o resto está na biblioteca |
+| "Anotar" vira "Anotado", e tocar de novo tira | errar custa um toque |
+| "Outros (geralmente indesejáveis)" foi para o fim das famílias, também na Biblioteca e no Treino | no meio, a lista parecia acabar ali, antes de Gostos básicos e Sensação na boca |
+| Fase e intensidade ficam na linha do termo anotado, e tocar no termo da ficha volta a elas | são do termo, não do próximo |
+| O nome igual vem primeiro; depois sinônimo, começo do nome, família | a ordem depende só do que se digitou, nunca da torra nem da origem |
+| "Parecidos no léxico" quando nada tem aquele nome | "cítrico" leva a Limão e Laranja. Só mostra: quem anota escolhe |
+| Fechar com um termo escrito e não anotado: "Não anotado", com o botão "Anotar" | podia ser só uma busca, então não entra sozinho; e não se perde calado |
+| Início do iPhone: "3 sessões sem backup", com o motivo e os dois caminhos | o risco é de lá, e some com um toque |
+| "Instalar" no iPhone são três passos, com o backup no primeiro | sem isso, instalar parece perder tudo |
+| O Histórico diz quantas sessões mudaram desde o último backup | aviso que insiste sem motivo vira paisagem |
+| Restaurar um arquivo que tem tudo o que há no aparelho conta como backup | ele está na mão da pessoa |
+| "Voltar" do Android fecha a janela aberta | é o que se espera de uma janela |
+| Fechar uma janela devolve o foco a quem foi tocado, sem mover a página | quem abriu a janela sabe onde estava; o app é que não sabia |
+| Virar o aparelho volta ao mesmo bloco, ou ao campo em uso, e desvirar volta ao ponto de partida | o navegador segura o trecho que está atrás da barra, não o que se lê |
+| O anel de foco some depois de um toque e volta na primeira tecla | ele é de quem usa teclado. No Safari cercava o que o dedo tocou e, nas janelas, disputava com a ação principal |
+
+### Antes e depois
+
+| Medida | v2.26 | v2.27 |
+|---|---|---|
+| nome digitado que vem em primeiro lugar | 72 de 79 | 79 de 79 |
+| 107 palavras comuns de prova: acha · mostra parecidos · sem saída | 72 · 0 · 35 | 75 · 6 · 0 (as outras 26 entram como termo da pessoa) |
+| anotar uma palavra fora do léxico, na xícara da direita | 6 toques, e a palavra escrita duas vezes | 3 toques, uma vez |
+| blocos que saem da tela ao virar e desvirar o celular: relatório · configuração | 8 de 41 · 26 de 50 | 0 · 0 |
+| janelas que levam a página ao topo onde o toque não põe o foco no botão | 7 de 7 | 0 de 9 (duas são novas) |
+| "mel" com o teclado aberto, resultados inteiros à vista: 390 × 844 · 360 × 640 · 768 × 1024 | 0 de 11 · 0 de 11 · 1 de 11 | 2 de 2 · 1 de 2 · 2 de 2 |
+| campo de busca, da janela aberta à primeira letra | sobe 223 px no celular e 181 no tablet | não se move |
+| botão de anotar termo já na primeira tela: 360 × 640 · letra a 200 % | não · não | sim · sim |
+| altura do passo dos descritores a 390 px, ficha vazia · preenchida | 1.186 · 1.680 px | 922 · 1.444 px |
+| processador: abrir a janela de termos · cada letra | 67,8 · 16,8 ms | 48,2 · 10,7 ms |
+| processador: abrir o app · Histórico com 48 sessões · um relatório · uma escolha na configuração | 146 · 78,2 · 94,3 · 30,9 ms | 146 · 77,4 · 92,5 · 30,2 ms |
+| processador: o que o app faz a cada quadro de rolagem | 0,06 ms | 0,11 ms, de 16,7 que o quadro tem |
+
+O tempo é o de processador gasto pela própria página, contado pelo navegador (`testes/tempo.py`). Vale a comparação, não o número: com o computador mais livre, o mesmo teste deu cerca de 10 % menos nas duas versões. Imagens: `comparativos/v2-26_v2-27/` (fora do Git).
+
+### Decisões
+
+- **O léxico não adivinha.** Correspondência aproximada só mostra; nunca troca o que a pessoa escreveu.
+- **Termo escrito e não anotado não entra sozinho**, ao contrário do sinal: na mesma caixa se busca e se escreve, e uma busca largada no meio não é um termo.
+- **"Voltar" só age com janela aberta.** Fora dela é do aparelho: a sessão está gravada, e reabrir volta à mesma tela. Criar um histórico de telas poria o mapa das xícaras a um gesto de quem prova.
+- **O aviso do iPhone só aparece quando há o que perder** e já existe comparação terminada. No meio de uma prova, o que importa é retomar.
+- **O app não promete que os dados estão a salvo.** O navegador pode conceder armazenamento persistente, mas o WebKit [não diz](https://webkit.org/blog/14403/updates-to-storage-policy/) se isso livra dos 7 dias.
+
+**Recusado, com o motivo:** desenhar só a parte visível do Histórico (`content-visibility`). Medido com 48 sessões, a primeira abertura foi de 422 para 405 ms e a segunda piorou, de 265 para 306.
+
+### Revisão
+
+Revisão interna, sem painel independente: a rodada é pequena. Reli a mudança inteira e olhei as fotos como cinco pessoas diferentes: quem prova com uma mão, quem lê com letra grande, quem usa leitor de tela, quem instala no iPhone e quem mantém o código. Saíram daí, todos corrigidos com teste:
+
+| Defeito | De onde veio |
+|---|---|
+| "caramelizado" partido no botão da família a 360 px | desta rodada, visto na foto |
+| a mesma palavra partida com a letra a 150 e 200 %, em seis larguras: o limite tinha sido posto no olho | desta rodada. Apareceu quando um defeito plantado passou pelo teste e o teste foi reforçado; o limite agora sai da medida da palavra |
+| fase e intensidade empilhadas sem precisar | desta rodada, visto na foto |
+| termo antigo "noz moscada", sem hífen, oferecido outra vez como não anotado | desta rodada |
+| anel de foco em volta do que o dedo tocou, no iPhone, até se tocar num campo de texto | na ficha, desta rodada: veio com a correção do foco. Na configuração e nas janelas, da v2.26 ou antes. Achado ao comparar as fotos das 33 telas e confirmado no [código do WebKit](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/Element.cpp). O primeiro conserto não chegava às janelas e dependia de uma opção que o Safari [só tem desde a versão 18.4](https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/HTMLElement.json); o que ficou é uma regra só, na folha de estilo |
+| com dois toques seguidos na ficha, o foco voltava ao primeiro botão | desta rodada, onde o toque não põe o foco no botão. Achado ao refazer as mesmas fotos |
+| "Instalar" sobre o nome do app com a letra ampliada | da v2.26 ou antes. O primeiro teste media a caixa do botão e não via; agora mede o texto |
+
+### Maturidade
+
+Pelo critério do topo, seis notas 8 da v2.26 estavam altas: os defeitos desta rodada já existiam lá. "Antes" é a nota corrigida. As outras 17 dimensões não mudaram: Intuitividade continua em 7, porque ninguém de fora usou o app ainda, e as demais em 8.
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Usabilidade | 6 | 8 | nenhuma palavra termina em "Nada encontrado"; falta ver outra pessoa usando |
+| Prevenção de erros | 6 | 8 | dados do iPhone avisados, termo escrito não se perde; falta um iPhone de verdade |
+| Arquitetura da informação | 7 | 8 | buscar, escrever, dizer a fase e tirar no mesmo lugar |
+| Estabilidade visual | 7 | 8 | o campo de busca não anda mais |
+| Acessibilidade | 7 | 8 | barra do topo com letra ampliada; o foco volta a quem abriu a janela também no Safari; falta leitor de tela de verdade |
+| Responsividade | 7 | 8 | virar o aparelho não perde o lugar; falta um celular de verdade |
+
+### Testes
+
+Dois roteiros novos, `termos` e `aparelho`, e sete adaptados: o campo de termo que havia na página saiu, e cada um cobra o mesmo pelo caminho novo. `girar` foi refeito: olhava um bloco no meio da página, que quase sempre continuava à vista por acaso; agora olha bloco por bloco, com janela aberta, campo em uso e letra a 200 %. São 59 roteiros. 56 defeitos plantados, todos pegos; cinco passaram na primeira vez, e o furo era do teste. `desenho.js` passou a recusar anel de foco fora da regra, e `tempo.py` compara o trabalho que duas versões dão ao processador. No código final: 59 roteiros sem falha em 5 min; exportações e textos do relatório iguais aos da v2.26; a mesma decisão, os mesmos passos e a mesma confiança em 4.000 sessões geradas, nos 16 ramos; 50 de 50 na conclusão gravada; 33 telas fotografadas em dois tamanhos, com cada diferença explicada.
+
+### Limites e pendências
+
+- O salto ao fechar uma janela foi visto com um toque que não põe o foco no botão, como a documentação diz que o Safari faz; não num iPhone. Ao virar, o app espera dois quadros antes de voltar ao lugar: no Edge dá no mesmo ajustar antes, e a espera é cautela com o navegador do celular.
+- Tudo medido no Edge, com toque, teclado e tamanho simulados. O iPhone foi imitado pelo que o navegador diz de si, e o "voltar", pela tecla que o Edge trata do mesmo jeito.
+- A regra dos 7 dias e o app instalado que abre vazio vêm da documentação do WebKit; não foram vistos acontecer.
+- `CloseWatcher` existe no Chrome e no Edge desde a versão 126. Onde não existe, "voltar" fica como era.
+- Com a letra a 200 % e o teclado aberto, o primeiro resultado mostra o nome e o botão, sem a descrição inteira; num celular de 360 × 640, só o nome. "Buscar" no teclado o fecha e vai a esse resultado.
+
+### Oportunidades
+
+- No app instalado no iPhone, mandar o backup pela folha de compartilhar (`navigator.share` com arquivo). Precisa de um iPhone para saber se o download atual já basta.
+- Uma bancada inteira no tablet, com outra pessoa: continua sendo o que falta para qualquer nota passar de 8.
+- Um desenho simples para a faixa de pd no relatório do triângulo.
+
+---
+
 ## v2.26 · 23/12/2026
 
 **Em uma frase:** o desenho da v2.24 ficou. Mudou o que atrapalhava a mão, a letra grande, a tela deitada e quem erra um toque.

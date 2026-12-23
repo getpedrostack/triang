@@ -12,6 +12,8 @@ roteiros
   uso                  configurar390 configurar768 · toques390 rajadas (toques repetidos, em vários ritmos) · anotar (rolar e toque que sobra não dão nota; o que se escreve chega à ficha travada)
                        saidas (zerar o relógio, voltar à montagem, tela acesa, som, quem está sem ficha, quem montou não prova o próprio par) · retomar (sair e voltar em cada passo, em cada modo)
                        recusa girar avisos (barras, lugar na página, teclado aberto com o aparelho deitado, aviso que não cobre nada) · relogio (nada anda quando ele muda de fase) · historico (busca, volta ao mesmo lugar)
+                       termos (achar no léxico, por família ou escrever o próprio, com o teclado do celular aberto)
+                       aparelho (iPhone: sessões sem backup, instalar, foco e lugar na página; o "voltar" do Android fecha a janela)
                        macaco (toques ao acaso, com sorteio fixo, conferindo a cada passo a prova cega, os dados e se a ficha perdeu algo)
   teclado e leitor     acesso teclado390 teclado768 foco · ordem390 ordem1440 (o Tab anda na ordem da tela)
   dados e papel        gravacao semgravar conclusao series relatorio papel · semrede (sem internet; roda por último e sozinho)
@@ -41,7 +43,9 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
 
 
 class Fila(http.server.ThreadingHTTPServer):
-    request_queue_size, daemon_threads = 64, True   # vários roteiros abrem páginas juntos; a fila padrão (5) recusa conexões
+    # vários roteiros abrem páginas juntos, e com o computador ocupado o servidor chega a ficar 3 s sem atender: 80 pedidos esperando. Com 64 lugares na fila, o Edge tinha conexão recusada
+    # e escrevia no console "An unknown error occurred when fetching the script". O Windows não dá mais de 200
+    request_queue_size, daemon_threads = 200, True
     def handle_error(self, *a):
         if not isinstance(sys.exc_info()[1], ConnectionError): super().handle_error(*a)   # o navegador fechou no meio de um pedido
 
@@ -260,12 +264,12 @@ async def semgravar(nav, url, tams=((390, 844, None), (740, 360, None), (768, 10
     async def um(l, a, fonte):
         async with Tela(nav, url, l, a) as t:
             t.fonte = fonte; onde = '%d×%d%s: ' % (l, a, ' com letra a 200 %' if fonte else ''); certo = lambda m, y, anda: m and m['inteiro'] and m['porCima'] and m['papel'] == 'alert' and m['acao'] and m['porcento'] <= (45 if fonte else 25) and (anda <= 1 or m['fim'])   # no fim da página não há mais o que rolar para segurar o conteúdo
-            # anota um termo e devolve quanto o campo andou na tela quando o aviso entrou (0,4 s depois do toque)
-            anota = lambda x: t.js("async x=>{ setv('#descLivre',x); await tap('#btnDescLivre'); const c=()=>document.querySelector('#btnDescLivre').getBoundingClientRect().top, a=c(); await w(700); return Math.round(Math.abs(c()-a)); }", x)
-            await t.abre(); await t.js(toques.PREPARA); await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); await w(500); scrollTo(0,1e6); await w(); })()")
+            # escreve em "Ao esfriar" e devolve quanto o campo andou na tela quando o aviso entrou (0,4 s depois). Até a v2.26 era o campo do termo, que hoje fica na janela
+            anota = lambda x: t.js("async x=>{ setv('#esfriar1',x); const c=()=>document.querySelector('#esfriar1').getBoundingClientRect().top, a=c(); await w(750); return Math.round(Math.abs(c()-a)); }", x)
+            await t.abre(); await t.js(toques.PREPARA); await t.js("(async()=>{ await passo1(); await tap(prox()); await tap(prox()); for(const x of ['uva','kiwi','giz']) await anotaTermo(x,1); await w(500); scrollTo(0,1e6); await w(); })()")
             await t.js("()=>{ window.grava=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k==='triangulo_ocr_v3') throw new DOMException('cheio','QuotaExceededError'); return window.grava.call(this,k,v); }; }")
             n = await anota('mel'); y = await t.js('Math.round(scrollY)'); m = await t.js(AVISO, '#saveErr'); t.ok(onde + 'não consegue gravar: o aviso aparece onde a pessoa está', (y > 100 or a > 1000) and certo(m, y, n), [y, n, m])
-            await t.js("()=>{ Storage.prototype.setItem=window.grava; }"); await anota('melado'); t.ok(onde + 'voltou a gravar: o aviso sai, com tudo gravado', not await t.js("!!document.querySelector('#saveErr')") and [x['termo'] for x in (await t.store())['sessoes'][0]['desc']['fichas'][0]['descritores']] == ['mel', 'melado'])
+            await t.js("()=>{ Storage.prototype.setItem=window.grava; }"); await anota('melado'); t.ok(onde + 'voltou a gravar: o aviso sai, com tudo gravado', not await t.js("!!document.querySelector('#saveErr')") and (await t.store())['sessoes'][0]['desc']['fichas'][0]['esfriar']['1'] == 'melado')
             await t.js("()=>{ const k='triangulo_ocr_v3', s=JSON.parse(localStorage.getItem(k)); s.deOutraAba=1; localStorage.setItem(k,JSON.stringify(s)); scrollTo(0,1e6); }"); n = await anota('uva'); y = await t.js('Math.round(scrollY)'); m = await t.js(AVISO, '#syncBanner')
             t.ok(onde + 'outra aba gravou: o aviso também aparece onde a pessoa está', certo(m, y, n), [y, n, m]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     return sum(await asyncio.gather(*[um(*x) for x in tams]), [])
@@ -344,6 +348,10 @@ async def atualizar(nav, url, base):
         await t.js("""async()=>{ await tap('[data-act="home"]'); await tap(document.querySelector('[data-act="retomar"],[data-act="retomar-lista"]')); const r=document.querySelector('[role=dialog] [data-act="retomar"]'); if(r) await tap(r); }"""); await t.js(PRIMARIO, 3); await t.js("async()=>{ await tap('.cup'); await tap('#btnConfirmar'); }")
         n = len((await t.store())['sessoes'][1]['tri']['rodadas']); t.ok('a série de triângulo continua de onde parou', n == 2, n); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
+def encerra(codigo=0):
+    """Sai com o resultado já impresso, sem esperar o navegador: fechar o Edge leva de 18 a 48 s (processos auxiliares dele), e o Playwright o encerra sozinho quando este programa sai."""
+    sys.stdout.flush(); sys.stderr.flush(); os._exit(codigo)
+
 async def principal(logs, base, quais):
     Servidor.logs = logs; srv = Fila(('127.0.0.1', 0), functools.partial(Servidor, directory=str(RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = 'http://127.0.0.1:%d' % srv.server_address[1]; gerar = lambda n: gerar_sessoes(logs, n)
@@ -353,9 +361,9 @@ async def principal(logs, base, quais):
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        import acesso, barras, configurar, larguras, macaco, papel, retomar, semrede, toques
-        R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
-             'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico(nav, url, gerar(48))}
+        import acesso, aparelho, barras, configurar, larguras, macaco, papel, retomar, semrede, termos, toques
+        R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'termos': lambda: termos.termos(nav, url, Tela), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
+             'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico(nav, url, gerar(48)), 'aparelho': lambda: aparelho.aparelho(nav, url, Tela, gerar(3))}
         if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48)); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()
@@ -364,13 +372,13 @@ async def principal(logs, base, quais):
             return nome, s, time.time() - t0
         nomes = quais or list(R); res = await asyncio.gather(*[um(n) for n in nomes if n != 'semrede'])
         if 'semrede' in nomes: res.append(await um('semrede'))   # abre outros navegadores e mede tempo: sozinho, depois dos outros
-        await nav.close()
-    ruins = 0
-    for nome, s, dt in res:
-        print('== %s (%.0f s)' % (nome, dt)); [print('  ' + x) for x in s]; ruins += sum(x.startswith('FALHA') for x in s)
-    print('TUDO OK' if not ruins else '%d FALHA(S)' % ruins); return 1 if ruins else 0
+        ruins = 0
+        for nome, s, dt in res:
+            print('== %s (%.0f s)' % (nome, dt)); [print('  ' + x) for x in s]; ruins += sum(x.startswith('FALHA') for x in s)
+        print('TUDO OK' if not ruins else '%d FALHA(S)' % ruins); encerra(1 if ruins else 0)
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; base = None
     if '--base' in a: i = a.index('--base'); base = a[i + 1]; del a[i:i + 2]
-    sys.exit(asyncio.run(principal(a[0], base, a[1:])) if a else __doc__)
+    if not a: sys.exit(__doc__)
+    asyncio.run(principal(a[0], base, a[1:]))

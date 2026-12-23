@@ -214,11 +214,11 @@ async def principal(logs, saida, tams, pagina, so):
             async def foto(tl, i, nome): await tl.pg.screenshot(path=str(pasta / ('%02d_%s.png' % (i + 1, fotos.nome_arq(nome)))))
             rs = await estados(nav, url, l, a, base, pagina, foto, sem, so, abas); ruins = [r for r in rs if not r.endswith(': ok')]
             print('%s: %d estados, %d ok' % (t, len(rs), len(rs) - len(ruins))); [print('   ' + r) for r in ruins]
-        await asyncio.gather(*[tam(t) for t in tams]); print('preparo %.0f s, telas %.0f s' % (t1 - t0, time.time() - t1))
+        await asyncio.gather(*[tam(t) for t in tams]); print('preparo %.0f s, telas %.0f s' % (t1 - t0, time.time() - t1)); rodar.encerra()
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; pagina = '/index.html'; so = None
     if '--pagina' in a: i = a.index('--pagina'); pagina = '/' + a[i + 1]; del a[i:i + 2]
     if '--fonte' in a: i = a.index('--fonte'); rodar.Tela.fonte = int(a[i + 1]); del a[i:i + 2]
     if '--so' in a: i = a.index('--so'); so = a[i + 1].split('|'); del a[i:i + 2]
-    t0 = time.time(); asyncio.run(principal(a[0], a[1], a[2:], pagina, so)); print('%.0f s' % (time.time() - t0))
+    asyncio.run(principal(a[0], a[1], a[2:], pagina, so))

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.26">
+<meta name="ocr-build" content="v2.27">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -53,7 +53,7 @@
   /* raio: detalhe e parte interna · controle · superfície · janela · xícara */
   --r1:4px; --r3:12px; --r4:16px; --r6:24px; --rx:50%;
   /* medidas */
-  --toque:52px; --toque-g:56px; --traco:1px; --traco-f:2px;
+  --toque:52px; --toque-g:56px; --traco:1px; --traco-f:2px; --anel:solid;
   --ico-p:1rem; --ico:1.25rem; --ico-g:1.5rem; /* ícone e selo A/B crescem com a letra do aparelho */
   --margem:16px; --calha:16px; --foco:640px; --larga:1152px; --lado:400px; --h-barra:88px; --medida:64ch;
   /* elevação: só o que flutua */
@@ -84,7 +84,8 @@ b,strong{font-weight:600}
 a{color:var(--acao);text-underline-offset:var(--e1)}
 small{font:var(--t-apoio)}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
-:focus-visible{outline:var(--traco-f) solid var(--acao-cursor);outline-offset:var(--traco-f)}
+/* o anel de foco é de quem usa teclado. Depois de um toque ele some até a próxima tecla: o Safari o poria em volta do que o dedo tocou. Campo de texto sempre mostra o seu */
+.dedo{--anel:none} :focus-visible{outline:var(--traco-f) var(--anel) var(--acao-cursor);outline-offset:var(--traco-f)}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 .hide{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -110,6 +111,8 @@ ul.small::marker,ul.small li::marker{color:var(--ink-3)}
 .stages li::after{content:"";position:absolute;inset:auto 0 calc(-1*var(--traco));height:var(--traco-f);background:var(--linha)}
 .stages li.done{color:var(--ink-2)} .stages li.done::after{background:var(--contorno)}
 .stages li.on{color:var(--ink);font-weight:600} .stages li.on::after{height:calc(var(--traco-f)*2);border-radius:var(--traco-f) var(--traco-f) 0 0;background:var(--acao)}
+/* com "Instalar" na barra e a letra ampliada, o nome cede o lugar: fica o símbolo */
+@container barra (width < 13rem){.tb:has(> #installBtn:not(.hide)) > .brand{justify-content:center;min-width:var(--toque);margin-left:calc((var(--ico-g) - var(--toque))/2)} .tb:has(> #installBtn:not(.hide)) > .brand > span + span{display:none}}
 /* no celular, uma linha só enquanto as quatro etapas cabem ao lado do símbolo e da ajuda; com letra maior ou tela estreita, elas descem */
 @media (max-width:599px){@container barra (min-width:20rem){
   .tb:has(> .stages:not(.hide)){grid-template-columns:auto minmax(0,1fr) auto;gap:0 var(--e2)} .tb:has(> .stages:not(.hide)) > #installBtn,.tb:has(> .stages:not(.hide)) > .brand > span + span{display:none}
@@ -208,7 +211,7 @@ input[type=search]::-webkit-search-cancel-button{appearance:none;-webkit-appeara
 input:disabled{background:none;border-color:var(--linha);color:var(--ink-3)} :is(input,textarea)[aria-invalid=true]{border-color:var(--erro)}
 input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-numeric:tabular-nums} input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 .addrow{display:flex;flex-wrap:wrap;gap:var(--e2)} .addrow > input{flex:999 1 9rem;width:auto;min-width:0} .addrow > .btn{flex:1 0 auto}
-.termo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5rem,50% - var(--e2))),1fr));gap:var(--e2)} .termo > :is(input,.err){grid-column:1/-1} #campoErr{scroll-margin-bottom:var(--e3)}
+#campoErr{scroll-margin-bottom:var(--e3)}
 .rfield{display:flex;flex-wrap:wrap;gap:var(--e2);align-items:start} .rfield > :not(select){flex:999 1 8rem;width:auto;min-width:0} .rfield > select{flex:1 0 9rem;width:auto} textarea.uma{min-height:var(--toque);resize:none} .rfield > textarea:not([rows="1"]){flex-basis:100%} /* texto comprido: a origem vai para baixo dele */
 .alog-lido{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 var(--e2);min-height:var(--toque);padding:var(--e1) 0 var(--e1) var(--e4);border-radius:var(--r3);background:var(--s2);font:var(--t-apoio-f)} .alog-lido > .ico{color:var(--ink-3)} .alog-lido > span{flex:1 1 7rem;min-width:0} .alog-lido small{display:block;color:var(--ink-3)}
 .stepper{display:grid;grid-template-columns:var(--toque) 88px var(--toque);gap:var(--e2)}
@@ -243,8 +246,9 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-n
 .chips:empty{display:none}
 .chip{display:inline-flex;align-items:center;max-width:100%;min-height:var(--toque);padding-left:var(--e4);overflow-wrap:anywhere;border-radius:var(--r3);background:var(--s2);font:var(--t-apoio-f)}
 .chip > span{padding-block:var(--e2)} .chip small{color:var(--ink-3);margin-left:var(--e1)}
-.chip button{display:grid;place-items:center;width:var(--toque);height:var(--toque);flex:none;border:0;background:none;color:var(--ink-3);cursor:pointer}
-@media (hover:hover){.chip button:hover{color:var(--ink)}}
+.chip-n{flex:1 1 auto;min-height:var(--toque);padding:var(--e2) 0 var(--e2) var(--e4);border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer} .chip:has(> .chip-n){padding-left:0}
+.chip button:not(.chip-n){display:grid;place-items:center;width:var(--toque);height:var(--toque);flex:none;border:0;background:none;color:var(--ink-3);cursor:pointer}
+@media (hover:hover){.chip button:hover{color:var(--ink)} .chip-n:hover{text-decoration:underline;text-underline-offset:var(--e1)}}
 .bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));column-gap:var(--calha);clip-path:inset(var(--traco) calc(-1*var(--e2)) calc(-1*var(--e2)))} /* a linha de cima da primeira fileira fica fora */
 .bench label{display:grid;grid-template-columns:var(--ico-g) minmax(0,1fr);gap:var(--e3);align-items:center;min-height:var(--toque);padding:var(--e2) 0;border-top:var(--traco) solid var(--linha);font:var(--t-apoio);color:var(--ink-2);text-wrap:pretty;cursor:pointer}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:var(--ico-g);height:var(--ico-g);margin:0;border:var(--traco-f) solid var(--contorno);border-radius:var(--r1);background:var(--s1);cursor:pointer;transition:background-color var(--d1) var(--curva)}
@@ -255,7 +259,7 @@ input[type=checkbox][aria-invalid=true]{border-color:var(--erro)} input[type=che
 /* o nome fica ao lado dos botões quando a letra cabe; senão, em cima */
 .prev-row{display:flex;flex-wrap:wrap;gap:var(--e1) var(--e2);align-items:center} .prev-row .seg{flex:1 1 13rem}
 .prev-row .pn{flex:0 0 6.5rem;font:var(--t-apoio-f);color:var(--ink-2)}
-:is(.sigitem,.lexopts,.termo) select{padding-inline:var(--e3) calc(var(--e3) + var(--ico))} @media (max-width:359px){select{padding-inline:var(--e3) calc(var(--e3) + var(--ico))}}
+:is(.sigitem,.lex-det) select{padding-inline:var(--e3) calc(var(--e3) + var(--ico))} @media (max-width:359px){select{padding-inline:var(--e3) calc(var(--e3) + var(--ico))}}
 
 /* ---------- amostra A e B: a xícara vista de cima, sempre com a letra ---------- */
 .am{display:inline-grid;place-items:center;width:var(--ico-g);height:var(--ico-g);flex:none;border-radius:var(--rx);font:600 .75rem/1rem var(--fonte);color:var(--sobre-amostra);background:var(--a)}
@@ -353,7 +357,7 @@ details.x summary small{display:block;color:var(--ink-3)} details.x summary .pre
 .xicara .marca .ico{stroke-width:2.5}
 @media (hover:hover){.xicara:hover .disc{background:var(--s2)}}
 .xicara:active .disc{background:var(--s3)}
-.xicara:focus-visible{outline:none} .xicara:focus-visible .disc{outline:var(--traco-f) solid var(--acao-cursor);outline-offset:var(--e1)}
+.xicara:focus-visible{outline:none} .xicara:focus-visible .disc{outline:var(--traco-f) var(--anel) var(--acao-cursor);outline-offset:var(--e1)}
 .xicara:is([aria-checked=true],[aria-pressed=true]){color:var(--ink)}
 .xicara:is([aria-checked=true],[aria-pressed=true]) .disc{background:var(--selecao);box-shadow:inset 0 0 0 var(--e1) var(--acao)}
 .xicara:is([aria-checked=true],[aria-pressed=true]) .marca{opacity:1;transform:none}
@@ -394,7 +398,7 @@ input[type=range]::-moz-range-track{height:var(--e1);border-radius:var(--r1);bac
 input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--e6);height:var(--e6);margin-top:-10px;border:0;border-radius:var(--rx);background:var(--ink);box-shadow:0 0 0 var(--e1) var(--bg)}
 input[type=range]::-moz-range-thumb{width:var(--e6);height:var(--e6);border:0;border-radius:var(--rx);background:var(--ink);box-shadow:0 0 0 var(--e1) var(--bg)}
 input[type=range].unset::-webkit-slider-runnable-track{background:var(--s3)} input[type=range].unset::-moz-range-track{background:var(--s3)} input[type=range].unset::-webkit-slider-thumb{background:var(--bg);box-shadow:inset 0 0 0 var(--traco-f) var(--contorno),0 0 0 var(--e1) var(--bg)} input[type=range].unset::-moz-range-thumb{background:var(--bg);box-shadow:inset 0 0 0 var(--traco-f) var(--contorno),0 0 0 var(--e1) var(--bg)}
-input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-webkit-slider-thumb{outline:var(--traco-f) solid var(--acao-cursor);outline-offset:var(--traco-f)} input[type=range]:focus-visible::-moz-range-thumb{outline:var(--traco-f) solid var(--acao-cursor);outline-offset:var(--traco-f)}
+input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-webkit-slider-thumb{outline:var(--traco-f) var(--anel) var(--acao-cursor);outline-offset:var(--traco-f)} input[type=range]:focus-visible::-moz-range-thumb{outline:var(--traco-f) var(--anel) var(--acao-cursor);outline-offset:var(--traco-f)}
 @media (max-width:599px){
   .anchors{font:var(--t-legenda);font-weight:400} .ficha{gap:var(--e4)} .ficha .cab{gap:var(--e1)} .ficha .cab h1{font:var(--t-sub)} .ficha h2{font:var(--t-corpo-f)}
   .ficha .clock{--hora:3.25rem;gap:var(--e1) var(--e3);padding-block:var(--e2)} .ficha .clock-t{font:var(--t-sub);font-variant-numeric:tabular-nums}
@@ -402,6 +406,8 @@ input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-
 }
 .sigitem{display:flex;flex-wrap:wrap;gap:var(--e1) var(--e2);align-items:center;padding-block:var(--e2) var(--e3);border-top:var(--traco) solid var(--linha)}
 .sig-nome{flex:1 0 calc(100% - var(--toque) - var(--e2));max-width:calc(100% - var(--toque) - var(--e2));font:var(--t-corpo-f);overflow-wrap:anywhere} .sig-nome small{color:var(--ink-3)} .sigitem select{flex:1 1 auto;width:auto;min-width:0}
+/* o nome da xícara com a ação dela na mesma linha; se não couber, a ação desce */
+.nome-acao{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e1) var(--e3)}
 /* esquerda e direita (ou A e B) lado a lado, com o mesmo campo na mesma linha; em coluna estreita, uma embaixo da outra */
 .posicoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e10) var(--calha)} .posicoes > div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4);align-content:start}
 .posicoes.emparelha{row-gap:var(--e4)} .emparelha > div{grid-row:span var(--n);grid-template-rows:subgrid}
@@ -570,7 +576,7 @@ table.contagem,table.escolhas{table-layout:fixed} .escolhas .num{width:5rem} tab
 @media (min-width:1248px){.duas-col{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:var(--e16);align-items:start} .duas-col > .cab{grid-column:1/-1}}
 /* ---------- biblioteca e treino ---------- */
 .lex-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--e4);padding-block:var(--e4);border-top:var(--traco) solid var(--linha)}
-.lex-item > .btn{align-self:start;color:var(--acao)} .lex-item > .btn[aria-disabled]{padding-inline:var(--e3);background:none;color:var(--ink-2);cursor:default} .lex-item > div{display:grid;gap:var(--e1);align-content:start} .lex-item b{font:var(--t-corpo-f)} .orig{font:var(--t-apoio);color:var(--ink-3);font-style:italic}
+.lex-item > .btn{align-self:start;color:var(--acao)} .lex-item > div{display:grid;gap:var(--e1);align-content:start} .lex-item b{font:var(--t-corpo-f)} .orig{font:var(--t-apoio);color:var(--ink-3);font-style:italic}
 .lex-item .ctx,.lex-item .ref{font:var(--t-apoio);color:var(--ink-2)}
 @container pagina (width < 10.5rem){.lex-item{grid-template-columns:minmax(0,1fr)} .lex-item > .btn{justify-self:start}}
 .uso{display:inline-block;margin-right:var(--e2);padding:0 var(--e2);border-radius:var(--r1);background:var(--s2);color:var(--ink-2);font:var(--t-legenda);line-height:var(--ico)} .uso.cheirar{color:var(--atencao)}
@@ -601,8 +607,15 @@ html:not(.tem-copia) .com-copia{display:none}
 .box .prosa{display:grid;gap:var(--e4);font:var(--t-apoio);color:var(--ink-2)} .prosa b{color:var(--ink)} .prosa p > b:first-child{display:block;margin-bottom:var(--e1);font:var(--t-corpo-f)}
 .box > :is(.actions,.actions-2):last-child{position:sticky;bottom:0;z-index:var(--z-acoes);margin:var(--e5) calc(-1*var(--e5)) 0;padding:var(--e3) var(--e5) max(var(--e4),env(safe-area-inset-bottom));background:var(--s1);border-top:var(--traco) solid var(--linha)}
 .listas{display:flex;flex-wrap:wrap;gap:var(--e4) var(--calha)} .listas > .campo{flex:1 1 auto;min-width:0} /* cada lista do tamanho da opção mais comprida; a que não couber ao lado desce */
-.lexopts{gap:var(--e3) var(--e2)} .lexopts > .inteira{flex-basis:100%;grid-column:1/-1} .lexopts .campo > label.f{min-height:0} @container pagina (width >= 20.5rem){.lexopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(7.5rem,.58fr)}}
-@media (min-width:600px){.modal{align-items:center;padding:var(--e6)} .box{max-height:88vh;max-height:88dvh;padding-inline:var(--e8);border-radius:var(--r6)} .box > :is(.actions,.actions-2):last-child{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8);padding-bottom:var(--e6)}}
+/* anotar um termo: altura fixa, para o campo não andar enquanto a lista muda, e só a lista rola. Em janela baixa (letra a 200 %, celular deitado) rola tudo */
+.box:has(> .lex-topo){display:flex;flex-direction:column;height:92vh;height:92dvh} .box:has(> .lex-topo) > *{flex:none} .lex-topo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e3)}
+.ao-lado{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3)} .ao-lado > label.f{margin:0} .ao-lado > :last-child{flex:1 1 10rem;width:auto;min-width:0}   /* o nome ao lado do controle quando cabe; senão, em cima */
+.box > #lexResultados{flex:1 0 auto;margin-inline:calc(-1*var(--e5));padding-inline:var(--e5);border-top:var(--traco) solid var(--linha)} .box > #lexResultados + .sr-only + .actions{margin-top:0}
+@media (min-height:35rem){.box > #lexResultados{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}}
+.box .lex-item{gap:var(--e2) var(--e4);padding-block:var(--e3)} .box .lex-item:first-child{border-top:0} .lex-item > .lex-det{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--e2)} .lex-det select{flex:1 1 8rem;width:auto;min-width:0} .box .marcado{padding-inline:var(--e3);background:var(--selecao);box-shadow:inset 0 0 0 var(--traco-f) var(--acao);color:var(--ink)}
+.lex-ir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--traco-f);padding-block:var(--e4)} .lex-ir button{min-height:var(--toque);padding:var(--e2) var(--e1);border:0;border-radius:var(--r1);background:var(--s2);color:var(--ink);font:var(--t-apoio-f);text-wrap:balance;cursor:pointer} @container pagina (width < 20rem){.lex-ir{grid-template-columns:repeat(2,minmax(0,1fr))}} @container pagina (width < 13rem){.lex-ir{grid-template-columns:minmax(0,1fr)}}
+.lex-cab{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--e3);padding-top:var(--e2)} .lex-cab .volta{margin-block:0}
+@media (min-width:600px){.modal{align-items:center;padding:var(--e6)} .box{max-height:88vh;max-height:88dvh;padding-inline:var(--e8);border-radius:var(--r6)} .box:has(> .lex-topo){height:min(88vh,var(--foco));height:min(88dvh,var(--foco))} .box > #lexResultados{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8)} .box > :is(.actions,.actions-2):last-child{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8);padding-bottom:var(--e6)}}
 @keyframes surge{from{opacity:0}} @keyframes sobe{from{transform:translateY(var(--e6))}}
 /* aviso passageiro: no pé da tela, acima da barra de ações quando ela está ali; no celular deitado, no pé da coluna da direita, longe do relógio e da ação */
 .toast{position:fixed;left:50%;bottom:calc(var(--piso,0px) + max(var(--e6),env(safe-area-inset-bottom)));z-index:var(--z-aviso);display:flex;align-items:center;gap:var(--e4);max-width:calc(100vw - 2*var(--e4));padding:var(--e3) var(--e4);transform:translateX(-50%);border-radius:var(--r3);background:var(--ink);color:var(--bg);box-shadow:var(--sombra-2);font:var(--t-apoio-f);animation:surge var(--d2) var(--curva)}
@@ -613,8 +626,8 @@ html:not(.tem-copia) .com-copia{display:none}
 /* alto contraste do sistema: os tokens passam a ser as cores dele, e o que é desenho (régua, xícara, ponto, sinal) continua desenhado */
 @media (forced-colors:active){
   :root{--bg:Canvas;--s1:Canvas;--s2:ButtonFace;--s3:GrayText;--linha:GrayText;--contorno:CanvasText;--ink:CanvasText;--ink-2:CanvasText;--ink-3:CanvasText;--acao:Highlight;--acao-cursor:Highlight;--acao-toque:Highlight;--sobre-acao:HighlightText;--selecao:Canvas;--a:CanvasText;--b:Highlight;--sobre-amostra:Canvas;--cafe:Canvas;--atencao:CanvasText;--sobre-atencao:Canvas;--erro:CanvasText;--sobre-erro:Canvas}
-  .btn:not(.quiet,.icone),.seg button,.opcoes button,.sig button,.lex-fams button,.chip,.box,.note,.decide,.tag{border:var(--traco) solid} .btn:disabled{color:GrayText;border-color:GrayText}
-  :is(.seg,.opcoes,.sig,.lex-fams) button[aria-pressed=true]{border:var(--e1) solid Highlight} .toast .btn{color:var(--bg)}
+  .btn:not(.quiet,.icone),.seg button,.opcoes button,.sig button,.lex-fams button,.lex-ir button,.chip,.box,.note,.decide,.tag{border:var(--traco) solid} .btn:disabled{color:GrayText;border-color:GrayText}
+  :is(.seg,.opcoes,.sig,.lex-fams) button[aria-pressed=true],.btn.marcado{border:var(--e1) solid Highlight} .toast .btn{color:var(--bg)}
   .btn.primary,.btn.danger,.toast,.toast *,.faixa,.am,input[type=range],input[type=checkbox],.regua,.disc,.trilha,.clock-bar,.pl,.stages li::after,.note::before,.err::before,summary::after{forced-color-adjust:none}
 }
 /* papel: os mesmos componentes com os tokens claros. As grades viram blocos, que o navegador sabe partir entre páginas; campo vira linha */
@@ -1314,7 +1327,7 @@ html:not(.tem-copia) .com-copia{display:none}
     'Não é a roda oficial nem o léxico da WCR, não traduz nem redistribui o conteúdo deles. As referências de calibração são sugestões caseiras, ' +
     'não verificadas. Para o vocabulário oficial e suas referências, use os links abaixo.';
   const FAMILIAS = ['Frutado', 'Floral', 'Doce e caramelizado', 'Castanhas e cacau', 'Especiarias', 'Torrado', 'Verde e vegetal',
-    'Fermentado e ácido', 'Outros (geralmente indesejáveis)', 'Gostos básicos', 'Sensação na boca'];
+    'Fermentado e ácido', 'Gostos básicos', 'Sensação na boca', 'Outros (geralmente indesejáveis)'];
   /* [família, subfamília, nome, original, definição, contexto, sinônimos, referência, uso da referência] */
   const RAW = [
     ['Frutado', 'Frutas vermelhas', 'Morango', 'strawberry', 'Fruta vermelha doce e perfumada, levemente láctica.', 'Naturais e lavados frutados; aroma e sabor.', ['morango maduro'], 'morango maduro amassado', 'provar'],
@@ -1347,7 +1360,7 @@ html:not(.tem-copia) .com-copia{display:none}
     ['Floral', 'Chá', 'Chá preto', 'black tea', 'Folha oxidada, tânica, com leve malte.', 'Sabor; sensação de chá.', ['chá'], 'chá preto coado', 'provar'],
     ['Doce e caramelizado', 'Açúcares', 'Açúcar mascavo', 'brown sugar', 'Doçura de cana com melaço, arredondada.', 'Doçura; lavados e naturais bem desenvolvidos.', ['rapadura', 'açúcar demerara', 'acucar'], 'açúcar mascavo', 'provar'],
     ['Doce e caramelizado', 'Açúcares', 'Caramelo', 'caramel', 'Açúcar aquecido até dourar: doce com leve tostado.', 'Doçura; desenvolvimento.', ['caramelizado'], 'bala de caramelo simples', 'provar'],
-    ['Doce e caramelizado', 'Açúcares', 'Melaço', 'molasses', 'Doce escuro e denso, com amargor leve.', 'Torras mais longas.', [], 'melaço de cana', 'provar'],
+    ['Doce e caramelizado', 'Açúcares', 'Melaço', 'molasses', 'Doce escuro e denso, com amargor leve.', 'Torras mais longas.', ['melado'], 'melaço de cana', 'provar'],
     ['Doce e caramelizado', 'Açúcares', 'Mel', 'honey', 'Doçura floral e viscosa.', 'Doçura; processos honey.', [], 'mel de flores', 'provar'],
     ['Doce e caramelizado', 'Baunilha', 'Baunilha', 'vanilla', 'Doce aromático e cremoso.', 'Aroma e finalização.', [], 'fava de baunilha', 'cheirar'],
     ['Castanhas e cacau', 'Castanhas', 'Amêndoa', 'almond', 'Castanha doce e suave.', 'Sabor e finalização.', [], 'amêndoa crua e tostada', 'provar'],
@@ -1386,11 +1399,11 @@ html:not(.tem-copia) .com-copia{display:none}
     ['Outros (geralmente indesejáveis)', 'Químicos', 'Borracha', 'rubber', 'Borracha quente.', 'Grão (robusta, defeitos); investigar.', [], 'elástico de borracha', 'cheirar'],
     ['Outros (geralmente indesejáveis)', 'Químicos', 'Medicinal / fenólico', 'medicinal / phenolic', 'Remédio, curativo; muito persistente.', 'Defeito do grão; não é torra.', ['fenólico', 'remédio'], 'esparadrapo (só cheirar, nunca provar)', 'cheirar'],
     ['Outros (geralmente indesejáveis)', 'Oxidação', 'Rançoso / oxidado', 'rancid / stale', 'Gordura velha, café passado.', 'Café torrado envelhecido ou mal armazenado.', ['rançoso', 'oxidado', 'velho'], 'castanha velha (cheirar)', 'cheirar'],
-    ['Gostos básicos', 'Gostos', 'Doce', 'sweet', 'Gosto doce percebido na língua.', 'Doçura.', ['doçura'], 'água com açúcar (1 colher de chá em 250 ml)', 'provar'],
+    ['Gostos básicos', 'Gostos', 'Doce', 'sweet', 'Gosto doce percebido na língua.', 'Doçura.', ['doçura', 'adocicado'], 'água com açúcar (1 colher de chá em 250 ml)', 'provar'],
     ['Gostos básicos', 'Gostos', 'Ácido', 'sour taste', 'Gosto ácido que faz salivar.', 'Acidez.', ['acidez'], 'água com gotas de limão', 'provar'],
     ['Gostos básicos', 'Gostos', 'Amargo', 'bitter', 'Gosto amargo, cresce depois de engolir.', 'Amargor; distinguir de adstringência.', ['amargor'], 'água tônica sem gelo', 'provar'],
     ['Gostos básicos', 'Gostos', 'Salgado', 'salty', 'Gosto de sal.', 'Raro; preparo/água.', [], 'água com uma pitada de sal', 'provar'],
-    ['Sensação na boca', 'Peso', 'Corpo', 'body', 'Peso e espessura do líquido na boca.', 'Eixo OCR corpo.', ['peso', 'textura'], 'leite desnatado × integral (comparar)', 'provar'],
+    ['Sensação na boca', 'Peso', 'Corpo', 'body', 'Peso e espessura do líquido na boca.', 'Eixo OCR corpo.', ['peso', 'textura', 'encorpado'], 'leite desnatado × integral (comparar)', 'provar'],
     ['Sensação na boca', 'Peso', 'Cremosidade', 'creamy', 'Textura lisa e arredondada.', 'Corpo.', ['cremoso'], 'creme de leite fresco diluído', 'provar'],
     ['Sensação na boca', 'Peso', 'Oleosidade', 'oily', 'Película untuosa na língua.', 'Corpo.', ['oleoso'], 'água com gotas de azeite (cuspir)', 'provar'],
     ['Sensação na boca', 'Tátil', 'Adstringência', 'astringent', 'A boca repuxa e seca; tátil, não é gosto.', 'Finalização; distinguir de amargor.', ['adstringente', 'tânico', 'travoso'], 'chá preto forte (5 min)', 'provar'],
@@ -1417,16 +1430,28 @@ html:not(.tem-copia) .com-copia{display:none}
   ];
 
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  /** busca neutra (ordem alfabética), sem acento, por nome, termo original, sinônimo, família ou subfamília */
+  /* sem acento, com um espaço só entre as palavras: "noz mosc" acha "Noz-moscada" */
+  const palavras = s => fold(s).replace(/[^a-z0-9]+/g, ' ').trim(), chave = s => palavras(s) || fold(s).trim(), alfa = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+  const comeca = (textos, f) => textos.some(x => (' ' + palavras(x)).includes(' ' + f));
+  /** busca neutra: a ordem depende só do que se digitou, nunca da torra nem da origem. Primeiro o termo com esse nome; depois quem tem esse sinônimo
+      (ou nome em inglês), o nome que começa assim, o sinônimo que começa assim e a família. Em cada grupo, ordem alfabética.
+      Letras no meio de uma palavra não contam: "mel" não é "vermelhas" */
   function searchLex(q, familia) {
-    const f = fold(q).trim();
-    return TERMS.filter(t => (!familia || t.familia === familia) && (!f ||
-      [t.nome, t.original, t.familia, t.sub].concat(t.sinonimos).some(x => fold(x).includes(f))))
-      .slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    const f = palavras(q), base = TERMS.filter(t => !familia || t.familia === familia).sort(alfa); if (!f) return String(q || '').trim() ? [] : base;
+    const lugar = t => { const s = t.sinonimos.concat(t.original); return palavras(t.nome) === f ? 0 : s.some(x => palavras(x) === f) ? 1 : comeca([t.nome], f) ? 2 : comeca(s, f) ? 3 : comeca([t.familia, t.sub], f) ? 4 : 5; };
+    return base.map(t => [lugar(t), t]).filter(x => x[0] < 5).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  }
+  /** para quando a busca não acha nada: a mesma palavra com outro fim ("cítrico" e "cítricas": uma letra a menos, com quatro iguais, ou duas, com cinco);
+      a palavra dentro de "acaramelado" e "achocolatado"; cada palavra do que se escreveu ("caramelo salgado"); ou as letras no meio de um nome ("berry" em "blackberry"). Só mostra: quem anota escolhe */
+  function parecidos(q) {
+    const f = palavras(q), n = f.length, tudo = t => [t.nome, t.original, t.familia, t.sub].concat(t.sinonimos), so = fn => TERMS.filter(fn).sort(alfa);
+    for (const x of [n > 4 && f.slice(0, -1), n > 6 && f.slice(0, -2), (/^a(.{5,})ad[oa]$/.exec(f) || [])[1]]) { const r = x ? searchLex(x) : []; if (r.length) return r; }
+    const cada = f.includes(' ') ? f.split(' ').flatMap(w => w.length > 3 ? searchLex(w) : searchLex(w).filter(t => palavras(t.nome) === w)) : [];
+    return cada.length ? so(t => cada.includes(t)) : n > 3 ? so(t => tudo(t).some(x => palavras(x).includes(f))) : [];
   }
   function subsOf(familia) { return [...new Set(TERMS.filter(t => t.familia === familia).map(t => t.sub))]; }
 
-  const api = { TERMS, FAMILIAS, TREINO, LINKS, ATRIBUICAO, FONTE, searchLex, subsOf, fold };
+  const api = { TERMS, FAMILIAS, TREINO, LINKS, ATRIBUICAO, FONTE, searchLex, parecidos, chave, subsOf, fold };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRLEX = api;
 })(this);
 
@@ -1715,9 +1740,9 @@ html:not(.tem-copia) .com-copia{display:none}
       txt: xic + (torra.length ? ' — ao lado de: ' + torra.join(' · ') + '. Hipótese (associação, não causa).' : ' — sem diferença marcante de torra nos .alog para associar.') });
     [['docura', 'Doçura'], ['finalizacao', 'Finalização (retrogosto)']].forEach(([k, rot]) => { const d = P.delta[k];
       if (R.mudou(d)) linha(rot, rot + ' ' + B + ' ' + fmtSg(d) + ' em relação a A'); });
-    const aroma = { A: [], B: [] };
+    const aroma = { A: [], B: [] }, chave = x => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() || x;
     fs.forEach(f => { const al = alocOf(s, f); (f.descritores || []).forEach(d => { const L = al[d.pos];
-      if ((L === 'A' || L === 'B') && /aroma|fragr/i.test(d.fase || '') && d.termo && !aroma[L].includes(d.termo)) aroma[L].push(d.termo); }); });
+      if ((L === 'A' || L === 'B') && /aroma|fragr/i.test(d.fase || '') && d.termo && !aroma[L].some(x => chave(x) === chave(d.termo))) aroma[L].push(d.termo); }); });
     if (aroma.A.length || aroma.B.length) linha('Aroma', 'Aroma e fragrância: A ' + (aroma.A.join(', ') || 'nenhum descritor') + ' · B ' + (aroma.B.join(', ') || 'nenhum descritor'));
     return out;
   }
@@ -2130,7 +2155,7 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.26';
+  const VERSAO = 'v2.27';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2286,11 +2311,25 @@ html:not(.tem-copia) .com-copia{display:none}
     if (j) j.parentElement.style.setProperty('--pe', peJ + 'px');
   }
   function observa() { presos.disconnect(); [$('#topbar'), $('#app .acts-fixas'), $('.box > :is(.actions,.actions-2):last-child')].forEach(e => { if (e) presos.observe(e); }); medir(); }
-  /* virar o aparelho muda a largura e a altura do texto: se o navegador não segura a página, o que estava no alto da tela volta para lá */
-  let marco = null, largura = innerWidth;
-  window.addEventListener('scroll', () => { if (innerWidth !== largura) return; const e = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 1, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topo')) + 48)); marco = e && scrollY && e.closest('#app') ? { e, y: e.getBoundingClientRect().top } : null; }, { passive: true });
-  window.addEventListener('resize', () => { medir(); const m = marco, virou = innerWidth !== largura; largura = innerWidth; if (!virou || !m || !m.e.isConnected) return;
-    requestAnimationFrame(() => { const q = m.e.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) window.scrollBy(0, q.top - m.y); }); });
+  /* virar o aparelho muda a altura de cada texto, e o navegador segura o trecho errado: o que está atrás da barra. O lugar da pessoa (marco) é o campo em uso, se está
+     à vista; senão, o primeiro bloco pequeno que começa abaixo da barra, na primeira coluna; sem nenhum, o menor que se vê, e quanto dele já tinha passado.
+     O marco é o mesmo até alguém rolar: virar e desvirar devolve a página ao ponto de partida. Os dois quadros de espera são cautela: no celular o navegador também mexe na página */
+  let marco = null, virando = 0, parada = -1;
+  const larguraPagina = () => document.documentElement.clientWidth;   /* a da página, que ampliar com dois dedos não muda */
+  const topoVisto = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topo')) || 0;
+  function marca(ev) {
+    const uso = ev && ev.type === 'focusin';
+    if (virando || $('.modal') || (!uso && marco && marco.e.isConnected && scrollY === parada)) return;
+    const topo = topoVisto(), larg = larguraPagina(), ve = e => { const r = e.getBoundingClientRect(); return { e, larg, y: r.top - topo, h: r.height }; }, f = document.activeElement; marco = null; parada = -1;
+    if (f.matches('#app :is(input,textarea,select)')) { const m = ve(f); if (m.y > -m.h && m.y < innerHeight - topo) { m.uso = true; marco = m; return; } }
+    if (!scrollY) return; const c = ($('#app .corpo') || $('#app')).getBoundingClientRect();
+    for (const d of [12, 36, 60, 84, 108]) { const e = document.elementFromPoint(c.left + c.width / 5, topo + d); if (!e || !e.closest('#app')) continue;
+      const m = ve(e); if (m.y >= 0 && m.h < 160) { marco = m; return; } if (!marco || m.h < marco.h) marco = m; }
+  }
+  window.addEventListener('scroll', marca, { passive: true }); document.addEventListener('focusin', marca);
+  window.addEventListener('resize', () => { medir(); const m = marco, larg = larguraPagina(); if (!m || m.larg === larg) return; m.larg = larg; virando++;
+    requestAnimationFrame(() => requestAnimationFrame(() => { virando--; const r = m.e.getBoundingClientRect(); if (!r.height) return;
+      window.scrollBy(0, r.top - topoVisto() - (m.y < 0 ? m.y * r.height / m.h : m.y)); if (m.uso) m.e.scrollIntoView({ block: 'nearest' }); parada = scrollY; })); });
   const S = () => ST.sessoes.find(x => x.id === UI.cur) || null;
   window.__ocrCurrentId = () => UI.cur;
   function touch(s) { s.atualizadaEm = Date.now(); }
@@ -2346,7 +2385,7 @@ html:not(.tem-copia) .com-copia{display:none}
   function toast(t) { desfazerFn = null; aviso(esc(t), '', 2200); }
   /* campo obrigatório enviado vazio: o cursor vai para ele, e o que falta fica escrito embaixo, ligado a ele, até a pessoa escrever */
   function pede(inp, t) {
-    pedido(); const p = document.createElement('p'); p.className = 'err'; p.id = 'campoErr'; p.setAttribute('role', 'alert'); p.textContent = t; const l = inp.parentElement; (l.matches('.termo') ? inp : l).after(p);
+    pedido(); const p = document.createElement('p'); p.className = 'err'; p.id = 'campoErr'; p.setAttribute('role', 'alert'); p.textContent = t; const l = inp.parentElement; l.after(p);
     inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', p.id); inp.focus({ preventScroll: true }); p.scrollIntoView({ block: 'nearest' });
   }
   function pedido() { const p = $('#campoErr'), i = $('[aria-describedby="campoErr"]'); if (p) p.remove(); if (i) { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } }
@@ -2356,11 +2395,12 @@ html:not(.tem-copia) .com-copia{display:none}
     const d = [...el.attributes].filter(a => a.name.startsWith('data-'));
     return el.id ? '#' + el.id : d.length ? '#app ' + el.tagName.toLowerCase() + d.map(a => '[' + a.name + '="' + CSS.escape(a.value) + '"]').join('') : '';
   }
-  /* remover sem pedir confirmação, mas com "Desfazer" por 6 s ou Ctrl+Z (sinais, descritores): o que saiu volta como estava, e o foco vai para ele */
+  /* remover sem pedir confirmação, mas com "Desfazer" por 6 s ou Ctrl+Z (sinais, descritores): o que saiu volta como estava, e o foco vai para ele.
+     outra: o mesmo aviso com outra ação ("Anotar", para o termo que ficou escrito) */
   let desfazerFn = null;
-  document.addEventListener('keydown', e => { if (!desfazerFn || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return; e.preventDefault(); desfazer(); });
+  document.addEventListener('keydown', e => { if (!desfazerFn || desfazerFn.outra || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return; e.preventDefault(); desfazer(); });
   function desfazer() { const fn = desfazerFn; desfazerFn = null; $('#toastRoot').innerHTML = ''; if (!fn) return; fn(); const v = fn.volta && $(fn.volta); if (v) v.focus({ preventScroll: true }); }
-  function toastDesfazer(t, fn, volta) { fn.volta = volta; desfazerFn = fn; aviso('<span>' + esc(t) + '</span><button class="btn" id="btnDesfazer" type="button" data-act="desfazer">Desfazer</button>', 'toast-acao', 6000, () => { desfazerFn = null; }); }
+  function toastDesfazer(t, fn, volta, outra) { fn.volta = volta; fn.outra = outra; desfazerFn = fn; aviso('<span>' + esc(t) + '</span><button class="btn" id="btnDesfazer" type="button" data-act="desfazer">' + (outra || 'Desfazer') + '</button>', 'toast-acao', 6000, () => { desfazerFn = null; }); }
   function setStage(st) {
     const ol = $('#stages'); const order = ['preparar', 'provar', 'registrar', 'interpretar'];
     if (!st) { ol.classList.add('hide'); return; }
@@ -2449,20 +2489,29 @@ html:not(.tem-copia) .com-copia{display:none}
   }, 1000);
 
   /* ---------------- modais acessíveis ---------------- */
-  let lastFocus = null, onModalClose = null;
+  let lastFocus = null, onModalClose = null, vigia = null, tocado = null;
+  /* o Safari não põe o foco no botão tocado: ele fica no título da tela, e devolvê-lo dali levava a página ao topo. Por isso a janela guarda quem foi tocado */
+  window.addEventListener('click', e => { tocado = e.target.closest('button,summary,a,input,select,textarea'); }, true);
+  for (const [ev, dedo] of [['pointerdown', true], ['keydown', false]]) window.addEventListener(ev, () => document.documentElement.classList.toggle('dedo', dedo), true);
+  /* o "voltar" do Android fecha a janela aberta, como o Esc. Sem janela ele é do aparelho: sai do app, e a sessão está gravada. Navegador sem CloseWatcher fica como era */
+  function vigiaVoltar(aberta) {
+    if (!window.CloseWatcher || aberta === !!vigia) return;
+    if (aberta) { vigia = new CloseWatcher(); vigia.onclose = () => { vigia = null; closeModal(); }; } else { const v = vigia; vigia = null; v.destroy(); }
+  }
   function openModal(html, firstSel, onClose) {
     settle();
     $('#toastRoot').innerHTML = ''; desfazerFn = null;   /* a janela é uma pergunta: aviso nenhum passa por cima dela */
-    lastFocus = document.activeElement; onModalClose = onClose || null;
+    lastFocus = tocado && tocado.isConnected ? tocado : document.activeElement; onModalClose = onClose || null;
     $('#modalRoot').innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box" tabindex="-1">' + html + '</div></div>'; junta($('#modalRoot'));
-    observa();
+    observa(); vigiaVoltar(true);
     const f = firstSel ? $(firstSel) : $('#modalRoot .box button, #modalRoot .box input, #modalRoot .box textarea');
     if (f) f.focus();
   }
   function closeModal() {
     settle();
     const cb = onModalClose; onModalClose = null;
-    $('#modalRoot').innerHTML = ''; if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    $('#modalRoot').innerHTML = ''; vigiaVoltar(false);
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: !lastFocus.closest('#app') || lastFocus.tabIndex < 0 }); else if ($('#app h1')) $('#app h1').focus({ preventScroll: true });   /* o que abriu a janela saiu da tela enquanto ela estava aberta */
     if (cb) cb();
   }
   document.addEventListener('keydown', e => {
@@ -2475,7 +2524,12 @@ html:not(.tem-copia) .com-copia{display:none}
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   });
   document.addEventListener('click', e => { if (e.target.classList && e.target.classList.contains('modal')) closeModal(); });
-  /* Enter (ou "concluído" do teclado) no nome do avaliador, no termo livre e em "outro sinal" faz o que faz o botão do campo */
+  /* buscar um termo com o teclado do aparelho aberto: Enter ("buscar") o fecha e vai ao primeiro resultado, sem anotar nada; arrastar a lista também o fecha;
+     e voltar ao campo já deixa trocar a palavra */
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.id !== 'lexBusca') return; e.preventDefault(); const b = $('.modal #lexResultados [data-termo]'); if (b) b.focus(); else e.target.blur(); });
+  document.addEventListener('pointercancel', e => { const c = document.activeElement; if (c && c.id === 'lexBusca' && e.target !== c) c.blur(); });
+  document.addEventListener('focusin', e => { const c = e.target; if (c.id === 'lexBusca' && c.closest('.modal')) setTimeout(() => { if (document.activeElement === c) c.select(); }, 0); });
+  /* Enter (ou "concluído" do teclado) no nome do avaliador e em "outro sinal" faz o que faz o botão do campo */
   document.addEventListener('keydown', e => {
     const b = e.key === 'Enter' && e.target.dataset && e.target.dataset.enter; if (!b) return;
     e.preventDefault(); $('#' + b).click();
@@ -2512,6 +2566,19 @@ html:not(.tem-copia) .com-copia{display:none}
     const f = (s.desc.fichas || [])[e.fichaIdx];
     return !!f && (!f.travada || (!!f.ladoPendente && !f.semLado));
   }
+  /* iPhone e iPad fora da tela de início: o navegador de lá pode apagar os dados de um site depois de 7 dias sem uso. Instalado, o app não corre esse risco, mas guarda as
+     sessões à parte: abre vazio. '' nos outros aparelhos */
+  const IOS = location.protocol === 'file:' || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? '' :
+    /ipad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /iphone|ipod/i.test(navigator.userAgent) ? 'iPhone' : '';
+  const RISCO_IOS = 'No ' + IOS + ', o navegador pode apagar os dados de um site depois de 7 dias sem uso.';
+  /* o que se perderia hoje: sessões mexidas depois do último backup */
+  const semBackup = () => ST.sessoes.filter(s => !s.demo && !(s.atualizadaEm <= ST.ultimoBackupEm));
+  /* no início, só quando já há comparação terminada: no meio de uma, o que importa é retomar */
+  function avisoDados() {
+    const abertas = openSessions(), l = IOS && !READONLY ? semBackup() : []; if (l.every(s => abertas.includes(s))) return '';
+    return '<div class="note warn" id="avisoDados"><b>' + l.length + (l.length === 1 ? ' sessão' : ' sessões') + ' sem backup.</b> ' + RISCO_IOS + '<div class="row"><button class="btn ghost" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup</button>' +
+      '<button class="btn ghost" type="button" data-act="instalar-ios">Instalar</button></div></div>';
+  }
   function openSessions() { return ST.sessoes.filter(s => OPEN.includes(s.status) || fichaPendente(s)).sort((a, b) => b.atualizadaEm - a.atualizadaEm); }
   function sessLabel(s) { return (s.demo ? 'DEMONSTRAÇÃO · ' : '') + (s.par.A.ocr || 'A') + ' × ' + (s.par.B.ocr || 'B'); }
 
@@ -2545,7 +2612,7 @@ html:not(.tem-copia) .com-copia{display:none}
     /* com sessão aberta, o próximo passo é retomá-la; sem, é começar. O texto de apresentação é só para quem ainda não tem sessão */
     render('<div class="inicio"><div class="capa">' + mesa() + '<header class="cab"><h1 class="display">Da mesa à decisão de torra</h1>' +
       (reais ? '' : '<p class="lead">Compare duas torras às cegas, descreva cada xícara e escolha a que serve ao seu objetivo. No fim, o relatório diz o que testar na próxima batelada.</p>') + '</header>' +
-      '<div class="actions">' + (open.length ? '<button class="btn dupla primary" id="btnRetomar" type="button" data-act="retomar" data-id="' + esc(open[0].id) + '"><span>Retomar ' + esc(sessLabel(open[0])) + '<small>' + esc(onde(open[0])) + '</small></span>' + ico('seta') + '</button>' + nova('ghost') : nova('primary')) + '</div></div>' +
+      '<div class="actions">' + (open.length ? '<button class="btn dupla primary" id="btnRetomar" type="button" data-act="retomar" data-id="' + esc(open[0].id) + '"><span>Retomar ' + esc(sessLabel(open[0])) + '<small>' + esc(onde(open[0])) + '</small></span>' + ico('seta') + '</button>' + nova('ghost') : nova('primary')) + '</div></div>' + avisoDados() +
       (open.length > 1 ? secao('Outras em andamento', '<ul class="lista">' + open.slice(1).map(s => item('retomar', ' data-id="' + esc(s.id) + '"', 'historico', esc(sessLabel(s)), onde(s))).join('') + '</ul>') : '') +
       (ult ? secao('Última comparação', '<ul class="lista"><li class="hist-item"><button class="item" id="btnUltima" type="button" data-act="abrir" data-id="' + esc(ult.id) + '">' + diaCol(ult.criadaEm) + '<span class="i-t">' + esc(sessLabel(ult)) + '<small>' + esc(naTela(manchete(ult).forte)) + '</small></span>' + ico('dir') + '</button></li></ul>') : '') +
       secao('Consultar', '<ul class="lista tres">' +
@@ -3404,16 +3471,16 @@ html:not(.tem-copia) .com-copia{display:none}
         (sg.estado === 'registrado' && !its.length ? '<p class="tiny">Marque ao menos um sinal ou escreva o seu; sem nenhum, a posição fica "não avaliado".</p>' : '') +
         '<div class="addrow"><input type="text" id="sinalOutro' + p + '" placeholder="outro sinal" data-sinaloutro="' + p + '" enterkeyhint="done" data-enter="btnSinalOutro' + p + '" aria-label="Outro sinal em ' + pl[p] + '"><button class="btn ghost" id="btnSinalOutro' + p + '" type="button" data-act="sinal-outro" data-pos="' + p + '">Anotar</button></div></div>';
     }).join('') + '</div>';
-    /* descritores por xícara: o que veio da impressão livre e o que já foi anotado, juntos */
-    const descritores = () => '<div class="posicoes">' + [0, 1].map(p => '<div><h2>' + pl[p] + '</h2>' + sugLivre(f, pl, p) + '<div class="campo"><p class="rot">Anotado</p>' +
-        ('<div class="chips">' + f.descritores.map((x, i) => x.pos !== p ? '' : '<span class="chip"><span>' + escBarra(x.termo) + (x.intensidade || x.fase ? ' <small>' + esc([x.intensidade, x.fase].filter(Boolean).join(' · ')) + '</small>' : '') + '</span><button type="button" aria-label="Remover ' + esc(x.termo) + '" data-act="rm-desc" data-i="' + i + '">' + ico('x') + '</button></span>').join('') + '</div>') +
-        (f.descritores.some(x => x.pos === p) ? '' : '<p class="tiny">nenhum ainda</p>') + '</div></div>').join('') + '</div>' +
-      secao('Acrescentar um termo', '<button class="btn ghost" id="btnLexAbrir" type="button" data-act="lex-abrir">' + ico('busca') + 'Buscar no léxico</button>' +
-        '<div class="termo"><input type="text" id="descLivre" placeholder="ou outro termo" enterkeyhint="done" data-enter="btnDescLivre" aria-label="Termo livre"><select id="descLivrePos" aria-label="Posição do termo livre">' + posOpts(pl, f) + '</select>' + faseSelect('descLivreFase', livreSel(f).fase) + intSelect('descLivreInt', livreSel(f).int) + '<button class="btn ghost" id="btnDescLivre" type="button" data-act="desc-livre">Anotar</button></div>') +
+    /* descritores por xícara: acrescentar, o que veio da impressão livre e o que já foi anotado, juntos */
+    const descritores = () => '<div class="posicoes">' + [0, 1].map(p => { const ds = f.descritores.map((x, i) => [x, i]).filter(([x]) => x.pos === p);
+      return '<div><div class="nome-acao"><h2>' + pl[p] + '</h2><button class="btn ghost" id="btnTermo' + p + '" type="button" data-act="termo-novo" data-pos="' + p + '">' + ico('mais') + 'Acrescentar termo<span class="sr-only"> em ' + pl[p] + '</span></button></div>' + sugLivre(f, pl, p) +
+        '<div class="campo"><p class="rot">Anotado</p>' + (ds.length ? '<div class="chips">' + ds.map(([x, i]) => { const diz = [x.intensidade, x.fase].filter(Boolean).join(' · ');
+          return '<span class="chip"><button class="chip-n" type="button" data-act="termo-ver" data-i="' + i + '" aria-label="' + esc(x.termo + (diz ? ' ' + diz : '')) + ', dizer a fase e a intensidade">' + escBarra(x.termo) + (diz ? ' <small>' + esc(diz) + '</small>' : '') + '</button><button type="button" aria-label="Remover ' + esc(x.termo) + '" data-act="rm-desc" data-i="' + i + '">' + ico('x') + '</button></span>'; }).join('') +
+          '</div><p class="tiny">Toque no termo para dizer a fase e a intensidade.</p>' : '<p class="tiny">nenhum ainda</p>') + '</div></div>'; }).join('') + '</div>' +
       secao('Ao esfriar', '<div class="grid2 livres">' + [0, 1].map(p => campo('esfriar' + p, pl[p] + ' (opcional)', '<textarea id="esfriar' + p + '" data-bind="ficha.esfriar.' + p + '" placeholder="o que mudou do quente ao frio">' + esc(f.esfriar[p]) + '</textarea>')).join('') + '</div>');
     const corpo = P.eixos ? '<div><p class="tiny escala">Mais não é melhor · <span class="junto">0 = não percebido</span> · <span class="junto">' + ico('x') + '<span class="sr-only">botão limpar</span> = não avaliado</span></p>' + axes + '</div>' : passo === 2 ? '<div class="secoes">' + descritores() + '</div>' : sinais();
     return tela({ tipo: 'ficha', sobre: '<span>Ficha de ' + pes(f.avaliador) + ' · passo\u00a0<b>' + (passo + 1) + '</b>\u00a0de\u00a0' + PASSOS_FICHA.length + '</span>' + trilha(PASSOS_FICHA.length, passo), titulo: P.nome, lado: descClock(s, 'ficha'),
-      lead: P.eixos ? '' : passo === 2 ? 'Fragrância, aroma, sabor, finalização e boca. Busque no léxico ou escreva o seu termo.' : 'Registre o que perceber, sem diagnóstico. A investigação vem depois de travar.', corpo,
+      lead: P.eixos ? '' : passo === 2 ? 'Fragrância, aroma, sabor, finalização e boca, com termos do léxico ou seus.' : 'Registre o que perceber, sem diagnóstico. A investigação vem depois de travar.', corpo,
       acoes: '<div class="' + (passo > 0 ? 'com-volta' : 'actions') + '">' + (passo > 0 ? '<button class="btn ghost icone" id="btnFichaVoltar" type="button" data-act="ficha-passo" data-dir="-1">' + ico('volta') + '<span class="sr-only">Voltar ao passo anterior</span></button>' : '') +
         (ultimo ? '<button class="btn primary big" id="btnFichaOk" type="button" data-act="ficha-ok">Seguir para a escolha</button>' :
           '<button class="btn primary big" id="btnFichaProx" type="button" data-act="ficha-passo" data-dir="1"><span>Próximo: ' + PASSOS_FICHA[passo + 1].curto + '</span><span class="falta" id="fichaFalta">' + faltaTxt(f, P) + '</span></button>') + '</div>' });
@@ -3432,35 +3499,28 @@ html:not(.tem-copia) .com-copia{display:none}
       const k = LX.fold(w); if (w.length < 2 || w.length > 40 || vistos.has(k)) return; vistos.add(k); out.push(w); });
     return out.slice(0, 8);
   }
-  function termoLex(w) { const k = LX.fold(w).trim(); return LX.TERMS.find(t => [t.nome, t.original].concat(t.sinonimos || []).some(x => LX.fold(x).trim() === k)) || null; }
+  function termoLex(w) { const k = LX.chave(w); return LX.TERMS.find(t => [t.nome, t.original].concat(t.sinonimos || []).some(x => LX.chave(x) === k)) || null; }
   function sugLivre(f, pl, p) {
     const ws = palavrasLivre(f.livre[p]); if (!ws.length) return '';
     return '<div class="campo sug-livre"><p class="rot">Da sua impressão livre</p><div class="sig">' + ws.map(w => {
-      const t = termoLex(w), nome = t ? t.nome : w, ja = f.descritores.some(x => x.pos === p && LX.fold(x.termo) === LX.fold(nome));
-      const vai = t && LX.fold(t.nome) !== LX.fold(w) ? '· vira ' + esc(t.nome) : t ? '· no léxico' : '';
+      const t = termoLex(w), nome = t ? t.nome : w, ja = achaTermo(f, p, nome) >= 0;
+      const vai = t && LX.chave(t.nome) !== LX.chave(w) ? '· vira ' + esc(t.nome) : t ? '· no léxico' : '';
       return '<button type="button" data-livresug="' + esc(w) + '" data-pos="' + p + '" aria-pressed="' + ja + '" aria-label="' + esc(w) + (vai ? ' ' + vai : '') + ', anotar em ' + pl[p] + '">' + (ja ? ico('ok') : '') + '<span>' + escBarra(w) + (vai ? ' <small>' + vai + '</small>' : '') + '</span></button>'; }).join('') + '</div><p class="tiny">Toque para anotar; de novo, para desfazer.</p></div>';
   }
   const INTENS = ['leve', 'média', 'forte'];
-  function intSelect(id, val, vazio) { return '<select id="' + id + '" aria-label="Intensidade do descritor"><option value="">' + (vazio || 'intensidade') + '</option>' + INTENS.map(x => '<option' + (x === val ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>'; }
-  /* fase e família na lista: o nome curto à vista, o termo inteiro no valor. Fase e intensidade escolhidas valem também para os botões da impressão livre */
-  const optCurta = (v, val) => '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(v.replace(/ \(.+\)$/, '').replace('sensação na boca', 'na boca')) + '</option>';
+  /* fase e família na lista: o nome curto à vista, o termo inteiro no valor */
+  const nomeCurto = v => v.replace(/ \(.+\)$/, '').replace('sensação na boca', 'na boca'), optCurta = (v, val) => '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(nomeCurto(v)) + '</option>';
   const faseOpts = (fases, val) => fases.map(f => optCurta(f, val)).join('');
-  function faseSelect(id, val) { return '<select id="' + id + '" aria-label="Fase do descritor"><option value="">fase</option>' + faseOpts(AN.FASES.slice(1, 4), val) + '</select>'; }
-  /* escolha guardada só na memória, por ficha: sobrevive ao redesenho da ficha, não ao recarregar */
-  function livreSel(f) { const u = UI.livreSel; return u && f && u.k === f.criadaEm ? u : { fase: '', int: '', pos: '0' }; }
-  const LIVRE_SEL = { descLivreFase: 'fase', descLivreInt: 'int', descLivrePos: 'pos', lexPos: 'pos' }, posOpts = (pl, f) => pl.map((l, i) => '<option value="' + i + '"' + (String(i) === livreSel(f).pos ? ' selected' : '') + '>' + l + '</option>').join('');
-  /* o termo ou o sinal que está no campo entra na ficha: pelo botão "Anotar" ou ao sair do passo, para não se perder calado. Sinal igual a um da lista
-     marca o da lista; o que já está anotado naquela xícara não entra de novo */
+  /* o sinal que está no campo entra na ficha: pelo botão "Anotar" ou ao sair do passo, para não se perder calado. Igual a um da lista, marca o da lista;
+     o que já está anotado naquela xícara não entra de novo */
   function anota(s, campo) {
     const f = curFicha(s), v = campo ? campo.value.trim() : ''; if (!v || !f || f.travada) return null;
-    const p = Number(campo.dataset.sinaloutro != null ? campo.dataset.sinaloutro : $('#descLivrePos').value); campo.value = ''; touch(s);
-    if (campo.id === 'descLivre') { const ja = f.descritores.some(x => x.pos === p && LX.fold(x.termo) === LX.fold(v));
-      if (!ja) f.descritores.push({ pos: p, familia: null, termo: v, fase: $('#descLivreFase').value, intensidade: $('#descLivreInt').value, livre: true }); return { v, p, ja }; }
+    const p = Number(campo.dataset.sinaloutro); campo.value = ''; touch(s);
     const sg = f.sinais[p], da = AN.SINAIS.find(k => LX.fold(k) === LX.fold(v)), it = sg.itens.find(x => LX.fold(x.sinal) === LX.fold(v)); if (it) return { v: it.sinal, p, ja: true };
     sg.itens.push(da ? { sinal: da, fase: '', intensidade: '' } : { sinal: v, fase: '', intensidade: '', livre: true }); sg.estado = 'registrado'; return { v: da || v, p };
   }
   function saiDoPasso(s, vai) {
-    const pl = posLabels(s), l = $$('#descLivre,[data-sinaloutro]').map(c => anota(s, c)).filter(x => x && !x.ja); vai();
+    const pl = posLabels(s), l = $$('[data-sinaloutro]').map(c => anota(s, c)).filter(x => x && !x.ja); vai();
     if (l.length) toast('Anotado: ' + l.map(x => x.v + ' (' + pl[x.p] + ')').join(', '));
   }
   function setFichaField(path, val) {
@@ -3470,7 +3530,8 @@ html:not(.tem-copia) .com-copia{display:none}
     o[parts[parts.length - 1]] = val; touch(s); saveLater();
   }
   function restauraSinais(p, antes) { const s = S(), f = s && curFicha(s); if (!f || f.travada) return; f.sinais[p] = antes; touch(s); saveLater(); refreshFicha(); }
-  function refreshFicha() { const s = S(), y = window.scrollY, a = mesmo(document.activeElement); render(vFichaHtml(s, curFicha(s)), 'provar', 'h1'); window.scrollTo(0, y); const f = a && $(a); if (f) f.focus({ preventScroll: true }); }
+  /* o foco fica no campo em que se escreve; senão, no botão que acabou de ser tocado, mesmo onde o toque não põe o foco */
+  function refreshFicha() { const s = S(), y = window.scrollY, em = document.activeElement, a = mesmo(tocado && tocado.isConnected && !em.matches('input,textarea') ? tocado : em); render(vFichaHtml(s, curFicha(s)), 'provar', 'h1'); window.scrollTo(0, y); const f = a && $(a); if (f) f.focus({ preventScroll: true }); }
   /* sem escolha marcada o convite são as xícaras: o botão fica neutro e diz o que faria */
   const travarRot = ch => ch == null ? 'Travar sem escolha' : 'Travar ficha e escolha', travarCls = ch => 'btn big ' + (ch == null ? 'ghost' : 'primary');
   const travarFicha = guard(f0 => travarFichaImpl(false)); const travarSemPref = guard(f0 => travarFichaImpl(true));
@@ -3633,9 +3694,7 @@ html:not(.tem-copia) .com-copia{display:none}
       /* "parecidas" só quando algum eixo foi pontuado nas duas amostras */
       C.AXES.some(a => P.delta[a.k] != null) ? 'intensidades parecidas (diferenças abaixo de ' + R.CORTE_TXT + ')' : 'nenhum eixo pontuado nas duas amostras';
     /* o que se percebeu em cada xícara: os 2 descritores mais citados de cada lado, marcando os de aroma/fragrância */
-    const topDesc = L => { const m = {}; fichas.forEach(f => (f.descritores || []).forEach(d => { if (f.alocacao[d.pos] !== L || !d.termo) return;
-      const c = m[d.termo] || (m[d.termo] = { n: 0, aroma: false }); c.n++; if (/aroma|fragr/i.test(d.fase || '')) c.aroma = true; }));
-      return Object.entries(m).sort((x, y) => y[1].n - x[1].n).slice(0, 2).map(([t, c]) => t + (c.aroma ? ' (aroma)' : '')).join(', '); };
+    const topDesc = L => contaTermos(fichas, L).slice(0, 2).map(c => c.nome + (c.aroma ? ' (aroma)' : '')).join(', ');
     const descLado = topDesc('A') || topDesc('B') ? ['A', 'B'].map(L => '<span>' + am(L) + escBarra(topDesc(L) || '—') + '</span>').join('') : '';
     /* previsão registrada antes da prova, conferida com a ficha cega: na direção prevista, ou contra/mudou */
     const PVr = fichas.length ? AN.previsao(s) : [];
@@ -3708,8 +3767,7 @@ html:not(.tem-copia) .com-copia{display:none}
       (nSemLado ? ' ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' fora da análise: o fundo à esquerda não foi informado.' : '') + '</p>' +
       perfilHtml(P, PVr) +
       (PVr.length ? '<p class="tiny" id="rPrevDet">Previsão registrada antes da prova, em B em relação a A: ' + (prevResumo(s) || 'sem dado nas fichas para conferir') + '. Mudança = diferença de pelo menos ' + R.CORTE_TXT + ' na média das fichas. Uma sessão mostra a direção; ela vale se se repetir em outro dia. A preferência pelo objetivo é registrada à parte.</p>' : '');
-    const descCount = L => { const m = {}; fichas.forEach(f => f.descritores.forEach(d => { if (f.alocacao[d.pos] === L) m[d.termo] = (m[d.termo] || 0) + 1; })); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
-    if (fichas.length) senso += '<h3>Descritores predominantes</h3><div class="grid2">' + ['A', 'B'].map(L => '<div class="campo"><p class="cod">' + am(L) + esc(s.par[L].ocr) + '</p><p class="small">' + (descCount(L).map(([t, c]) => escBarra(t) + (c > 1 ? ' ×' + c : '')).join(', ') || 'nenhum') + '</p></div>').join('') + '</div>';
+    if (fichas.length) senso += '<h3>Descritores predominantes</h3><div class="grid2">' + ['A', 'B'].map(L => '<div class="campo"><p class="cod">' + am(L) + esc(s.par[L].ocr) + '</p><p class="small">' + (contaTermos(fichas, L).map(c => escBarra(c.nome) + (c.n > 1 ? ' ×' + c.n : '')).join(', ') || 'nenhum') + '</p></div>').join('') + '</div>';
     const cron = fichas.filter(f => f.minInicio != null || f.minFim != null);
     if (cron.length) senso += '<h3>Tempo desde a água</h3><ul class="small">' + cron.map(f => '<li>' + pes(f.avaliador) + ': ' +
       (f.minInicio != null ? 'começou aos ' + fmt(f.minInicio, 1) + ' min' : 'início não registrado') + (f.minFim != null ? ', travou aos ' + fmt(f.minFim, 1) + ' min' : '') +
@@ -3848,9 +3906,10 @@ html:not(.tem-copia) .com-copia{display:none}
     };
     /* uma coluna para o dia, outra para a sessão; o mês separa os grupos */
     let mes = ''; const lista = all.map(s => { const d = new Date(s.criadaEm), m = MESES[d.getMonth()] + ' de ' + d.getFullYear(), cab = m !== mes ? '<h2 class="mes">' + m[0].toUpperCase() + m.slice(1) + '</h2>' : ''; mes = m; return cab + item(s); }).join('');
-    const ub = ST.ultimoBackupEm, dias = ub ? Math.floor((Date.now() - ub) / 864e5) : null, reais = ST.sessoes.filter(x => !x.demo).length, alerta = reais > 0 && (ub == null || dias >= 14);
-    /* lembrete: o histórico só existe neste navegador (limpeza de dados, troca de aparelho, Safari sem uso por 7 dias) */
-    const txtBk = (ub ? 'Último backup baixado aqui: ' + diaTxt(ub) + (dias ? ' (há ' + dias + (dias === 1 ? ' dia)' : ' dias)') : ' (hoje)') : 'Nenhum backup baixado neste aparelho ainda.') + (alerta ? ' Vale baixar um agora.' : '');
+    const ub = ST.ultimoBackupEm, dias = ub ? Math.floor((Date.now() - ub) / 864e5) : 0, fora = semBackup().length, alerta = fora > 0 && (!!IOS || !ub || dias >= 14);
+    /* lembrete: o histórico só existe neste navegador (limpeza de dados, troca de aparelho). Só insiste quando há o que perder */
+    const txtBk = (ub ? 'Último backup: ' + quandoTxt(ub) + (dias > 1 ? ' (há ' + dias + ' dias)' : '') + '. ' + (fora ? fora + (fora === 1 ? ' sessão mudou' : ' sessões mudaram') : 'Nada mudou') + ' desde então.' : 'Nenhum backup baixado neste aparelho ainda.') +
+      (alerta ? ' ' + (IOS ? RISCO_IOS : 'Vale baixar um agora.') : '');
     render('<div class="secoes duas-col"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Histórico</h1><p class="lead">Cada sessão vale pela própria estatística. Comparar muitas sessões entre si aumenta a chance de achar diferença por acaso.</p></header>' +
       '<section class="principal" aria-label="Sessões">' +
       /* com muitas sessões, a busca filtra na hora por código OCR, objetivo, mudança, lote ou data (sem acento) */
@@ -3866,21 +3925,15 @@ html:not(.tem-copia) .com-copia{display:none}
   }
 
   /* ================= BIBLIOTECA e TREINO ================= */
-  /* na ficha: anotado naquela posição, o termo mostra que já está */
-  const temTermo = t => { const f = curFicha(S()), p = Number(($('#lexPos') || {}).value || 0); return !!f && f.descritores.some(x => x.pos === p && LX.fold(x.termo) === LX.fold(t.nome)); };
-  const botaoTermo = t => { const ja = temTermo(t); return '<button class="btn ghost" type="button" data-addterm="' + t.id + '" aria-label="' + (ja ? 'Já anotado: ' : 'Anotar ') + esc(t.nome) + '"' + (ja ? ' aria-disabled="true"' : '') + '>' + (ja ? ico('ok') + 'Anotado' : 'Anotar') + '</button>'; };
-  function lexResults(q, fam, addMode) {
-    /* na janela da ficha, sem busca nem família, não despeja o catálogo inteiro (no celular eram ~20 mil px até o Fechar) */
-    if (addMode && !String(q || '').trim() && !fam) return '<p class="small">Digite um termo ou escolha uma família.</p>';
-    const res = LX.searchLex(q, fam);
-    if (!res.length) return '<div class="vazio">' + ico('busca') + '<p><b>Nada encontrado.</b></p><p>' + (addMode ? 'Feche o léxico e escreva o termo em “ou outro termo”.' : 'Tente um sinônimo ou outra família.') + '</p></div>';
-    return res.map(t => '<div class="lex-item"><div><p><b>' + esc(t.nome) + '</b> <span class="orig">' + esc(t.original) + '</span></p><p class="tiny">' + esc(t.familia + ' › ' + t.sub) + '</p>' +
+  function lexResults(q, fam) {
+    const achou = LX.searchLex(q, fam), res = achou.length ? achou : LX.parecidos(q).filter(t => !fam || t.familia === fam);
+    if (!res.length) return '<div class="vazio">' + ico('busca') + '<p><b>Nada encontrado.</b></p><p>Tente um sinônimo ou outra família.</p></div>';
+    return (achou.length ? '' : '<p class="rot">Nada com esse nome. Parecidos:</p>') + res.map(t => '<div class="lex-item"><div><p><b>' + esc(t.nome) + '</b> <span class="orig">' + esc(t.original) + '</span></p><p class="tiny">' + esc(t.familia + ' › ' + t.sub) + '</p>' +
       '<p class="ctx">' + esc(t.def) + '</p><p class="tiny">' + esc(t.contexto) + '</p>' +
-      (t.ref ? '<p class="ref"><span class="uso ' + t.ref.uso + '">' + (t.ref.uso === 'cheirar' ? 'só cheirar' : 'pode provar') + '</span>' + esc(t.ref.texto) + '</p>' : '') + '</div>' +
-      (addMode ? botaoTermo(t) : '') + '</div>').join('');
+      (t.ref ? '<p class="ref"><span class="uso ' + t.ref.uso + '">' + (t.ref.uso === 'cheirar' ? 'só cheirar' : 'pode provar') + '</span>' + esc(t.ref.texto) + '</p>' : '') + '</div></div>').join('');
   }
   /* a fonte e a ressalva das referências valem para o catálogo todo: ditas uma vez, não em cada termo */
-  const lexFonte = (ordem = '') => { const t = LX.TERMS.find(x => x.ref) || LX.TERMS[0]; return '<p class="tiny">' + ordem + esc(t.fonte) + (t.ref ? '. Referências: ' + esc(t.ref.nota) : '') + '.</p>'; };
+  const lexFonte = () => { const t = LX.TERMS.find(x => x.ref) || LX.TERMS[0]; return '<p class="tiny">' + esc(t.fonte) + (t.ref ? '. Referências: ' + esc(t.ref.nota) : '') + '.</p>'; };
   function famButtons(sel) { return '<div class="lex-fams so-larga" role="group" aria-label="Famílias">' + ['Todas'].concat(LX.FAMILIAS).map(f => '<button type="button" data-lexfam="' + esc(f) + '" aria-pressed="' + ((f === 'Todas' && !sel) || f === sel) + '">' + esc(f) + '</button>').join('') + '</div>'; }
   function linksHtml() { return '<ul class="lista">' + Object.values(LX.LINKS).map(l => '<li><a class="item externo" href="' + l.url + '" target="_blank" rel="noopener"><span class="i-t">' + esc(l.nome) + '</span>' + ico('dir') + '</a></li>').join('') + '</ul>'; }
   function vBiblioteca() {
@@ -3889,12 +3942,12 @@ html:not(.tem-copia) .com-copia{display:none}
       '<div class="secao"><div class="campo"><label class="f" for="lexBusca">Buscar termo ou sinônimo</label><input type="search" id="lexBusca" value="' + esc(UI.lexQ) + '" placeholder="ex.: papelão" autocomplete="off"></div>' +
       '<div class="so-estreita">' + campo('lexFamLib', 'Família', '<select id="lexFamLib"><option value="">Todas</option>' + LX.FAMILIAS.map(f => optCurta(f, UI.lexFam)).join('') + '</select>') + '</div>' +
       famButtons(UI.lexFam) + lexFonte() +
-      '<div id="lexResultados">' + lexResults(UI.lexQ, UI.lexFam, false) + '</div></div>' +
+      '<div id="lexResultados">' + lexResults(UI.lexQ, UI.lexFam) + '</div></div>' +
       '<div class="dobras">' + det('lex-sobre', 'Sobre este catálogo e a roda oficial', '<p class="small">' + esc(LX.ATRIBUICAO) + '</p>' + linksHtml(), false) + '</div></div>', null);
   }
   /* a família vem do seletor (celular) ou dos botões (telas maiores): o resultado e os dois controles andam juntos */
   function familiaBiblioteca(v) {
-    UI.lexFam = v; $('#lexResultados').innerHTML = lexResults($('#lexBusca').value, v, false); $('#lexFamLib').value = v || '';
+    UI.lexFam = v; $('#lexResultados').innerHTML = lexResults($('#lexBusca').value, v); $('#lexFamLib').value = v || '';
     $$('[data-lexfam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lexfam === (v || 'Todas'))));
   }
   function vTreino() {
@@ -3907,16 +3960,62 @@ html:not(.tem-copia) .com-copia{display:none}
         '<div class="row"><button class="btn ghost" type="button" data-act="biblioteca">' + ico('livro') + 'Abrir a biblioteca</button></div>') +
       secao('Referências oficiais', '<p class="small">' + esc(LX.ATRIBUICAO) + '</p>' + linksHtml()) + '</div>', null);
   }
-  function openLexModal() {
-    const pl = posLabels(S());
-    /* no celular: busca no topo, opções juntas, nada de catálogo inteiro sem busca, Fechar sempre visível */
-    openModal('<h2 id="mTitle">Léxico</h2>' +
-      '<div class="listas lexopts">' + campo('lexBusca', 'Buscar', '<input type="search" id="lexBusca" autocomplete="off" placeholder="termo ou sinônimo">').replace('class="campo"', 'class="campo inteira"') +
-      campo('lexFamSel', 'Família', '<select id="lexFamSel"><option value="">Todas</option>' + LX.FAMILIAS.map(f => optCurta(f)).join('') + '</select>') + campo('lexPos', 'Anotar em', '<select id="lexPos">' + posOpts(pl, curFicha(S())) + '</select>') +
-      campo('lexFase', 'Fase', '<select id="lexFase"><option value="">—</option>' + faseOpts(AN.FASES) + '</select>') + campo('lexInt', 'Intensidade', intSelect('lexInt', '', '—')) + '</div>' +
-      '<div id="lexResultados">' + lexResults('', null, true) + '</div>' + lexFonte('Ordem alfabética, sem sugestão por torra ou origem. ') +
-      '<div class="actions acts-janela"><button class="btn ghost" id="lexFechar" type="button" data-act="lex-fechar">Fechar</button></div>', '#lexBusca', () => { if (UI.view === 'desc' && curFicha(S())) refreshFicha(); });
-    UI.lexModalFam = null;
+  /* ================= TERMOS DA FICHA =================
+     Uma janela só para buscar no léxico, procurar por família ou entrar com o próprio termo. Quem prova escreve com o teclado do aparelho aberto: a caixa tem
+     altura fixa, para o campo não andar enquanto a lista muda, e cada linha traz só o que decide a escolha. O botão anota e, de novo, tira. A fase e a
+     intensidade são do termo anotado: aparecem na linha dele. UI.lex: a xícara (pos), o que se escreveu (q) e a família aberta (fam) */
+  const achaTermo = (f, p, nome) => f.descritores.findIndex(x => x.pos === p && LX.chave(x.termo) === LX.chave(nome));
+  /* o termo do léxico que tem exatamente este nome (sinônimo não conta: aí são duas palavras) */
+  const doLexico = nome => LX.TERMS.find(t => LX.chave(t.nome) === LX.chave(nome));
+  function poeTermo(p, t, nome) {
+    const s = S(), f = curFicha(s); f.descritores.push({ pos: p, familia: t ? t.familia : null, termo: nome, fase: '', intensidade: '', livre: !t }); mudouTermo();
+    announce('Anotado em ' + posLabels(s)[p] + ': ' + nome);
+  }
+  /* "Desfazer" devolve o termo ao mesmo lugar, com a fase e a intensidade */
+  function tiraTermo(i, volta) {
+    const x = curFicha(S()).descritores.splice(i, 1)[0]; mudouTermo();
+    toastDesfazer('Removido: ' + x.termo, () => { const f = curFicha(S()); if (!f || f.travada || achaTermo(f, x.pos, x.termo) >= 0) return; f.descritores.splice(Math.min(i, f.descritores.length), 0, x); mudouTermo(); }, volta);
+  }
+  function mudouTermo() { touch(S()); saveLater(); if ($('.modal #lexResultados')) pintaLex(); else refreshFicha(); }
+  function linhaTermo(t, meu) {
+    const f = curFicha(S()), nome = t ? t.nome : meu, x = f.descritores[achaTermo(f, UI.lex.pos, nome)];
+    const lista = (k, rot, ops) => '<select data-termo' + k + '="' + esc(nome) + '" aria-label="' + rot + ' de ' + esc(nome) + '"><option value="">' + rot.toLowerCase() + '</option>' + ops + '</select>';
+    return '<div class="lex-item"><div><p><b>' + escBarra(nome) + '</b>' + (t ? ' <span class="orig">' + esc(t.original) + '</span>' : '') + '</p><p class="ctx">' + (t ? esc(t.def) : 'Fora do léxico: entra como termo seu.') + '</p></div>' +
+      '<button class="btn ghost' + (x ? ' marcado' : '') + '" type="button" data-termo="' + esc(nome) + '"' + (t ? ' data-lexid="' + t.id + '"' : '') + ' aria-label="' + (x ? 'Anotado: ' + esc(nome) + ', tirar' : 'Anotar ' + esc(nome)) + '">' + (x ? ico('ok') + 'Anotado' : 'Anotar') + '</button>' +
+      (x ? '<div class="lex-det">' + lista('fase', 'Fase', faseOpts(AN.FASES, x.fase)) + lista('int', 'Intensidade', INTENS.map(v => optCurta(v, x.intensidade)).join('')) + '</div>' : '') + '</div>';
+  }
+  const oEscrito = () => UI.lex.q.trim().replace(/\s+/g, ' ');
+  function lexJanela() {
+    const { fam } = UI.lex, txt = oEscrito(), linhas = l => l.map(t => linhaTermo(t)).join('');
+    if (!txt && !fam) return { diz: '', html: '<div class="lex-ir" role="group" aria-label="Famílias do léxico">' + LX.FAMILIAS.map(f => '<button type="button" data-lexir="' + esc(f) + '">' + esc(nomeCurto(f)) + '</button>').join('') + '</div>' };
+    if (!txt) return { diz: '', html: '<div class="lex-cab"><button class="btn quiet volta" type="button" data-lexir="">' + ico('volta') + 'Famílias</button><h3 tabindex="-1">' + esc(fam) + '</h3></div>' + LX.subsOf(fam).map(b => '<h4 class="rot">' + esc(b) + '</h4>' + linhas(LX.searchLex('', fam).filter(t => t.sub === b))).join('') };
+    /* o termo escrito entra sempre que não for o nome de um do léxico: depois dos achados, ou antes dos que só se parecem com ele */
+    const r = LX.searchLex(txt), par = r.length ? [] : LX.parecidos(txt);
+    return { diz: r.length ? r.length + (r.length === 1 ? ' termo' : ' termos') : txt + ' não está no léxico' + (par.length ? '. Parecidos: ' + par.length : ''),
+      html: linhas(r) + (doLexico(txt) ? '' : linhaTermo(null, txt)) + (par.length ? '<h3 class="rot">Parecidos no léxico</h3>' + linhas(par) : '') };
+  }
+  function pintaLex(foco, doTopo) {
+    const l = $('#lexResultados'), y = doTopo ? 0 : l.scrollTop, J = lexJanela(), a = document.activeElement, meu = !foco && l.contains(a) && a.dataset.termo; l.innerHTML = J.html; junta(l); l.scrollTop = y; $('#lexN').textContent = J.diz;
+    const b = $(foco || (meu ? '.modal [data-termo="' + CSS.escape(meu) + '"]' : null) || '#nada'); if (b) b.focus({ preventScroll: true });
+  }
+  function openLexModal(p, nome) {
+    UI.lex = { pos: p, q: nome || '', fam: null };
+    openModal('<div class="lex-topo"><div class="ao-lado"><h2 id="mTitle">Anotar termo em</h2><div class="seg" role="group" aria-labelledby="mTitle">' + posLabels(S()).map((l, i) => '<button type="button" data-lexpos="' + i + '" aria-pressed="' + (i === p) + '">' + l + '</button>').join('') + '</div></div>' +
+      '<div class="ao-lado"><label class="f" for="lexBusca">Termo</label><input type="search" id="lexBusca" autocomplete="off" enterkeyhint="search" value="' + esc(nome || '') + '"></div></div>' +
+      '<div id="lexResultados">' + lexJanela().html + '</div><p class="sr-only" id="lexN" role="status"></p>' +
+      '<div class="actions acts-janela"><button class="btn ghost" id="lexFechar" type="button" data-act="lex-fechar">Fechar</button></div>', nome ? '[data-termofase="' + CSS.escape((doLexico(nome) || { nome }).nome) + '"]' : '#lexBusca', () => { if (UI.view !== 'desc' || !curFicha(S())) return; refreshFicha(); termoLargado(); });
+  }
+  /* escreveu um termo e fechou sem "Anotar": ele não entra sozinho, porque podia ser só uma busca, mas não se perde calado. Busca largada no meio, com achados, não conta */
+  function termoLargado() {
+    const f = curFicha(S()), p = UI.lex.pos, txt = oEscrito(), t = doLexico(txt), nome = t ? t.nome : txt;
+    if (!txt || (!t && LX.searchLex(txt).length) || achaTermo(f, p, nome) >= 0) return;
+    toastDesfazer('Não anotado em ' + posLabels(S())[p] + ': ' + nome, () => { const f = curFicha(S()); if (f && !f.travada && achaTermo(f, p, nome) < 0) poeTermo(p, t, nome); }, '#btnTermo' + p, 'Anotar');
+  }
+  /* o mesmo termo escrito com outra caixa ou acento conta uma vez, com o nome do léxico quando há um. O que está gravado não muda */
+  function contaTermos(fichas, L) {
+    const m = new Map(); fichas.forEach(f => (f.descritores || []).forEach(d => { if (f.alocacao[d.pos] !== L || !d.termo) return;
+      const k = LX.chave(d.termo), t = doLexico(d.termo), c = m.get(k) || { nome: t ? t.nome : d.termo, n: 0, aroma: false }; c.n++; if (/aroma|fragr/i.test(d.fase || '')) c.aroma = true; m.set(k, c); }));
+    return [...m.values()].sort((x, y) => y.n - x.n);
   }
 
   /* ================= EXPORTAÇÃO ================= */
@@ -4052,7 +4151,9 @@ html:not(.tem-copia) .com-copia{display:none}
     const novas = [], maisNovas = []; let iguais = 0;
     ok.forEach(x => { const cur = aqui.get(x.id); if (!cur) novas.push(x); else if ((x.atualizadaEm || 0) > (cur.atualizadaEm || 0)) maisNovas.push(x); else iguais++; });
     const alogRemovidos = novas.concat(maisNovas).reduce((t, x) => t + (alogRuim.get(x.id) || 0), 0);
-    return { novas, maisNovas, iguais, ilegiveis: sess.length - ok.length, alogRemovidos, ignorar: Array.isArray(o.legadoIgnorado) ? o.legadoIgnorado.filter(k => typeof k === 'string') : [] };
+    /* o arquivo tem tudo o que há aqui, tão novo quanto: depois de restaurar, ele é o backup deste aparelho */
+    const completo = ST.sessoes.every(s => s.demo || ok.some(x => x.id === s.id && (x.atualizadaEm || 0) >= (s.atualizadaEm || 0)));
+    return { novas, maisNovas, iguais, completo, ilegiveis: sess.length - ok.length, alogRemovidos, ignorar: Array.isArray(o.legadoIgnorado) ? o.legadoIgnorado.filter(k => typeof k === 'string') : [] };
   }
   function abrirRestauro(nome, txt) {
     const r = lerBackup(txt);
@@ -4073,7 +4174,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const r = UI.restauro; UI.restauro = null; if (!r || READONLY) return closeModal();
     r.novas.forEach(x => ST.sessoes.push(x));
     r.maisNovas.forEach(x => { const i = ST.sessoes.findIndex(y => y.id === x.id); if (i >= 0) ST.sessoes[i] = x; });
-    ST.legadoIgnorado = [...new Set((ST.legadoIgnorado || []).concat(r.ignorar))];
+    ST.legadoIgnorado = [...new Set((ST.legadoIgnorado || []).concat(r.ignorar))]; if (r.completo) ST.ultimoBackupEm = Date.now();
     closeModal();
     if (save()) { const n = r.novas.length + r.maisNovas.length; toast(n + (n === 1 ? ' sessão restaurada' : ' sessões restauradas')); }
     go('historico');
@@ -4141,7 +4242,7 @@ html:not(.tem-copia) .com-copia{display:none}
   document.addEventListener('input', e => {
     const t = e.target; if (t.getAttribute('aria-describedby') === 'campoErr') pedido();
     if (t.id === 'histBusca') { UI.histQ = t.value; return filtraHist(); }
-    if (t.id === 'lexBusca') { const add = !!$('#modalRoot .modal'); if (!add) UI.lexQ = t.value; $('#lexResultados').innerHTML = lexResults(t.value, add ? UI.lexModalFam : UI.lexFam, add); return; }
+    if (t.id === 'lexBusca') { if (t.closest('.modal')) { UI.lex.q = t.value; UI.lex.fam = null; return pintaLex(null, true); } UI.lexQ = t.value; $('#lexResultados').innerHTML = lexResults(t.value, UI.lexFam); return; }
     if (t.dataset.axis) { const s = S(), f = curFicha(s), n = Number(t.value); if ([...dedos.values()].some(d => d.t === t && d.nao)) return pintaRegua(t, f);
       f.eixos[t.dataset.pos][t.dataset.axis] = n === 0 ? { estado: 'nao_percebido', v: null } : { estado: 'valor', v: n }; pintaRegua(t, f); touch(s); saveLater(); return; }
     if (t.matches('textarea.uma') && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' ');   /* texto colado em várias linhas */
@@ -4155,10 +4256,9 @@ html:not(.tem-copia) .com-copia{display:none}
     if (t.id === 'fileRestaurar') { const file = t.files && t.files[0]; t.value = ''; if (!file) return;
       const rd = new FileReader(); rd.onload = () => abrirRestauro(file.name, String(rd.result || '')); rd.onerror = () => toast('Não consegui ler o arquivo'); rd.readAsText(file); return; }
     if (t.dataset.bench != null) { UI.draft.bench[t.dataset.bench] = t.checked; limpaFalta(); return; }
-    if (LIVRE_SEL[t.id] && s) { const f = curFicha(s); if (!f) return;
-      UI.livreSel = Object.assign({}, livreSel(f), { k: f.criadaEm, [LIVRE_SEL[t.id]]: t.value }); if (t.id !== 'lexPos') return; }
+    if (t.dataset.termofase != null || t.dataset.termoint != null) { const f = curFicha(s), fase = t.dataset.termofase != null, x = f && f.descritores[achaTermo(f, UI.lex.pos, fase ? t.dataset.termofase : t.dataset.termoint)];
+      if (x && !f.travada) { x[fase ? 'fase' : 'intensidade'] = t.value; touch(s); saveLater(); } return; }
     if (t.id === 'lexFamLib') { familiaBiblioteca(t.value || null); return; }
-    if (t.id === 'lexPos' || t.id === 'lexFamSel') { if (t.id === 'lexFamSel') UI.lexModalFam = t.value || null; $('#lexResultados').innerHTML = lexResults($('#lexBusca').value, UI.lexModalFam, true); return; }
     if (t.dataset.bind === 'draft.n' || (t.id === 'fAval' && t.value.trim())) { const deN = t.id !== 'fAval'; if (deN) { UI.draft.n = Math.max(6, Math.min(NMAX, parseInt(t.value, 10) || 12)); UI.draft.planoEscolhido = true; }
       /* o change chega quando o foco sai do campo. Saiu por um toque em outro controle: redesenhar agora trocaria o botão
          debaixo do dedo (o toque se perderia), então espera o toque terminar. Pelo teclado, espera só o foco chegar ao próximo controle.
@@ -4208,14 +4308,12 @@ html:not(.tem-copia) .com-copia{display:none}
     if (el.dataset.prev) { const pv = UI.draft.previsto || (UI.draft.previsto = {}), k = el.dataset.prev, v = el.dataset.dir;
       if (pv[k] === v) delete pv[k]; else pv[k] = v; vSetupKeep(el); return; }
     if (el.dataset.lexfam != null) { familiaBiblioteca(el.dataset.lexfam === 'Todas' ? null : el.dataset.lexfam); return; }
-    if (el.dataset.livresug != null) { const f = curFicha(s); if (!f) return; const p = Number(el.dataset.pos), w = el.dataset.livresug, t = termoLex(w), nome = t ? t.nome : w;
-      const i = f.descritores.findIndex(x => x.pos === p && LX.fold(x.termo) === LX.fold(nome));
-      const ls = livreSel(f);
-      if (i >= 0) f.descritores.splice(i, 1); else f.descritores.push({ pos: p, familia: t ? t.familia : null, termo: nome, fase: ls.fase || '', intensidade: ls.int || '', livre: !t });
-      touch(s); saveLater(); refreshFicha(); announce((i >= 0 ? 'Removido: ' : 'Anotado: ') + nome); return; }
-    if (el.dataset.addterm) { const f = curFicha(s); const t = LX.TERMS.find(x => x.id === el.dataset.addterm);
-      if (f.descritores.some(x => x.pos === Number($('#lexPos').value) && LX.fold(x.termo) === LX.fold(t.nome))) return toast('Já anotado: ' + t.nome);
-      f.descritores.push({ pos: Number($('#lexPos').value), familia: t.familia, termo: t.nome, fase: $('#lexFase').value, intensidade: $('#lexInt').value, livre: false }); touch(s); saveLater(); announce('Anotado: ' + t.nome); el.outerHTML = botaoTermo(t); $('[data-addterm="' + t.id + '"]').focus(); return; }
+    if (el.dataset.livresug != null) { const f = curFicha(s); if (!f || f.travada) return; const p = Number(el.dataset.pos), w = el.dataset.livresug, t = termoLex(w), nome = t ? t.nome : w, i = achaTermo(f, p, nome);
+      return i >= 0 ? tiraTermo(i, mesmo(el)) : poeTermo(p, t, nome); }
+    if (el.dataset.lexpos) { UI.lex.pos = Number(el.dataset.lexpos); $$('[data-lexpos]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); return pintaLex(); }
+    if (el.dataset.lexir != null) { const de = UI.lex.fam; UI.lex.fam = el.dataset.lexir || null; return pintaLex(de ? '[data-lexir="' + CSS.escape(de) + '"]' : '#lexResultados h3', true); }
+    if (el.dataset.termo) { const f = curFicha(s); if (!f || f.travada) return; const nome = el.dataset.termo, i = achaTermo(f, UI.lex.pos, nome);
+      return i >= 0 ? tiraTermo(i, '.modal [data-termo="' + CSS.escape(nome) + '"]') : poeTermo(UI.lex.pos, LX.TERMS.find(x => x.id === el.dataset.lexid), nome); }
     if (el.dataset.eixo) { const f = curFicha(s); f.eixos[el.dataset.pos][el.dataset.eixo] = { estado: el.dataset.estado, v: null }; touch(s); saveLater(); refreshFicha(); const r = $('#ax_' + el.dataset.pos + '_' + el.dataset.eixo); if (r) r.focus({ preventScroll: true }); return; }
     if (el.dataset.sinalest) { const f = curFicha(s); if (!f || f.travada) return; const p = el.dataset.pos, sg = f.sinais[p], v = el.dataset.sinalest, antes = JSON.parse(JSON.stringify(sg));
       sg.estado = v; if (v !== 'registrado') sg.itens = []; touch(s); saveLater(); refreshFicha();
@@ -4233,7 +4331,7 @@ html:not(.tem-copia) .com-copia{display:none}
       const ok = $('#btnLadoOk'); if (ok) { ok.disabled = false; ok.textContent = 'Confirmar: fundo ' + (UI.ladoSel.i + 1) + ' à esquerda'; } return; }
     const act = el.dataset.act; if (!act) return;
     switch (act) {
-      case 'home': if (s && UI.view === 'desc') $$('#descLivre,[data-sinaloutro]').forEach(c => anota(s, c));
+      case 'home': if (s && UI.view === 'desc') $$('[data-sinaloutro]').forEach(c => anota(s, c));
         if (UI.view === 'setup' && rascunhoComConteudo(UI.draft)) return openModal('<h2 id="mTitle">Descartar a configuração?</h2><p class="small">O que você preencheu' +
           (UI.draft.torra && ((UI.draft.torra.A || {}).importado || (UI.draft.torra.B || {}).importado) ? ', inclusive os .alog importados,' : '') + ' sai deste aparelho.</p>' +
           '<div class="actions-2"><button class="btn ghost" id="homeCont" type="button" data-act="fechar">Continuar</button><button class="btn danger" id="homeDescartar" type="button" data-act="home-descartar">Descartar</button></div>', '#homeCont');
@@ -4278,7 +4376,9 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'apagar': return openModal('<h2 id="mTitle">Apagar esta sessão?</h2><p class="small">Remove ' + esc(sessLabel(s)) + ' deste aparelho: rodadas, fichas e relatório. Não dá para desfazer. Os dados da v1 não são tocados.</p><div class="actions-2"><button class="btn ghost" id="rmCancel" type="button" data-act="fechar">Cancelar</button><button class="btn danger" id="rmConfirm" type="button" data-act="apagar-ok">Apagar</button></div>', '#rmCancel');
       case 'apagar-ok': if (s && s.legadoChave) (ST.legadoIgnorado = ST.legadoIgnorado || []).push(s.legadoChave); ST.sessoes = ST.sessoes.filter(x => x.id !== UI.cur); UI.cur = null; closeModal(); save(); toast('Sessão apagada'); return go('home');
       case 'fechar': return closeModal();
-      case 'instalar-ios': return openModal('<h2 id="mTitle">Instalar na tela de início</h2><p>1. Toque em Compartilhar. 2. Escolha Adicionar à Tela de Início. 3. Confirme.</p><div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div>');
+      case 'instalar-ios': return openModal('<h2 id="mTitle">Instalar na tela de início</h2><p class="small">Instalado, o app abre em tela cheia, e o ' + IOS + ' não apaga os dados dele por falta de uso.' + (ST.sessoes.some(x => !x.demo) ? ' Mas ele guarda as sessões à parte e abre vazio: leve o backup junto.</p>' +
+        passos(['<b>Baixe o backup.</b> Ele fica no app Arquivos.<span class="row"><button class="btn ghost" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup</button></span>', '<b>Instale.</b> No navegador, toque em Compartilhar e em "Adicionar à Tela de Início".', '<b>Abra o app por lá</b> e, no Histórico, toque em "Restaurar backup".']) :
+        '</p>' + passos(['No navegador, toque em Compartilhar.', 'Escolha "Adicionar à Tela de Início".', 'Confirme, e passe a abrir o app por lá.'])) + '<div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div>', '.modal [data-act="fechar"]');
       case 'recarregar': location.reload(); return;
       case 'ir-descritiva': s.status = 'descritiva'; s.desc.etapa = { fase: 'prep', fichaIdx: null }; touch(s); return go('desc');
       case 'desc-ver-mapa': { const av = $('#fDescAval').value; const prep = s.modo === 'solo' ? null : ($('#fDescPrep') ? $('#fDescPrep').value : null);
@@ -4305,13 +4405,11 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'ficha-passo': return saiDoPasso(s, () => { s.desc.etapa.passo = Math.max(0, Math.min(PASSOS_FICHA.length - 1, passoFicha(s) + Number(el.dataset.dir))); touch(s); vDesc(s); });
       case 'ficha-ok': return saiDoPasso(s, () => { s.desc.etapa.fase = 'pref'; touch(s); vDesc(s); });
       case 'voltar-ficha': s.desc.etapa.fase = 'ficha'; return vDesc(s);
-      case 'lex-abrir': return openLexModal();
+      case 'termo-novo': return openLexModal(Number(el.dataset.pos));
+      case 'termo-ver': { const f = curFicha(s), x = f && f.descritores[Number(el.dataset.i)]; return x && openLexModal(x.pos, x.termo); }
       case 'lex-fechar': return closeModal();
-      case 'desc-livre': { const c = $('#descLivre'), x = anota(s, c); if (!x) return pede(c, 'Escreva o termo antes de anotar'); if (x.ja) return toast('Já anotado: ' + x.v); saveLater(); return refreshFicha(); }
-      case 'rm-desc': { const f = curFicha(s); if (!f || f.travada) return; const i = Number(el.dataset.i), x = f.descritores[i]; if (!x) return;
-        const volta = mesmo(el); f.descritores.splice(i, 1); touch(s); saveLater(); refreshFicha();
-        const nx = $('[data-act="rm-desc"][data-i="' + Math.min(i, f.descritores.length - 1) + '"]') || $('#btnLexAbrir'); if (nx) nx.focus({ preventScroll: true });
-        toastDesfazer('Removido: ' + x.termo, () => { const ff = curFicha(S()); if (!ff || ff.travada) return; ff.descritores.splice(Math.min(i, ff.descritores.length), 0, x); touch(S()); saveLater(); refreshFicha(); }, volta); return; }
+      case 'rm-desc': { const f = curFicha(s), i = Number(el.dataset.i), x = f && !f.travada && f.descritores[i]; if (!x) return; tiraTermo(i, mesmo(el));
+        const nx = $('[data-act="rm-desc"][data-i="' + Math.min(i, f.descritores.length - 1) + '"]') || $('#btnTermo' + x.pos); if (nx) nx.focus({ preventScroll: true }); return; }
       case 'sinal-outro': { const c = $('[data-sinaloutro="' + el.dataset.pos + '"]'), x = anota(s, c); if (!x) return pede(c, 'Escreva o sinal antes de anotar'); if (x.ja) return toast('Já marcado: ' + x.v); saveLater(); return refreshFicha(); }
       case 'sinal-rm': { const f = curFicha(s); if (!f || f.travada) return; const p = el.dataset.pos, sg = f.sinais[p], i = Number(el.dataset.i), x = sg.itens[i]; if (!x) return;
         const antes = JSON.parse(JSON.stringify(sg)), volta = mesmo(el);
@@ -4367,7 +4465,7 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'exp-caderno': download('historico_triangulo_ocr_' + fileStamp() + '.csv', cadernoCsv(), 'text/csv'); return toast('Download do histórico iniciado');
       case 'baixar-bruto': download('triangulo_ocr_dados_' + fileStamp() + '.json', UI.raw || '', 'application/json'); return;
       case 'exportar-tudo': download('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json');
-        if (!READONLY) { ST.ultimoBackupEm = Date.now(); saveLater(); if (UI.view === 'historico') vHistorico(); }
+        if (!READONLY) { ST.ultimoBackupEm = Date.now(); saveLater(); const f = $('#modalRoot .modal') && document.activeElement; if (UI.view === 'historico' || UI.view === 'home') draw(); if (f) f.focus(); }
         return toast('Download do backup iniciado');
       case 'restaurar': if (!READONLY) $('#fileRestaurar').click(); return;
       case 'alog-escolher': { const inp = $('[data-alogfile="' + el.dataset.l + '"][data-alvo="' + el.dataset.alvo + '"]'); if (inp) inp.click(); return; }
@@ -4487,6 +4585,7 @@ html:not(.tem-copia) .com-copia{display:none}
     /* o que o aparelho guarda agora: a gravação seguinte só sobrescreve se ninguém mais gravou desde então */
     try { ultimoTxt = localStorage.getItem(C.STORE_KEY); } catch (e) { /* */ }
     if (r.error) showSaveError(r.error);
+    if (IOS) { const b = $('#installBtn'); b.classList.remove('hide'); b.dataset.act = 'instalar-ios'; }   /* lá não há pedido de instalação do navegador: o botão explica como */
     if (r.readOnly) { READONLY = true; banner('roBanner', r.warning, r.raw); }
     else if (r.warning) banner('warnBanner', r.warning, r.copia != null ? r.copia : null);
     /* pede ao navegador para não apagar os dados sozinho (o histórico só existe aqui) */
@@ -4522,12 +4621,9 @@ html:not(.tem-copia) .com-copia{display:none}
     '<path d="M256 81 L82.79 381 L429.21 381 Z" fill="none" stroke="' + PESSEGO + '" stroke-width="34" stroke-linejoin="round"/>' +
     '<circle cx="256" cy="230.23" r="30.32" fill="' + COBRE + '"/><circle cx="256" cy="230.23" r="17.92" fill="' + CAFE + '"/>' +
     '<circle cx="212.03" cy="306.39" r="30.32" fill="' + CARAMELO + '"/><circle cx="299.97" cy="306.39" r="30.32" fill="' + CARAMELO + '"/></svg>';
-  const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   const btn = $('#installBtn'); let deferred = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.classList.remove('hide'); });
   window.addEventListener('appinstalled', () => { btn.classList.add('hide'); deferred = null; });
-  if (!standalone && isiOS && location.protocol !== 'file:') { btn.classList.remove('hide'); btn.dataset.act = 'instalar-ios'; }
   btn.addEventListener('click', () => {
     if (deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; btn.classList.add('hide'); }); return; }
   });

@@ -18,7 +18,7 @@ MODOS = [('sozinho', "nova(/^Embaralhar/,/^Comparação cega/,[])", ''), ('dupla
          ('revezamento', "nova(/^Revezamento/,/^Comparação cega/,['Ana','Bruno'])", "tap('#btnDescVerMapa')")]
 PASSOS = [("impressão livre", "(async()=>{ setv('#livre0','caramelo'); setv('#livre1','seco no fim'); await w(); })()", "tap('#btnLivreOk')"),
           ("réguas", "(async()=>{ setv('#ax_0_acidez','7'); setv('#ax_1_corpo','4'); await w(); })()", "(async()=>{ await tap(prox()); await tap(prox()); })()"),
-          ("descritores", "(async()=>{ setv('#descLivre','mel'); await tap('#btnDescLivre'); })()", "tap(prox())"),
+          ("descritores", "anotaTermo('mel')", "tap(prox())"),
           ("sinais", "tap('[data-sinal]')", "tap('#btnFichaOk')"), ("escolha", "tap('[data-pref=\"1\"]')", None)]
 
 async def retomar(nav, url, Tela, modos=MODOS):
