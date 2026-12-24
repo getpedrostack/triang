@@ -2,10 +2,11 @@
 // uso: node testes/conclusao.js <index.html> <pasta dos .alog>
 const { carrega, trecho, gerador } = require('./app.js');
 const [, , arq, logs] = process.argv, app = carrega(arq), AN = app.OCRAN, G = gerador(app, logs), c = G.copia;
-/* versões simuladas: só a redação muda · o corte da previsão muda · a regra da preferência muda */
+/* versões simuladas: só a redação muda · o corte da previsão muda · a regra da preferência muda · o "não percebido" fora da média, como até a v2.29 */
 const redacao = carrega(arq, trecho("'Observação de bancada a favor de ' + B + ' para o objetivo.'", "'Nesta mesa, ' + B + ' serviu melhor ao objetivo.'")).OCRAN;
 const corte = carrega(arq, trecho('CORTE_DELTA: 1,', 'CORTE_DELTA: 3,')).OCRAN;
 const pref = carrega(arq, trecho("else if (pt.B > pt.A && pt.B > pt.nenhuma) { ramo = 'obs-B'", "else if (pt.B > pt.A + 1 && pt.B > pt.nenhuma) { ramo = 'obs-B'")).OCRAN;
+const fora = carrega(arq, trecho("{ cell.vals.push(0); cell.naoPercebido++; }", "cell.naoPercebido++;")).OCRAN;
 let falhas = 0, feitos = 0;
 const ok = (nome, cond, extra) => { feitos++; if (!cond) { falhas++; console.log('FALHA · ' + nome + (extra ? '\n        ' + extra : '')); } };
 const base = [6, 5, 6, 5, 6, 5], maisDoce = [6, 7, 6, 5, 6, 5];
@@ -64,6 +65,19 @@ const vale = (a, s) => a.conclusaoVigente(s), historia = (a, s) => { const h = a
   for (const ruim of [null, 1, 'x', [], {}, { versao: 'v1' }, Object.assign(c(s.conclusao), { partes: {} }), Object.assign(c(s.conclusao), { em: 'ontem' }), Object.assign(c(s.conclusao), { proximo: { manter: 'x' } }), Object.assign(c(s.conclusao), { fatos: null })]) {
     const x = c(s); x.conclusao = ruim; ok('malformada é recusada e não quebra: ' + JSON.stringify(ruim).slice(0, 40), !AN.conclusaoOk(ruim) && vale(AN, x).D.decisao && AN.confiancaVigente(x).nivel && !AN.historiaConclusao(ruim) && AN.conclusaoOk(AN.reverConclusao(x, 'v2.23'))); }
   const y = c(s); y.conclusao.original = { x: 1 }; ok('história malformada é ignorada', !AN.historiaConclusao(y.conclusao)); }
+{ /* gravada até a v2.29, com o "não percebido" fora da média: continua valendo, e o aviso só aparece quando a decisão passa a dizer outra coisa */
+  const antiga = (previsto, destoou) => { const s = nova(); s.desc.fichas[0].eixos[1].docura = { estado: 'nao_percebido', v: null }; if (previsto) s.par.previsto = previsto; s.preparo.destoou = !!destoou;
+    fora.gravarConclusao(s, 'v2.29', 'revelacao'); AN.reverConclusao(s, 'v9.9'); return s; };   /* doçura 5 em A, não percebida em B */
+  const s = antiga(), V = vale(AN, s); ok('0 na régua, sem previsão: vale a gravada, sem aviso', s.conclusao.versao === 'v2.29' && !V.outra && !hist(s));
+  ok('e "Reobservar" acompanha a regra desta versão', /Reobservar: doçura \(OCR 802 −5\)/.test(V.D.proximo.criterio) && !/Reobservar/.test(s.conclusao.proximo.criterio), V.D.proximo.criterio);
+  const p = antiga({ docura: 'menos' }, true); ok('previsto, com o preparo destoado: a previsão não entra na decisão, e não há aviso', !vale(AN, p).outra && !/Previsão/.test(AN.decide(p).decisao));
+  const q = antiga({ docura: 'menos' }), Q = vale(AN, q); ok('previsto: vale a gravada, e o aviso traz o que ela não diz', !/Previsão/.test(Q.D.decisao) && Q.outra && /1 de 1 na direção prevista/.test(Q.outra.D.decisao), Q.D.decisao);
+  const semDelta = t => t.replace(/\([+−±][\d,]+\)/g, '()');   /* a comparação é por código: o tamanho de um Δ citado na frase gravada continua o de então, sem aviso */
+  let zeros = 0, avisos = 0, dif = 0, ex = '';
+  for (let i = 0; i < 500; i++) { const s = G.sessao(), z = i % 3 > 0 && G.zeros(s); fora.gravarConclusao(s, 'v2.29', 'revelacao'); const g = JSON.stringify(s.conclusao.partes), W = vale(AN, s), D = AN.decide(s); if (z) zeros++; if (W.outra) avisos++;
+    if (JSON.stringify(W.D.partes) !== g || W.D.chave !== D.chave || JSON.stringify(W.CF) !== JSON.stringify(AN.confianca(s)) || (W.outra ? W.D.decisao === D.decisao : semDelta(W.D.decisao) !== semDelta(D.decisao)) || (W.outra && !z)) { dif++; ex = ex || W.D.decisao + ' × ' + D.decisao; } }
+  ok('500 sessões: vale a gravada, com o mesmo ramo, controle, próxima prova e confiança; o aviso aparece só se a decisão desta versão diz outra coisa', !dif && avisos > 0, dif + ' diferentes · ' + ex);
+  console.log('gravadas com o "não percebido" fora da média: ' + zeros + ' com zeros, ' + avisos + ' com aviso; sem zeros, nenhuma'); }
 { /* todos os ramos: gravar, passar pelo JSON e reabrir dá exatamente o que se calcula */
   const ramos = new Set(); let dif = 0, maior = 0;
   for (let i = 0; i < 1500; i++) { const s = G.sessao(), D = AN.decide(s), CF = AN.confianca(s); AN.gravarConclusao(s, 'v2.23', 'revelacao'); maior = Math.max(maior, JSON.stringify(s.conclusao).length); const l = c(s), foto = JSON.stringify(l); AN.reverConclusao(l, 'v9.9');

@@ -84,11 +84,12 @@ def nota_dez(ss):
         for p in ('0', '1'):
             for k in f['eixos'][p]: f['eixos'][p][k] = {'estado': 'valor', 'v': 10}
 def so_numa(ss):
-    """três eixos percebidos só em A e dois só em B, com tudo comprido: a frase mais longa que abre o relatório"""
+    """três eixos não percebidos em B, dois em A e um em nenhuma das duas, com tudo comprido: pontos no 0 da régua e as maiores diferenças que a escala dá"""
     comprida(ss)
     for f in ss[-1]['desc']['fichas']:
         ia = f['alocacao'].index('A')
         for i, k in enumerate(('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade')): f['eixos'][str(1 - ia if i < 3 else ia)][k] = {'estado': 'nao_percebido', 'v': None}
+        for p in '01': f['eixos'][p]['limpeza'] = {'estado': 'nao_percebido', 'v': None}
 def dezoito(ss):
     """a série mais comprida que ainda mostra um ponto por rodada"""
     tri = ss[-1]['tri']; tri['plano'] = (tri['plano'] * 3)[:18]; tri['nPlanejado'] = 18

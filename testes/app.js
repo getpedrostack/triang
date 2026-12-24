@@ -34,7 +34,7 @@ function gerador(app, logs, semente) {
       f.sinais[p] = { estado: itens.length ? 'registrado' : q < 0.7 ? 'nenhum' : 'nao_avaliado', itens }; });
     f.preferencia.justificativa = um(LIVRE); f.minInicio = Math.round(80 + r2() * 40) / 10; f.minFim = Math.round(f.minInicio * 10 + r2() * 90) / 10;
   }
-  /* alguns zeros na régua: "não percebido" fica fora da média e do Δ. Sorteio à parte, para o resto da sessão continuar o mesmo */
+  /* alguns zeros na régua, que são "não percebido". Sorteio à parte, para o resto da sessão continuar o mesmo */
   let sem3 = 777; const r3 = () => (sem3 = (sem3 * 1103515245 + 12345) % 2147483648) / 2147483648;
   function zeros(s) { let n = 0; s.desc.fichas.forEach(f => [0, 1].forEach(p => Object.keys(f.eixos[p]).forEach(k => { if (r3() < 0.12) { f.eixos[p][k] = { estado: 'nao_percebido', v: null }; n++; } }))); return n > 0; }
   function sessao() {
@@ -69,7 +69,7 @@ function gerador(app, logs, semente) {
 }
 module.exports = { carrega, trecho, gerador };
 /* node testes/app.js <index.html> <pasta dos .alog> <n> [sem-zeros]: um store com n sessões reveladas, para abrir no navegador.
-   Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.28, que ali chamavam de "parecido" o que só uma xícara tinha */
+   Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.29, em que ele ficava fora da média e do Δ */
 if (require.main === module) {
   const [, , arq, logs, n, sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
   const sessoes = Array.from({ length: Number(n) }, (_, i) => Object.assign(G.sessao(), { id: 'ger' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 }));

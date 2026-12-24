@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.29">
+<meta name="ocr-build" content="v2.30">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -479,7 +479,7 @@ table.t .tiny{font:var(--t-apoio)} .rodadas small{display:block;color:var(--ink-
   table.t.empilha td:is(:empty,:has(> span:only-child:empty)){display:none}
   table.t.rodadas :is(th,td):not(:last-child){padding-right:var(--e2)}
   .perfil tr{display:grid;grid-template-columns:minmax(0,1fr) 2.5rem 2.5rem 3.5rem;align-items:center;border-bottom:var(--traco) solid var(--linha);padding-block:var(--e2)} .perfil th,.perfil td{padding:0!important;border:0!important}
-  .perfil :is(td,th):nth-child(2){grid-area:2/1/3/5;width:auto}
+  .perfil :is(td,th):nth-child(2){grid-area:2/1/3/5;width:auto} .perfil td:nth-child(2){margin-top:var(--e1)} /* com a mesma nota nas duas, o ponto de cima sobe: sem a folga, cobre o texto da linha */
 }
 @container pagina (width < 16rem){
   /* rodada a rodada com letra grande: cinco colunas não cabem; cada rodada vira um bloco, com o nome do dado na frente do valor */
@@ -1521,7 +1521,8 @@ html:not(.tem-copia) .com-copia{display:none}
           const L = al[p]; const e = (f.eixos && f.eixos[p] && f.eixos[p][ax.k]) || { estado: 'nao_avaliado' };
           const cell = out[L][ax.k];
           if (e.estado === 'valor' && typeof e.v === 'number') cell.vals.push(e.v);
-          else if (e.estado === 'nao_percebido') cell.naoPercebido++;
+          /* o 0 da régua é nota (desde a v2.30): quem provou e não percebeu disse 0. Só o não avaliado fica fora da média e do Δ */
+          else if (e.estado === 'nao_percebido') { cell.vals.push(0); cell.naoPercebido++; }
           else cell.naoAvaliado++;
         });
       });
@@ -1530,12 +1531,6 @@ html:not(.tem-copia) .com-copia{display:none}
       out.delta[ax.k] = (a != null && b != null) ? Math.round((b - a) * 10) / 10 : null;
     });
     return out;
-  }
-
-  /* eixo que só uma das xícaras tem: nota de um lado e, do outro, só "não percebido" (o 0 da régua, que não entra na média). Não há Δ, mas também não é "parecido" */
-  function soNuma(P) {
-    const so = (x, y) => x.mean != null && y.mean == null && y.naoPercebido > 0;
-    return C.AXES.map(a => ({ k: a.k, nome: a.name.toLowerCase(), em: so(P.A[a.k], P.B[a.k]) ? 'A' : so(P.B[a.k], P.A[a.k]) ? 'B' : '' })).filter(x => x.em);
   }
 
   function prefTally(s) {
@@ -1746,11 +1741,11 @@ html:not(.tem-copia) .com-copia{display:none}
     const pv = (s.par && s.par.previsto) || {};
     const eixos = C.AXES.filter(a => PREV_SETA[pv[a.k]]);
     if (!eixos.length) return [];
-    const P = profile(s), uma = soNuma(P);
+    const P = profile(s);
     return eixos.map(a => {
-      const p = pv[a.k], d = P.delta[a.k], dir = R.direcao(d), so = uma.find(x => x.k === a.k);
+      const p = pv[a.k], d = P.delta[a.k], dir = R.direcao(d);
       const st = d == null ? 'sem-dado' : p === 'igual' ? (dir === 'igual' ? 'confirma' : 'mudou') : dir === 'igual' ? 'nao-apareceu' : dir === p ? 'confirma' : 'contraria';
-      return { k: a.k, nome: a.name, prev: p, seta: PREV_SETA[p], d, st, txt: a.name.toLowerCase() + ' ' + PREV_SETA[p] + ' → ' + (so ? 'só em ' + so.em + ', ' : d == null ? '' : fmtSg(d) + ', ') + PREV_ST[st] };
+      return { k: a.k, nome: a.name, prev: p, seta: PREV_SETA[p], d, st, txt: a.name.toLowerCase() + ' ' + PREV_SETA[p] + ' → ' + (d == null ? '' : fmtSg(d) + ', ') + PREV_ST[st] };
     });
   }
   const TORRA_XIC = ['seca', 'maillard', 'dev', 'dtr', 'drop', 'rorSec', 'rorMai', 'rorFc', 'rorDev', 'gasUlt'];
@@ -2086,8 +2081,9 @@ html:not(.tem-copia) .com-copia{display:none}
    *    só troca por escolha da pessoa. Mudar só a redação não conta como outra leitura;
    *  · dados mudaram (ficha acrescentada, preparo, adoção, .alog): a conclusão é refeita com os dados novos, e a da revelação
    *    fica em original, para o relatório contar o que mudou e por quê.
-   * A comparação é pelos códigos de decide (chave, complementos) e pela confiança, nunca pelo texto. Funções puras; gravar ou
-   * rever não é edição da sessão: quem chama não mexe em atualizadaEm, que decide a restauração de backup.
+   * A comparação é pelos códigos de decide (chave, complementos) e pela confiança. O texto nunca cria um aviso, só o dispensa: com a
+   * série incompleta ou o preparo destoado a previsão não entra na decisão, e lê-la de outro jeito não muda o que está escrito.
+   * Funções puras; gravar ou rever não é edição da sessão: quem chama não mexe em atualizadaEm, que decide a restauração de backup.
    */
   const IMPRESSAO_V = 'e1';
   function impressao(x) { const t = JSON.stringify(x); let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
@@ -2146,7 +2142,7 @@ html:not(.tem-copia) .com-copia{display:none}
   function conclusaoVigente(s) {
     const D = decide(s), CF = confianca(s), c = gravada(s);
     if (!c || dadosMudaram(s, c)) return { D, CF, c: null, outra: null };
-    const difere = !mesmaConclusao(c, { chave: D.chave, confianca: CF }) || c.complementos !== D.complementos;
+    const difere = !mesmaConclusao(c, { chave: D.chave, confianca: CF }) || (c.complementos !== D.complementos && textoDecisao(c.partes) !== D.decisao);
     return { D: Object.assign({}, D, { decisao: textoDecisao(c.partes), partes: c.partes, sintese: c.sintese }, difere ? { chave: c.chave, complementos: c.complementos, proximo: c.proximo } : {}),
       CF: c.confianca, c, outra: difere ? { D, CF } : null };
   }
@@ -2169,7 +2165,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return { titulo, detalhe: motivo[0].toUpperCase() + motivo.slice(1) + '.' + (manteve ? '' : ' ' + (o.motivo === 'abertura' ? 'Antes' : 'Na revelação') + ', em ' + dia(o.em) + ', com a ' + o.versao + ': ' + o.partes.acao + ' Confiança: ' + confiancaTxt(o.confianca) + '.') };
   }
 
-  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, soNuma, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados, aprendizado,
+  const api = { SINAIS, FASES, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, foraEditados, aprendizado,
     gravarConclusao, reverConclusao, usarRegraAtual, conclusaoVigente, confiancaVigente, confiancaTxt, historiaConclusao, conclusaoOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
@@ -2181,7 +2177,7 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.29';
+  const VERSAO = 'v2.30';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -3768,11 +3764,9 @@ html:not(.tem-copia) .com-copia{display:none}
     const torraLine = !IA && !IB ? '<p>Sem .alog importado (dá para importar em "Torra", abaixo).</p>' : !IA || !IB ? '<p>Só ' + (IA ? 'A' : 'B') + ' tem .alog importado.</p>' : difsHtml +
       [D2.semGas.length ? 'Gás não registrado durante a torra em ' + D2.semGas.join(' e ') + '.' : '', D2.lacunas.length ? (D2.lacunas.length > 1 ? 'Faltam ' : 'Falta ') + D2.lacunas.join(' e ') + '.' : '',
         D2.fora.length ? 'Fora da comparação: ' + D2.fora.map(f => f.rot).join(', ') + ' (' + [...new Set(D2.fora.map(f => /^unidade/.test(f.motivo) ? 'unidade diferente' : 'editado à mão'))].join(' ou ') + ').' : ''].filter(Boolean).map(x => '<p class="tiny">' + esc(x) + '</p>').join('');
-    const soUma = AN.soNuma(P), soTxt = [['A', A], ['B', B]].map(([L, nome]) => [nome, soUma.filter(x => x.em === L).map(x => x.nome)]).filter(x => x[1].length).map(([nome, e]) => 'Percebido só em ' + nome + ': ' + lista(e)).join('. ');
-    const medido = C.AXES.some(a => P.delta[a.k] != null);
-    const descTxt = (soTxt && soTxt + (bigDeltas.length ? '. ' : medido ? '; no resto, diferenças abaixo de ' + R.CORTE_TXT : '')) + (bigDeltas.length ? B + ': ' + [...new Set(bigDeltas.slice(0, 3).map(x => x.d > 0))].map(m => (m ? 'mais ' : 'menos ') + lista(bigDeltas.slice(0, 3).filter(x => x.d > 0 === m).map(x => x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')'))).join('; ') :
+    const descTxt = bigDeltas.length ? B + ': ' + [...new Set(bigDeltas.slice(0, 3).map(x => x.d > 0))].map(m => (m ? 'mais ' : 'menos ') + lista(bigDeltas.slice(0, 3).filter(x => x.d > 0 === m).map(x => x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')'))).join('; ') :
       /* "parecidas" só quando algum eixo foi pontuado nas duas amostras */
-      soTxt ? '' : medido ? 'intensidades parecidas (diferenças abaixo de ' + R.CORTE_TXT + ')' : 'nenhum eixo pontuado nas duas amostras');
+      C.AXES.some(a => P.delta[a.k] != null) ? 'intensidades parecidas (diferenças abaixo de ' + R.CORTE_TXT + ')' : 'nenhum eixo pontuado nas duas amostras';
     /* o que se percebeu em cada xícara: os 2 descritores mais citados de cada lado, marcando os de aroma/fragrância */
     const topDesc = L => contaTermos(fichas, L).slice(0, 2).map(c => c.nome + (c.aroma ? ' (aroma)' : '')).join(', ');
     const descLado = topDesc('A') || topDesc('B') ? ['A', 'B'].map(L => '<span>' + am(L) + escBarra(topDesc(L) || '—') + '</span>').join('') : '';
@@ -3789,7 +3783,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const placar = T.total ? placarHtml(T, L => s.par[L].ocr) : '<span>' + esc(prefLine) + '</span>';
     const xicara = '<ul class="xic" id="rSintese">' +
       (st ? '<li><span class="forte">' + (st.complete ? st.hits + ' de ' + st.valid + (st.hits === 1 ? ' provas acertou' : ' provas acertaram') + ' a xícara diferente <small>por acaso, cerca de ' + Math.round(st.valid / 3) + '</small>' : 'Série incompleta: ' + st.valid + ' de ' + st.nPlanejado + ' rodadas') + '</span></li>' : '') +
-      '<li>' + (fichas.length ? '<span class="forte">' + esc(bigDeltas.length || soTxt ? cola(descTxt) : descTxt[0].toUpperCase() + descTxt.slice(1)) + ' <small>' + esc(fichasTxt(fichas)) + '</small></span>' + (descLado ? '<div class="pref"><b>Descritores</b><span class="desc-lado">' + descLado + '</span></div>' : '') + (prevLine ? '<span class="prev-linha" id="rPrevisao">' + prevLine + '</span>' : '') +
+      '<li>' + (fichas.length ? '<span class="forte">' + esc(bigDeltas.length ? cola(descTxt) : descTxt[0].toUpperCase() + descTxt.slice(1)) + ' <small>' + esc(fichasTxt(fichas)) + '</small></span>' + (descLado ? '<div class="pref"><b>Descritores</b><span class="desc-lado">' + descLado + '</span></div>' : '') + (prevLine ? '<span class="prev-linha" id="rPrevisao">' + prevLine + '</span>' : '') +
         (st && st.complete && st.sig === false ? '<span class="prev-linha">O triângulo não detectou diferença: a descrição vale como observação desta sessão.</span>' : '') :
         '<span>' + (nSemLado ? 'Nenhuma ficha entra na análise: ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' sem lado (o fundo à esquerda não foi informado)' : 'Sem ficha descritiva nesta sessão.') + '</span>') + '</li>' +
       (fichas.length ? '<li' + (T.total ? ' class="pref"' : '') + '><b>Preferência<span class="so-larga"> para o objetivo</span></b>' + placar + '</li>' : '') + '</ul>';
@@ -3843,7 +3837,7 @@ html:not(.tem-copia) .com-copia{display:none}
             '<td class="num" data-label="Min">' + (r.minAgua != null ? fmt(r.minAgua, 1) + (r.foraJanela ? '<small>fora</small>' : '') : '—') + '</td></tr>').join('') + '</table></div><p class="tiny">Marcou: a posição na mesa, 1 a 3. Min: minutos desde a água.</p>', false) + '</div>';
     } else if (s.modulos.tri) triBody = '<p>Nenhuma rodada concluída.</p>';
     /* sensorial */
-    let senso = !fichas.length ? '<p class="small">Nenhuma ficha entrou na análise: não há o que comparar lado a lado.</p>' + (nSemLado ? '<p class="tiny">' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' de fora: o fundo à esquerda não foi informado.</p>' : '') : '<p class="tiny">Escala OCR própria de intensidade, de 1 a 10, não é a escala da SCA; 0 é não percebido e fica fora da média. Δ = B − A: positivo, B mais intenso; intensidade não é qualidade.' +
+    let senso = !fichas.length ? '<p class="small">Nenhuma ficha entrou na análise: não há o que comparar lado a lado.</p>' + (nSemLado ? '<p class="tiny">' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' de fora: o fundo à esquerda não foi informado.</p>' : '') : '<p class="tiny">Escala OCR própria de intensidade, de 0 (não percebido) a 10; não é a escala da SCA. O 0 entra na média; o não avaliado, não. Δ = B − A: positivo, B mais intenso; intensidade não é qualidade.' +
       (nSemLado ? ' ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' fora da análise: o fundo à esquerda não foi informado.' : '') + '</p>' +
       perfilHtml(P, PVr) +
       (PVr.length ? '<p class="tiny" id="rPrevDet">Previsão registrada antes da prova, em B em relação a A: ' + (prevResumo(s) || 'sem as duas notas para conferir') + '. Mudança = diferença de pelo menos ' + R.CORTE_TXT + ' na média das fichas. Uma sessão mostra a direção; ela só vale se aparecer de novo em outro dia. A preferência pelo objetivo é registrada à parte.</p>' : '');
@@ -4168,7 +4162,7 @@ html:not(.tem-copia) .com-copia{display:none}
       L.push('Torra ' + X + ' (' + I.arquivo + (I.cafe ? ', ' + I.cafe : '') + '): ' + ['fc', 'drop', 'total', 'dev', 'dtr', 'rorFc', 'perda'].filter(k => I.campos[k]).map(k => ({ fc: '1C', drop: 'DROP', total: 'total', dev: 'dev', dtr: 'DTR', rorFc: 'RoR 1C', perda: 'perda' })[k] + ' ' + val(k)).join(' · ') +
         (gasTxt ? ' · gás ' + gasTxt : '') + (I.avisos.length ? ' · lacunas: ' + I.avisos.join('; ') : '')); });
     const fichas = s.desc.fichas.filter(R.fichaValida);
-    if (fichas.length) L.push('Descritiva (' + fichasTxt(fichas) + ', escala OCR 1–10 de intensidade): Δ B−A ' + C.AXES.map(x => { const so = AN.soNuma(P).find(y => y.k === x.k); return x.name.toLowerCase() + ' ' + fmtSigned(P.delta[x.k]) + (so ? ' (só em ' + so.em + ')' : ''); }).join(' · '));
+    if (fichas.length) L.push('Descritiva (' + fichasTxt(fichas) + ', escala OCR 0–10 de intensidade, 0 = não percebido): Δ B−A ' + C.AXES.map(x => x.name.toLowerCase() + ' ' + fmtSigned(P.delta[x.k])).join(' · '));
     const PVx = fichas.length ? AN.previsao(s) : [];
     if (PVx.length) L.push('Previsão (registrada antes da prova, B em relação a A): ' + PVx.map(x => x.txt).join(' · '));
     L.push('Preferência para o objetivo: ' + A + ' (A) ' + a.preferencia.A + ' · ' + B + ' (B) ' + a.preferencia.B + ' · sem preferência ' + a.preferencia.nenhuma + ' · sem resposta ' + a.preferencia.semResposta);
@@ -4694,7 +4688,7 @@ html:not(.tem-copia) .com-copia{display:none}
     'desc.mapa': [['O mapa diz qual torra vai na xícara de cada fundo. Depois de embaralhar, só a marca diz qual é qual.', 'Só quem prepara olha esta tela. O mapa diz qual torra vai em cada posição, e quem o vê não prova este par.'], 'Use a mesma receita nas duas e sirva as duas juntas.', RELOGIO_AJUDA],
     'desc.entrega': ['Se outra pessoa vai provar, passe o aparelho e afaste-se da mesa.', 'A ficha começa pela impressão livre, passa por quatro telas curtas e termina na escolha.', '“Descartar esta ficha” tira só ela. O resto da sessão fica como está.'],
     'desc.livre': ['Escreva o que vier à cabeça, do seu jeito. Pode ficar em branco.', 'A biblioteca de termos só abre depois, para não sugerir o que você não percebeu.', 'Na tela dos descritores, estas palavras voltam como botões: um toque anota.'],
-    'desc.notas': ['Toque ou arraste na régua para dizer a intensidade: 0 é não percebido e 10, muito intenso.', 'Mais não é melhor. A nota só descreve, e a escolha vem no fim.', 'Nota em branco fica “não avaliado” e não vale zero: dá para seguir assim. O botão no fim da linha limpa a nota.'],
+    'desc.notas': ['Toque ou arraste na régua para dizer a intensidade: 0 é não percebido e 10, muito intenso.', 'Mais não é melhor. A nota só descreve, e a escolha vem no fim.', 'O 0 conta como nota. Se não avaliou, deixe em branco e siga: fica fora da conta. O botão no fim da linha limpa a nota.'],
     'desc.descritores': ['Acrescente os aromas e sabores que reconhecer em cada xícara, com termos da biblioteca ou seus.', 'O que foi escrito na impressão livre aparece como botão: um toque anota, outro desfaz.', 'Toque num termo anotado para dizer a fase e a intensidade.'],
     'desc.sinais': ['Sinais são pistas de defeito ou de preparo, como secura no final ou fumaça.', 'Marque o que percebeu, sem procurar a causa: as hipóteses aparecem no relatório.', '“Nenhum percebido” é para quando você procurou e não achou. “Não avaliado”, para quando não procurou.'],
     'desc.aguarda': ['A próxima pessoa prova as mesmas xícaras. Por isso elas ficam como estão, sem virar.', 'Quanto antes a ficha seguinte começar, mais parecida fica a temperatura das duas provas.', 'Se ninguém mais vai provar, as xícaras já podem ser viradas.'],
@@ -4712,7 +4706,7 @@ html:not(.tem-copia) .com-copia{display:none}
     ['Par novo', 'Duas xícaras servidas de novo, com as posições sorteadas outra vez. É preciso quando quem vai provar já viu o mapa, ou quando as xícaras já foram viradas.'],
     ['Descritor', 'Aroma, sabor ou sensação que você reconhece na xícara, como caramelo ou maçã vermelha.'],
     ['Sinal', 'Algo que pode apontar defeito ou preparo, como secura no final ou fumaça. É uma pista, não um diagnóstico.'],
-    ['Δ B − A', 'Quanto a variante ficou acima ou abaixo do controle na mesma nota. A partir de ' + R.CORTE_TXT + ', o app fala em mudança.'],
+    ['Δ B − A', 'Quanto a variante ficou acima ou abaixo do controle na mesma nota. O não percebido vale 0; a nota em branco fica fora da conta. A partir de ' + R.CORTE_TXT + ', o app fala em mudança.'],
     ['Sustentada, indicativa, limitada', 'Quanto dá para confiar. Sustentada: a regra travada foi cumprida. Indicativa: foi cumprida, com ressalva. Limitada: o teste foi curto para descartar uma diferença.'],
     ['Tríade', 'Três xícaras, duas iguais e uma diferente. É uma rodada do triângulo.'],
     ['Limiar', 'Mínimo de acertos para concluir que a diferença se percebe. Abaixo dele, a sorte ainda pode explicar o resultado.'],

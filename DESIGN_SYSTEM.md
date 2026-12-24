@@ -1,6 +1,6 @@
 # Sistema visual · Triângulo OCR
 
-Vale desde a v2.24; a v2.26 acrescentou a letra a 200 %, as telas deitadas e a configuração com a ação sempre à vista; a v2.27, a janela de anotar um termo, o que é próprio do iPhone e o lugar na página ao virar o aparelho; a v2.28, a página com o teclado aberto, a régua de porcentagem, os meses do Histórico e a saída de arquivos; a v2.29, a ajuda de cada tela, a opção explicada antes do toque e a sessão apagada que volta. Consultar antes de criar ou mudar qualquer tela. O porquê de cada mudança, com as notas de antes e depois, está em `DESIGN_EVOLUTION.md`. O sistema mora em dois lugares do `index.html`: os tokens e componentes na folha de estilo (`:root` em diante) e as peças que montam o HTML no script (bloco "peças do sistema visual"). `node testes/desenho.js` recusa o que foge dele.
+Vale desde a v2.24; a v2.26 acrescentou a letra a 200 %, as telas deitadas e a configuração com a ação sempre à vista; a v2.27, a janela de anotar um termo, o que é próprio do iPhone e o lugar na página ao virar o aparelho; a v2.28, a página com o teclado aberto, a régua de porcentagem, os meses do Histórico e a saída de arquivos; a v2.29, a ajuda de cada tela, a opção explicada antes do toque e a sessão apagada que volta; a v2.30, o 0 da régua contado como nota. Consultar antes de criar ou mudar qualquer tela. O porquê de cada mudança, com as notas de antes e depois, está em `DESIGN_EVOLUTION.md`. O sistema mora em dois lugares do `index.html`: os tokens e componentes na folha de estilo (`:root` em diante) e as peças que montam o HTML no script (bloco "peças do sistema visual"). `node testes/desenho.js` recusa o que foge dele.
 
 ---
 
@@ -215,7 +215,7 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 | `.axis` · `.ap` · `.regua` | eixo da ficha; uma linha por posição; bolinha vazada = ainda não avaliado |
 | `.receita` · `.passos` | a receita numa linha e o que fazer, em ordem |
 | `.verdict` · `.decide` | as três perguntas do relatório; `.decide` é a única superfície cheia |
-| `.pl` · `.pl-n` | A e B na mesma régua, com a diferença escrita. O 0, o 5 e o 10 vêm no alto, cada número em cima do seu traço, também no celular. Sem nota de um lado, só um ponto, e a linha diz por quê e em qual xícara ("1 não percebido em B"). Notas quase iguais: um ponto acima do outro, para o desenho não esconder A nem contradizer o número |
+| `.pl` · `.pl-n` | A e B na mesma régua, com a diferença escrita. O 0, o 5 e o 10 vêm no alto, cada número em cima do seu traço, também no celular. O "não percebido" é um ponto no 0, e a linha diz em qual xícara ("1 não percebido em B"); só o não avaliado fica sem ponto. No celular a régua vem embaixo do texto, com `--e1` de folga, para o ponto de cima não o cobrir. Notas quase iguais: um ponto acima do outro, para o desenho não esconder A nem contradizer o número |
 
 ### Anotar um termo
 
@@ -287,7 +287,7 @@ O botão da barra explica **a tela em que a pessoa está**, no modo em uso, em 2
 - "Aparelho", nunca "tablet" ou "celular", quando pode ser qualquer um: quem lê está com ele na mão. O verificador recusa "tablet" num texto de tela.
 - A mesma palavra duas vezes seguidas ("Lote lote") é texto montado sem ler: a auditoria recusa. O que a pessoa digita pode já trazer a palavra do rótulo: `loteTxt` confere.
 - Uma coisa, um nome. O catálogo de termos é a "biblioteca", nunca "léxico"; o que ficou sem número é "nota em branco"; a ficha é "Sua ficha" para quem prova sozinho e "Ficha de Ana" para os outros (`fichaDe`).
-- Sem número não se fala em tamanho: o eixo que só uma xícara tem é "Percebido só em X", nunca "parecido"; a previsão sem Δ é "sem as duas notas", nunca "sem dado". O 0 da régua é "não percebido", um dado como os outros.
+- O 0 da régua é "não percebido" e conta como nota, na média e no Δ (desde a v2.30): 6 em A e 0 em B é "menos doçura (−6)". Só o não avaliado fica fora. Sem número não se fala em tamanho: o eixo sem nota numa das xícaras não é "parecido", e a previsão dele é "sem as duas notas", nunca "sem dado".
 - Aspas curvas, aos pares. Quem escreve no teclado usa as retas, e assim ficam o dado gravado e as exportações: `junta` as troca só na tela (`aspas`). A auditoria recusa aspa reta ou sem par.
 - O título não se repete embaixo. Cada dado aparece uma vez por tela.
 - `naTela(txt)` adapta à tela o texto gravado (singular e plural, datas, "p < 0,001"). **As exportações não passam por ela**: o texto delas não muda por motivo visual.
@@ -365,7 +365,7 @@ WCAG 2.2 AA como piso:
 
 | Defeito | Roteiro do `rodar.py` |
 |---|---|
-| fora da borda, texto cortado ou maior que a caixa, texto sobre texto ou encostado na linha, palavra ou número partido, número longe da unidade ou do que ele conta, título de bloco do tamanho do da tela, vírgula ou ponto abrindo a linha, pontos da série espremidos ao lado do texto, seta fora da borda, barra de ação longe do rodapé, linha de tabela desalinhada, linha comprida, alvo pequeno, frase de botão em colunas, a mesma palavra duas vezes, aspas retas ou sem par, botão discreto fora da margem, ícone e texto quase alinhados com a linha de baixo, régua fora do centro, ação fora da tela, fim de página colado, janela que abre rolada | `telas768` `telas320` `estados768` `estados320` |
+| fora da borda, texto cortado ou maior que a caixa, texto sobre texto ou encostado na linha, palavra ou número partido, número longe da unidade ou do que ele conta, título de bloco do tamanho do da tela, vírgula ou ponto abrindo a linha, pontos da série espremidos ao lado do texto, seta fora da borda, barra de ação longe do rodapé, linha de tabela desalinhada, linha comprida, alvo pequeno, frase de botão em colunas, a mesma palavra duas vezes, aspas retas ou sem par, botão discreto fora da margem, ícone e texto quase alinhados com a linha de baixo, ponto do perfil fora da nota ou em cima do texto, régua fora do centro, ação fora da tela, fim de página colado, janela que abre rolada | `telas768` `telas320` `estados768` `estados320` |
 | o mesmo com a letra a 125, 150 e 200 %, com zoom de 200 % e com o espaçamento de texto da norma | `letra125` `letra150` `letra390` `letra768` `raros390letra` `zoom640` `espaco390` `espaco768` |
 | o mesmo nas larguras que ficam entre um aparelho e outro | `larguras` `larguras600` `larguras390letra` `larguras768letra` · `larga520` (janela de computador larga e baixa) · `deitadoletra150` `deitadoletra200` |
 | o que se usa em cada passo fora da primeira tela, em pé e deitado; a preferência em duas linhas no relatório | `primeira390` `deitado844` `deitado800` `deitado740` `deitado667` `deitado1024` · com letra ampliada, `primeira390letra` `primeira768letra` `deitado844letra` |
@@ -387,7 +387,7 @@ WCAG 2.2 AA como piso:
 | iPhone sem aviso de que os dados podem sumir, ou aviso onde não há risco; instalar que parece perder tudo; Histórico que insiste sem motivo; "Instalar" sobre o nome do app com a letra ampliada; "voltar" que não fecha a janela; onde o toque não põe o foco no botão, página que vai ao topo ao fechar uma janela e foco que volta ao botão errado; anel de foco depois do dedo | `aparelho` |
 | nome, papel, ligação, título; a A/B inteira só pelo teclado; foco perdido ou fora de ordem, desfazer fora de alcance, texto que some no alto contraste | `acesso` `teclado390` `teclado768` `foco` `ordem390` `ordem1440` `forcadas` |
 | texto sobre texto e tabela sem cabeçalho no papel | `papel` |
-| dados, textos e exportações diferentes dos da versão base; sessão antiga que abre diferente; conclusão trocada sem aviso; duas abas gravando uma por cima da outra; "Criar próximo A/B" fora da primeira tela do relatório; relatório que chama de parecido o que só uma xícara tem; app que não abre sem internet | `comparar` `atualizar` `conclusao` `series` `gravacao` `relatorio` `semrede` |
+| dados, textos e exportações diferentes dos da versão base; sessão antiga que abre diferente; conclusão trocada sem aviso; duas abas gravando uma por cima da outra; "Criar próximo A/B" fora da primeira tela do relatório; relatório que deixa o 0 da régua fora da conta, ou põe nela o não avaliado; app que não abre sem internet | `comparar` `atualizar` `conclusao` `series` `gravacao` `relatorio` `semrede` |
 | combinação que ninguém previu: 6.500 toques ao acaso, com sorteio fixo, conferindo a cada passo a prova cega, os dados e se a ficha em andamento perdeu algo | `macaco` |
 
 **Olhar as fotos faz parte.** O verificador não vê desalinhamento, repetição nem hierarquia. Defeito que só o olho pegou vira regra em `testes/aud.js`, quando dá para medir. Tamanhos de referência: 320×568, 360×800, 390×844, 412×915, 430×932, 768×1024, 1366×768, 1440×900 e 1920×1080.
