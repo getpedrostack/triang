@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-24 · rodada 30 · v2.29 → v2.30 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.29 (md5 02034942, publicado; arquivado como `versoes/index_v2-29_02034942.html`) → `index.html` v2.30 (md5 156bf149). **Não publicado:** está só no commit local `1b5e726`. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.29 (md5 02034942, publicado; arquivado como `versoes/index_v2-29_02034942.html`) → `index.html` v2.30 (md5 156bf149). Commit 1b5e726. **Publicado em 24/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma decisão uma sessão feita na v2.29. `sw.js` não mudou.
 
 **O problema.** O 0 da régua é "não percebido" e ficava fora da média. 6 contra 1 era Δ −5, ia para "Reobservar" e conferia a previsão; 6 contra 0, diferença maior, não fazia nada disso. Com duas pessoas, 6 e "não percebido" davam média 6. A v2.29 só tinha corrigido as frases falsas que saíam daí, e deixado a troca da regra em aberto.
 
