@@ -21,6 +21,22 @@ function gerador(app, logs, semente) {
     return { avaliador: av, alocacao: aloc, livre: { 0: '', 1: '' }, esfriar: { 0: '', 1: '' }, eixos: e, descritores: [], sinais: { 0: { estado: 'nenhum', itens: [] }, 1: { estado: 'nenhum', itens: [] } },
       preferencia: { escolha: pref === 'nenhuma' ? 'nenhuma' : pref ? String(aloc.indexOf(pref)) : null, justificativa: '' }, travada: true, travadaEm: 1, criadaEm: 1, cega: true };
   }
+  /* o que se escreve e se marca na ficha (texto livre, termos, sinais, hora). Sai de um sorteio à parte: as notas, os acertos e os ramos de decide continuam os
+     mesmos de antes. Sem isso (até a v2.28), comparar duas versões não olhava nenhuma dessas partes, nem no relatório nem nas exportações */
+  let sem2 = 54321; const r2 = () => (sem2 = (sem2 * 1103515245 + 12345) % 2147483648) / 2147483648, um = a => a[Math.floor(r2() * a.length)];
+  const AN = app.OCRAN, LX = app.OCRLEX, liso = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const LIVRE = ['', 'caramelo, maçã vermelha', 'final "seco", curto', 'mais limpo;\nfica doce ao esfriar', 'lembra <b>cacau</b> & nibs'], MEUS = ['bala "de goma"', 'Caixeta', 'chá & mel', 'doce de leite <argentino>', 'caramélo'], MEU_SINAL = ['gosto de "borracha"', 'metálico'];
+  function preenche(f) {
+    const novo = (l, k, x) => { if (!l.some(y => y.pos === x.pos && liso(y[k]) === liso(x[k]))) l.push(x); }, quando = () => ({ fase: um(['', ...AN.FASES]), intensidade: um(['', 'leve', 'média', 'forte']) });
+    [0, 1].forEach(p => { f.livre[p] = um(LIVRE); f.esfriar[p] = um(LIVRE);
+      for (let i = Math.floor(r2() * 4); i--;) { const meu = r2() < 0.25, x = meu ? um(MEUS) : um(LX.TERMS); novo(f.descritores, 'termo', Object.assign({ pos: p, familia: meu ? null : x.familia, termo: meu ? x : x.nome, livre: meu }, quando())); }
+      const q = r2(), itens = []; if (q < 0.4) for (let i = 1 + Math.floor(r2() * 3); i--;) novo(itens, 'sinal', Object.assign(r2() < 0.2 ? { sinal: um(MEU_SINAL), livre: true } : { sinal: um(AN.SINAIS) }, quando()));
+      f.sinais[p] = { estado: itens.length ? 'registrado' : q < 0.7 ? 'nenhum' : 'nao_avaliado', itens }; });
+    f.preferencia.justificativa = um(LIVRE); f.minInicio = Math.round(80 + r2() * 40) / 10; f.minFim = Math.round(f.minInicio * 10 + r2() * 90) / 10;
+  }
+  /* alguns zeros na régua: "não percebido" fica fora da média e do Δ. Sorteio à parte, para o resto da sessão continuar o mesmo */
+  let sem3 = 777; const r3 = () => (sem3 = (sem3 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  function zeros(s) { let n = 0; s.desc.fichas.forEach(f => [0, 1].forEach(p => Object.keys(f.eixos[p]).forEach(k => { if (r3() < 0.12) { f.eixos[p][k] = { estado: 'nao_percebido', v: null }; n++; } }))); return n > 0; }
   function sessao() {
     const tri = rnd() < 0.55, des = pick(['diferenca', 'semelhanca']), n = pick([12, 18, 24]);
     const [avs, modo] = pick([[['Ana'], 'solo'], [['Ana', 'Bruno'], 'revezamento'], [['Ana', 'Bruno', 'Carla'], 'revezamento']]);
@@ -41,18 +57,23 @@ function gerador(app, logs, semente) {
       return ficha(avs[i % avs.length], pick([['A', 'B'], ['B', 'A']]), base, base.map((v, j) => d[j] == null ? null : v + d[j]), prefs[i]); });
     if (rnd() < 0.08) s.desc.fichas.push(Object.assign(ficha('Davi', ['A', 'B'], base, base, 'B'), { ladoPendente: true, semLado: true }));
     if (rnd() < 0.5) s.par.previsto = pick([{ docura: 'mais', acidez: 'igual' }, { docura: 'menos', corpo: 'mais', limpeza: 'igual' }, { finalizacao: 'mais' }, { acidez: 'mais', docura: 'mais', corpo: 'menos', limpeza: 'igual' }]);
+    s.desc.fichas.forEach(preenche); s.lote = um(['', 'Arara P17', 'lote "B" <2026>']);
+    s.tri.rodadas.forEach(r => { r.minAgua = Math.round(75 + r2() * 80) / 10; r.foraJanela = r.minAgua < 8 || r.minAgua > 14; });
     s.preparo.destoou = rnd() < 0.12;
     if (rnd() < 0.3) s.adocao = { controle: 'OCR 802', em: Date.UTC(2026, 11, 1, 12) };
     const par = pick([null, null, [349, 350], [342, 343], [344, 345], [359, 360]]);
     if (par) { s.torra.A.importado = alog(par[0]); s.torra.B.importado = alog(par[1]); }
     return copia(s);
   }
-  return { sessao, ficha, alog, copia };
+  return { sessao, ficha, alog, copia, zeros };
 }
 module.exports = { carrega, trecho, gerador };
-/* node testes/app.js <index.html> <pasta dos .alog> <n>: um store com n sessões reveladas, para abrir no navegador */
+/* node testes/app.js <index.html> <pasta dos .alog> <n> [sem-zeros]: um store com n sessões reveladas, para abrir no navegador.
+   Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.28, que ali chamavam de "parecido" o que só uma xícara tinha */
 if (require.main === module) {
-  const [, , arq, logs, n] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
+  const [, , arq, logs, n, sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
   const sessoes = Array.from({ length: Number(n) }, (_, i) => Object.assign(G.sessao(), { id: 'ger' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 }));
+  if (sem !== 'sem-zeros') sessoes.forEach((s, i) => { if (i % 3 === 0) G.zeros(s); });
+  sessoes.forEach((s, i) => { const fim = s.criadaEm + (12 + i * 7 % 45) * 6e4; if (s.modulos.tri) s.tri.reveladoEm = fim; s.desc.reveladaEm = fim; });   /* o tempo de bancada, que o relatório e o Histórico mostram */
   process.stdout.write(JSON.stringify({ schema: 3, sessoes }));
 }

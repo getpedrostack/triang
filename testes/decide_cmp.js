@@ -11,9 +11,12 @@ function pelaRedacao(txt) {
 }
 /* v2.24: "Adotar B" deixou de aparecer quando a própria decisão manda corrigir o preparo ou isolar a mudança (esperado) */
 const semAdotar = p => { const x = Object.assign({}, p); delete x.adotavel; return x; };
-const ramos = {}, j = JSON.stringify, c = x => JSON.parse(j(x)); let dDec = 0, dOutros = 0, dConf = 0, dPartes = 0, prevMov = 0, adotou = 0;
+/* uma em cada três sessões tem zeros na régua ("não percebido"): até a v2.28 nenhuma sessão gerada tinha um */
+const ramos = {}, j = JSON.stringify, c = x => JSON.parse(j(x)); let dDec = 0, dOutros = 0, dConf = 0, dPartes = 0, prevMov = 0, adotou = 0, comZero = 0, dNotas = 0;
 for (let i = 0; i < N_SESS; i++) {
-  const s = G.sessao(), a = V.OCRAN.decide(c(s)), b = N.OCRAN.decide(c(s));
+  const s = G.sessao(); if (i % 3 === 0 && G.zeros(s)) comZero++;
+  const a = V.OCRAN.decide(c(s)), b = N.OCRAN.decide(c(s)), notas = O => j([O.profile(c(s)), O.previsao(c(s)).map(x => x.d == null ? [x.k, x.prev, x.st] : x)]);   // sem Δ, o texto do resumo muda na v2.29
+  if (notas(V.OCRAN) !== notas(N.OCRAN) && dNotas++ < 3) console.log('NOTAS OU PREVISÃO DIFERENTES');
   const r = (b.chave || a.chave || a.decisao.slice(0, 40)).split(' · ')[0]; ramos[r] = (ramos[r] || 0) + 1;
   if (a.decisao !== b.decisao && dDec++ < 3) console.log('DECISÃO DIFERENTE\n  velha: ' + a.decisao + '\n  nova:  ' + b.decisao);
   const so = a.proximo.adotavel && !b.proximo.adotavel && /^(preparo|isolar)/.test(r); if (so) adotou++;
@@ -27,5 +30,6 @@ for (let i = 0; i < N_SESS; i++) {
 }
 console.log(N_SESS + ' sessões · ' + Object.keys(ramos).length + ' ramos: ' + Object.entries(ramos).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + ' ' + n).join(' · '));
 console.log('decisão: ' + (dDec ? dDec + ' DIFERENTES' : 'igual') + ' · síntese, passos e próximo: ' + (dOutros ? dOutros + ' DIFERENTES' : 'iguais') + ' · confiança: ' + (dConf ? dConf + ' DIFERENTES' : 'igual') + ' · "Adotar B" retirado em preparo/isolar (esperado): ' + adotou);
+console.log('médias, Δ e previsão: ' + (dNotas ? dNotas + ' DIFERENTES' : 'iguais') + ' · sessões com "não percebido": ' + comZero);
 console.log('divisão na tela: ' + (dPartes ? dPartes + ' DIFERENTES' : 'igual') + ' · previsão que saiu da ação para o complemento (esperado): ' + prevMov);
-process.exit(dDec || dOutros || dConf || dPartes ? 1 : 0);
+process.exit(dDec || dOutros || dConf || dPartes || dNotas || !comZero ? 1 : 0);

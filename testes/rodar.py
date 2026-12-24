@@ -8,7 +8,7 @@ roteiros
                        deitadoletra150 deitadoletra200 (celular deitado com letra ampliada)
   a primeira tela      primeira390 deitado844 deitado800 deitado740 deitado667 deitado1024 · primeira390letra primeira768letra (letra a 200 %) deitado844letra (a 150 %)
                        o que se usa em cada passo, sem rolar; a ação sempre no mesmo lugar
-  84 estados raros     estados768 estados320 raros390letra
+  85 estados raros     estados768 estados320 raros390letra
   uso                  configurar390 configurar768 · toques390 rajadas (toques repetidos, em vários ritmos) · anotar (rolar e toque que sobra não dão nota; o que se escreve chega à ficha travada)
                        saidas (zerar o relógio, voltar à montagem, tela acesa, som, quem está sem ficha, quem montou não prova o próprio par) · retomar (sair e voltar em cada passo, em cada modo)
                        recusa girar avisos (barras, lugar na página, teclado aberto com o aparelho deitado, aviso que não cobre nada) · relogio (nada anda quando ele muda de fase) · historico (meses antigos recolhidos, busca, volta ao mesmo lugar, aviso de backup)
@@ -17,6 +17,7 @@ roteiros
                        planos (a chance de cada plano do triângulo, na régua e escrita) · distinguidores (a régua de pd do relatório); as duas refazem a conta por fora
                        aparelho (iPhone: sessões sem backup, instalar, foco e lugar na página; o "voltar" do Android fecha a janela)
                        instalado (iPhone e iPad com o app na tela de início: backup e exportações pela folha de compartilhar)
+                       ajuda390 ajuda768 (em cada tela, a ajuda dela) · primeirouso (opções explicadas, relatório de exemplo, Enter, histórico vazio) · apagar (a sessão apagada por engano volta)
                        macaco (toques ao acaso, com sorteio fixo, conferindo a cada passo a prova cega, os dados e se a ficha perdeu algo)
   teclado e leitor     acesso teclado390 teclado768 foco · ordem390 ordem1440 (o Tab anda na ordem da tela)
   dados e papel        gravacao semgravar conclusao series relatorio papel · semrede (sem internet; roda por último e sozinho)
@@ -88,9 +89,9 @@ class Tela:
         self.saida.append(('ok     ' if cond else 'FALHA  ') + nome + ('' if cond else ' · ' + str(extra)[:400])); return bool(cond)
 
 
-def gerar_sessoes(logs, n):
+def gerar_sessoes(logs, n, *extra):
     """Um histórico com n sessões reveladas (testes/app.js)."""
-    return subprocess.run(['node', str(AQUI / 'app.js'), str(RAIZ / 'index.html'), logs, str(n)], capture_output=True, encoding='utf-8', check=True).stdout
+    return subprocess.run(['node', str(AQUI / 'app.js'), str(RAIZ / 'index.html'), logs, str(n), *extra], capture_output=True, encoding='utf-8', check=True).stdout
 
 # espaço entre letras, palavras e linhas que quem tem baixa visão ou dislexia impõe à página (WCAG 1.4.12): nada pode sair da tela nem ser cortado
 ESPACO = "addEventListener('DOMContentLoaded',()=>{ const s=document.createElement('style'); s.textContent='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p{margin-bottom:2em!important}'; document.head.append(s); })"
@@ -104,7 +105,7 @@ async def telas(nav, url, l, a, fonte=None, estilo=None):
 PRIMEIRA = """nome=>{ const h=innerHeight, w=innerWidth, baixa=h<=480, bar=document.querySelector('.acts-fixas'), rb=bar&&getComputedStyle(bar).position==='sticky'&&bar.getBoundingClientRect(), tx=[...document.querySelectorAll('#app textarea')].map(e=>e.getBoundingClientRect()), pilha=baixa&&tx.length>1&&tx[1].top>=tx[0].bottom&&tx[1].top<h, mapa=[h<340?'.mapa .disc':'.mapa .lugar'].concat(baixa?[]:['.passos']), sempre=baixa&&w>=600&&parseFloat(getComputedStyle(document.documentElement).fontSize)<24&&!document.querySelector('.modal')?['.cab h1','.cab .lead','.clock'].filter(s=>document.querySelector('#app '+s)):[], P={ 'mapa':mapa, 'tri mapa':mapa, 'livre':[pilha?'#livre0':'textarea'], 'passo1':[baixa?'.axis:nth-of-type(1) .regua':'.regua'], 'passo2':[baixa?'.axis:nth-of-type(1) .regua':'.regua'], 'escolha':['.xicara .disc','[data-pref=nenhuma]'],
     'lado':['.xicara .disc','#btnLadoOk'], 'tri prova':['.xicara .disc','#btnConfirmar'], 'entrega':['#btnDescPronto'], 'tri entrega':['#btnProntoProvar'], 'aguarda':['#btnMesmoPar'], 'tri registrada':['#btnProxima'] };
   if(parseFloat(getComputedStyle(document.documentElement).fontSize)>=24) Object.assign(P, baixa?{ 'mapa':[], 'tri mapa':[], 'livre':[], 'passo1':[], 'passo2':[], 'escolha':[], 'lado':['.xicara .disc > span:not(.marca)'], 'tri prova':[], 'entrega':[], 'tri entrega':[], 'aguarda':[], 'tri registrada':[] }:w<600?{ 'mapa':[], 'tri mapa':[], 'livre':[], 'passo1':['.axis:nth-of-type(1) .regua:has([data-pos="0"])'], 'passo2':[], 'escolha':[], 'tri prova':['#btnConfirmar'] }:{ 'mapa':['.mapa .lugar'], 'tri mapa':['.mapa .lugar'], 'passo1':['.axis:nth-of-type(1) .regua'], 'passo2':['.axis:nth-of-type(1) .regua'] });   /* letra ampliada: no celular, montar, escrever e escolher pedem uma rolagem; deitado, da pergunta curta aparece ao menos a palavra de cada xícara */
-  return (P[nome]||[]).concat(sempre).map(s=>{ const l=[...document.querySelectorAll('#app '+s)].filter(e=>e.checkVisibility()); const f=l.filter(e=>{ const r=e.getBoundingClientRect(); if(h<340&&e.matches('[data-pref=nenhuma]')) return r.top>h-16; /* com a barra do navegador à vista, basta ver que ele está ali */ return r.top<0||r.bottom>h+1||(rb&&!bar.contains(e)&&r.bottom>rb.top+1&&r.left<rb.right&&r.right>rb.left); }); return l.length&&!f.length?'':nome+': '+s+(l.length?' fora da primeira tela (até '+Math.round(Math.max(...f.map(e=>e.getBoundingClientRect().bottom)))+' de '+Math.round(rb?rb.top:h)+')':' não existe'); }).filter(Boolean); }"""
+  return (P[nome]||[]).concat(sempre).map(s=>{ const l=[...document.querySelectorAll('#app '+s)].filter(e=>e.checkVisibility()); const f=l.filter(e=>{ const r=e.getBoundingClientRect(); if(h<340&&e.matches('[data-pref=nenhuma]')) return r.top>h-16; /* com a barra do navegador à vista, basta ver que ele está ali */ return r.top<0||r.bottom>h+1||(rb&&!bar.contains(e)&&r.bottom>rb.top+1&&r.left<rb.right&&r.right>rb.left); }); return l.length&&!f.length?'':nome+': '+s+(l.length?' fora da primeira tela (até '+Math.round(Math.max(...f.map(e=>e.getBoundingClientRect().bottom)))+' de '+Math.round(rb?rb.top:h)+')':' não existe'); }).filter(Boolean).concat(nome==='relatório A/B fechado'&&parseFloat(getComputedStyle(document.documentElement).fontSize)<24&&new Set([...document.querySelectorAll('.xic .placar > span')].map(e=>Math.round(e.getBoundingClientRect().top))).size!==1?[nome+': a linha da preferência quebrou e empurra a decisão para baixo']:[]); }"""
 # onde está a ação principal: a borda de fora do botão, que não muda quando ele divide a linha com o "voltar"
 ACAO = """()=>{ if(document.querySelector('.modal')) return ''; const b=document.querySelector('#app .acts-fixas'); if(!b) return ''; const r=[...b.querySelectorAll('.btn.big')].pop().getBoundingClientRect(); return Math.round(r.right)+' × '+Math.round(r.bottom); }"""
 async def primeira(nav, url, l, a, fonte=None):
@@ -133,7 +134,23 @@ async def relatorio(nav, url):
         t.ok('com o aviso de outra versão: ' + m['criar'], 'visível' in m['criar'] and av, m)
         r = await t.js("""async()=>{ await dobras(); const solto=()=>{ const t=[], w=document.createTreeWalker(document.querySelector('#torraAB'),NodeFilter.SHOW_TEXT); for(let n;n=w.nextNode();) if(/\\d (?=(?:°C|%|mbar|kg|g|min|s)(?![\\wÀ-ú]))/.test(n.data)) t.push(n.data); return t; }, antes=solto().length, i=document.querySelector('[data-bind="torra.A.drop.v"]'), v=i.value, muda=async x=>{ i.value=x; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300); }; await muda('10:05 · 201 °C'); const marcou=/editado/.test(document.querySelector('#torraAB').textContent), depois=solto(); await muda(v); return {antes, marcou, depois}; }""")
         t.ok('corrigir um dado de torra mantém número e unidade juntos na tabela', r['antes'] == 0 and r['marcou'] and not r['depois'], r)
-        t.ok('nada passa da borda com o aviso aberto', (await t.js("(()=>{document.querySelectorAll('#app details').forEach(d=>d.open=true);return audit('relatório')})()")).endswith(': ok')); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        t.ok('nada passa da borda com o aviso aberto', (await t.js("(()=>{document.querySelectorAll('#app details').forEach(d=>d.open=true);return audit('relatório')})()")).endswith(': ok')); t.ok('console sem erros', not t.erros, t.erros); saida = t.saida
+    # o 0 da régua é "não percebido" e fica fora da média: não há Δ, mas também não é "parecido". Até a v2.28, doçura 6 em A e 0 em B saía como "Intensidades parecidas"
+    async with Tela(nav, url, 390, 844) as t:
+        linha = lambda nome: t.js("n=>{ const x=[...document.querySelectorAll('table.perfil tr')].find(r=>r.innerText.includes(n)); return x?x.innerText.replace(/\\s+/g,' '):''; }", nome)
+        await t.abre(); await t.js(DUPLA); await t.js(FICHA, ['Ana', [[5, 6, 0, 5, 5, 5], [5, 0, 5, 5, 5, 5]], 'A']); await t.js(REVELA); r = await t.js(RESUMO); await t.js('dobras()'); x = await t.js(TXT, '#rSintese')
+        t.ok('o que só uma xícara tem não sai como "parecido"', 'Percebido só em OCR 901: doçura. Percebido só em OCR 902: corpo; no resto, diferenças abaixo de 1 ponto' in x.replace('\xa0', ' ') and 'parecidas' not in x, x)
+        t.ok('a tabela diz em qual xícara não foi percebido', '1 não percebido em B' in await linha('Doçura') and '1 não percebido em A' in await linha('Corpo'), [await linha('Doçura'), await linha('Corpo')])
+        x = await t.js("[...document.querySelectorAll('#app p')].map(p=>p.textContent).find(x=>/Escala OCR própria/.test(x))"); t.ok('e a legenda, o que é o 0 da régua', '0 é não percebido e fica fora da média' in x.replace('\xa0', ' '), x)
+        t.ok('o resumo copiado também', 'doçura — (só em A) · corpo — (só em B)' in r, r[:900])
+        st = await t.store(); s = st['sessoes'][0]; f1 = s['desc']['fichas'][0]; s['par']['previsto'] = {'docura': 'menos', 'finalizacao': 'igual'}; ia = f1['alocacao'].index('A')
+        for p in '01': f1['eixos'][p]['finalizacao'] = {'estado': 'nao_percebido', 'v': None}   # ninguém percebeu, em nenhuma das duas
+        async def reabre(): st['sessoes'][0].pop('conclusao', None); await t.guarda(json.dumps(st)); await t.abre(); await t.js('dobras()')   # o app volta ao relatório em que estava
+        await reabre(); x = await t.js(TXT, '#rPrevisao'); t.ok('previsão de um eixo assim: a ficha tem dado, o que falta são as duas notas', 'sem as duas notas' in x and 'sem dado' not in x + await linha('Doçura') + await t.js(TXT, '#rPrevDet'), [x, await linha('Doçura'), await t.js(TXT, '#rPrevDet')])
+        x = await t.js(RESUMO); t.ok('no resumo também', 'doçura ↓ → só em A, sem as duas notas' in x and re.search(r'finalização \S+ → sem as duas notas', x) and 'sem dado nas fichas' not in x, [l for l in x.split('\n') if 'Previsão' in l])
+        f2 = json.loads(json.dumps(f1)); f2['avaliador'] = 'Bruno'; f2['eixos'][str(ia)]['docura'] = {'estado': 'valor', 'v': 3}; f2['eixos'][str(1 - ia)]['docura'] = {'estado': 'valor', 'v': 6}; s['desc']['fichas'].append(f2)
+        await reabre(); x = await t.js("[...document.querySelectorAll('#app h3')].find(h=>/Divergências entre fichas/.test(h.textContent)).nextElementSibling.textContent"); t.ok('divergência: uma pessoa sentiu só em A, a outra mais em B', 'discordaram no sentido de: doçura' in x, x)
+        t.ok('console sem erros', not t.erros, t.erros); return saida + t.saida
 
 REGRAS = [("const VERSAO = 'v", "const VERSAO = 'v9.9'; const VERSAO_REAL = 'v"), ("else if (pt.B > pt.A && pt.B > pt.nenhuma) { ramo = 'obs-B'", "else if (pt.B > pt.A + 1 && pt.B > pt.nenhuma) { ramo = 'obs-B'")]
 async def regra_nova(t):
@@ -148,19 +165,22 @@ FICHA = """async([quem,vals,pref])=>{ /* preenche e trava a ficha aberta: vals =
   for(let p=0;p<2;p++){ [...document.querySelectorAll('#app input[type=range]')].filter(e=>e.checkVisibility()).forEach(e=>{ e.value=vals[al[+e.dataset.pos]==='A'?0:1][ax.indexOf(e.dataset.axis)]; e.dispatchEvent(new Event('input',{bubbles:true})); }); await tap(prox()); }
   await tap(prox()); for(const b of [...document.querySelectorAll('#app button')].filter(b=>b.checkVisibility()&&/Nenhum percebido/.test(b.textContent))) await tap(b);
   await tap('[data-act="ficha-ok"]'); await tap(document.querySelector('[data-pref="'+al.indexOf(pref)+'"]')); await tap('#btnTravarFicha'); return al.join(''); }""" % CHAVE
+DUPLA = """async()=>{ await tap('[data-act="nova"]'); setv('#fA','OCR 901'); setv('#fB','OCR 902'); setv('#fObjetivo','Mais doçura'); setv('#fMudancas','DROP mais tarde'); await dobras();
+          while(document.querySelector('[data-act="rm-aval"]')) await tap('[data-act="rm-aval"]'); for(const n of ['Ana','Bruno']){ setv('#fAval',n); await tap('#btnAddAval'); }
+          await tap(btn(/^Revezamento/)); await tap(btn(/^Comparação cega A\\/B/)); [...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await tap('#btnTravar');
+          await tap('[data-act="desc-ver-mapa"]'); await tap('[data-act="desc-montado"]'); const p=document.querySelector('[data-act="desc-pronto"]'); if(p) await tap(p); }"""   # A/B em revezamento, Ana e Bruno, até a impressão livre da Ana
+REVELA = """async()=>{ await tap('[data-act="revelar"]'); await tap([...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Revelar')); }"""
+RESUMO = """async()=>{ let c=null; Object.defineProperty(navigator,'clipboard',{value:{writeText:x=>{c=x;return Promise.resolve();}},configurable:true}); await tap('[data-act="exp-resumo"]'); return c; }"""
 TXT = "s=>{const e=document.querySelector(s);return e?e.textContent.replace(/\\s+/g,' ').trim():''}"
 
 async def conclusao(nav, url):
     """Conclusão gravada na tela: revelar, reabrir, ficha acrescentada, preparo, regras de outra versão, restauração."""
     async with Tela(nav, url, 768, 1024) as t:
         await t.abre()
-        await t.js("""async()=>{ await tap('[data-act="nova"]'); setv('#fA','OCR 901'); setv('#fB','OCR 902'); setv('#fObjetivo','Mais doçura'); setv('#fMudancas','DROP mais tarde'); await dobras();
-          while(document.querySelector('[data-act="rm-aval"]')) await tap('[data-act="rm-aval"]'); for(const n of ['Ana','Bruno']){ setv('#fAval',n); await tap('#btnAddAval'); }
-          await tap(btn(/^Revezamento/)); await tap(btn(/^Comparação cega A\\/B/)); [...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await tap('#btnTravar');
-          await tap('[data-act="desc-ver-mapa"]'); await tap('[data-act="desc-montado"]'); const p=document.querySelector('[data-act="desc-pronto"]'); if(p) await tap(p); }""")
+        await t.js(DUPLA)
         t.ok('antes de revelar não há conclusão gravada', 'conclusao' not in (await t.store())['sessoes'][0])
         await t.js(FICHA, ['Ana', [[6, 5, 6, 5, 6, 5], [6, 7, 6, 5, 6, 5]], 'B'])
-        await t.js("""async()=>{ await tap('[data-act="revelar"]'); await tap([...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Revelar')); }""")
+        await t.js(REVELA)
         s = (await t.store())['sessoes'][0]; c = s.get('conclusao') or {}
         t.ok('revelar grava a conclusão', c.get('motivo') == 'revelacao' and c.get('chave', '').startswith('obs-B'), c)
         dec = await t.js(TXT, '#rDecisao'); t.ok('a tela mostra a gravada', dec == (c['partes']['forte'] + ' ' + c['partes']['resto']).strip() and await t.js(TXT, '#rDecMais') == c['partes']['complemento'], dec)
@@ -191,7 +211,7 @@ async def conclusao(nav, url):
         t.ok('acrescentar ficha chega à impressão livre: ' + ' → '.join(passos), await t.js('''!!document.querySelector('[data-act="livre-ok"]')'''), passos)
         await t.js(FICHA, ['Bruno', [[6, 7, 6, 5, 6, 5], [6, 5, 6, 5, 6, 5]], 'A']); await t.js("""async()=>{ const b=btn(/relatório/i)||document.querySelector('[data-act="ver-relatorio"]'); if(b) await tap(b); }""")
         s4 = (await t.store())['sessoes'][0]; h = await t.js(TXT, '#rRevista'); t.ok('ficha acrescentada: conclusão revista, com o motivo e a da revelação', 'Ficha acrescentada depois da revelação' in h and 'a favor de OCR 902' in h and s4['conclusao']['fatos']['fichas'] == 2, [passos, h, [f['avaliador'] for f in s4['desc']['fichas']]])
-        r = await t.js("""async()=>{ let c=null; Object.defineProperty(navigator,'clipboard',{value:{writeText:x=>{c=x;return Promise.resolve();}},configurable:true}); await tap('[data-act="exp-resumo"]'); return c; }""")
+        r = await t.js(RESUMO)
         t.ok('o resumo conta a revisão', 'Conclusão revista em ' in r and 'Na revelação, em ' in r, r[-700:])
 
         # restauração: conclusão malformada ou com HTML não entra na tela como código
@@ -263,6 +283,7 @@ async def captura(nav, url, pagina, store):
     async with Tela(nav, url, 768, 1024) as t:
         await t.guarda(store); await t.abre(pagina); r = await t.roda('captura.js'); r['erros'] = t.erros; return r
 
+RETAS = lambda x: x.replace('“', '"').replace('”', '"')   # v2.29: aspas curvas, só na tela. Que abrem e fecham no lugar certo, quem confere é a auditoria (aud.js); as exportações continuam com as retas, letra por letra
 def normaliza(r):
     """Tira o que muda de propósito: o número da versão, a conclusão gravada e os códigos novos do JSON, e a linha de quando foi gravada."""
     f = lambda x: re.sub(r'\bv2\.\d+\b', 'vX', x) if isinstance(x, str) else x
@@ -279,7 +300,13 @@ def normaliza(r):
     for o in r['sess'].values(): o['tela'] = re.sub(r'(Repetições por pessoa\s)([^\n]*)', lambda m: m[1] + re.sub(r': (?=\d)', ' ', m[2]), o['tela'])   # v2.26: "Ana: 8", porque "Avaliador 2 6" se lia como um número só. Só na tela; as exportações não mudaram
     for o in r['sess'].values():   # v2.28: a legenda da régua de pd é nova (os números dela já estavam na tabela e na frase de baixo); "se se repetir" lia mal
         o['tela'] = re.sub(r'\n*Ponto: a estimativa\. Faixa: o que os dados sustentam, com 95 % de confiança\.', '', o['tela']).replace('ela vale se se repetir em outro dia', 'ela só vale se aparecer de novo em outro dia')
-    r['historico'] = r['historico'].replace('\xa0', ' ')
+    # v2.29: a legenda diz o que é o 0 da régua, e "sem dado na ficha" era falso quando uma das xícaras tinha sido marcada. As contas são as mesmas (decide_cmp.js)
+    for o in r['sess'].values(): o['tela'] = o['tela'].replace('intensidade, de 1 a 10, não é a escala da SCA; 0 é não percebido e fica fora da média.', 'intensidade (1–10), não é a escala da SCA.').replace('Previsto, sem as duas notas para conferir:', 'Previsto, sem dado na ficha:').replace(', sem as duas notas', ', sem dado na ficha').replace('A: sem as duas notas para conferir.', 'A: sem dado nas fichas para conferir.')
+    for o in r['sess'].values():   # v2.29: a mesma frase nas exportações. Vale quando não há Δ, e com nota de um lado só "sem dado nas fichas" também era falso
+        for k in ('resumo', 'md', 'json'): o[k] = o[k].replace(' → sem as duas notas', ' → sem dado, sem dado nas fichas')
+    for o in r['sess'].values(): o['tela'] = RETAS(o['tela']).replace('Eixo\t\n0\n5\n10\n\tA', 'Eixo\t0 a 10\tA')   # v2.29: a régua do perfil ganhou escala: o título "0 a 10" virou o 0, o 5 e o 10, cada um em cima do seu traço
+    for o in r['sess'].values(): o['tela'] = re.sub(r'\nDescritores\n(?=A\n)', '\n', o['tela'], count=1)   # v2.29: os termos da primeira tela ganharam título, como a preferência logo abaixo
+    r['historico'] = RETAS(r['historico']).replace('\xa0', ' ')
     r['historico'] = r['historico'].replace('Buscar por OCR, objetivo, lote ou data', 'Buscar')   # v2.26: o que a busca olha saiu do exemplo do campo, que cortava com a letra grande, e foi para o rótulo
     return r
 
@@ -330,13 +357,13 @@ async def atualizar(nav, url, base):
         await t.js("""async()=>{ await tap('[data-act="desc-ver-mapa"]'); await tap('[data-act="desc-montado"]'); await tap('[data-act="desc-pronto"]'); }"""); await t.js(FICHA, ['Ana', [[6, 5, 6, 5, 6, 5], [6, 7, 6, 5, 6, 5]], 'B'])
         await t.js("""async()=>{ await tap('[data-act="revelar"]'); await tap([...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Revelar')); document.querySelectorAll('#app details').forEach(d=>d.open=true);
           await put('OCR 349.alog','A','sessao'); await tap('#alogAplicar'); await put('OCR 350.alog','B','sessao'); await tap('#alogAplicar'); }""")
-        le = lambda: t.js("()=>['rDecisao','rDecMais','rAtencao'].map(i=>document.getElementById(i)).map(e=>e?e.textContent.replace(/\\s+/g,' ').trim():'')"); dec = await le()
+        ler = "()=>['rDecisao','rDecMais','rAtencao'].map(i=>document.getElementById(i)).map(e=>e?e.textContent.replace(/\\s+/g,' ').trim():'')"; dec = [RETAS(x) for x in await t.js(ler)]
         await t.js("tap('[data-act=\"home\"]')"); await t.js(NOVA, ['OCR 711', 'OCR 712', 'Só triângulo']); await t.js(PRIMARIO, 3); await t.js("async()=>{ await tap('.cup'); await tap('#btnConfirmar'); }")
         await t.js("""async()=>{ await tap('[data-act="home"]'); await tap('[data-act="nova"]'); setv('#fA','OCR 777'); setv('#fObjetivo','objetivo pela metade'); await w(600); }"""); antes = (await t.store())['sessoes']; versao = await t.js("document.querySelector('meta[name=\"ocr-build\"]').content")
         await t.abre(); depois = (await t.store())['sessoes']; sem = lambda s: {k: v for k, v in s.items() if k != 'conclusao'}; igual = lambda a, b: sem(a) == sem(b) and a.get('conclusao', b.get('conclusao')) == b.get('conclusao')
         t.ok('da %s: as %d sessões chegam iguais' % (versao, len(antes)), len(antes) == 2 and all(igual(a, b) for a, b in zip(antes, depois)), [[k for k in b if a.get(k) != b[k]] for a, b in zip(antes, depois)]); t.ok('só a revelada ganha a conclusão gravada', [('conclusao' in x) for x in depois] == [True, False])
         t.ok('a configuração pela metade volta', await t.js("document.querySelector('#fObjetivo').value") == 'objetivo pela metade' and await t.js("document.querySelector('#fA').value") == 'OCR 777')
-        await t.js("""async()=>{ await tap('[data-act="home"]'); const d=btn(/^Descartar/); if(d) await tap(d); await tap('[data-act="historico"]'); await tap(document.querySelector('[data-act="abrir"][data-id="'+JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes[0].id+'"]')); }"""); d2 = await le()
+        await t.js("""async()=>{ await tap('[data-act="home"]'); const d=btn(/^Descartar/); if(d) await tap(d); await tap('[data-act="historico"]'); await tap(document.querySelector('[data-act="abrir"][data-id="'+JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes[0].id+'"]')); }"""); d2 = [RETAS(x) for x in await t.js(ler)]
         t.ok('a decisão é a mesma, com o aviso do .alog', d2[1:] == dec[1:] and (not perdidos(dec[0], d2[0]) if antes_de(base, 2, 24) else d2[0] == dec[0]) and 'Atenção: os .alog' in dec[2], [dec, d2]); t.ok('sem aviso de regra nova nem de revisão', not await t.js("!!document.querySelector('#rOutra,#rRevista')"))
         await t.js("""async()=>{ await tap('[data-act="home"]'); await tap(document.querySelector('[data-act="retomar"],[data-act="retomar-lista"]')); const r=document.querySelector('[role=dialog] [data-act="retomar"]'); if(r) await tap(r); }"""); await t.js(PRIMARIO, 3); await t.js("async()=>{ await tap('.cup'); await tap('#btnConfirmar'); }")
         n = len((await t.store())['sessoes'][1]['tri']['rodadas']); t.ok('a série de triângulo continua de onde parou', n == 2, n); t.ok('console sem erros', not t.erros, t.erros); return t.saida
@@ -347,17 +374,18 @@ def encerra(codigo=0):
 
 async def principal(logs, base, quais):
     Servidor.logs = logs; srv = Fila(('127.0.0.1', 0), functools.partial(Servidor, directory=str(RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = 'http://127.0.0.1:%d' % srv.server_address[1]; gerar = lambda n: gerar_sessoes(logs, n)
+    url = 'http://127.0.0.1:%d' % srv.server_address[1]; gerar = lambda n, *x: gerar_sessoes(logs, n, *x)
     async with async_playwright() as pw:
         nav = await pw.chromium.launch(channel='msedge'); preparo = []
         async def pronto():
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        import acesso, aparelho, barras, chances, configurar, digita, historico, larguras, macaco, papel, recorte, retomar, semrede, termos, toques
+        import acesso, aparelho, barras, chances, configurar, digita, historico, larguras, macaco, papel, primeirouso, recorte, retomar, semrede, termos, toques
         R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'termos': lambda: termos.termos(nav, url, Tela), 'digita': lambda: digita.digita(nav, url, Tela), 'digitatablet': lambda: digita.digita(nav, url, Tela, 'tablet'), 'digitadeitado': lambda: digita.digita(nav, url, Tela, 'deitado'), 'planos': lambda: chances.planos(nav, url, Tela), 'recorte': lambda: recorte.recorte(nav, url, Tela), 'distinguidores': lambda: chances.distinguidores(nav, url, Tela, gerar(48)), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
-             'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico.historico(nav, url, Tela, gerar(48)), 'aparelho': lambda: aparelho.aparelho(nav, url, Tela, gerar(3)), 'instalado': lambda: aparelho.aparelho(nav, url, Tela, gerar(3), 'instalado')}
-        if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48)); R['atualizar'] = lambda: atualizar(nav, url, base)
+             'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico.historico(nav, url, Tela, gerar(48)), 'aparelho': lambda: aparelho.aparelho(nav, url, Tela, gerar(3)), 'instalado': lambda: aparelho.aparelho(nav, url, Tela, gerar(3), 'instalado'),
+             'ajuda390': lambda: primeirouso.ajuda(nav, url, Tela, 390, 844), 'ajuda768': lambda: primeirouso.ajuda(nav, url, Tela, 768, 1024), 'primeirouso': lambda: primeirouso.primeirouso(nav, url, Tela, gerar(3)), 'apagar': lambda: primeirouso.apagar(nav, url, Tela, gerar(3))}
+        if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48, *['sem-zeros'][:antes_de(base, 2, 29)])); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()
             try: s = await R[nome]()

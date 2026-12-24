@@ -10,7 +10,7 @@ const EXCECOES = [
   ['.s-jan{top:3px', 'faixa de 4 px centrada na régua de 10'],
   ['.clock-bar i{position:absolute;top:-1px', 'ponto de 12 px centrado na régua de 10'],
   ['margin-top:-10px', 'pegador de 24 px centrado no trilho de 4'],
-  ['.pl{position:relative;display:block;height:var(--e6);margin-inline:6px', 'o ponto de 16 px não passa da borda da célula'],
+  ['.pl,.pl-n{margin-inline:6px', 'o ponto de 16 px não passa da borda da célula'],
   ['top:11px;height:var(--traco-f)', 'linha de 2 px no meio de 24'],
   ['.pl u{position:absolute;top:10px', 'barra de 4 px no meio de 24'],
   ['font-size:min(.75rem,max(12px,4vw))', 'etapas: crescem com a letra do aparelho até onde as quatro cabem'],
@@ -84,6 +84,17 @@ if (fs.existsSync(doc)) {
   [...medias].filter(x => !new RegExp('(?<![\\d.,])' + x + '(?![\\d.,]*\\d)').test(comp)).forEach(x => erros.push('medida de tela sem descrição no DESIGN_SYSTEM.md: ' + x)); LARGURAS.filter(x => !medias.has(String(x))).forEach(x => erros.push('largura permitida que ninguém usa: ' + x));
   for (const [re, n, o] of [[/São (\d+)\. Os que o CSS usa/, nomes.length, 'ícones'], [/Hoje são (\d+), quase todas/, EXCECOES.length, 'exceções']]) { const m = D.match(re); if (!m || +m[1] !== n) erros.push('o DESIGN_SYSTEM.md diz ' + (m ? m[1] : 'nada') + ' e o código tem ' + n + ' ' + o); }
 }
+/* ---------- ajuda: cada tela, fase e passo da ficha tem a sua, e nenhuma sobra ---------- */
+if (/const AJUDA = \{/.test(js)) {
+  const trecho = (de, ate) => { const i = js.indexOf(de), j = js.indexOf(ate, i); return i < 0 || j < 0 ? '' : js.slice(i, j); }, todas = (x, re) => [...x.matchAll(re)].map(m => m[1]);
+  const tem = new Set([...trecho('const AJUDA = {', '\n  };').matchAll(/^ {4}(?:'([\w.]+)'|(\w+)): \[/gm)].map(m => m[1] || m[2]));
+  const fases = (de, ate) => todas(trecho(de, ate), /\be\.fase === '(\w+)'/g), passos = trecho('const PASSOS_FICHA = [', '];');
+  const telas = new Set([...todas(trecho('function draw() {', '\n  }'), /case '(\w+)':/g).filter(v => v !== 'tri' && v !== 'desc'), ...fases('function vTri(s) {', '\n  const confirmar').map(f => 'tri.' + f),
+    ...fases('function vDesc(s) {', '\n  function ladoDoPar').filter(f => f !== 'ficha').map(f => 'desc.' + f), ...(passos.match(/\{[^}]*\}/g) || []).map(o => /eixos:/.test(o) ? 'desc.notas' : 'desc.' + (o.match(/curto: '([^']+)'/) || [])[1])]);
+  if (telas.size < 20) erros.push('ajuda: só achei ' + telas.size + ' telas no código; a conferência ficou cega');
+  [...telas].filter(k => !tem.has(k)).forEach(k => erros.push('tela sem ajuda: ' + k)); [...tem].filter(k => !telas.has(k)).forEach(k => erros.push('ajuda de uma tela que não existe: ' + k));
+} else erros.push('ajuda: a tabela AJUDA não está no script');
+
 /* ---------- o Safari anterior ao 16.4 não lê (?<= nem (?<!: uma só no script e o app inteiro abre em branco ---------- */
 for (const m of html.matchAll(/\(\?<[=!]/g)) erro(m.index, 'expressão regular que deixa o app em branco no Safari antigo', html.slice(m.index - 30, m.index + 30));
 console.log(erros.length ? erros.join('\n') + '\n' + erros.length + ' DESVIO(S) DO SISTEMA VISUAL' : 'sistema visual ok: ' + Object.keys(T).length + ' tokens · ' + nomes.length + ' ícones · ' + classes.size + ' classes · ' + EXCECOES.length + ' exceções justificadas · ' + limites + ' limites de encaixe descritos · menor contraste de texto ' + menor.toFixed(1).replace('.', ','));

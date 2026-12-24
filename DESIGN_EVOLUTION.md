@@ -19,6 +19,150 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.29 · 23/12/2026
+
+**Em uma frase:** quem abre o app pela primeira vez entende o que cada tela pede, nenhum toque apaga uma sessão sem volta, e o relatório não chama mais de parecido o que só uma das xícaras tem.
+
+A v2.28 deixou a Intuitividade como a nota mais baixa. Esta rodada partiu daí: li, palavra por palavra, as 19 telas de quem usa o app pela primeira vez, sozinho, do início ao relatório; depois, os 84 estados raros. O desenho é o mesmo. Mudaram a ajuda, a configuração, o Histórico vazio, a primeira tela de quem ainda não tem sessão e, no relatório, a régua do perfil e o que se diz do "não percebido".
+
+### Problemas encontrados na v2.28
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| Apagar uma sessão não tinha volta. E, se outra janela tivesse gravado antes, o app dizia "Sessão apagada" e ela continuava guardada | duas janelas abertas, lendo o que ficou no aparelho | alta | raro, e perde tudo | baixo |
+| Com o 0 da régua ("não percebido") numa xícara só, o relatório afirmava o que não era verdade: "Intensidades parecidas", "Nenhum eixo com sentidos opostos", "Previsto, sem dado na ficha" | doçura 6 em A e 0 em B. Com 6 e 1, o mesmo relatório dizia "menos doçura (−5)" | alta | toda ficha com um 0 de um lado só | baixo |
+| Com dados que esta versão não lê (de uma mais nova, ou corrompidos), o Histórico oferecia "Baixar backup", e o arquivo saía sem nenhuma sessão | o arquivo baixado: `{"schema": 3, "sessoes": []}` | alta | raro | baixo |
+| A ajuda era a mesma em todas as telas: 467 palavras sobre por que o método é assim, e nada sobre o que fazer ali | leitura das telas; 913 px de rolagem no celular, 496 no tablet | média | quem começa, ou volta depois de semanas | médio |
+| Na configuração, só a opção marcada dizia para que serve: para entender as outras, era preciso escolhê-las | 2 de 6 com explicação; com triângulo, 3 de 8 | média | quem começa | baixo |
+| A régua do perfil não dizia onde ficam o 0, o 5 e o 10; no celular, nem que ia de 0 a 10 | leitura do relatório | média | todo relatório com ficha | baixo |
+| O relatório de demonstração ficava no pé do Histórico, onde ninguém procura antes de ter usado o app. E dizia "0 com cegamento registrado" | percurso do primeiro uso | média | quem começa | baixo |
+| A regra e o poder do triângulo apareciam para quem escolheu só a comparação A/B | leitura da configuração | baixa | toda sessão A/B | baixo |
+| Enter não fazia nada nos campos da configuração | teclado, campo a campo | baixa | toda configuração | baixo |
+| Histórico vazio com backup, exportação e conselhos para sessões que não existem | leitura da tela: 99 palavras | baixa | quem começa | baixo |
+| "6 posições sem marcar", "Ficha de Você", "léxico" numa tela e "biblioteca" na outra, aspas retas em 14 textos | leitura e verificador novo | baixa | comum | baixo |
+| Quase alinhados, por 4 px: a faixa "Tela privativa" contra os passos, a assinatura do início contra a lista e, em todo relatório, "Início" contra os códigos logo abaixo. Com a letra a 200 %, 8 px no relatório e 20 na assinatura. "Preferência" em duas linhas a 360 e 375 px, empurrando a decisão | medida das bordas em 33 telas, em três tamanhos, e com a letra ampliada | baixa | todo relatório | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| O botão de ajuda explica a tela em que a pessoa está, no modo em uso, em 2 a 4 frases que cabem sem rolar | a dúvida é "o que faço agora?". As palavras do app e o porquê do método ficam embaixo, a um toque: nada foi retirado |
+| Toda opção da configuração tem uma linha que diz para que serve; a marcada mostra o texto inteiro | escolher pede comparar, e não se compara o que não se lê |
+| Sessão apagada volta inteira por 10 s, ao mesmo lugar da lista e à tela de onde saiu. A pergunta antes de apagar diz se ela está em algum backup | é o único toque que perdia uma prova inteira |
+| Se o aparelho não gravar, ou se outra janela tiver gravado, a sessão continua na lista, e o app diz que não apagou | nunca dizer que fez o que não fez |
+| Com dados que esta versão não lê, o Histórico não oferece backup e aponta para "Baixar os dados como estão" | um backup vazio parece um backup |
+| "Percebido só em OCR 901: doçura", no lugar de "Intensidades parecidas". A tabela diz em qual xícara, a legenda diz o que é o 0, a divergência entre pessoas conta o "não percebido" e a previsão diz que faltam as duas notas, na tela e no resumo copiado | num relatório de comparação, chamar de parecido o que só uma xícara tem é o pior erro. **Médias, Δ, previsão e decisão são os mesmos:** o 0 continua fora da média. Só a divergência, que olha apenas o sentido, passou a contar o "não percebido" como menos que qualquer nota |
+| O 0, o 5 e o 10 no alto da régua do perfil, cada um em cima do seu traço, também no celular | sem escala, dois pontos numa linha dizem quem tem mais, mas não quanto |
+| "Ver relatório de demonstração" na tela inicial, até a primeira sessão de verdade; a demonstração agora é cega e cronometrada | mostra aonde se chega antes de pedir trabalho, e não ensina errado |
+| Controle e variante explicados na configuração, também só até a primeira sessão | é a primeira palavra que trava quem não é da área |
+| A regra do triângulo só aparece quando há triângulo | quem faz A/B não precisa passar por ela |
+| Enter, "próximo" no teclado do celular, passa ao campo seguinte | é o que essa tecla promete |
+| Histórico vazio só com restaurar e ver a demonstração | é o que serve sem sessões |
+| "N notas em branco", "Sua ficha", "biblioteca" em toda parte, aspas curvas | uma coisa, um nome. As aspas mudam só na tela: o que está gravado e o que se exporta ficam como estavam |
+| Linhas de ícone e texto com o texto na linha vertical do que vem embaixo: a faixa do preparo, a assinatura do início e o alto do relatório inteiro (faixa, "Início", códigos, confiança), com a letra em qualquer tamanho. O escudo da assinatura cresce junto. Preferência numa linha só | quase alinhado parece erro. O ícone crescia com a letra e o espaço ao lado dele, não: agora a coluna do ícone tem a largura do selo, que cresce também |
+
+### Antes e depois
+
+| Medida | v2.28 | v2.29 |
+|---|---|---|
+| sessão apagada por engano | perdida | volta em um toque, por 10 s |
+| relatório com doçura 6 em A e 0 em B | "Intensidades parecidas" | "Percebido só em OCR 901: doçura" |
+| ajuda: textos diferentes nas 28 telas conferidas | 1 | 22 |
+| ajuda aberta no celular: palavras · rolagem | 467 · 913 px | 42 a 83 · nenhuma |
+| opções da configuração explicadas antes do toque: A/B · com triângulo | 2 de 6 · 3 de 8 | 6 de 6 · 8 de 8 |
+| Histórico vazio | 99 palavras, 1.089 px | 62 palavras, uma tela |
+| configuração aberta por inteiro, só A/B: celular · tablet | 8.063 · 5.681 px | 7.658 · 5.288 px |
+| configuração, preparador dedicado: celular · tablet | 2.991 · 2.632 px | 3.110 · 2.675 px |
+| configuração, triângulo de semelhança: celular · tablet | 3.513 · 3.209 px | 3.853 · 3.381 px |
+| linha da preferência no relatório, a 390 · 375 · 360 px | 1 · 2 · 2 linhas | 1 · 1 · 1 |
+| texto fora da linha do de baixo, no alto do relatório · na assinatura: letra normal | 4 · 4 px | 0 · 0 |
+| o mesmo, com a letra a 200 % | 8 · 20 px | 0 · 0 |
+| processador: abrir o app · uma escolha na configuração | 135 · 32,4 ms | 143 · 31 ms |
+| processador: um relatório · Histórico com 48 sessões | 93,6 · 48 ms | 93,5 · 49,4 ms |
+| tamanho da página | 551 KB | 568 KB |
+
+A configuração ficou um pouco mais comprida para quem usa o triângulo: é o preço de cada opção se explicar. Sem triângulo, ficou mais curta. O tempo é o de processador gasto pela própria página (`testes/tempo.py`), e as diferenças cabem na variação entre voltas: noutra medida, abrir deu 140 ms nas duas versões. Os números não se comparam com os da seção de baixo, porque as sessões de teste agora têm termos, sinais e texto. Imagens: `comparativos/v2-28_v2-29/` (fora do Git).
+
+### Revisão
+
+Revisão interna, em passadas sucessivas: quem nunca usou o app, direção de arte e geometria, letra, acessibilidade, estados raros, papel, código e testes, e uma última só para derrubar as minhas conclusões. O que ela achou, tudo corrigido com o teste antes:
+
+| Defeito | De onde veio |
+|---|---|
+| duas frases da ajuda mandavam fazer o que "Embaralhar sem olhar" não pede | desta rodada. A ajuda passou a olhar o modo, e o roteiro lê as duas versões de cada frase |
+| o rótulo alinhado empurrou a preferência para duas linhas a 390 px, onde antes cabia: faltava 0,8 px | desta rodada, e só apareceu ao olhar os estados raros um por um. `primeira390` agora confere |
+| o backup vazio, com dados de uma versão mais nova | da v2.28 ou antes. Apareceu na foto de um estado raro: o texto mandava restaurar, com o botão desligado |
+| o botão da demonstração recuado 12 px da margem; um vão de 90 px no Histórico vazio | desta rodada |
+| a comparação entre versões prometia "exportações iguais" sem nunca ter visto um termo, um sinal ou um texto livre: as sessões de teste não tinham nenhum | desde que o comparador existe. Apareceu porque ele não acusou uma mudança que eu sabia ter feito. Agora as sessões têm tudo isso, e sete defeitos plantados ali foram pegos |
+| última linha com uma palavra só nas explicações novas | desta rodada |
+| com o espaçamento de letra da norma, "Descritores", "Preferência" e o 10 da régua quebravam no meio | desta rodada. Só a bateria inteira pegou (`espaco390`, `espaco768`) |
+| dois nomes para a mesma demonstração, um no início e outro no Histórico | desta rodada, na leitura do código inteiro |
+| ao alinhar a faixa do preparo, a da demonstração, que estava certa, saiu 4 px da linha, e eu tinha anotado isso como sobra antiga | desta rodada. Apareceu na prancha de antes e depois, já com a bateria verde. A auditoria passou a conferir as linhas de ícone e texto, e o mesmo teste mostrou o alto de todo relatório, que vinha torto da v2.28 |
+| esse alinhamento só valia na letra normal: com ela a 125, 150 e 200 %, sobravam de 2 a 6 px | desta rodada, em cima de um defeito maior que a v2.28 já tinha. Eu só tinha rodado a conferência nova na letra normal; na bateria inteira, 13 roteiros acusaram |
+| as frases falsas do "não percebido" | "parecidas" está no código desde a v2.7. Apareceu ao olhar a régua do perfil na prancha de antes e depois: a doçura com um ponto só, e a frase dizendo "parecidas" |
+
+### Decisões
+
+- **A ajuda fala da tela, não do app.** O porquê do método continua inteiro, numa dobra. Sem passeio guiado ao abrir: ele passa antes de a dúvida chegar.
+- **Apagar continua perguntando, mesmo com volta.** Dez segundos passam, e o que se perde é uma prova inteira. Sinal e termo, que se refazem num toque, continuam saindo sem pergunta.
+- **A demonstração sai da tela inicial com a primeira sessão de verdade.** Continua no Histórico.
+- **O 0 continua fora da média.** É regra de análise, não de tela: mudá-la mexe no Δ, em "Reobservar", na previsão e no que o Histórico junta entre sessões. O relatório passou a dizer a verdade com a regra que existe, e a troca fica para quem usa decidir (Limites e pendências).
+- **As aspas mudam na tela, não no dado.** O que a pessoa escreveu fica como ela escreveu.
+
+**Pensado e recusado:** impedir a quebra no hífen de "pós-torra" (o caractere iria junto no texto copiado e atrapalharia a busca da página); trocar a pontuação de "(Ana: 4, Bruno: 4)" na confiança (está nas conclusões gravadas e nas exportações); escolher os dois `.alog` de uma vez (o risco de trocar A por B é maior que o toque poupado).
+
+### Maturidade
+
+Pelo critério do topo, oito notas da v2.28 estavam altas: os defeitos desta rodada já existiam lá. "Antes" é a nota corrigida.
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Intuitividade | 6 | 7 | ajuda da tela, opções que se explicam, demonstração à vista. Continua 7 porque ninguém de fora usou o app ainda, e é isso que esta nota mede |
+| Prevenção de erros | 6 | 8 | sessão apagada que volta; o app não diz que apagou nem que guardou sem ter feito |
+| Visualização de dados | 6 | 8 | a régua do perfil tem escala, e o relatório não chama mais de parecido o que só uma xícara tem |
+| Consistência | 7 | 8 | um nome para cada coisa; aspas iguais em toda parte |
+| Arquitetura da informação | 7 | 8 | a demonstração onde se começa; o Histórico vazio só com o que serve; a regra do triângulo só com triângulo |
+| Usabilidade | 7 | 8 | Enter anda; a explicação vem antes do toque |
+| Alinhamento | 7 | 8 | as linhas de ícone e texto alinhadas com o que vem embaixo, conferidas pela auditoria em toda tela, tamanho e letra |
+| Tipografia | 7 | 8 | aspas curvas; nenhuma palavra sozinha nas explicações novas |
+| Identidade visual, Composição, Geometria, Proporção, Harmonia cromática, Hierarquia, Iconografia, Espaçamento, Ergonomia, Responsividade, Acabamento estético, Acessibilidade, Desempenho, Estabilidade visual, Maturidade do design system | 8 | 8 | sem mudança que altere a nota; nenhuma passa de 8 sem aparelho de verdade e outra pessoa usando |
+
+### Testes
+
+**70 roteiros, 0 falhas**, em 11 min, no código final e numa cópia à parte, com a v2.28 como base de `comparar` e `atualizar`. `desenho.js`: 82 tokens, 27 ícones, 235 classes, menor contraste de texto 4,5. `conclusao.js`: 50 de 50. `decide_cmp.js`: 4.000 sessões nos 16 ramos, com a mesma decisão, síntese, passos, confiança, médias e previsão da v2.28.
+
+- **Quatro roteiros novos:** `ajuda390` e `ajuda768` (a ajuda de cada tela), `primeirouso` (demonstração, opções, teclado, Histórico vazio, primeira sessão sozinho) e `apagar` (volta, prazo, outra janela, falha ao gravar, sessão da v1, só leitura).
+- **Regras novas nos verificadores:** `desenho.js` recusa tela, fase ou passo sem a própria ajuda, e ajuda que sobrou; a auditoria recusa aspas retas ou sem par, botão discreto fora da margem e linhas de ícone e texto quase alinhadas (de 1 a 6 px); `primeira390` confere a linha da preferência.
+- **`relatorio` confere o "não percebido"** na frase, na tabela, na legenda, no resumo copiado, na previsão e na divergência. `decide_cmp.js` compara também médias, Δ e previsões, com "não percebido" em 946 das 4.000 sessões: iguais às da v2.28.
+- **85 estados raros:** entrou o relatório com eixos que só uma das xícaras tem, com os textos mais compridos.
+- **As sessões de teste ganharam termos, sinais, texto livre, hora, tempo de bancada e, em uma de cada três, "não percebido"** (`testes/app.js`), por sorteios à parte: os 16 ramos da decisão ficaram com as mesmas contagens. Contra versões até a v2.28, `comparar` usa as sessões sem "não percebido", porque ali a frase muda de propósito; da v2.29 em diante, com.
+- **Defeitos plantados: 43, todos acusados.**
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `comparar`, `atualizar` | na tela, aceitam aspas curvas no lugar das retas, o 0, o 5 e o 10 no lugar de "0 a 10", o título "Descritores", a legenda que diz o que é o 0 e "sem as duas notas" no lugar de "sem dado na ficha" | textos mudados de propósito. As exportações continuam comparadas letra por letra, e agora com mais dados |
+| `comparar` | no resumo, no .md e no JSON, a previsão de um eixo sem Δ termina em "sem as duas notas", no lugar de "sem dado, sem dado nas fichas" | com nota numa xícara só, a frase antiga era falsa. Fora isso, as exportações só ganharam "(só em A)" no resumo, ao lado do eixo que só uma das xícaras tem |
+| `termos` | "não está na biblioteca" no lugar de "léxico" | o nome é um só |
+| `teclado390`, `teclado768` | "caramelo · na biblioteca" no lugar de "no léxico" | o nome é um só |
+
+### Limites e pendências
+
+- **O 0 fora da média é uma decisão em aberto.** Hoje, 6 contra 1 dá −5, vai para "Reobservar" e confere uma previsão; 6 contra 0, que é a diferença maior, não faz nada disso. A recomendação é contar como 0, a posição que o "não percebido" já ocupa na régua. Com duas fichas, a média também mente: 6 de uma pessoa e "não percebido" da outra dão 6. Medido em 946 sessões geradas com "não percebido": contar como 0 não muda a decisão, o controle, a próxima prova nem a confiança em nenhuma; muda "Reobservar" em 900 e a previsão em 303. A conclusão gravada das sessões já reveladas continua valendo.
+- Tudo medido no Edge, com toque, tamanhos e teclado simulados. Faltam telefone, tablet, Safari e leitor de tela de verdade.
+- "Mais fácil para quem começa" é leitura minha, não de quem começa. O que se mediu foi o que dá para medir sem essa pessoa: quantas palavras, quanta rolagem, o que se explica antes do toque.
+- Continuam da v2.28: no iPhone com Safari antes do 27.3, a ação fica atrás do teclado; no celular deitado com o teclado aberto, a ação fica uma rolagem abaixo; o conserto do backup no iPhone instalado não foi visto num aparelho.
+
+### Oportunidades
+
+- Pôr o app na mão de alguém que nunca o viu, sem explicar nada, e anotar onde a pessoa para. É o que falta para a Intuitividade passar de 7.
+- Uma bancada inteira no tablet, com outra pessoa.
+- Num iPhone: instalar, mandar o backup para o app Arquivos e restaurar dali.
+- Medir quanto tempo cada plano do triângulo leva de fato.
+
+---
+
 ## v2.28 · 23/12/2026
 
 **Em uma frase:** com o teclado aberto nada mais se esconde, o backup sai do iPhone sem prender a pessoa, e as chances dos planos do triângulo se comparam de relance.

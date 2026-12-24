@@ -4,6 +4,45 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-23 · rodada 29 · v2.28 → v2.29 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.28 (md5 f3e891fe, publicado; arquivado como `versoes/index_v2-28_f3e891fe.html`) → `index.html` v2.29 (md5 02034942). Commit local, **não publicado**. `sw.js` não mudou.
+
+**O problema.** A nota mais baixa era a de quem abre o app pela primeira vez. A ajuda dizia a mesma coisa em todas as telas, 467 palavras sobre o porquê do método; as opções só se explicavam depois de escolhidas; a demonstração ficava escondida no pé do Histórico. E, no caminho, apareceram dois casos de dados: apagar uma sessão não tinha volta, e com dados de uma versão mais nova o Histórico oferecia um backup que saía vazio. E um de precisão: com "não percebido" numa xícara só, o relatório dizia "Intensidades parecidas".
+
+**Mudança aplicada.** Ajuda própria em cada tela, no modo em uso; toda opção com uma linha que diz para que serve; demonstração na tela inicial até a primeira sessão; sessão apagada que volta por 10 s; escala na régua do perfil; "Percebido só em X" onde o relatório dizia "parecidas", com médias, Δ e decisão iguais; um nome para cada coisa. Problemas, motivos, medidas e notas em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.28 | v2.29 |
+|---|---|---|
+| sessão apagada por engano | perdida | volta em um toque, por 10 s |
+| relatório com doçura 6 em A e 0 em B | "Intensidades parecidas" | "Percebido só em OCR 901: doçura" |
+| ajuda: textos diferentes nas 28 telas conferidas | 1 | 22 |
+| ajuda aberta no celular: palavras · rolagem | 467 · 913 px | 42 a 83 · nenhuma |
+| opções explicadas antes do toque: A/B · com triângulo | 2 de 6 · 3 de 8 | 6 de 6 · 8 de 8 |
+| processador: abrir o app · uma escolha na configuração | 135 · 32,4 ms | 143 · 31 ms |
+
+**O teste que prometia e não olhava.** Há muitas versões o comparador diz "exportações iguais, letra por letra". Nesta rodada ele não acusou um rótulo novo em cima dos descritores, e eu sabia que o rótulo estava lá. As sessões de teste nunca tiveram um termo, um sinal, um texto livre nem uma hora: nada disso era comparado. Agora têm, e sete defeitos plantados nessas partes foram pegos. **Quando um teste não acusa uma mudança que eu fiz, a pergunta é por quê.**
+
+**A ajuda que estava errada para um modo.** Escrevi "marque a que parece diferente" pensando em quem recebe a xícara de outra pessoa. Quem prova sozinho separa, vira só aquela e toca no número. Texto de ajuda errado é pior que nenhum: ela agora olha o modo, e o roteiro lê as duas versões.
+
+**O que só o olho achou.** Alinhar um rótulo empurrou a preferência para duas linhas a 390 px, por 0,8 px, e nenhum teste reclamou: o texto cabia, só que em duas linhas, e a decisão descia. Vi na foto de um estado raro. Outra foto da mesma leva mostrou um texto que mandava restaurar um backup com o botão desligado, e puxou o caso do backup vazio. **Os estados raros se olham um por um, também quando a auditoria passa.**
+
+**O conserto que entortou outra tela.** Alinhei a faixa do preparo mudando um espaço que valia para duas telas, e a faixa da demonstração, que estava certa, saiu 4 px da linha. A medida que eu usava só olhava para bordas com três blocos ou mais e chamou aquilo de sobra. A prancha de antes e depois mostrou o contrário, já com a bateria verde. **Mexeu num estilo que vale para duas telas, comparar as duas com a versão anterior.** O conserto seguinte também saiu pela metade: valia só na letra normal, porque o ícone cresce com a letra e o espaço ao lado dele era fixo. Eu tinha rodado a conferência nova só nessa letra, e 13 roteiros da bateria acusaram. **Conferência nova de tela roda também com a letra a 200 % antes da bateria.**
+
+**A frase falsa que ninguém procurava.** Na prancha de antes e depois da régua, a doçura tinha um ponto só e o relatório dizia "Intensidades parecidas". O 0 da régua é "não percebido" e fica fora da média; sem média não há diferença; e sem diferença a frase caía em "parecidas". A frase está no código desde a v2.7, e nenhuma das sessões geradas pelos testes tinha um único 0. Agora uma em cada três tem. **Todo valor que a tela deixa marcar tem de existir nas sessões de teste.**
+
+**Defeitos plantados: 43, todos acusados.**
+
+**Evidência, no código final.** 70 roteiros, 0 falhas, com a v2.28 como base (md5 conferido antes e depois); `desenho.js` sem desvio; `conclusao.js` 50 de 50; `decide_cmp.js` com 4.000 sessões iguais às da v2.28 em decisão, síntese, passos, confiança, médias e previsão; 33 telas fotografadas em quatro tamanhos e olhadas; com a letra a 200 %, olhados o início, o preparo e o relatório no celular (o resto, só pela auditoria); seis pranchas de antes e depois em `comparativos/v2-28_v2-29/`. Tempo de processador igual ao da v2.28, dentro da variação.
+
+**Limites.** Tudo no Edge, com toque, teclado e tamanhos simulados. "Mais fácil para quem começa" é leitura minha: ninguém de fora usou o app ainda. Faltam iPhone, Android, tablet e leitor de tela de verdade.
+
+**Decisão em aberto.** Contar o "não percebido" como 0 na média e no Δ. Recomendado: hoje 6 contra 1 é uma diferença de 5 pontos, e 6 contra 0 não é nenhuma. Em 946 sessões geradas com "não percebido", nenhuma decisão, controle ou confiança mudaria; "Reobservar" mudaria em 900 e a previsão em 303. Não foi feito porque muda regra de análise.
+
+**Próxima oportunidade.** Pôr o app na mão de alguém que nunca o viu, sem explicar nada, e anotar onde a pessoa para. Continuam abertas: uma bancada inteira no tablet com outra pessoa; no iPhone, instalar, mandar o backup para o app Arquivos e restaurar dali.
+
+---
+
 ## 2026-12-23 · rodada 28 · v2.27 → v2.28 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.27 (md5 c6d68567, publicado; arquivado como `versoes/index_v2-27_c6d68567.html`) → `index.html` v2.28 (md5 f3e891fe). Commit 978647a. **Publicado em 23/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma decisão uma sessão feita na v2.27. `sw.js` não mudou.

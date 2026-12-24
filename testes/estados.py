@@ -83,6 +83,12 @@ def nota_dez(ss):
     for f in ss[-1]['desc']['fichas']:
         for p in ('0', '1'):
             for k in f['eixos'][p]: f['eixos'][p][k] = {'estado': 'valor', 'v': 10}
+def so_numa(ss):
+    """três eixos percebidos só em A e dois só em B, com tudo comprido: a frase mais longa que abre o relatório"""
+    comprida(ss)
+    for f in ss[-1]['desc']['fichas']:
+        ia = f['alocacao'].index('A')
+        for i, k in enumerate(('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade')): f['eixos'][str(1 - ia if i < 3 else ia)][k] = {'estado': 'nao_percebido', 'v': None}
 def dezoito(ss):
     """a série mais comprida que ainda mostra um ponto por rodada"""
     tri = ss[-1]['tri']; tri['plano'] = (tri['plano'] * 3)[:18]; tri['nPlanejado'] = 18
@@ -161,6 +167,7 @@ ESTADOS = [
     ('textos compridos: triângulo, montagem', com('tri mapa', comprida), ''),
     ('relatório, textos compridos', com('relatório A/B fechado', comprida), ''),
     ('relatório aberto, textos compridos', com('relatório A/B fechado', comprida), ABRE + 'scrollTo(0,0);'),
+    ('relatório aberto, eixos só numa das xícaras', com('relatório A/B fechado', so_numa), ABRE + 'scrollTo(0,0);'),
     ('triângulo, relatório com textos compridos', com('demonstração aberta', comprida), ABRE + 'scrollTo(0,0);'),
     ('série aberta na v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]'));"),
     ('janela encerrar a v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]')); await tap('[data-act=\"legado-encerrar\"]');"),
@@ -205,6 +212,7 @@ async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=Non
     await asyncio.gather(*[aba() for _ in range(abas)]); return [fora[i] for i in sorted(fora)]
 
 async def principal(logs, saida, tams, pagina, so):
+    t0 = time.time()
     rodar.Servidor.logs = logs; srv = rodar.Fila(('127.0.0.1', 0), functools.partial(rodar.Servidor, directory=str(rodar.RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start()
     import fotos
     async with async_playwright() as pw:

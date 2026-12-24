@@ -62,7 +62,7 @@ async def teclado(nav, url, l, a):
             elif 'Sinais' in h: await ate('Percebi algo'); await aperta('Space', 80); await ate('secura no final'); await aperta('Space', 80)
             elif 'Descritores' in h:
                 await ate(id='btnTermo0'); await aperta(); await k.type('kiwi'); await aperta('Enter', 80); await aperta('Enter', 120); await k.press('Escape'); await t.pg.wait_for_timeout(620)
-                m = await t.js("[[...document.querySelectorAll('.chip')].map(c=>c.textContent.trim()), document.activeElement.id]"); t.ok('Enter e Enter anotam o termo, e Esc devolve o foco ao botão da xícara', 'kiwi' in m[0] and m[1] == 'btnTermo0', m); await ate('caramelo · no l'); await aperta('Space', 80)
+                m = await t.js("[[...document.querySelectorAll('.chip')].map(c=>c.textContent.trim()), document.activeElement.id]"); t.ok('Enter e Enter anotam o termo, e Esc devolve o foco ao botão da xícara', 'kiwi' in m[0] and m[1] == 'btnTermo0', m); await ate('caramelo · na biblioteca'); await aperta('Space', 80)
             else:   # eixos: as setas dão a nota
                 while not (f := await tab())['nome'].startswith(('Próximo', 'Seguir')):
                     if f['tag'] == 'input': await k.press('ArrowRight'); await k.press('ArrowRight')
