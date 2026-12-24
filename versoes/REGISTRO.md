@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-23 · rodada 29 · v2.28 → v2.29 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.28 (md5 f3e891fe, publicado; arquivado como `versoes/index_v2-28_f3e891fe.html`) → `index.html` v2.29 (md5 02034942). Commit local, **não publicado**. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.28 (md5 f3e891fe, publicado; arquivado como `versoes/index_v2-28_f3e891fe.html`) → `index.html` v2.29 (md5 02034942). Commit 391bf0f. **Publicado em 24/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma decisão uma sessão feita na v2.28. `sw.js` não mudou.
 
 **O problema.** A nota mais baixa era a de quem abre o app pela primeira vez. A ajuda dizia a mesma coisa em todas as telas, 467 palavras sobre o porquê do método; as opções só se explicavam depois de escolhidas; a demonstração ficava escondida no pé do Histórico. E, no caminho, apareceram dois casos de dados: apagar uma sessão não tinha volta, e com dados de uma versão mais nova o Histórico oferecia um backup que saía vazio. E um de precisão: com "não percebido" numa xícara só, o relatório dizia "Intensidades parecidas".
 
