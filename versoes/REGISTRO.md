@@ -4,6 +4,38 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-24 · rodada 30 · v2.29 → v2.30 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.29 (md5 02034942, publicado; arquivado como `versoes/index_v2-29_02034942.html`) → `index.html` v2.30 (md5 156bf149). **Não publicado:** está só no commit local `1b5e726`. `sw.js` não mudou.
+
+**O problema.** O 0 da régua é "não percebido" e ficava fora da média. 6 contra 1 era Δ −5, ia para "Reobservar" e conferia a previsão; 6 contra 0, diferença maior, não fazia nada disso. Com duas pessoas, 6 e "não percebido" davam média 6. A v2.29 só tinha corrigido as frases falsas que saíam daí, e deixado a troca da regra em aberto.
+
+**Mudança aplicada.** O "não percebido" conta como 0 na média e no Δ (`profile`); o "não avaliado" continua fora. Saiu o que existia por causa da regra antiga: "Percebido só em X" (`soNuma`), "(só em A)" no resumo e a legenda que dizia que o 0 ficava fora. O dado gravado é o mesmo, sem `schema` novo. Motivos, medidas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.29 | v2.30 |
+|---|---|---|
+| doçura 6 em A e 0 em B, na primeira tela | "Percebido só em OCR 901: doçura" | "OCR 902: menos doçura (−6)" |
+| esse eixo em "Reobservar" · na previsão "menos doçura" | não entra · "sem as duas notas" | entra · "como previsto" |
+| duas fichas da mesma xícara, 6 e "não percebido" | média 6 | média 3 |
+| decisão, controle, próxima prova e confiança, em 1.035 sessões geradas com "não percebido" | — | iguais em todas |
+| "Reobservar" · previsão, nas mesmas 1.035 | — | mudam em 977 · 338 |
+
+**A medida herdada que não se confirmou.** O pedido trazia que nenhuma sessão já revelada ganharia o aviso `#rOutra`. A conta tinha olhado só a decisão e a confiança, e o app compara também a leitura da previsão. Refeita com a v2.29 gravando e a versão nova abrindo: 618 de 2.224 sessões com "não percebido" avisariam, 144 delas à toa, com as duas decisões iguais palavra por palavra. `conclusaoVigente` passou a olhar também se a decisão diz outra coisa, e o aviso aparece em 474: previsão registrada num eixo com 0, que agora se confirma ou não. A gravada continua valendo em todas, até alguém trocar. **Medida herdada se refaz antes de virar premissa.**
+
+**O ponto em cima do texto.** Com 0 nas duas xícaras, a régua ganhou dois pontos onde não havia nenhum, e no celular o de cima cobria a perna do "p" da linha acima. Tudo passava; vi na foto, ampliando. A auditoria agora confere isso em toda tela, e acusou de 320 a 600 px e no tablet com a letra a 200 %. **Regra de conta também muda o desenho: olhar o que passou a existir na tela.**
+
+**O teste que exigia demais.** Escrevi que, sem aviso, as duas decisões teriam a mesma frase. Uma sessão em 500 mostrou que não: a frase gravada pode citar um Δ que hoje é outro. Medi em vez de afrouxar: 6 em 2.224, e o motivo é antigo e de propósito (o app compara o que foi decidido, não a redação). O teste diz isso, e só tolera o número.
+
+**Defeitos plantados: 8, todos acusados.**
+
+**Evidência, no código final.** Bateria inteira: 70 roteiros, 0 falhas, em 7 min, numa cópia à parte, com a v2.29 como base de `comparar` e `atualizar`; `desenho.js` sem desvio; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões iguais às da v2.29, letra por letra, dando a ela o "não percebido" escrito como nota 0; o relatório olhado em 390×844 e 768×1024, com uma e duas fichas e com os textos mais compridos. Voltar atrás também foi testado: 400 sessões reveladas pela v2.30 abrem na v2.29 sem nenhum dado nem conclusão alterados.
+
+**Limites.** Tudo no Edge, com toque e tamanhos simulados. A frase gravada que cita o Δ de antes (6 em 2.224) fica sem aviso. No CSV, a linha da ficha continua com o estado `nao_percebido` e o valor vazio: quem refizer a média numa planilha precisa contar 0.
+
+**Próxima oportunidade.** A mesma da rodada 29: pôr o app na mão de alguém que nunca o viu, sem explicar nada, e anotar onde a pessoa para. Continuam abertas a bancada inteira no tablet com outra pessoa e o backup num iPhone de verdade.
+
+---
+
 ## 2026-12-23 · rodada 29 · v2.28 → v2.29 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.28 (md5 f3e891fe, publicado; arquivado como `versoes/index_v2-28_f3e891fe.html`) → `index.html` v2.29 (md5 02034942). Commit 391bf0f. **Publicado em 24/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma decisão uma sessão feita na v2.28. `sw.js` não mudou.
@@ -37,7 +69,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 **Limites.** Tudo no Edge, com toque, teclado e tamanhos simulados. "Mais fácil para quem começa" é leitura minha: ninguém de fora usou o app ainda. Faltam iPhone, Android, tablet e leitor de tela de verdade.
 
-**Decisão em aberto.** Contar o "não percebido" como 0 na média e no Δ. Recomendado: hoje 6 contra 1 é uma diferença de 5 pontos, e 6 contra 0 não é nenhuma. Em 946 sessões geradas com "não percebido", nenhuma decisão, controle ou confiança mudaria; "Reobservar" mudaria em 900 e a previsão em 303. Não foi feito porque muda regra de análise.
+**Decisão em aberto** (resolvida na rodada 30: passou a contar)**.** Contar o "não percebido" como 0 na média e no Δ. Recomendado: hoje 6 contra 1 é uma diferença de 5 pontos, e 6 contra 0 não é nenhuma. Em 946 sessões geradas com "não percebido", nenhuma decisão, controle ou confiança mudaria; "Reobservar" mudaria em 900 e a previsão em 303. Não foi feito porque muda regra de análise.
 
 **Próxima oportunidade.** Pôr o app na mão de alguém que nunca o viu, sem explicar nada, e anotar onde a pessoa para. Continuam abertas: uma bancada inteira no tablet com outra pessoa; no iPhone, instalar, mandar o backup para o app Arquivos e restaurar dali.
 

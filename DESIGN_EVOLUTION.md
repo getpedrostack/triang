@@ -19,6 +19,104 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.30 · 24/12/2026
+
+**Em uma frase:** o "não percebido", que é o 0 da régua, passou a contar como 0. Quem sente doçura 6 numa xícara e nenhuma na outra lê "menos doçura (−6)", e não mais uma frase à parte, sem número.
+
+A v2.29 deixou essa decisão em aberto, com a recomendação de contar. Aceita a troca, a rodada é de uma regra só: ela muda a média, o Δ e tudo o que os lê. O desenho é o mesmo, fora uma folga de 4 px na régua do perfil, no celular.
+
+### Problemas encontrados na v2.29
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| 6 contra 0, a maior diferença de uma ficha, não tinha Δ: ficava fora de "Reobservar", da previsão e do que o Histórico junta entre sessões. 6 contra 1 entrava em tudo | a mesma ficha, com 1 e com 0 | alta | toda ficha com um 0 de um lado só | baixo |
+| Duas fichas da mesma xícara, 6 e "não percebido", davam média 6, como se a segunda pessoa não tivesse provado | a tabela do relatório | alta | prova a dois com um 0 | baixo |
+| A ajuda da ficha dizia que a nota em branco "não vale zero", e não dizia que o 0 marcado também ficava fora da conta | leitura | média | quem começa | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| "Não percebido" entra na média e no Δ como 0. "Não avaliado" continua fora | quem provou e não percebeu deu uma nota; quem não avaliou não deu nenhuma |
+| A primeira tela diz "OCR 902: menos doçura (−6); mais corpo (+5)". "Percebido só em X" saiu | a frase existia porque faltava o número. Com ele, seria dizer o mesmo duas vezes. A tabela continua dizendo "1 não percebido em B" |
+| Na régua do perfil, o 0 é um ponto no começo, ligado ao da outra xícara | antes ficava um ponto só, e a diferença não se via |
+| "Sem as duas notas" só aparece quando faltou avaliar | é o único caso que continua sem Δ |
+| A legenda, a ajuda da ficha, o "Δ B − A" e o resumo copiado dizem que o 0 conta e a nota em branco não | são os dois jeitos de não dar nota de 1 a 10, e é fácil trocar um pelo outro |
+| O aviso "leem esta sessão de outro jeito" só aparece quando a decisão passa a dizer outra coisa | ver "Sessões já reveladas" |
+| 4 px entre o texto e a régua do perfil, onde ela fica embaixo dele | com 0 nas duas xícaras, o ponto de cima cobria a última linha |
+
+### Antes e depois
+
+| Medida | v2.29 | v2.30 |
+|---|---|---|
+| doçura 6 em A e 0 em B, na primeira tela | "Percebido só em OCR 901: doçura" | "OCR 902: menos doçura (−6)" |
+| esse eixo em "Reobservar" · na previsão "menos doçura" | não entra · "sem as duas notas" | entra · "como previsto" |
+| duas fichas da mesma xícara, 6 e "não percebido" | média 6 | média 3 |
+| tamanho da página | 568.215 bytes | 567.787 bytes |
+
+Em 4.000 sessões geradas, 1.035 com "não percebido":
+
+- decisão, controle, próxima prova e confiança são os mesmos em todas;
+- "Reobservar" muda em 977 das 1.035, e a previsão em 338;
+- as 2.965 sem nenhum 0 são iguais em tudo.
+
+### Sessões já reveladas
+
+A conclusão gravada continua valendo. Em outras 4.000 sessões, reveladas pela v2.29 e abertas nesta versão, nenhuma foi trocada, e nas que não têm 0 nada muda.
+
+Das 2.224 com "não percebido", 618 ganhariam o aviso de que esta versão lê a sessão de outro jeito, todas por causa da previsão, que agora tem o que conferir. Em 144 delas a decisão seria a mesma, palavra por palavra: com a série incompleta ou o preparo destoado, a previsão nem entra nela. O aviso mostraria duas conclusões iguais. Agora ele olha também o texto, e aparece nas 474 em que a decisão diz mesmo outra coisa.
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| com 0 nas duas xícaras, o ponto de cima cobria a perna do "p" da última linha, de 320 a 600 px de largura e no tablet com a letra a 200 % | desta rodada: antes, 0 e 0 não tinham ponto. Nenhum teste reclamou; apareceu na foto a 390 px. A auditoria passou a conferir em toda tela |
+| o aviso de outra versão em sessões cuja decisão não muda | desta rodada, medido antes de mexer |
+
+### Decisões
+
+- **O 0 conta como nota; a nota em branco, não.** O 0 já era uma posição da régua, e agora vale o que mostra.
+- **O dado gravado não muda.** A ficha continua guardando "não percebido", e o CSV continua trazendo esse estado com o valor vazio. Quem refizer a média fora do app precisa contar 0 ali. Em troca, o backup abre nas duas versões, e voltar atrás não perde nada.
+- **A conclusão gravada não se troca sozinha.** Quem quiser a leitura nova toca em "Usar a conclusão desta versão".
+
+**Pensado e recusado:** nunca avisar, porque a primeira tela diria que a previsão se confirmou, e a decisão gravada, logo abaixo, não falaria dela; avisar em qualquer diferença de texto, porque uma vírgula mudada numa versão futura avisaria em todas as sessões antigas.
+
+### Maturidade
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Visualização de dados | 7 | 8 | a maior diferença da ficha tem número e se vê na régua. "Antes" é a nota corrigida: a v2.29 dizia 8 com a média errada quando só uma de duas pessoas percebia o eixo |
+| As outras 22 | as da v2.29 | as mesmas | nada que as altere. A Intuitividade, 7, continua a mais baixa |
+
+### Testes
+
+**70 roteiros, 0 falhas**, em 7 min, no código final e numa cópia à parte, com a v2.29 como base de `comparar` e `atualizar`. `desenho.js` sem desvio. `conclusao.js`: 55 de 55. `decide_cmp.js`: 4.000 sessões nos 16 ramos, iguais às da v2.29 (com o "não percebido" escrito como nota 0, ver abaixo).
+
+- **`relatorio` confere a regra inteira:** a frase, a tabela, "Reobservar", a legenda, o resumo, a previsão, o CSV, a nota .md, o JSON, o que "Repetir A/B" prevê, a média de duas fichas e o "não avaliado", que continua fora.
+- **`conclusao.js` grava 500 sessões com a regra antiga** e as abre com a nova: vale a gravada, e o aviso só aparece quando a decisão diz outra coisa.
+- **A auditoria recusa ponto da régua em cima do texto,** e o estado raro dos eixos com 0 ganhou um que ninguém percebeu em nenhuma das duas.
+- **`decide_cmp.js` roda em partes ao mesmo tempo,** cada uma com o seu sorteio (quinto argumento): 8 de 500 sessões levam 4 s, contra 12 s de uma vez só.
+- **Defeitos plantados: 8, todos acusados.** Entre eles: o "não avaliado" valendo 0, o 0 que conta na média e some da linha, a previsão que ignora o 0 e três jeitos errados de avisar.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `relatorio` | com 6 em A e 0 em B, "menos doçura (−6)" no lugar de "Percebido só em"; a previsão conferida no lugar de "sem as duas notas"; com duas fichas, média 3 no lugar de 6 | é a regra nova |
+| `decide_cmp.js` | contra versões até a v2.29, a sessão com "não percebido" vai para a versão velha com o 0 escrito como nota | é a mesma conta, e assim tudo tem de sair igual, letra por letra. Com a sessão tal como foi gravada, as duas versões têm de dar o mesmo ramo, controle, próxima prova e confiança. Nas sem 0, duas em cada três, a igualdade é a de sempre |
+| `comparar` | contra versões até a v2.29, só sessões sem "não percebido"; aceita a legenda nova e, no resumo e na nota .md, que o leva dentro, "escala OCR 0–10 de intensidade, 0 = não percebido" | textos mudados de propósito; o resto continua comparado letra por letra |
+
+### Limites e pendências
+
+- **Uma frase gravada pode citar o Δ de antes.** Em 6 das 2.224 sessões com "não percebido", a decisão gravada diz, por exemplo, "A mudança mexeu também em corpo (−1,5)" e a tabela mostra −3, sem aviso: o app compara o que foi decidido, não a redação. Numa das 6, o sinal também mudou. Só acontece com duas fichas ou mais.
+- Tudo medido no Edge, com toque, tamanhos e teclado simulados. Faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+As da v2.29 continuam, na mesma ordem: alguém que nunca viu o app, sem explicação; uma bancada inteira no tablet, com outra pessoa; o backup num iPhone de verdade.
+
+---
+
 ## v2.29 · 23/12/2026
 
 **Em uma frase:** quem abre o app pela primeira vez entende o que cada tela pede, nenhum toque apaga uma sessão sem volta, e o relatório não chama mais de parecido o que só uma das xícaras tem.
@@ -149,7 +247,7 @@ Pelo critério do topo, oito notas da v2.28 estavam altas: os defeitos desta rod
 
 ### Limites e pendências
 
-- **O 0 fora da média é uma decisão em aberto.** Hoje, 6 contra 1 dá −5, vai para "Reobservar" e confere uma previsão; 6 contra 0, que é a diferença maior, não faz nada disso. A recomendação é contar como 0, a posição que o "não percebido" já ocupa na régua. Com duas fichas, a média também mente: 6 de uma pessoa e "não percebido" da outra dão 6. Medido em 946 sessões geradas com "não percebido": contar como 0 não muda a decisão, o controle, a próxima prova nem a confiança em nenhuma; muda "Reobservar" em 900 e a previsão em 303. A conclusão gravada das sessões já reveladas continua valendo.
+- **O 0 fora da média é uma decisão em aberto.** (Resolvida na v2.30: passou a contar.) Hoje, 6 contra 1 dá −5, vai para "Reobservar" e confere uma previsão; 6 contra 0, que é a diferença maior, não faz nada disso. A recomendação é contar como 0, a posição que o "não percebido" já ocupa na régua. Com duas fichas, a média também mente: 6 de uma pessoa e "não percebido" da outra dão 6. Medido em 946 sessões geradas com "não percebido": contar como 0 não muda a decisão, o controle, a próxima prova nem a confiança em nenhuma; muda "Reobservar" em 900 e a previsão em 303. A conclusão gravada das sessões já reveladas continua valendo.
 - Tudo medido no Edge, com toque, tamanhos e teclado simulados. Faltam telefone, tablet, Safari e leitor de tela de verdade.
 - "Mais fácil para quem começa" é leitura minha, não de quem começa. O que se mediu foi o que dá para medir sem essa pessoa: quantas palavras, quanta rolagem, o que se explica antes do toque.
 - Continuam da v2.28: no iPhone com Safari antes do 27.3, a ação fica atrás do teclado; no celular deitado com o teclado aberto, a ação fica uma rolagem abaixo; o conserto do backup no iPhone instalado não foi visto num aparelho.
