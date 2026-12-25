@@ -4,6 +4,38 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-25 · rodada 33 · v2.32 → v2.33 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.32 (md5 8aa7cdd7, no ar; arquivado como `versoes/index_v2-32_8aa7cdd7.html`) → `index.html` v2.33 (md5 e103207f). Commit `f371576`. **Não publicado:** só com pedido. `sw.js` não mudou.
+
+**O problema.** O guia da v2.31 levava até a família e parava numa lista de nomes: servia a quem já reconhecia a fruta. A prova em pares da v2.32 servia seis xícaras às cegas e só guardava a escolha. O retrogosto perguntava se agrada "no todo", e o café que começa bem e termina mal sumia na média. E nada, em lugar nenhum, dizia se 1 ponto de diferença é do café ou de quem dá a nota.
+
+**Mudança aplicada.** "Me ajude a identificar": perguntas sobre a comida que a nota lembra, uma por vez, a que mais separa primeiro, até sobrar uma ou duas, com o que quase combina sempre à mão. Nota opcional de cada xícara nos pares, de onde saem o tamanho da diferença e a variação da própria pessoa. Retrogosto com começo, fim e o segundo de cada sensação. Preferência em pares, com a conta dos dois lados. Descrição para o cliente só com o que a pessoa disse sozinha e sem dúvida. Biblioteca com 98 termos, busca por característica e exercício em cada ficha. Motivos, contas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.32 | v2.33 |
+|---|---|---|
+| "é uma fruta, não sei qual" | lista de até 13 nomes | 2 a 3 perguntas em média e cerca de 2 nomes no fim (6 no pior caminho), com "não sei" e o que quase combina à mão |
+| "1 ponto é diferença ou sou eu?" | sem resposta | respondido a partir de duas mesas de pares com notas |
+| retrogosto que começa bem e termina mal | "neutro" | dito, com o segundo de cada sensação |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| processador: abrir o app · Histórico com 48 sessões · relatório | 147 · 54 · 103 ms | 164 · 59 · 112 ms |
+
+**A medida que já estava na mesa.** O pedido era uma modalidade nova, com a mesma torra em dois códigos. Quem monta sabe qual é, e custa uma bancada. Só que a mesa de pares já serve três xícaras iguais de cada torra a quem não sabe quais são: faltava perguntar a nota. **Antes de criar uma prova, ver se a que existe já produz o dado.**
+
+**A régua que mudou de lugar no celular deitado.** Os testes de cada tela passavam, as fotos do celular em pé e do tablet estavam boas, e só a bateria inteira mostrou que, deitado, escolher a xícara rolava a página e cortava a xícara escolhida. **O que aparece depois de um toque se confere também na tela baixa.** O roteiro das telas ganhou o par já escolhido.
+
+**A frase que repetia o título.** "Preferência não confirmada (…)" embaixo de "Preferência não confirmada": a regra que tira a repetição conhecia só os títulos antigos. Título novo passa por ela.
+
+**O teste que não encostava no defeito.** Para provar que o toque dobrado na xícara não vira nota, tirei a trava numa cópia. O roteiro passou assim mesmo: o segundo toque caía entre as duas réguas. Movido o dedo, acusou nos dois tamanhos em que ele cai sobre uma régua. **Defeito plantado que passa é notícia sobre o teste, não sobre o app.**
+
+**Evidência.** Bateria inteira, 74 roteiros, em 13 min, numa cópia, com a v2.32, que está no ar, como base: nove acusações. Três eram o computador travado (refeitas sozinhas, 115 de 115 estados em cada uma) e seis vinham de dois defeitos, corrigidos. **No código final,** os 35 roteiros por onde os dois passam, 0 falhas, entre eles `comparar` e `atualizar` contra a v2.32; os outros 39 não foram refeitos. `desenho.js` sem desvio; `tracos.js` 29 de 29; `variacao.js` 51 de 51; `descricao.js` 48 de 48; `pares.js` 182 de 182; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.32. As telas novas olhadas no celular em pé e deitado, no tablet, com a letra a 200 % e no papel.
+
+**Limites.** Nenhuma bancada usou nada disto: séries, notas e retrogostos dos testes são simulados, com toque emulado no Edge. As características dos 98 termos são leitura minha da comida de referência. A variação sai de xícaras da mesma mesa e só vale para o atributo perguntado. O Treino continua sendo só leitura.
+
+**Próxima oportunidade.** A 369 × 370, "Qual é a mais doce?", 6 pares em dois dias, com nota em cada xícara: mede a doçura, a variação de quem prova e quanto dura uma mesa. Depois, um treino que pergunta: as referências de casa às cegas, com resposta na hora.
+
+---
+
 ## 2026-12-25 · rodada 32 · v2.31 → v2.32 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.31 (md5 f2e165c7, não publicado; arquivado como `versoes/index_v2-31_f2e165c7.html`) → `index.html` v2.32 (md5 8aa7cdd7). Commit `34821c1`. **Publicado em 25/12/2026**, a pedido, junto com a v2.31: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma conclusão uma sessão feita na v2.30. Um aparelho que guardava a cópia da v2.30 recebe a nova na primeira abertura com rede, e o roteiro `pares` passa inteiro na própria página publicada. `sw.js` não mudou.
