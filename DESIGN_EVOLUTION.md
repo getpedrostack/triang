@@ -19,6 +19,142 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.33 · 25/12/2026
+
+**Em uma frase:** quem percebe "uma fruta" responde a duas ou três perguntas sobre ela e chega a um ou dois nomes; quem prova em pares passa a saber o quanto as próprias notas variam; e o retrogosto que começa bem e termina mal finalmente aparece.
+
+A rodada parte do pedido de fazer do app um laboratório pessoal, com o guia em primeiro lugar, a prova em pares em segundo e a calibração de quem prova em terceiro. Usei o app inteiro como quem está na bancada, comparei com Cropster Cup, Tastify e Catador e consultei a literatura sobre dar nome a cheiros, repetir a própria nota e o que fica na boca depois do gole.
+
+### Problemas encontrados na v2.32
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| O guia levava até a família e, dali, a uma lista de nomes. Quem sente "uma fruta" e não sabe qual não tinha o que responder, e "Nenhuma dessas" só levava a escrever | as 14 famílias: até 13 opções lidas, sem nenhuma pista do que as separa | alta | toda ficha de quem começa | alto |
+| "Comparar duas" pedia dois nomes a quem não tinha nenhum | a tela, quase vazia | média | toda dúvida entre duas | baixo |
+| "doce escuro" e "travou a boca", escritos na impressão livre, viravam termo solto, e a busca não os achava | as palavras do pedido, digitadas | média | comum | médio |
+| Nos pares servem-se seis xícaras às cegas e só se guardava a escolha: nem o tamanho da diferença, nem quanto a mesma pessoa varia na mesma torra | o dado gravado | alta | toda mesa de pares | médio |
+| O app inteiro lê 1 ponto como mudança, e nada dizia se 1 ponto cabe na variação de quem deu a nota | o corte Δ ≥ 1 em todo o relatório | alta | toda A/B | médio |
+| O retrogosto perguntava se agrada "no todo". O café que começa agradável e termina ruim virava uma resposta do meio, sem dizer quando o ruim apareceu. Faltava "cinza" | a janela do retrogosto | alta | todo retrogosto anotado | médio |
+| Em pares só se perguntava por um atributo. "Prefiro mesmo a B para coado?" não tinha prova | a configuração | média | toda A/B com escolha | médio |
+| Não havia um texto para o cliente, e copiar da lista de descritores levaria junto o que está em dúvida e o que o app sugeriu | o relatório | média | toda torra que vai à venda | baixo |
+| Nada dizia que um sabor já tinha aparecido na mesma torra em outra prova | o relatório | baixa | torra provada mais de uma vez | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **"Me ajude a identificar"**, na lista de grupos e na de nomes: uma pergunta por vez, sobre a comida e não sobre o café. "Essa fruta parece em que ponto?", "Se ela tivesse cor, qual seria?", "Lembra mais a polpa ou a casca?" | quem não sabe dizer "graviola" sabe dizer branca, cremosa e doce. São perguntas que se respondem com a boca |
+| A próxima pergunta é **a que mais separa** o que ainda cabe, e nunca uma que quase não separa. Para em dois nomes. "Não sei" não tira ninguém | ordem fixa faz pergunta inútil e força um nome. Aqui, "Pode ser uma destas" é o mais longe que ele vai |
+| **O que quase combina continua à mão**, com o que não bate escrito em cada um | uma resposta errada no caminho não some com o nome certo |
+| **Comparar mostra só o que uma tem e a outra não** | o que é igual nas duas não ajuda a escolher |
+| **"Descobrir o nome"** numa nota que ficou na família ou nas próprias palavras. Ela continua a mesma, e as palavras de antes ficam | o nome às vezes vem três goles depois |
+| **Biblioteca:** 98 termos (entraram graviola, milho cozido, pamonha, brigadeiro e açúcar queimado), "O que observar" e "Para treinar" em cada um, busca pelo que a nota lembra ("doce escuro", "trava a boca") e "Descobrir por características", que faz as mesmas perguntas sem anotar | é onde se treina, com qualquer café ou alimento |
+| **Nota de cada xícara nos pares**, de 0 a 10, opcional, só depois da escolha | mostra o tamanho da diferença. E, como cada mesa tem três xícaras às cegas de cada torra, mede quanto a pessoa varia, sem mais uma prova |
+| **"Quanto as notas variam"**, no relatório dos pares, na A/B e no Histórico: "uma diferença de até 2,6 pontos cabe nessa variação" | é a pergunta "1 ponto na minha nota é diferença ou sou eu?". Com menos de duas mesas, o app diz que ainda não dá para medir |
+| **Retrogosto em dois tempos:** "No começo" e "No fim", cada um agrada, tanto faz ou incomoda. Com o cronômetro correndo, tocar na sensação marca o segundo em que ela apareceu | o amargor que cresce depois de engolir é exatamente o que uma nota só apaga |
+| **"Retrogosto que piora no fim"**, no Histórico | responde se isso acontece neste café ou em todos |
+| **Preferência em pares:** "Qual você prefere para coado?", com a conta dos dois lados | antes de adotar uma torra, vale saber se a escolha se repete às cegas |
+| Uma frase embaixo de cada pergunta diz **o que a resposta vai querer dizer**: intensidade, julgamento ou gosto | "mais doce", "mais limpa" e "prefiro" são respostas de tipos diferentes |
+| **Descrição para o cliente**, editável, com "Copiar" e a origem de cada palavra | só leva o que a pessoa disse sozinha, sem dúvida e sem achar ruim |
+| "também em 2 outras sessões desta torra", ao lado do descritor | o que volta vale mais do que o que apareceu uma vez |
+| Quanto durou cada mesa e quantos dias de descanso as torras ganharam da primeira à última | os 20 min por mesa ainda são estimativa, e 5 dias de descanso a mais podem explicar parte da mudança |
+| A busca do Histórico acha o que ficou na boca | "retrogosto secura" |
+
+### A conta
+
+- **Variação de quem prova.** Em cada mesa, três diferenças B − A do mesmo atributo. O desvio-padrão delas dentro da mesa, juntando as mesas (2 graus de liberdade por mesa), vezes o t de Student, dá até quanto uma diferença cabe. Precisa de duas mesas com notas; nunca diz menos de 1 ponto.
+- **Preferência.** Binomial exata dos dois lados: 6 pares → 6, 9 → 8, 12 → 10, 18 → 14, 24 → 18, 30 → 21. Pede mais pares do que um atributo, porque qualquer das duas pode ganhar.
+- **Nada disso entra na decisão nem na confiança.** Sessão antiga abre com a mesma conclusão.
+
+### Antes e depois
+
+| Medida | v2.32 | v2.33 |
+|---|---|---|
+| "é uma fruta, não sei qual" | uma lista de até 13 nomes para ler e escolher | 2 a 3 perguntas em média e cerca de 2 nomes no fim (6 no pior caminho), com "não sei" e o que quase combina à mão |
+| "1 ponto a mais é diferença ou variação minha?" | sem resposta | respondido a partir de duas mesas de pares com notas |
+| retrogosto que começa bem e termina mal | "neutro" | "começa agradando e termina incomodando", com o segundo de cada sensação |
+| uma mesa de pares, sozinho | 13 toques | os mesmos 13; com as notas, 2 a mais por par |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| palavras nas 47 telas, em 390×844 | 13.698 | 14.110 (+3 %) |
+| biblioteca | 93 termos, 42 pares com o que os separa | 98 termos, 75 pares |
+| abrir o app, no processador | 147 ms | 164 ms |
+| Histórico · relatório · cada letra de um termo | 54 · 103 · 11,8 ms | 59 · 112 · 12,7 ms |
+| tamanho da página · comprimida | 702.523 · 232.921 bytes | 776.618 · 256.623 bytes |
+
+O guia não ficou mais curto: ficou possível de responder. Quem acerta tudo lê, na média, 9,2 opções até o nome, contra 7,4 na lista de antes. A conta é de simulação, com respostas perfeitas. Os tempos de processador são a média de duas medidas, com a ordem das versões trocada; a página ficou 10 % maior, e os tempos subiram perto disso.
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| no celular deitado, escolher a xícara rolava a página: a 800×304 a xícara escolhida saía cortada, e a segunda régua ficava embaixo da barra do sistema | desta rodada; achado pela bateria |
+| dois "De onde vem" iguais no relatório, para quem usa leitor de tela | desta rodada; achado pela bateria |
+| a janela do retrogosto passava 30 px do tablet em pé, e com a letra a 200 % sobrava um botão sozinho numa linha | desta rodada; visto na foto |
+| "Mesa a mesa" rolava para o lado a 320 px | desta rodada |
+| embaixo do título "Preferência não confirmada", a frase começava repetindo o título | desta rodada; visto na foto |
+| a busca do Histórico não achava o retrogosto | já existia; o rótulo dizia "descritor" |
+
+### Decisões
+
+- **O guia fala da comida, não do café,** e continua sem saber da torra. As características são da referência ("graviola é branca, cremosa e doce"), e é a pessoa quem diz o que sente.
+- **A nota nos pares vem depois da escolha e nunca antes,** para não virar a resposta. A do par anterior não reaparece.
+- **A variação é da pessoa, no atributo perguntado.** Não é erro nem defeito, e o app não a transforma em pontuação.
+- **O corte de 1 ponto fica.** O relatório avisa quando a diferença cabe na variação medida, e não troca a regra por um número tirado de poucas mesas.
+- **Três goles não são três provas.** Os segundos viram mediana; começo e fim são uma resposta cada.
+- **Preferência não é qualidade.** A tela diz que é de quem provou, neste preparo, e que para espresso é um palpite.
+- **A descrição é sugestão** e acompanha a ficha até alguém a editar. Palavra que veio do guia ou da lista fica de fora, e a dobra diz por quê.
+
+**Pensado e recusado:** uma prova só de calibração, com a mesma torra em dois códigos (quem monta sabe, e gasta uma bancada: as três xícaras iguais de cada mesa já respondem); marcos fixos de 5, 15 e 30 s no retrogosto (não achei padrão que os sustente, e pedem olho na tela); perguntas do guia em ordem fixa; pontos e medalhas; trocar o corte de 1 ponto pela variação da pessoa.
+
+### Maturidade
+
+As 23 notas são as da v2.32. O guia responde a mais gente, mas ninguém de fora o usou ainda, e a Intuitividade continua 7, a mais baixa.
+
+### Testes
+
+**A bateria inteira** (74 roteiros, 13 min, com a v2.32, que está no ar, como base de `comparar` e `atualizar`) rodou numa cópia, pouco antes do fim, e acusou nove:
+
+- três eram o computador travado, com a página de teste passando de 30 s para abrir. Refeitos sozinhos, 115 de 115 estados raros em cada um;
+- cinco eram o par já escolhido no celular deitado: a 800×304 a xícara escolhida saía cortada, e a segunda régua ficava embaixo da barra do sistema. O nono, dois "De onde vem" com o mesmo nome para quem usa leitor de tela.
+
+**No código final,** depois de corrigir os dois: os 35 roteiros por onde eles passam, 0 falhas, entre eles as 48 telas em muitas larguras, a primeira tela em pé, deitado e com letra ampliada, os estados raros, o teclado, o alto contraste, o papel, `comparar` e `atualizar` contra a v2.32. Os outros 39 passaram na bateria e não foram refeitos: a diferença são duas regras de desenho da tela baixa e um rótulo. Sem navegador: `desenho.js` sem desvio; `tracos.js` 29 de 29; `variacao.js` 51 de 51; `descricao.js` 48 de 48; `pares.js` 182 de 182; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.32.
+
+- **`tracos.js`** responde às perguntas do guia como quem percebe cada um dos 98 termos, em todos os 302 caminhos: chega a ele sempre, e uma resposta trocada não o tira de vista.
+- **`variacao.js`** refaz à parte a conta das notas dos pares: t de Student por integração, desvio das diferenças, limite.
+- **`descricao.js`** confere o que pode e o que não pode ir para o cliente.
+- **`pares`** ganhou as notas, a preferência e o dedo de verdade: escolher, dar nota, arrastar, rolar por cima, tocar duas vezes, em pé, deitado e no tablet. A conferência do toque dobrado passou com o defeito plantado na primeira vez, porque o segundo toque caía fora da régua; agora acusa.
+- **A tela do par já escolhido** entrou no roteiro das telas, que são 48, e há 5 estados raros a mais.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `comparar` | contra versões até a v2.32, as colunas novas do retrogosto e das características, a descrição para o cliente, "também em N sessões" e "Confirmar em pares" com a própria escolha saem antes de comparar | é o que entrou; quem confere o que dizem são `relato`, `pares` e `paresdados` |
+| `termos` | 31 frutas no lugar de 30, e duas partes de "Tropicais" | entrou a graviola |
+| primeira tela | com a xícara já escolhida, pede a xícara, as réguas e "Confirmar", e não mais o título e o relógio | a pergunta já foi respondida, e na tela baixa não cabe tudo |
+| `ajuda390` `ajuda768` | o par antes e depois da escolha dividem a mesma ajuda | é a mesma tela |
+
+### Limites e pendências
+
+- **Nenhuma bancada usou nada disto.** Séries, notas e retrogostos dos testes são simulados. Os toques são de navegador, com o dedo emulado.
+- **As características dos 98 termos são leitura minha** da comida de referência, sem painel que as confira. Se uma pergunta não faz sentido com a fruta na mão, ela está errada.
+- **A variação sai de xícaras da mesma mesa,** com a mesma água e a mesma hora. De um dia para outro costuma ser maior, e o Histórico mostra as duas.
+- "Diferença que cabe" vale para o atributo que se perguntou. Doçura não responde por acidez.
+- **O Treino continua sendo só leitura:** não pergunta nem guarda.
+- Os 20 min por mesa seguem sendo estimativa até a primeira mesa de verdade. O app já grava quanto cada uma dura.
+- Continuam da v2.32: tudo medido no Edge; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. A série que falta: 369 × 370, "Qual é a mais doce?", 6 pares em dois dias, dando nota às xícaras. Mede de uma vez a doçura, a variação de quem prova e quanto dura uma mesa.
+2. Treino que pergunta: as referências de casa às cegas, com resposta na hora, voltando no que a pessoa mais confunde. "Para treinar" e as perguntas do guia já são a base.
+3. A hipótese da próxima torra escrita antes e conferida depois: sustentada, contrariada ou inconclusiva.
+4. Mapa de evolução: o que se percebe sem ajuda, o que só com o guia, e se isso muda com os meses.
+5. Queda e recuperação de RoR em volta do 1º crack, lidas dos `.alog`, em "O que a torra fez na xícara, entre sessões".
+6. Alguém que nunca viu o app usar o guia, sem explicação.
+
+---
+
 ## v2.32 · 25/12/2026
 
 **Em uma frase:** quando já se sabe o que procurar ("B é mais doce?"), o app pergunta só isso, em pares às cegas, e diz em quantos a torra esperada venceu, em quais dias e o que a prova não responde.

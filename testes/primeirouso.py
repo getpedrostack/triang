@@ -1,6 +1,6 @@
 """O primeiro uso: cada tela explicada pela própria ajuda, as opções ditas antes de tocar nelas, o relatório de exemplo, e a sessão apagada por engano.
 
-ajuda390, ajuda768: nas 42 telas do caminho (47 menos as janelas), o botão de ajuda explica a tela em que a pessoa está; cabe sem rolar; não traz código nem nome, porque abre
+ajuda390, ajuda768: nas 43 telas do caminho (48 menos as janelas), o botão de ajuda explica a tela em que a pessoa está; cabe sem rolar; não traz código nem nome, porque abre
 também nas telas de prova; e devolve o foco. Que toda tela tenha a sua, testes/desenho.js confere no código.
 primeirouso: o relatório de exemplo a um toque do início, completo; toda opção da configuração com uma linha que a explica; a regra do triângulo só onde há triângulo;
 Enter passa ao campo seguinte; "Sua ficha" para quem prova sozinho; e o Histórico vazio sem o que ainda não serve.
@@ -19,7 +19,7 @@ async def todos(*partes):
     return sum(await asyncio.gather(*map(uma, partes)), [])
 
 # o mesmo grupo de telas, a mesma ajuda; grupos diferentes, ajudas diferentes (o mapa de quem prova sozinho tem a sua: ali é a pessoa que monta e prova)
-GRUPO = {'setup dedicado': 'setup', 'setup semelhança': 'setup', 'setup A/B embaralhar aberto': 'setup', 'setup com .alog': 'setup', 'passo1': 'notas', 'passo2': 'notas',
+GRUPO = {'par escolhida': 'par prova', 'setup dedicado': 'setup', 'setup semelhança': 'setup', 'setup A/B embaralhar aberto': 'setup', 'setup com .alog': 'setup', 'passo1': 'notas', 'passo2': 'notas',
          'relatório A/B fechado': 'relatório', 'relatório A/B aberto': 'relatório', 'demonstração aberta': 'relatório',
          'configuração em pares': 'setup', 'relatório em pares fechado': 'relatório', 'relatório em pares aberto': 'relatório', 'par entrega': 'tri entrega', 'par guardadas': 'par registrada', 'par descanso': 'par registrada', 'início com série à espera': 'home', 'histórico com pares': 'histórico'}
 VE_AJUDA = r"""()=>{ const a=window.audit; window.audit=async n=>{ if(!document.querySelector('.modal')){

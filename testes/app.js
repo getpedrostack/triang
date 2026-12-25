@@ -45,6 +45,14 @@ function gerador(app, logs, semente) {
     [0, 1].forEach(p => { f.descritores.forEach(d => { const k = LX.chave(d.termo); if (d.pos !== p && !f.descritores.some(o => o.pos === p && LX.chave(o.termo) === k) && r4() < 0.5) { f.conferidas = f.conferidas || {}; (f.conferidas[p] = f.conferidas[p] || {})[k] = 'nao'; } });
       if (r4() < 0.6) { const o = {}, n = Math.floor(r4() * 4); if (n) o.tempos = Array.from({ length: n }, () => Math.round(40 + r4() * 260) / 10); if (r4() < 0.8) o.limpeza = Math.floor(r4() * 4); const q = AN.RETRO.fica.filter(() => r4() < 0.2); if (q.length) o.fica = q; if (r4() < 0.7) o.agrado = sai(Object.keys(AN.AGRADO));
         if (Object.keys(o).length) (f.retrogosto = f.retrogosto || {})[p] = o; } }); }); }
+  /* as características ditas no guia (desde a v2.33): em parte das notas, uma resposta de até três perguntas da família. Sorteio à parte */
+  let sem6 = 909; const r6 = () => (sem6 = (sem6 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  function tracos(s) { s.desc.fichas.forEach(f => f.descritores.forEach(d => { const P = LX.perguntas(d.familia || 'Frutado'); if (r6() < 0.3 && P.length) d.tracos = P.slice(0, 1 + Math.floor(r6() * 3)).map(p => p.ops[Math.floor(r6() * p.ops.length)].nome.toLowerCase()); })); }
+  /* se agrada no começo e no fim do retrogosto, e em que segundo cada sensação apareceu (desde a v2.33). Sorteio à parte */
+  let sem8 = 313; const r8 = () => (sem8 = (sem8 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  function fins(s) { s.desc.fichas.forEach(f => [0, 1].forEach(p => { const r = (f.retrogosto || {})[p], g = Object.keys(AN.AGRADO), um8 = () => g[Math.floor(r8() * g.length)]; if (!r) return;
+    if (r8() < 0.75) { delete r.agrado; const q = r8(); if (q < 0.9) r.comeco = um8(); if (q > 0.1) r.fim = um8(); }
+    if (r.tempos && r.fica && r8() < 0.75) { const l = r.tempos.map(t => Object.fromEntries(r.fica.filter(() => r8() < 0.6).map(x => [x, Math.round(r8() * t * 10) / 10]))); if (l.some(o => Object.keys(o).length)) r.quando = l; } })); }
   function sessao() {
     const tri = rnd() < 0.55, des = pick(['diferenca', 'semelhanca']), n = pick([12, 18, 24]);
     const [avs, modo] = pick([[['Ana'], 'solo'], [['Ana', 'Bruno'], 'revezamento'], [['Ana', 'Bruno', 'Carla'], 'revezamento']]);
@@ -87,17 +95,27 @@ function gerador(app, logs, semente) {
     const par = tira([null, [349, 350], [369, 370]]); if (par) { s.torra.A.importado = alog(par[0]); s.torra.B.importado = alog(par[1]); }
     return copia(s);
   }
-  return { sessao, ficha, alog, copia, zeros, guia, pares };
+  /* notas de 0 a 10 nas xícaras dos pares (desde a v2.33), em duas de cada três séries, algumas pela metade ou só de um lado. Outro sorteio à parte: as séries continuam as mesmas */
+  let sem7 = 77; const r7 = () => (sem7 = (sem7 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  function notas(s) { if (!s.dir || r7() < 1 / 3) return s; const base = { A: 3 + Math.floor(r7() * 5), B: 3 + Math.floor(r7() * 5) }, falta = r7() < 0.4, n = L => Math.max(0, Math.min(10, base[L] + Math.round((r7() + r7() + r7() - 1.5) * 2.4)));
+    s.dir.mesas.forEach((m, i) => m.resp.forEach((r, j) => { const L = C.ladoDe(m, j), escolhida = r.letra || L[r.pos], v = { [escolhida]: n(escolhida), [escolhida === 'A' ? 'B' : 'A']: n(escolhida === 'A' ? 'B' : 'A') }, outra = escolhida === 'A' ? 'B' : 'A', l = [null, null]; l[r.pos] = falta && r7() < 0.3 ? null : v[escolhida]; l[1 - r.pos] = falta && r7() < 0.3 ? null : v[outra]; if (l.some(x => x != null)) r.notas = l; }));
+    return s; }
+  /* a preferência no lugar do atributo (desde a v2.33), em uma de cada quatro séries: as mesmas respostas, lidas pela conta dos dois lados. Outro sorteio à parte */
+  let sem10 = 1; const r10 = () => (sem10 = (sem10 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  function gosto(s) { if (!s.dir || r10() < 3 / 4) return s; s.par.alvo = C.limpaAlvo({ eixo: 'outro', prefere: ['geral', 'coado', 'espresso'][Math.floor(r10() * 3)] });
+    s.dir.regra = C.newSession({ A: 'OCR 801', B: 'OCR 802', objetivo: '', mudancas: [], avaliadores: s.avaliadores, modo: s.modo, preparador: s.preparador, pares: s.dir.nPares, alvo: s.par.alvo }).dir.regra; return s; }
+  return { sessao, ficha, alog, copia, zeros, guia, tracos, fins, pares, notas, gosto };
 }
 module.exports = { carrega, trecho, gerador };
-/* node testes/app.js <index.html> <pasta dos .alog> <n> [pares] [sem-zeros] [sem-guia]: um store com n sessões reveladas, para abrir no navegador; com pares, só provas em pares.
+/* node testes/app.js <index.html> <pasta dos .alog> <n> [pares] [sem-zeros] [sem-guia] [sem-tracos] [sem-notas] [sem-gosto]: um store com n sessões reveladas, para abrir no navegador; com pares, só provas em pares, duas em cada três com nota nas xícaras (sem-notas tira) e uma em cada quatro perguntando a preferência (sem-gosto tira).
    Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.29, em que ele ficava fora da média e do Δ; sem-guia, até a v2.30, que não
-   conhecia o que o guia sensorial grava */
+   conhecia o que o guia sensorial grava; sem-tracos, até a v2.32, que não conhecia as características nem o começo e o fim do retrogosto */
 if (require.main === module) {
   const [, , arq, logs, n, ...sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
-  if (sem.includes('pares')) { process.stdout.write(JSON.stringify({ schema: 3, sessoes: Array.from({ length: Number(n) }, (_, i) => Object.assign(G.pares(), { id: 'par' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 })) })); process.exit(0); }
+  if (sem.includes('pares')) { process.stdout.write(JSON.stringify({ schema: 3, sessoes: Array.from({ length: Number(n) }, (_, i) => Object.assign((s => { if (!sem.includes('sem-notas')) G.notas(s); return sem.includes('sem-gosto') ? s : G.gosto(s); })(G.pares()), { id: 'par' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 })) })); process.exit(0); }
   const sessoes = Array.from({ length: Number(n) }, (_, i) => Object.assign(G.sessao(), { id: 'ger' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 }));
   if (!sem.includes('sem-guia')) sessoes.forEach(s => G.guia(s));
+  if (!sem.includes('sem-guia') && !sem.includes('sem-tracos')) sessoes.forEach(s => { G.tracos(s); G.fins(s); });
   if (!sem.includes('sem-zeros')) sessoes.forEach((s, i) => { if (i % 3 === 0) G.zeros(s); });
   sessoes.forEach((s, i) => { const fim = s.criadaEm + (12 + i * 7 % 45) * 6e4; if (s.modulos.tri) s.tri.reveladoEm = fim; s.desc.reveladaEm = fim; });   /* o tempo de bancada, que o relatório e o Histórico mostram */
   process.stdout.write(JSON.stringify({ schema: 3, sessoes }));

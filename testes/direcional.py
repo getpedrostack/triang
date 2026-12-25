@@ -2,11 +2,13 @@
 
 pares: sozinho, com duas pessoas e com preparador dedicado. O atributo é lido do objetivo e nenhum plano vem marcado; o mapa é o que foi sorteado; nenhuma tela de quem prova traz código, objetivo nem direção esperada; recarregar
 em qualquer passo não perde nem repete resposta; o placar não aparece antes de revelar; a segunda mesa do dia pede outro dia; mesa invalidada é reposta para a mesma pessoa; e a resposta gravada é a da xícara escolhida.
+Desde a v2.33, a nota de cada xícara (comnotas): só depois da escolha, sem mexer nada de lugar nem travar a resposta; não volta no par seguinte; e o relatório e o Histórico dizem o que as notas gravadas dizem.
+E a preferência no lugar do atributo (gosto): lida do objetivo ou escolhida, sem direção a dizer, com a conta dos dois lados; qualquer das duas pode ser a preferida, e o relatório diz qual sem dizer por quê.
 paresdados: em séries geradas (testes/app.js), o que está gravado é contado de novo aqui e comparado com o relatório, o resumo, o CSV, a nota .md, o JSON e o Histórico; backup e restauração, arquivo estragado, a data da nota
 tarde da noite, o que leva de uma sessão à outra e a série aberta numa versão antiga e trazida de volta.
 """
-import asyncio, collections, csv, datetime, io, json, math, re
-from toques import PREPARA
+import asyncio, collections, csv, datetime, functools, io, json, math, re
+from toques import PREPARA, arrasta
 
 # o relógio do aparelho adiantado (em ms): chega-se aos 9 min da água, ou ao dia seguinte, sem esperar
 RELOGIO = "(()=>{ const D=Date, s=()=>{ try{ return Number(localStorage.getItem('teste_salto')||0); }catch(e){ return 0; } }; window.Date=class extends D{ constructor(...a){ if(a.length) super(...a); else super(D.now()+s()); } static now(){ return D.now()+s(); } }; })()"
@@ -14,6 +16,7 @@ MIN = 60000; DIA = 1440 * MIN
 JEITO = r"""()=>{ window.monta=async(modo,nomes,n,objetivo)=>{ const h=document.querySelector('.cab [data-act="home"],[data-act="home"]'); if(!document.querySelector('[data-act="nova"]')&&h) await tap(h); await tap('[data-act="nova"]'); setv('#fA','ZQA1'); setv('#fB','ZQB2'); setv('#fObjetivo',objetivo); await dobras(); setv('#fMudancas','carga mais quente');
     for(const x of nomes){ setv('#fAval',x); await tap('#btnAddAval'); } await tap(btn(modo)); await tap('[data-mod="dir"]'); if(n) await tap('[data-parset="'+n+'"]'); confere(); await w(); };
   window.escolhe=async i=>{ await tap(document.querySelectorAll('.cup')[i]); await tap('#btnConfirmar'); };
+  window.nota=(i,v)=>{ const e=document.querySelector('#parNotas [data-axis][data-pos="'+i+'"]'); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); };
   window.titulo=()=>document.querySelector('#app h1').textContent.replace(/\s+/g,' ').trim();
   window.motivo=async m=>{ await tap('[data-invm="'+m+'"]'); await tap('#invOk'); };
   window.tudoAberto=()=>document.querySelectorAll('#app details').forEach(d=>d.open=true);
@@ -26,16 +29,47 @@ PISTA = re.compile(r'ZQA1|ZQB2|controle|variante|esperad|Mais doçura|mais doçu
 lado = lambda m, j: 'BA' if m['ordem'][j] else 'AB'
 def conta(s):
     """a série contada de novo, só a partir do que está gravado"""
-    quer = 'B' if s['par']['alvo']['dir'] == 'mais' else 'A'; boas = [m for m in s['dir']['mesas'] if not m.get('inval')]; r = [(m, x) for m in boas for x in m['resp'] if x.get('letra')]
-    n, h, plano = len(r), sum(x['letra'] == quer for _, x in r), s['dir']['nPares']; cauda = lambda n, k: sum(math.comb(n, j) for j in range(k, n + 1)); crit = next(k for k in range(plano + 2) if cauda(plano, k) * 20 <= 2 ** plano)
+    gosto = bool(s['par']['alvo'].get('prefere')); quer = 'B' if s['par']['alvo']['dir'] == 'mais' else 'A'; boas = [m for m in s['dir']['mesas'] if not m.get('inval')]; r = [(m, x) for m in boas for x in m['resp'] if x.get('letra')]
+    n, h, plano = len(r), sum(x['letra'] == quer for _, x in r), s['dir']['nPares']; cauda = lambda n, k: sum(math.comb(n, j) for j in range(k, n + 1)); crit = next(k for k in range(plano + 2) if cauda(plano, k) * (40 if gosto else 20) <= 2 ** plano)
     dias = {}
     for m, x in r: d = dias.setdefault(datetime.datetime.fromtimestamp((m['aguaEm'] or m['ini'] or m['fim']) / 1000).strftime('%Y-%m-%d'), [0, 0]); d[0] += x['letra'] == quer; d[1] += 1
     fim = not s['dir'].get('interrompida') and n >= plano
-    return {'n': n, 'h': h, 'plano': plano, 'crit': crit, 'p': cauda(n, h) / 2 ** n if fim else None, 'fim': fim, 'sig': fim and h >= crit, 'contra': fim and n - h >= crit, 'dias': dias, 'fora': sum(bool(x.get('fora')) for _, x in r), 'pessoas': collections.Counter(m['quem'] for m, _ in r), 'inval': len(s['dir']['mesas']) - len(boas)}
+    return {'n': n, 'h': h, 'plano': plano, 'crit': crit, 'gosto': gosto, 'p': None if not fim else min(1, 2 * cauda(n, max(h, n - h)) / 2 ** n) if gosto else cauda(n, h) / 2 ** n, 'fim': fim, 'sig': fim and h >= crit, 'contra': fim and n - h >= crit, 'dias': dias, 'fora': sum(bool(x.get('fora')) for _, x in r), 'pessoas': collections.Counter(m['quem'] for m, _ in r), 'inval': len(s['dir']['mesas']) - len(boas)}
 NOMES = {'docura': 'doçura', 'finalizacao': 'finalização'}
-def nome(al, oposto=False): return ('mais ' if (al['dir'] == 'mais') != oposto else 'menos ') + (al['termo'] if al['eixo'] == 'outro' else NOMES.get(al['eixo'], al['eixo']))
-def frase(s, c): return '%s em %d de %d pares' % (nome(s['par']['alvo'], c['contra']), c['n'] - c['h'] if c['contra'] else c['h'], c['n'])
+USO = {'geral': '', 'coado': ' para coado', 'espresso': ' para espresso'}
+def nome(al, oposto=False): return 'preferência' + USO[al['prefere']] if al.get('prefere') else ('mais ' if (al['dir'] == 'mais') != oposto else 'menos ') + (al['termo'] if al['eixo'] == 'outro' else NOMES.get(al['eixo'], al['eixo']))
+def frase(s, c): return '%s em %d de %d pares' % (('a ' if c['gosto'] else '') + nome(s['par']['alvo'], c['contra']), c['n'] - c['h'] if c['contra'] else c['h'], c['n'])
 porDia = lambda c: ' · '.join('%d de %d' % (n - h if c['contra'] else h, n) for h, n in c['dias'].values())
+casa = lambda v: math.floor(abs(v) * 10 + 0.5) / 10   # uma casa, com o 5 para cima, como a tela
+num = lambda v, sinal=False: ('+' if sinal and v > 0 and casa(v) else '\u2212' if v < 0 and casa(v) else '') + ('%.1f' % casa(v)).rstrip('0').rstrip('.').replace('.', ',')
+pontos = lambda v: num(v) + (' ponto' if casa(v) < 2 else ' pontos')
+media = lambda l: sum(l) / len(l); quad = lambda l: sum((v - media(l)) ** 2 for v in l)
+@functools.lru_cache(None)
+def t95(gl):
+    """t de Student, dos dois lados, 95 %, somando a área debaixo da curva (Simpson): outra conta, à parte da fórmula do app"""
+    k = math.exp(math.lgamma((gl + 1) / 2) - math.lgamma(gl / 2)) / math.sqrt(gl * math.pi); f = lambda x: k * (1 + x * x / gl) ** (-(gl + 1) / 2); lo, hi = 0, 13
+    for _ in range(44): m = (lo + hi) / 2; h = m / 600; dentro = 2 * h / 3 * (f(0) + f(m) + sum((4 if i % 2 else 2) * f(i * h) for i in range(1, 600))); lo, hi = (m, hi) if dentro < 0.95 else (lo, m)
+    return hi
+def linhas(s):
+    """cada par com nota, já com a torra: a nota da escolhida é a da letra gravada; a outra, a que sobra"""
+    return [dict({r['letra']: r['notas'][r['pos']], 'BA'[r['letra'] == 'B']: r['notas'][1 - r['pos']]}, mesa=(s['id'], i), quem=m['quem'], letra=r['letra']) for i, m in enumerate(s['dir']['mesas']) if not m.get('inval') for r in m['resp'] if r.get('letra') and r.get('notas')]
+dois = lambda l: [y for y in l if None not in (y['A'], y['B'])]
+def varia(l):
+    """dentro de cada mesa: o desvio das notas de xícaras iguais, o da diferença B - A e até onde uma diferença cabe nele, com os graus de liberdade"""
+    mesas = [[y for y in l if y['mesa'] == i] for i in dict.fromkeys(y['mesa'] for y in l)]
+    def desvio(gs): gs = [g for g in gs if len(g) > 1]; gl = sum(len(g) - 1 for g in gs); return (math.sqrt(sum(map(quad, gs)) / gl), gl) if gl else None
+    d = desvio([[y['B'] - y['A'] for y in dois(m)] for m in mesas]); return {'iguais': desvio([[y[L] for y in m if y[L] is not None] for m in mesas for L in 'AB']), 'dif': d, 'mesas': len(mesas), 'lim': max(1, t95(d[1]) * max(d[0], 0.41)) if d and d[1] >= 4 else None}
+def notas(s):
+    """as notas da série contadas de novo"""
+    l = linhas(s); d2 = dois(l); d = [y['B'] - y['A'] for y in d2]; n = len(d); e = t95(n - 1) * math.sqrt(quad(d) / (n - 1) / n) if n > 2 and quad(d) else None
+    return None if not l else {'n': n, 'A': media([y['A'] for y in d2]) if n else None, 'B': media([y['B'] for y in d2]) if n else None, 'd': media(d) if n else None, 'lo': e and media(d) - e, 'hi': e and media(d) + e,
+        'contra': sum(x * (1 if y['letra'] == 'B' else -1) < 0 for x, y in zip(d, d2)), 'pessoas': {p: varia([y for y in l if y['quem'] == p]) for p in dict.fromkeys(y['quem'] for y in l)}}
+nomeAlvo = lambda al: 'agrado' + USO[al['prefere']] if al.get('prefere') else al['termo'] if al['eixo'] == 'outro' else NOMES.get(al['eixo'], al['eixo'])
+def constancia(ss):
+    """de cada pessoa em cada atributo, juntando as séries: as notas só se comparam dentro da mesma mesa"""
+    G = {}
+    for s in ss: [G.setdefault((y['quem'], nomeAlvo(s['par']['alvo'])), []).append(y) for y in linhas(s) if s['dir']['revelado'] and not s.get('demo')]
+    return {k: v for k, l in G.items() for v in [varia(l)] if v['iguais']}
 limpo = lambda x: re.sub(r'\s+', ' ', x.replace('\xa0', ' ').replace('\u200b', '').replace('\u2060', '').replace('“', '"').replace('”', '"')).strip()
 
 
@@ -134,25 +168,108 @@ async def pares(nav, url, Tela):
             # sozinho, as xícaras saíram do lugar antes de virar: a mesa se refaz, com nova ordem, e as três respostas ficam fora da conta
             await t.js("()=>monta(/^Embaralhar/,[],0,'Mais corpo')"); await t.js("async()=>{ const r=document.querySelector('[data-act=\"rm-aval\"][data-i=\"1\"]'); if(r) await tap(r); await tap('[data-parset=\"6\"]'); confere(); await tap('#btnTravar'); await tap('#btnPreparar'); await tap('#btnMontado'); await escolhe(1); }")
             await t.js("async()=>{ await escolhe(1); await escolhe(0); await tap('#btnRefazer'); await motivo('posicao'); }"); s = await sessao(); M = s['dir']['mesas']; t.ok('refazer a mesa: as três respostas saem, e outra mesa entra', len(M) == 3 and M[0]['inval'] and len(M[0]['resp']) == 3 and M[2]['repoe'] == 0 and s['dir']['etapa'] == {'mesa': 1, 'fase': 'mesa'} and conta(s)['n'] == 0, [M, s['dir']['etapa']]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
-    return await junta(sozinho(), dupla(), dedicado())
+    async def gosto():
+        """a preferência no lugar do atributo: a escolha de quem prova, às cegas, com qualquer das duas podendo vencer"""
+        async with Tela(nav, url, 390, 844) as t:
+            sessao, anda, ve, volta = await prepara(t); await t.js("()=>monta(/^Embaralhar/,[],0,'Mais doce no coado')")
+            LE = """()=>{ const m=q=>[...document.querySelectorAll('#alvoBox '+q+'[aria-pressed=true]')].map(b=>b.textContent.trim()), c=document.querySelector('#alvoBox'); return { pergunta:m('[data-pergunta]'), uso:m('[data-uso]'), atributo:m('[data-atributo]'), dir:c.querySelectorAll('[data-alvodir]').length, lido:/Lido do objetivo/.test(c.textContent), diz:document.querySelector('#alvoPergunta')?document.querySelector('#alvoPergunta').textContent.replace(/\\s+/g,' '):'', falta:document.querySelector('#btnTravar').textContent.replace(/\\s+/g,' ').trim() }; }"""
+            a = await t.js(LE); t.ok('objetivo com atributo: a pergunta é pelo atributo, com a direção a dizer', (a['pergunta'], a['atributo'], a['dir'], a['uso']) == (['Um atributo'], ['doçura'], 2, []) and a['lido'] and 'não qual é melhor' in a['diz'], a)
+            await t.js("()=>tap('[data-pergunta=\"gosto\"]')"); b = await t.js(LE); t.ok('trocada pela preferência: sem direção, com o uso que o objetivo diz, e sem prometer o porquê nem o cliente', (b['pergunta'], b['uso'], b['atributo'], b['dir'], b['lido']) == (['A preferência'], ['coado'], [], 0, False) and 'Qual você prefere para coado?' in b['diz'] and 'Não diz por quê, nem o que o cliente prefere' in b['diz'] and 'atributo' not in b['falta'] and 'direção' not in b['falta'], b)
+            await t.js("()=>tap('[data-uso=\"espresso\"]')"); c = await t.js(LE); t.ok('para espresso, avisa que as xícaras são de cupping', c['uso'] == ['espresso'] and 'Qual você prefere para espresso?' in c['diz'] and 'palpite sobre o espresso' in c['diz'], c)
+            await t.js("()=>tap('[data-pergunta=\"atributo\"]')"); d = await t.js(LE); t.ok('de volta ao atributo: vale outra vez o que o objetivo diz', (d['pergunta'], d['atributo'], d['lido'], d['uso']) == (['Um atributo'], ['doçura'], True, []), d)
+            await t.js("()=>setv('#fObjetivo','Qual eu prefiro para coado')"); await t.js("()=>w(600)"); e = await t.js(LE); t.ok('objetivo que fala em preferir: já vem lida dele', (e['pergunta'], e['uso'], e['lido']) == (['A preferência'], ['coado'], True), e)
+            regras = await t.js("()=>[...document.querySelectorAll('[data-parset]')].map(b=>[Number(b.dataset.parset),Number((b.textContent.match(/conclui com (\\d+) de/)||[])[1])])"); quer = [[n, next(k for k in range(n + 2) if sum(math.comb(n, j) for j in range(k, n + 1)) * 40 <= 2 ** n)] for n, _ in regras]; t.ok('cada plano diz o limiar da conta dos dois lados', regras == quer and len(regras) == 4, [regras, quer])
+            await t.js("async()=>{ await tap('[data-parset=\"6\"]'); await tap('#btnTravar'); }"); s = await sessao(); t.ok('travada como uma pergunta que a versão anterior sabe ler', s['par']['alvo'] == {'eixo': 'outro', 'dir': 'mais', 'termo': 'preferência para coado', 'prefere': 'coado'} and s['dir']['nPares'] == 6 and 'duas caudas' in s['dir']['regra'], [s['par']['alvo'], s['dir']['regra']])
+            for k in (0, 1):
+                await t.js("()=>tap('#btnPreparar')"); mapa = await t.js(MAPA); await t.js("()=>tap('#btnAgua')"); await anda(9 * MIN); await t.js("()=>tap('#btnMontado')"); m = (await sessao())['dir']['mesas'][k]; certa = [lado(m, j).index('A') for j in range(3)]
+                for j in range(3):
+                    x = await t.js("()=>[titulo(), document.querySelector('#app').innerText.replace(/\\s+/g,' ')]"); await ve('par %d' % (j + 1))
+                    if not k and not j: t.ok('a pergunta de cada par', x[0] == 'Par 1 de 3: qual você prefere para coado?' and 'A que você escolheria para beber.' in x[1], x); await volta('Par 1 de 3: qual você prefere para coado?')
+                    await t.js("i=>tap(document.querySelectorAll('.cup')[i])", certa[j])
+                    if not j: r = await t.js("()=>{ const n=document.querySelector('#parNotas'); return [n.innerText.replace(/\\s+/g,' '), [...n.querySelectorAll('input')].map(e=>e.getAttribute('aria-label'))]; }"); t.ok('mesa %d: a nota é de quanto agrada, do 0 "não agrada" ao 10 "agrada muito"' % (k + 1), r[0].startswith('Nota de agrado para coado opcional · 0 não agrada · 10 agrada muito') and all('de 0 (não agrada) a 10' in l and 'percebido' not in l for l in r[1]), r); await t.js("()=>nota(0,0)"); r = await t.js("()=>document.querySelector('#parNotas input').getAttribute('aria-valuetext')"); t.ok('e o 0 é lido como "não agrada"', r == 'não agrada', r)
+                    await t.js("a=>{ nota(a[0],a[1]?6:5); nota(1-a[0],a[1]?5:3); }", [certa[j], j % 2]); await t.js("()=>tap('#btnConfirmar')")
+                await t.js("async v=>{ for(const j of [0,1,2]) await tap('[data-fundo=\"'+j+':'+v[j]+'\"]'); await tap('#btnFundosOk'); }", [next(i for i, x in enumerate(mapa[j]) if x[0] == 'A') for j in range(3)])
+                if not k: await ve('guardadas'); await t.js("()=>tap('#btnParar')"); await anda(DIA); await t.abre(); await t.js(PREPARA); await t.js(JEITO); await t.js("async()=>{ const b=document.querySelector('[data-act=\"retomar\"]'); if(b) await tap(b); }")
+            t.ok('nenhuma tela da prova traz código nem objetivo', not [v for v in t.viu if ': ' in v and not v.endswith('no coado')], t.viu); await t.js("async()=>{ await tap('#btnRevelar'); await tap(btn(/^Revelar$/)); tudoAberto(); }"); s = await sessao(); c = conta(s); x = limpo(await t.js("()=>document.querySelector('#app').innerText"))
+            t.ok('as 6 para a A: a preferida é a de sempre, com a conta dos dois lados', (c['h'], c['n'], c['crit'], c['contra'], round(c['p'], 4)) == (0, 6, 6, True, 0.0312) and 'ZQA1 com a preferência para coado em 6 de 6 pares' in x and 'Manter o controle' in x and s['conclusao']['chave'].startswith('dir-contraria'), [c, s['conclusao']['chave'], x[:900]])
+            t.ok('o relatório diz de quem é a preferida, nunca o porquê, e não fala em direção esperada', 'não por quê' in x and not re.search(r'(?:mais|menos) (?:a )?preferência|[Aa]o contrário|direção esperada', x), re.search(r'.{80}(?:(?:mais|menos) (?:a )?preferência|[Aa]o contrário|direção esperada).{80}', x)); i = await t.js("async()=>{ const f=await (await fetch(location.pathname)).text(), e=document.querySelector('#rConfianca'); return [e.querySelector('path').getAttribute('d').endsWith(f.match(/certo: CIRC \\+ '([^']+)'/)[1]), e.querySelector('b').textContent]; }"); t.ok('preferência confirmada leva o sinal de confirmada', i[0] is True and i[1].startswith('Preferência confirmada'), i); t.ok('as notas são de agrado', 'Nota média de agrado para coado: A' in x and 'Notas de agrado para coado' in x, re.search(r'Nota.{0,120}', x))
+            r = await t.js("async()=>{ await tap('#btnRepetirAB'); await dobras(); return { ...config(), p:[...document.querySelectorAll('#alvoBox [aria-pressed=true]')].map(b=>b.textContent.trim()) }; }"); t.ok('repetir leva a mesma pergunta, sem plano marcado', (r['a'], r['b'], r['mod'], r['p'], r['plano']) == ('ZQA1', 'ZQB2', 'dir', ['A preferência', 'coado'], 0), r); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+
+    async def comnotas():
+        """a nota de cada xícara, sozinho, em dois dias"""
+        async with Tela(nav, url, 390, 844) as t:
+            sessao, anda, ve, volta = await prepara(t); await t.js("()=>monta(/^Embaralhar/,[],6,'Café mais doce no coado')"); await t.js("()=>tap('#btnTravar')"); s = await sessao(); feito = []
+            VE = "()=>{ const v=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility({visibilityProperty:true})), r=v('#parNotas [data-axis]'), pe=document.querySelector('#btnConfirmar').closest('.acts'); return { regua:r.length, texto:v('#parNotas h2').map(e=>e.textContent.trim()).join(), valores:r.map(e=>e.getAttribute('aria-valuetext')), nomes:r.map(e=>e.getAttribute('aria-label')), topo:document.querySelector('.cup').getBoundingClientRect().top+scrollY, trava:document.querySelector('#btnConfirmar').disabled, livres:r.filter(e=>{ const b=e.getBoundingClientRect(), x=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2); return x===e; }).length }; }"
+            for k, par in enumerate(([(1, 4, 7), (0, 0, None), (1, None, None)], [(1, 5, 7), (1, 5, 6), (0, 6, 4)])):
+                await t.js("async()=>{ if(titulo()!=='Monte a mesa') await tap('[data-act=\"retomar\"]'); await tap('#btnPreparar'); await tap('#btnAgua'); }"); mapa = await t.js(MAPA); await anda(9 * MIN); await t.js("()=>tap('#btnMontado')")
+                for j, (i, esq, dir_) in enumerate(par):
+                    a = await t.js(VE); await t.js("i=>tap(document.querySelectorAll('.cup')[i])", i); d = await t.js(VE)
+                    if not k and not j:
+                        t.ok('antes da escolha não se pede nota nenhuma', a['regua'] == 0 and a['trava'], a); t.ok('escolhida a xícara, aparecem as duas réguas, sem nada sair do lugar nem ficar debaixo da barra', d['regua'] == 2 and d['livres'] == 2 and abs(a['topo'] - d['topo']) < 1, [a, d]); t.ok('a nota é do atributo da pergunta, e a resposta já se pode confirmar sem ela', 'doçura' in d['texto'].lower() and 'opcional' in (await t.js("()=>document.querySelector('#parNotas').innerText")).lower() and not d['trava'] and all('doçura' in x.lower() for x in d['nomes']) and ['squerda' in d['nomes'][0], 'ireita' in d['nomes'][1]] == [True, True], d)
+                    elif j: t.ok('mesa %d, par %d: as notas do par anterior não voltam' % (k + 1, j + 1), d['valores'] == ['não avaliado'] * 2, d['valores'])
+                    for q, v in ((0, esq), (1, dir_)):
+                        if v is not None: await t.js('([q,v])=>nota(q,v)', [q, v])
+                    if not k and not j:
+                        r = await t.js("async()=>{ const o=[...document.querySelectorAll('#parNotas .val')].map(e=>e.textContent); await tap('#parNotas [data-eixo][data-pos=\"0\"]'); o.push(document.querySelector('#parNotas .val').textContent, document.activeElement.matches('#parNotas [data-axis][data-pos=\"0\"]')); nota(0,4); return o; }"); t.ok('limpar apaga a nota e deixa o foco na régua', r == ['4', '7', '–', True], r); await ve('par com nota')
+                    await t.js("()=>tap('#btnConfirmar')")
+                s = await sessao(); r = s['dir']['mesas'][k]['resp']; t.ok('mesa %d: cada resposta leva as notas que se deu, e só elas; 0 é "não percebido", que é nota' % (k + 1), [x.get('notas', 'nada') for x in r] == [([a, b] if (a, b) != (None, None) else 'nada') for _, a, b in par], r)
+                # a de baixo da escolhida é B em todos os pares, menos no último
+                quer = ['B', 'B', 'B'] if not k else ['B', 'B', 'A']; await t.js("async v=>{ for(const j of [0,1,2]) await tap('[data-fundo=\"'+j+':'+v[j]+'\"]'); await tap('#btnFundosOk'); }", [next(i for i, x in enumerate(mapa[j]) if x[0] == quer[j]) for j in range(3)])
+                if not k: x = await t.js("async()=>{ const o=document.querySelector('#app').innerText; await tap('#btnParar'); return o+document.querySelector('#app').innerText; }"); t.ok('entre uma mesa e outra, nenhuma nota aparece', not re.search(r'nota|\b7\b', x, re.I), x[:400]); await anda(DIA); await t.abre(); await t.js(PREPARA); await t.js(JEITO)
+            await t.js("async()=>{ await tap('#btnRevelar'); await tap(btn(/^Revelar$/)); tudoAberto(); }"); s = await sessao(); n = notas(s); x = limpo(await t.js("()=>document.querySelector('#app').innerText")); y = limpo(await t.js("()=>(document.querySelector('#rNotas')||{innerText:''}).innerText"))
+            t.ok('o relatório diz a média de cada torra e a diferença, com o sinal (A %s · B %s · %s)' % (num(n['A']), num(n['B']), num(n['d'], True)), y == 'Nota média de doçura: A %s · B %s · B − A %s.' % (num(n['A']), num(n['B']), num(n['d'], True)), [y, n]); t.ok('mesa a mesa, as notas de cada par', all(q in x for q in ('notas de A e B: 4 e 7 · – e 0 · –', 'notas de A e B: 5 e 7 · 5 e 6 · 6 e 4')), re.findall(r'notas de A e B.{0,40}', x))
+            v = limpo(await t.js("()=>(document.querySelector('#rVaria')||{innerText:''}).innerText")); t.ok('com menos de duas mesas de notas completas, a variação ainda não se mede, e a tela diz o que falta', not n['pessoas']['Você']['lim'] and v.startswith('Ainda não') and 'duas mesas' in v, v); t.ok('nenhuma tela da prova com nota traz código, objetivo nem direção', not [v for v in t.viu if ': ' in v], t.viu); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+    async def dedo(l, a):
+        """a nota do par com o dedo de verdade: escolher a xícara não dá nota, nem com o toque dobrado quando a página anda; tocar e arrastar para o lado dão, rolar por cima não, e o toque dobrado em "Confirmar" não atravessa para o par seguinte"""
+        async with Tela(nav, url, l, a) as t:
+            sessao, anda, ve, volta = await prepara(t); await t.js("()=>monta(/^Embaralhar/,[],6,'Mais corpo')"); await t.js("async()=>{ await tap('#btnTravar'); await tap('#btnPreparar'); await tap('#btnAgua'); }"); await anda(9 * MIN); await t.js("async()=>{ await tap('#btnMontado'); await w(800); }"); onde = '%d×%d: ' % (l, a)
+            meio = lambda q: t.js("q=>{ const e=document.querySelector(q); e.scrollIntoView({block:'nearest'}); const r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }", q); ponto = lambda i, v: t.js("([i,v])=>{ const e=document.getElementById('ax_'+i+'_nota'), r=e.getBoundingClientRect(), x=r.left+12+(r.width-24)*v/10, y=r.top+r.height/2; return [x, y, document.elementFromPoint(x,y)===e]; }", [i, v])
+            le = lambda: t.js("()=>[[...document.querySelectorAll('#parNotas .val')].map(e=>e.textContent), Math.round(scrollY)]"); x, y = await t.js("()=>{ const r=document.querySelector('.cup .disc').getBoundingClientRect(); return [r.right-14, r.top+r.height/2]; }"); await t.pg.touchscreen.tap(x, y); await t.pg.wait_for_timeout(120); await t.pg.touchscreen.tap(x, y); await t.pg.wait_for_timeout(500); m = await le(); sobre = await t.js("([x,y])=>{ const e=document.elementFromPoint(x,y); return !!e&&e.matches('[data-axis]'); }", [x, y]); p = [await ponto(i, 5) for i in (0, 1)]
+            t.ok(onde + 'escolhida a xícara, as duas réguas estão à vista e ao alcance do dedo, e o segundo toque no mesmo lugar não vira nota nem troca a escolha', m[0] == ['–', '–'] and all(x[2] for x in p) and (a != 304 or sobre) and await t.js("()=>[...document.querySelectorAll('.cup')].map(e=>e.getAttribute('aria-checked')).join()") == 'true,false', [m, p, sobre]); x, y, _ = await ponto(0, 7); await t.pg.touchscreen.tap(x, y); await t.pg.wait_for_timeout(300); m = await le(); t.ok(onde + 'tocar dá a nota', m[0] == ['7', '–'], m)
+            x, y, _ = await ponto(1, 2); await arrasta(t, x, y, (await ponto(1, 6))[0] - x, 3); m = await le(); t.ok(onde + 'arrastar para o lado também', m[0] == ['7', '6'], m)
+            for i, v in ((0, 3), (1, 9)): x, y, _ = await ponto(i, v); await arrasta(t, x, y, 5, -120 if y > 200 else 120); m = await le(); t.ok(onde + 'rolar por cima da régua %d não muda a nota' % (i + 1), m[0] == ['7', '6'], m)
+            x, y = await meio('#btnConfirmar'); await t.pg.touchscreen.tap(x, y); await t.pg.wait_for_timeout(120); await t.pg.touchscreen.tap(x, y); await t.pg.wait_for_timeout(900); s = await sessao(); r = s['dir']['mesas'][0]['resp']; t.ok(onde + 'confirmar grava as duas, e o segundo toque não responde o par seguinte', len(r) == 1 and r[0].get('notas') == [7, 6] and await t.js("()=>titulo()") == 'Par 2 de 3: qual tem mais corpo?', [r, await t.js("()=>titulo()")]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+    return await junta(sozinho(), dupla(), dedicado(), comnotas(), gosto(), dedo(360, 640), dedo(740, 360), dedo(740, 304), dedo(744, 1133))
 
 
 ABRE = """async id=>{ await tap('[data-act="home"]'); await tap('[data-act="historico"]'); const m=[...document.querySelectorAll('details[data-mes]')]; m.forEach(d=>d.open=true); if(m.length) await w(60); await tap('[data-act="abrir"][data-id="'+id+'"]'); }"""
-def confere(s, x):
-    """o que o relatório x e as exportações dizem da série s, contra a conta refeita"""
-    c, f = conta(s), []; B, al = s['par']['B']['ocr'], s['par']['alvo']; tela = limpo(x['tela']); com = '%s com %s' % (B, frase(s, c)); quer = lambda nome, cond, extra='': None if cond else f.append(nome + ' ' + str(extra)[:260])
+def confere(s, x, K):
+    """o que o relatório x e as exportações dizem da série s, contra a conta refeita; K: a variação de cada pessoa, em todas as séries"""
+    c, f = conta(s), []; B, al = s['par']['B']['ocr'], s['par']['alvo']; tela = limpo(x['tela']); com = '%s com %s' % (s['par']['A']['ocr'] if c['gosto'] and c['contra'] else B, frase(s, c)); quer = lambda nome, cond, extra='': None if cond else f.append(nome + ' ' + str(extra)[:260])
     quer('primeira tela', (com if c['fim'] else 'Série incompleta: %d de %d pares' % (c['n'], c['plano'])) in tela, com)
+    rep = re.search(r'((?:Preferência|Direção|Diferença) (?:não )?(?:confirmada|detectada|contrária))\b(?: · [\wã ]{0,30}?)? \1.{0,60}', tela); quer('embaixo do título da confiança, a frase não repete o título', not rep, rep and rep[0])
     limpa = not s['preparo'].get('destoou') and len([m for m in s['par']['mudancas'] if m]) < 2; ch = s['conclusao']['chave'] if s.get('conclusao') else json.loads(x['json'])['sessao']['conclusao']['chave']
     ramo = 'incompleta' if not c['fim'] else 'preparo' if s['preparo'].get('destoou') else 'isolar' if not limpa else 'dir-B' if c['sig'] else 'dir-contraria' if c['contra'] else 'dir-nula'; quer('ramo', ch.startswith(ramo), [ch, ramo]); quer('torrar B de novo só com a direção confirmada', ('torrar %s de novo' % B in x['decisao']) == (ramo == 'dir-B'), ramo)
     j = json.loads(x['json'])['analise']; d = j['pares']; quer('JSON', (d['n'], d['hits'], d['crit'], d['complete'], d['nPlanejado']) == (c['n'], c['h'], c['crit'], c['fim'], c['plano']) and (d['p'] is None) == (c['p'] is None) and (c['p'] is None or abs(d['p'] - c['p']) < 1e-9), d); niv = j['confianca']['nivel']
     quer('sozinho, no máximo indicativa', niv != 'sustentada' or s['modo'] != 'solo' and len(c['pessoas']) > 1 and not c['inval'] and not s['dir']['desvios'], niv); quer('incompleta não conclui', c['fim'] or niv == 'sem-conclusao', niv)
-    r = limpo(x['resumo']); quer('resumo', 'Prova em pares (cega, direcional, 2-AFC)' in r and com in r and 'limiar %d' % c['crit'] in r and ('· por dia: ' + porDia(c) in r) == (len(c['dias']) > 1), re.search(r'Prova em pares.{0,260}', r))
+    r = limpo(x['resumo']); quer('resumo', 'Prova em pares (cega, %s)' % ('preferência, duas caudas' if c['gosto'] else 'direcional, 2-AFC') in r and com in r and 'limiar %d' % c['crit'] in r and ('· por dia: ' + porDia(c) in r) == (len(c['dias']) > 1), re.search(r'Prova em pares.{0,260}', r))
     m = {k: v.strip('"') for k, v in re.findall(r'^(\w+): (.*)$', x['md'].split('\n---')[0], re.M)}; quer('nota .md', m.get('desenho') == 'pares' and (m['acertos'], m['validas'], m['limiar']) == (str(c['h']), str(c['n']), str(c['crit'])) and m['p'] == ('null' if c['p'] is None else '%.4f' % c['p']) and m['atributo'] == nome(al).replace('"', "'"), m)
     quer('data da nota', m.get('data') == datetime.datetime.fromtimestamp(s['criadaEm'] / 1000).strftime('%Y-%m-%d'), m.get('data')); L = list(csv.reader(io.StringIO(x['csv'].lstrip('\ufeff')))); p = [tuple(l[1:9]) + (l[9], l[10], l[12]) for l in L if l and l[0] == 'pares']
+    B_, A_ = ('B_preferida', 'A_preferida') if c['gosto'] else ('como_esperado', 'ao_contrario'); cab = [l for l in L if l and l[0] in ('secao', 'pares_por_dia')][:2]; quer('CSV, o nome da coluna de quem venceu', (cab[0][8], cab[1][3]) == (B_, B_), cab)
     e = next(l for l in L if l and l[0] == 'estatistica_pares'); e = dict(zip(e[1::2], e[2::2])); alvo = 'B' if al['dir'] == 'mais' else 'A'
     gravadas = [(str(i + 1), str(k + 1), mm['quem'], mm.get('prepara') or '', lado(mm, k), ('esquerda', 'direita')[y['pos']], y['letra'] or '', str(int(y['letra'] == alvo)) if y['letra'] else '', 'invalidada' if mm.get('inval') else 'valida', mm['inval']['motivo'] if mm.get('inval') else '', '' if y['min'] is None else '%g' % y['min']) for i, mm in enumerate(s['dir']['mesas']) for k, y in enumerate(mm['resp'])]
-    quer('CSV, uma linha por resposta', p == gravadas, [y for y in zip(p, gravadas) if y[0] != y[1]][:1] or [len(p), len(gravadas)]); quer('CSV, estatística', (e['validos'], e['como_esperado'], e['ao_contrario'], e['limiar'], e['planejados'], e['completa']) == (str(c['n']), str(c['h']), str(c['n'] - c['h']), str(c['crit']), str(c['plano']), 'sim' if c['fim'] else 'nao') and e['p'] == ('' if c['p'] is None else '%.4f' % c['p']), e)
+    quer('CSV, uma linha por resposta', p == gravadas, [y for y in zip(p, gravadas) if y[0] != y[1]][:1] or [len(p), len(gravadas)]); quer('CSV, estatística', (e['direcao'] == 'dois lados') == c['gosto'] and (e['validos'], e.get(B_), e.get(A_), e['limiar'], e['planejados'], e['completa']) == (str(c['n']), str(c['h']), str(c['n'] - c['h']), str(c['crit']), str(c['plano']), 'sim' if c['fim'] else 'nao') and e['p'] == ('' if c['p'] is None else '%.4f' % c['p']), e)
+    # o tempo de cada mesa, da montagem à última resposta, na tabela “Mesa a mesa” (desde a v2.33). Pausa de mais de 2 h não é tempo de bancada
+    dura = [round((m['fim'] - m['ini']) / 6e4) for m in s['dir']['mesas'] if m['resp'] and m.get('ini') and (m.get('fim') or 0) > m['ini'] and m['fim'] - m['ini'] <= 72e5]; bancada = ['%d min' % q if q < 60 else '%d h %02d min' % divmod(q, 60) for q in dura]
+    quer('tempo de cada mesa', re.findall(r'durou (\d+ min|\d+ h \d\d min)', tela) == bancada, [bancada, re.findall(r'durou.{12}', tela)])
     dia = [tuple(l[1:4]) for l in L if l and l[0] == 'pares_por_dia'][1:]; quer('CSV, por dia', dia == [(k, str(v[1]), str(v[0])) for k, v in c['dias'].items()], [dia, c['dias']])
+    z = lambda v: '' if v is None else str(v); quer('CSV, as notas de cada par', [tuple(l[14:16]) for l in L if l and l[0] == 'pares'] == [('', '') if not y['letra'] or not y.get('notas') else tuple(z(y['notas'][y['pos'] if y['letra'] == q else 1 - y['pos']]) for q in 'AB') for mm in s['dir']['mesas'] for y in mm['resp']], [l[14:16] for l in L if l and l[0] == 'pares'][:4])
+    n, nm, jn, ln, lv = notas(s), nomeAlvo(al), d.get('notas'), [l for l in L if l and l[0] == 'notas_pares'], [l for l in L if l and l[0] == 'variacao'][1:]; perto = lambda a, b: a is b if None in (a, b) else abs(a - b) < 1e-6; q4 = lambda v: '' if v is None else '%.4f' % v
+    if not n: quer('sem notas, nada se diz delas', not jn and not ln and not lv and 'Nota média de' not in tela and 'Notas de ' not in tela and 'Notas de ' not in r and 'nota_A' not in m, [jn, ln, lv])
+    else:
+        quer('JSON, notas', jn and all(perto(jn[k], n[k]) for k in ('A', 'B', 'd', 'lo', 'hi')) and (jn['n'], jn['contra']) == (n['n'], n['contra']) and [y['quem'] for y in jn['porPessoa']] == list(n['pessoas']) and all((y[k] is None) == (n['pessoas'][y['quem']][k] is None) and (y[k] is None or perto(y[k]['s'], n['pessoas'][y['quem']][k][0]) and y[k]['gl'] == n['pessoas'][y['quem']][k][1]) for y in jn['porPessoa'] for k in ('iguais', 'dif')), [jn, n])
+        o_ = dict(zip(ln[0][1::2], ln[0][2::2])) if len(ln) == 1 else {}; quer('CSV, notas', o_ and (o_['atributo'], o_['pares_com_as_duas'], o_['escolhida_com_a_menor']) == (nm, str(n['n']), str(n['contra'])) and all(perto(float(o_[a]) if o_[a] else None, n[b] if n[b] is None else round(n[b], 4)) or abs(float(o_[a]) - n[b]) < 2e-4 for a, b in (('media_A', 'A'), ('media_B', 'B'), ('dif_B_menos_A', 'd'), ('limite95_inferior', 'lo'), ('limite95_superior', 'hi'))), [ln, n])
+        quer('CSV, variação', [(l[1], l[2], l[4], l[6]) for l in lv] == [(k, nm, str(v['iguais'][1]) if v['iguais'] else '', str(v['dif'][1]) if v['dif'] else '') for k, v in n['pessoas'].items()] and all(abs(float(a or 0) - b) < 2e-4 for l, v in zip(lv, n['pessoas'].values()) for a, b in ((l[3], (v['iguais'] or [0])[0]), (l[5], (v['dif'] or [0])[0]), (l[7], v['lim'] or 0))), [lv, n['pessoas']])
+        if n['n']:
+            med = 'A %s · B %s · B − A %s' % (num(n['A']), num(n['B']), num(n['d'], True)); ic = '' if n['lo'] is None else ' (95 %%: de %s a %s)' % (num(n['lo'], True), num(n['hi'], True)); par = lambda k: '%d par%s' % (k, 'es' * (k != 1))
+            quer('primeira tela, notas', 'Nota média de %s: %s.' % (limpo(nm), med) in tela, med); quer('resumo, notas', 'Notas de %s nos pares (0 a 10, dadas depois da escolha): %s%s em %s com as duas' % (limpo(nm), med, ic, par(n['n'])) in r, [med + ic, re.search(r'Notas de.{0,200}', r)]); quer('nota .md, notas', (m.get('nota_A'), m.get('nota_B')) == tuple(('%.1f' % casa(n[q])).replace('.0', '') for q in 'AB'), m)
+            quer('nos detalhes, os pares com as duas notas, a faixa e a escolhida com a menor', par(n['n']) + ' com as duas notas' in tela and (n['lo'] is None or 'B − A fica entre %s e %s' % (num(n['lo'], True), num(n['hi'], True)) in tela) and ('Em %s, a escolhida ficou com a nota menor' % par(n['contra']) in tela) == bool(n['contra']), [n, re.search(r'com as duas notas.{0,300}', tela)])
+        else: quer('sem par com as duas notas, não se fala em diferença', 'Nota média de' not in tela and 'Notas de ' not in r and 'nota_A' not in m, n)
+        for k in n['pessoas']:
+            v = K.get((k, nm)) or {'lim': None}; f_ = '%s, as notas de %s dadas a xícaras iguais %s. Numa ficha, uma diferença de até %s cabe nessa variação' % ('Em %d mesas' % v['mesas'], limpo(nm), 'variaram %s (desvio-padrão)' % pontos(v['iguais'][0]) if casa(v['iguais'][0]) else 'não variaram', pontos(v['lim'])) if v['lim'] else None
+            quer('a variação de ' + k, ((k + ': ' + f_[0].lower() + f_[1:] if len(n['pessoas']) > 1 else f_) in tela) if f_ else 'inda não dá para medir' in tela, [f_, v, re.search(r'.{0,200}dadas a xícaras iguais.{0,200}', tela)])
+    # a preferência não tem lado esperado, e nenhuma saída pode falar em direção, em "menos preferência" nem em mais do que ela diz
+    if c['gosto']: quer('preferência: de quem é, e nunca "menos", "mais" nem "ao contrário"', 'não por quê' in tela and not re.search(r'(?:mais|menos) (?:a )?preferência|[Aa]o contrário|esperad|[Dd]ireção (?:não )?(?:confirmada|contrária)', tela + x['md'] + r) and (not c['fim'] or s['preparo'].get('destoou') or 'Preferência %sconfirmada' % ('' if c['sig'] or c['contra'] else 'não ') in tela), re.search(r'.{60}(?:(?:mais|menos) (?:a )?preferência|[Aa]o contrário|esperad|[Dd]ireção (?:não )?(?:confirmada|contrária)).{60}', tela + x['md'] + r))
     quer('mesa a mesa', all(pessoa in tela for pessoa in c['pessoas']) and ('Mesas invalidadas %d' % c['inval'] in tela), c['inval']); return f, ramo
 
 async def paresdados(nav, url, Tela, gerado, captura, base=None):
@@ -160,13 +277,19 @@ async def paresdados(nav, url, Tela, gerado, captura, base=None):
     async def recontadas():
         """cada série gerada: o relatório e todas as exportações dizem o que está gravado"""
         ss = {s['id']: s for s in o['sessoes']}; x = await captura(nav, url, '/index.html', gerado); saida = []; ok = lambda n, c, e='': saida.append(('ok     ' if c else 'FALHA  ') + n + ('' if c else ' · ' + str(e)[:700]))
-        ruins, ramos = [], collections.Counter()
+        ruins, ramos, K = [], collections.Counter(), constancia(ss.values())
         for i, s in ss.items():
-            f, r = confere(s, x['sess'][i]); ruins += [i + ': ' + y for y in f]; ramos[r] += 1
+            f, r = confere(s, x['sess'][i], K); ruins += [i + ': ' + y for y in f]; ramos[r] += 1
         ok('%d séries, contadas de novo: tela, resumo, CSV, nota, JSON e Histórico iguais ao que está gravado (%s)' % (len(ss), dict(ramos)), not ruins and len(x['sess']) == len(ss) and len(ramos) == 6, ruins[:5] or ramos)
-        tem = sorted((l['validas'], l['acertos'], l['limiar'], l['p'], l['prova'], l['atributo']) for l in csv.DictReader(io.StringIO(x['csvHistorico'].lstrip('\ufeff')))); quer = sorted((str(c['n']), str(c['h']), str(c['crit']), '' if c['p'] is None else '%.4f' % c['p'], 'pares', nome(s['par']['alvo'])) for s in ss.values() for c in [conta(s)])
+        tem = sorted((l['validas'], l['acertos'], l['limiar'], l['p'], l['prova'], l['atributo'], l['dif_notas']) for l in csv.DictReader(io.StringIO(x['csvHistorico'].lstrip('\ufeff')))); quer = sorted((str(c['n']), str(c['h']), str(c['crit']), '' if c['p'] is None else '%.4f' % c['p'], 'pares', nome(s['par']['alvo']), '' if not (notas(s) or {}).get('n') else ('-' if notas(s)['d'] < 0 and casa(notas(s)['d']) else '') + ('%.1f' % casa(notas(s)['d'])).replace('.0', '')) for s in ss.values() for c in [conta(s)])
         ok('o CSV do Histórico leva a conta, o tipo de prova e o atributo de cada uma', tem == quer, [y for y in tem if y not in quer][:3] + [y for y in quer if y not in tem][:3])
-        hist = {l.split(' ', 1)[0]: limpo(l.split(' ', 1)[1]) for l in x['linhasHist']}; f = [i for i, s in ss.items() if hist[i].count(frase(s, conta(s))) != 1]; ok('a linha do Histórico diz o resultado, uma vez só', not f, [f[:3], hist[f[0]] if f else '']); return saida
+        hist = {l.split(' ', 1)[0]: limpo(l.split(' ', 1)[1]) for l in x['linhasHist']}; f = [i for i, s in ss.items() if hist[i].count(frase(s, conta(s))) != 1 or conta(s)['gosto'] and '%s com a preferência' % s['par']['A' if conta(s)['contra'] else 'B']['ocr'] not in hist[i]]; ok('a linha do Histórico diz o resultado, uma vez só, e na preferência diz de qual', not f, [f[:3], hist[f[0]] if f else ''])
+        g = collections.Counter(r_ for i, s in ss.items() if conta(s)['gosto'] for r_ in [s['par']['alvo']['prefere'], 'A' if conta(s)['contra'] else 'B' if conta(s)['sig'] else 'nenhuma']); ok('as séries trazem a preferência nos três usos, com A, B e nenhuma das duas (%s)' % dict(g), all(g[k] for k in ('geral', 'coado', 'espresso', 'A', 'B', 'nenhuma')), g)
+        h, f = limpo(x['historico']), []
+        for (p, a), v in K.items():
+            q = '%s %d mesa%s %s ' % (limpo(a), v['mesas'], 's' * (v['mesas'] != 1), num(v['iguais'][0])); f += [] if re.search(re.escape(q) + r'(?:[\d,]+|—) ' + ('até ' + re.escape(num(v['lim'])) if v['lim'] else 'faltam notas'), h) else [(p, a, q, v['lim'])]
+        ok('no Histórico, a variação de cada pessoa em cada atributo (%d linhas, %d já medidas)' % (len(K), sum(bool(v['lim']) for v in K.values())), not f and len(K) > 8 and any(v['lim'] for v in K.values()) and not all(v['lim'] for v in K.values()), [f[:3], h[h.find('variam'):][:900]])
+        lado_ = {p: [y['pos'] == 0 for s in ss.values() if s['dir']['revelado'] for m in s['dir']['mesas'] if not m.get('inval') and m['quem'] == p for y in m['resp']] for p in ('Ana', 'Bruno', 'Carla')}; f = [(p, sum(l), len(l)) for p, l in lado_.items() if '%s escolheu a da esquerda em %d de %d pares' % (p, sum(l), len(l)) not in h]; ok('e em quantos pares cada pessoa escolheu a da esquerda', not f, f); return saida
 
     async def guardar():
         """backup e restauração, arquivo estragado e a nota escrita tarde da noite"""
@@ -186,6 +309,13 @@ async def paresdados(nav, url, Tela, gerado, captura, base=None):
                 a, ss = await restaura([torta(m), bom])
                 if [s['id'] for s in ss] != [bom['id']]: f.append(nome_ + ': ' + str([s['id'] for s in ss]) + ' ' + a[:120])
             t.ok('série ilegível não entra, e a boa ao lado dela entra (%d defeitos)' % len(tortas), not f, f)
+            # nota ilegível sai, e só ela: a resposta e as notas boas ficam, e a prévia avisa
+            boas = [[4, 7], [0, None], [None, 10]]; f = []
+            for ruim in ([3], ['5', 6], [11, 2], [5.5, 3], [None, None], {'0': 5}, 'x', None):
+                def poe(s): [r.update(notas=list(b)) for r, b in zip(s['dir']['mesas'][0]['resp'], boas)]; s['dir']['mesas'][1]['resp'][0]['notas'] = ruim
+                a, ss = await restaura([torta(poe)]); r = ss and ss[0]['dir']['mesas']; certo = bom['dir']['mesas'][1]['resp'][0]
+                if not r or [x.get('notas') for x in r[0]['resp']] != boas or 'notas' in r[1]['resp'][0] or r[1]['resp'][0]['letra'] != certo['letra'] or 'nota' not in a.lower() or 'legíve' not in a: f.append([ruim, a[:200], r and r[1]['resp'][0]])
+            t.ok('nota que não se lê sai, e só ela: a resposta e as outras notas ficam, e a prévia avisa', not f, f[:2])
             # o texto que vem de um arquivo é só texto, em toda tela: no Histórico, no relatório, na próxima configuração e na prova de quem vai continuar a série
             veneno = lambda s: (s['par'].update(alvo={'eixo': 'outro', 'dir': 'mais', 'termo': mau}, objetivo=mau, mudancas=[mau]), s.update(lote=mau, avaliadores=[mau]), [m.update(quem=mau, prepara=mau) for m in s['dir']['mesas']], s['dir']['desvios'].append({'t': 1, 'texto': mau}), s['dir']['mesas'][0].update(inval={'motivo': mau, 't': 1}), s['dir']['mesas'].append(json.loads(json.dumps(dict(s['dir']['mesas'][0], inval=None)))), s.pop('conclusao', None))
             def em_curso(s): veneno(s); s.update(status='pares'); s['desc']['revelada'] = False; s['dir'].update(interrompida=False, revelado=False, reveladoEm=None, etapa={'mesa': len(s['dir']['mesas']) - 1, 'fase': 'mesa'}); s['dir']['mesas'][-1].update(fim=None, resp=[])
@@ -210,6 +340,34 @@ async def paresdados(nav, url, Tela, gerado, captura, base=None):
             r = await t.js("""async()=>{ const b=document.querySelector('#btnPares').textContent.trim(); await tap('#btnPares'); await dobras(); return { b, a:document.querySelector('#fA').value, v:document.querySelector('#fB').value, mod:document.querySelector('[data-mod][aria-pressed=true]').dataset.mod, alvo:[...document.querySelectorAll('[data-atributo][aria-pressed=true],[data-alvodir][aria-pressed=true]')].map(b=>b.textContent.trim()), plano:document.querySelectorAll('[data-parset][aria-pressed=true]').length, bancada:document.querySelectorAll('[data-bench]:checked').length }; }""")
             t.ok('"Confirmar em pares" leva o par, o atributo e a direção, e nada marcado', 'Qual tem mais corpo?' in r['b'] and (r['a'], r['v'], r['mod'], r['alvo'], r['plano'], r['bancada']) == ('ZQA1', 'ZQB2', 'dir', ['corpo', 'mais corpo'], 0, 0), r); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
+    async def minha():
+        """a comparação A/B lida contra a variação de quem deu as notas, medida nos pares: descreve, não decide"""
+        async with Tela(nav, url, 390, 844) as t:
+            s = json.loads(json.dumps(next(s for s in o['sessoes'] if s['modo'] == 'solo' and conta(s)['fim'] and len(s['dir']['mesas']) == 2 and s['dir']['nPares'] == 6))); s.pop('conclusao', None); s['avaliadores'] = ['Você']; s['par']['alvo'] = {'eixo': 'corpo', 'dir': 'mais'}
+            for m, d in zip(s['dir']['mesas'], ([1, 2, 0], [2, 1, 3])):
+                m['quem'] = 'Você'
+                for r, x in zip(m['resp'], d): r['notas'] = [4 if (r['letra'] == 'A') == (i == r['pos']) else 4 + x for i in (0, 1)]
+            K = constancia([s])['Você', 'corpo']; t.ok('duas mesas com todas as notas bastam para medir', K['dif'] == (1.0, 4) and num(K['lim']) == '2,8' and num(K['iguais'][0]) == '0,7', K)
+            await t.guarda(json.dumps({'schema': 3, 'sessoes': [s]})); await t.abre(); await t.js(PREPARA)
+            await t.js("""async()=>{ await tap('[data-act="nova"]'); setv('#fA','ZQA1'); setv('#fB','ZQB2'); setv('#fObjetivo','Mais corpo'); await dobras(); await tap(btn(/^Embaralhar/)); await tap(btn(/^Comparação cega/)); confere(); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnLivreOk');
+              const p=(k,i,v)=>{ const e=document.querySelector('input[data-axis="'+k+'"][data-pos="'+i+'"]'); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); }; for(const b of [0,1,2]){ for(const k of ['acidez','docura','corpo']) if(document.querySelector('input[data-axis="'+k+'"]')){ p(k,0,k==='corpo'?4:5); p(k,1,k==='corpo'?7:5); } await tap(prox()); } await tap('#btnFichaOk'); await tap('[data-pref="1"]'); await tap('#btnTravarFicha'); }""")
+            lugar = (await t.store())['sessoes'][-1]['desc']['fichas'][-1]['alocacao']; await t.js("async i=>{ await tap('[data-lado=\"'+i+'\"]'); await tap('#btnLadoOk'); await tap('#btnRevelar'); await tap(btn(/^Revelar$/)); tudoAberto(); }".replace('tudoAberto()', "document.querySelectorAll('#app details').forEach(d=>d.open=true)"), lugar.index('A'))
+            LE = "()=>Object.fromEntries(['rCabe','rVariacao','rDecisao'].map(i=>[i,(document.querySelector('#'+i)||{innerText:''}).innerText.replace(/\\s+/g,' ').trim()]))"; x = await t.js(LE); t.ok('corpo +3 passa da variação: o detalhe diz, e a primeira tela não fala em caber', '+3' in x['rVariacao'] and 'Passa' in x['rVariacao'] and '2,8' in x['rVariacao'] and not x['rCabe'], x)
+            st = await t.store(); ab = st['sessoes'][-1]; ab.pop('conclusao', None); f0 = ab['desc']['fichas'][0]; f0['eixos'][str(f0['alocacao'].index('B'))]['corpo']['v'] = 6; visto = {}
+            for nome_, ss in (('com', [s, ab]), ('sem', [ab]), ('outra pessoa', [dict(s, avaliadores=['Zeca'], dir=dict(s['dir'], mesas=[dict(m, quem='Zeca') for m in s['dir']['mesas']])), ab])): await t.guarda(json.dumps({'schema': 3, 'sessoes': ss})); await t.abre(); await t.js(ABRE, ab['id']); await t.js("()=>document.querySelectorAll('#app details').forEach(d=>d.open=true)"); visto[nome_] = await t.js(LE)
+            c = visto['com']; t.ok('corpo +2 cabe nela: a primeira tela diz, com o tamanho', c['rCabe'] == 'Cabe na variação de quem prova: corpo +2 (até 2,8 pontos).' and 'Cabe' in c['rVariacao'], c)
+            t.ok('sem os pares, ou com os de outra pessoa, nada se diz da variação', not any(visto[k][q] for k in ('sem', 'outra pessoa') for q in ('rCabe', 'rVariacao')), visto); t.ok('e a decisão é a mesma, com ou sem a medida', len({v['rDecisao'] for v in visto.values()}) == 1 and c['rDecisao'], visto)
+            await t.js("async()=>{ await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]'); }"); t.ok('no Histórico, quem não mediu não vê a tabela vazia de ninguém', await t.js("()=>[...document.querySelectorAll('[data-key=\"hist-varia\"]')].length") == 1); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+
+    async def escolhida():
+        """a comparação A/B em que B foi a escolhida, sem atributo nenhum no objetivo: o que se confirma em pares é a própria escolha"""
+        async with Tela(nav, url, 390, 844) as t:
+            await t.abre(); await t.js(PREPARA); await t.js("""async()=>{ await tap('[data-act="nova"]'); setv('#fA','ZQA1'); setv('#fB','ZQB2'); setv('#fObjetivo','Melhor para espresso'); setv('#fMudancas','carga mais quente'); await dobras(); await tap(btn(/^Embaralhar/)); await tap(btn(/^Comparação cega/)); confere(); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref="1"]'); await tap('#btnTravarFicha'); }""")
+            s = (await t.store())['sessoes'][-1]; t.ok('na A/B a preferência não vira atributo: a ficha já a pergunta', not s['par'].get('alvo'), s['par'].get('alvo')); lugar = s['desc']['fichas'][-1]['alocacao']
+            await t.js("async i=>{ await tap('[data-lado=\"'+i+'\"]'); await tap('#btnLadoOk'); await tap('#btnRevelar'); await tap(btn(/^Revelar$/)); }", lugar.index('A'))
+            r = await t.js("""async()=>{ const p=document.querySelector('#btnPares'); if(!p) return { b:'' }; const b=p.textContent.replace(/\\s+/g,' ').trim(); await tap(p); await dobras(); return { b, a:document.querySelector('#fA').value, v:document.querySelector('#fB').value, mod:document.querySelector('[data-mod][aria-pressed=true]').dataset.mod, p:[...document.querySelectorAll('#alvoBox [aria-pressed=true]')].map(b=>b.textContent.trim()), plano:document.querySelectorAll('[data-parset][aria-pressed=true]').length }; }""")
+            t.ok('"Confirmar em pares" oferece a própria escolha, com o uso do objetivo', 'Qual você prefere para espresso?' in r['b'] and (r['a'], r['v'], r['mod'], r['p'], r['plano']) == ('ZQA1', 'ZQB2', 'dir', ['A preferência', 'espresso'], 0), r); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+
     async def ida_e_volta():
         """a série aberta e as fechadas passam por uma versão que não conhece a prova em pares e voltam inteiras"""
         async with Tela(nav, url, 390, 844) as t:
@@ -222,4 +380,4 @@ async def paresdados(nav, url, Tela, gerado, captura, base=None):
             for i in antes:
                 if i != 'aberta': await t.js(ABRE, i); f += [] if frase(antes[i], conta(antes[i])) in limpo(await t.js("()=>document.querySelector('#rPares').innerText")) or not conta(antes[i])['fim'] else [i]
             depois = {s['id']: s for s in (await t.store())['sessoes']}; f += [i for i in antes if i != 'aberta' and depois[i]['conclusao']['chave'] != antes[i]['conclusao']['chave']]; t.ok('e os relatórios dizem o mesmo que antes', not f, [f, [(depois[i]['conclusao']['chave'], antes[i]['conclusao']['chave']) for i in f[:3]]]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
-    return await junta(recontadas(), guardar(), confirmar(), *([ida_e_volta()] if base else []))
+    return await junta(recontadas(), guardar(), confirmar(), escolhida(), minha(), *([ida_e_volta()] if base else []))

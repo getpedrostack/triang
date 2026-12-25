@@ -56,6 +56,12 @@ async def historico(nav, url, Tela, muitas):
             t.ok('a busca acha a data como a lista a escreve, só naquele dia, e o mês inteiro', r[5]['total'] == len(todas) and r[0]['tem'] and r[0]['dias'] == 1 and r[0]['n'] == r[5]['certo'] and r[1]['tem'] and r[1]['n'] == r[5]['doMes'], [r[0], r[1], r[5]])
             t.ok('e os dois códigos em qualquer ordem, em mês fechado e ainda não escrito', r[7]['naoEscritos'] >= 6 and r[2]['tem'] and r[3]['tem'] and r[4]['n'] == 0 and 'Nenhuma sessão' in r[4]['diz'], r[2:5] + [r[7]]); t.ok('entre o nome do mês e a primeira sessão achada há sempre a linha', not any(x['semLinha'] for x in r[:5]), [x['semLinha'] for x in r[:5]]); t.ok('e não deixa mês vazio na lista', not any(x['vazios'] for x in r[:5]), [x['vazios'] for x in r[:5]])
             t.ok('apagar a busca devolve os meses como a pessoa os deixou', r[6]['n'] == antes['vistas'], [r[6], antes['vistas']]); t.ok('voltar do relatório mantém a busca', r[8]['volta'], r[8])
+            # o que ficou na boca também se procura (desde a v2.33): as sessões reveladas em que alguém marcou a sensação, contadas no que está gravado
+            val = lambda s: s['desc']['fichas'] if (s.get('desc') or {}).get('revelada') else []; tem = {}
+            for s in o['sessoes']:
+                for x in {x for f in val(s) if f.get('travada') and not f.get('ladoPendente') for r in (f.get('retrogosto') or {}).values() for x in r.get('fica', [])}: tem.setdefault(x, set()).add(s['id'])
+            x, quer = min(((k, v) for k, v in tem.items() if ' ' not in k and len(v) > 1), key=lambda y: len(y[1])); achou = await t.js("async q=>{ setv('#histBusca',q); await w(60); return [...document.querySelectorAll('.hist-item')].filter(e=>e.checkVisibility()).map(e=>e.querySelector('[data-id]').dataset.id); }", 'retrogosto ' + x)
+            t.ok('a busca acha o que ficou na boca: "retrogosto %s", %d sessões' % (x, len(quer)), quer <= set(achou) and len(achou) < len(todas) and all(s['id'] in quer or any(x in d['termo'].lower() for f in val(s) for d in f['descritores']) for s in o['sessoes'] if s['id'] in achou), [len(achou), len(quer), sorted(quer ^ set(achou))[:4]])
             await t.js("tap('[data-act=\"home\"]')"); await t.js(ENTRA); t.ok('e pelo início ela começa vazia', await t.js("!document.querySelector('#histBusca').value") and (await t.js(VE))['vistas'] >= 1); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
     async def aviso():

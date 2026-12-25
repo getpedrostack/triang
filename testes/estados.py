@@ -67,6 +67,15 @@ def comprida(ss):
         f['livre'] = {'0': frase, '1': 'caramelo/rapadura/melado'}; f['esfriar'] = {'0': frase, '1': frase}
         if f['preferencia'].get('escolha') is not None: f['preferencia']['justificativa'] = frase
     c = s.pop('conclusao', None)   # refeita ao abrir, com estes textos
+def preferencia(ss):
+    """a pergunta mais comprida das que o app oferece, com nota nas seis xícaras de cada mesa"""
+    s = ss[-1]; s['par']['alvo'] = {'eixo': 'outro', 'dir': 'mais', 'termo': 'preferência para espresso', 'prefere': 'espresso'}; s.pop('conclusao', None)
+    for m in s['dir']['mesas']:
+        for i, r in enumerate(m['resp']): r['notas'] = [10, 2 + i]
+def gole_dado(ss):
+    """três goles, oito sensações com o segundo de cada uma, e o começo que agrada com o fim que incomoda"""
+    q = dict(zip(('doçura', 'acidez', 'amargor', 'secura', 'metálico', 'cereal cru', 'fumaça', 'cinza'), range(1, 40, 5))); f = ss[-1]['desc']['fichas'][-1]
+    f['retrogosto'] = {'0': {'tempos': [48, 52.4, 61], 'quando': [q, {}, {}], 'fica': list(q), 'limpeza': 1, 'comeco': 'agrada', 'fim': 'incomoda'}}
 def colada(ss):
     """nome de quem prova e código da torra numa palavra só: não há espaço onde quebrar a linha"""
     t = json.dumps(ss, ensure_ascii=False)
@@ -181,6 +190,11 @@ ESTADOS = [
     ('pares: fora da janela', com('par prova', agua_par(15)), PROVAR),
     ('pares: atributo escrito, configuração', vazio, NOVA + "await tap('[data-mod=\"dir\"]'); await tap('[data-atributo=\"outro\"]'); setv('#fAlvoTermo','gosto de papel molhado no fim, já morna'); document.querySelector('#fAlvoTermo').dispatchEvent(new Event('change',{bubbles:true})); await tap('[data-alvodir=\"menos\"]'); await tap('[data-parset]'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"),
     ('pares: atributo escrito, prova', com('par prova', atributo), PROVAR),
+    ('pares: notas dadas', com('par prova', atributo), PROVAR + "await tap('.cup'); document.querySelectorAll('#parNotas [data-axis]').forEach((e,i)=>{ e.value=[10,0][i]; e.dispatchEvent(new Event('input',{bubbles:true})); }); await w(100);"),
+    ('pares: preferência, configuração', vazio, NOVA + "await tap('[data-mod=\"dir\"]'); await tap('[data-pergunta=\"gosto\"]'); await tap('[data-uso=\"espresso\"]'); await tap('[data-parset]'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"),
+    ('pares: preferência, prova', com('par prova', preferencia), PROVAR + "await tap('.cup'); await w(100);"),
+    ('pares: preferência, relatório', com('relatório em pares fechado', preferencia), ABRE + 'scrollTo(0,0);'),
+    ('retrogosto com goles e sensações', com('passo2', gole_dado), PRONTO + "await tap('#btnRetro'); await w(260);"),
     ('pares: já provou uma mesa hoje', com('par descanso'), ''),
     ('pares: janela refazer a mesa', com('par fundos'), "await tap('#btnRefazer');"),
     ('pares: janela invalidar', com('par guardadas'), ABRE + "await tap('#btnInvalidar');"),
