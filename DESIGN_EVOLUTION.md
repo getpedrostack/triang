@@ -66,6 +66,8 @@ A rodada parte do pedido de fazer do app um laboratório pessoal, com o guia em 
 - **Preferência.** Binomial exata dos dois lados: 6 pares → 6, 9 → 8, 12 → 10, 18 → 14, 24 → 18, 30 → 21. Pede mais pares do que um atributo, porque qualquer das duas pode ganhar.
 - **Nada disso entra na decisão nem na confiança.** Sessão antiga abre com a mesma conclusão.
 
+**O que a pesquisa sustenta** (lida pelos resumos): ter opções à vista ajuda a dar nome a um cheiro e a lembrar dele (Frank et al., 2010, *Chemical Senses*); a cor que se associa a um cheiro se repete entre pessoas (Gilbert et al., 1996, *American Journal of Psychology*), com diferenças de uma cultura para outra (Levitan et al., 2014, *PLoS ONE*); alguns amargores crescem depois de engolir e caem devagar (Higgins et al., 2020, *Food Quality and Preference*); na limpeza da xícara, provadores concordam pouco entre si e muito consigo mesmos (Giacalone et al., 2020, *Journal of Sensory Studies*). Para o treino da próxima rodada: a resposta na hora melhora o acerto (Cain et al., 1998, *Chemical Senses*).
+
 ### Antes e depois
 
 | Medida | v2.32 | v2.33 |
