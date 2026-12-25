@@ -19,6 +19,7 @@ LUGARES = [  # onde · como chegar · campo · ação · o que provoca um aviso 
     ('avaliador repetido', "await tap('[data-act=\"nova\"]'); setv('#fAval','Ana'); await tap('#btnAddAval'); setv('#fAval','Ana');", '#fAval', '#btnTravar', "document.querySelector('#btnAddAval').click()"),
     ('impressão livre, com o relógio', "await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescAgua'); await tap('#btnDescMontado');", '#livre1', '#btnLivreOk', ''),
     ('janela de termos', "await passo1(); await tap(prox()); await tap(prox()); await tap('#btnTermo0');", '#lexBusca', '#lexFechar', ''),
+    ('guia, com minhas palavras', "await passo1(); await tap(prox()); await tap(prox()); await tap('#btnGuia0'); await tap('.modal [data-g=\"onde\"][data-v=\"sabor\"]'); await tap('.modal [data-g=\"palavras\"]');", '#guiaPalavras', '#btnPalavras', ''),
     ('ao esfriar', "await passo1(); await tap(prox()); await tap(prox());", '#esfriar1', '#app .acts-fixas .btn.primary', ''),
     ('outro sinal, repetido', "await passo1(); " + P4 + " setv('#sinalOutro0','papelão molhado'); " + ENTER % '#sinalOutro0' + "; await w(700); setv('#sinalOutro0','papelão molhado');", '#sinalOutro0', '#btnFichaOk', ENTER % '#sinalOutro0'),
     ('por que escolheu', "await passo1(); for(let i=0;i<3;i++) await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref=\"0\"]');", '#prefJust', '#btnTravarFicha', ''),

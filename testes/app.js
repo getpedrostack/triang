@@ -37,6 +37,14 @@ function gerador(app, logs, semente) {
   /* alguns zeros na régua, que são "não percebido". Sorteio à parte, para o resto da sessão continuar o mesmo */
   let sem3 = 777; const r3 = () => (sem3 = (sem3 * 1103515245 + 12345) % 2147483648) / 2147483648;
   function zeros(s) { let n = 0; s.desc.fichas.forEach(f => [0, 1].forEach(p => Object.keys(f.eixos[p]).forEach(k => { if (r3() < 0.12) { f.eixos[p][k] = { estado: 'nao_percebido', v: null }; n++; } }))); return n > 0; }
+  /* o que o guia sensorial grava (desde a v2.31): de quem é a palavra, certeza, agrado, como ficou ao esfriar, só a família, o que se procurou na outra xícara e o retrogosto. Outro sorteio à parte */
+  let sem4 = 4242; const r4 = () => (sem4 = (sem4 * 1103515245 + 12345) % 2147483648) / 2147483648, sai = a => a[Math.floor(r4() * a.length)];
+  function guia(s) { s.desc.fichas.forEach(f => {
+    f.descritores.forEach(d => { d.origem = sai(d.livre ? ['livre', 'escrita', 'guia'] : ['livre', 'lista', 'guia', 'conferida']); if (!d.livre && r4() < 0.2 && !f.descritores.some(o => o.pos === d.pos && o.termo === d.familia)) { d.termo = d.familia; d.nivel = 'familia'; }
+      const c = sai(['', 'certa', 'provável', 'dúvida']), g = sai(['', '', ...Object.keys(AN.AGRADO)]), e = sai(['', ...Object.keys(AN.EVOLUCAO)]); if (c) d.certeza = c; if (g) d.agrado = g; if (e) d.evolucao = { v: e, min: 18.5 }; });
+    [0, 1].forEach(p => { f.descritores.forEach(d => { const k = LX.chave(d.termo); if (d.pos !== p && !f.descritores.some(o => o.pos === p && LX.chave(o.termo) === k) && r4() < 0.5) { f.conferidas = f.conferidas || {}; (f.conferidas[p] = f.conferidas[p] || {})[k] = 'nao'; } });
+      if (r4() < 0.6) { const o = {}, n = Math.floor(r4() * 4); if (n) o.tempos = Array.from({ length: n }, () => Math.round(40 + r4() * 260) / 10); if (r4() < 0.8) o.limpeza = Math.floor(r4() * 4); const q = AN.RETRO.fica.filter(() => r4() < 0.2); if (q.length) o.fica = q; if (r4() < 0.7) o.agrado = sai(Object.keys(AN.AGRADO));
+        if (Object.keys(o).length) (f.retrogosto = f.retrogosto || {})[p] = o; } }); }); }
   function sessao() {
     const tri = rnd() < 0.55, des = pick(['diferenca', 'semelhanca']), n = pick([12, 18, 24]);
     const [avs, modo] = pick([[['Ana'], 'solo'], [['Ana', 'Bruno'], 'revezamento'], [['Ana', 'Bruno', 'Carla'], 'revezamento']]);
@@ -65,15 +73,17 @@ function gerador(app, logs, semente) {
     if (par) { s.torra.A.importado = alog(par[0]); s.torra.B.importado = alog(par[1]); }
     return copia(s);
   }
-  return { sessao, ficha, alog, copia, zeros };
+  return { sessao, ficha, alog, copia, zeros, guia };
 }
 module.exports = { carrega, trecho, gerador };
-/* node testes/app.js <index.html> <pasta dos .alog> <n> [sem-zeros]: um store com n sessões reveladas, para abrir no navegador.
-   Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.29, em que ele ficava fora da média e do Δ */
+/* node testes/app.js <index.html> <pasta dos .alog> <n> [sem-zeros] [sem-guia]: um store com n sessões reveladas, para abrir no navegador.
+   Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.29, em que ele ficava fora da média e do Δ; sem-guia, até a v2.30, que não
+   conhecia o que o guia sensorial grava */
 if (require.main === module) {
-  const [, , arq, logs, n, sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
+  const [, , arq, logs, n, ...sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
   const sessoes = Array.from({ length: Number(n) }, (_, i) => Object.assign(G.sessao(), { id: 'ger' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 }));
-  if (sem !== 'sem-zeros') sessoes.forEach((s, i) => { if (i % 3 === 0) G.zeros(s); });
+  if (!sem.includes('sem-guia')) sessoes.forEach(s => G.guia(s));
+  if (!sem.includes('sem-zeros')) sessoes.forEach((s, i) => { if (i % 3 === 0) G.zeros(s); });
   sessoes.forEach((s, i) => { const fim = s.criadaEm + (12 + i * 7 % 45) * 6e4; if (s.modulos.tri) s.tri.reveladoEm = fim; s.desc.reveladaEm = fim; });   /* o tempo de bancada, que o relatório e o Histórico mostram */
   process.stdout.write(JSON.stringify({ schema: 3, sessoes }));
 }

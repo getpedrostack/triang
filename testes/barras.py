@@ -112,4 +112,12 @@ async def avisos(nav, url, Tela, tams=((390, 844, None), (390, 844, 32), (320, 5
             await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescAgua'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); await anotaTermo('um termo comprido de se ler'); scrollTo(0,0); await tap('[data-act=\"rm-desc\"]'); scrollTo(0,0); await w(300); })()")
             # com a letra a 200 % o relógio rola com a página e pode estar em qualquer altura dela
             m = await t.js(AVISO); t.ok(onde + 'o aviso fica no pé da tela, sem cobrir a ação, o relógio nem o título', [x for x in m.get('cobre', ['?']) if not (fonte and x == 'relógio')] == [] and m['dentro'] and 0 <= m['folga'] <= 40, m); t.ok('console sem erros', not t.erros, t.erros); return t.saida
-    return sum(await asyncio.gather(*[um(*x) for x in tams]), [])
+    async def lento():
+        """num aparelho lento, o redesenho da tela não come o tempo do aviso: os 2,2 s contam do quadro em que ele aparece. A tela que demora é imitada segurando a página por 2,5 s logo
+        depois do toque (frear o processador dava resultado diferente conforme a carga do computador)"""
+        async with Tela(nav, url, 1180, 820) as t:
+            await t.abre(); await t.js(toques.PREPARA); await t.js("(async()=>{ await tap('[data-act=\"nova\"]'); setv('#fAval','Ana'); await tap('#btnAddAval'); setv('#fAval','Ana'); await w(900); })()")
+            ms = await t.js("""async()=>{ const q=()=>document.querySelector('#toastRoot').firstChild, quadro=()=>new Promise(r=>requestAnimationFrame(r)); document.querySelector('#btnAddAval').click(); if(!q()) return -1;
+              const t=performance.now(); while(performance.now()-t<2500); await quadro(); await quadro(); const t0=performance.now(); while(q()&&performance.now()-t0<9000) await quadro(); return Math.round(performance.now()-t0); }""")
+            t.ok('numa tela que demora 2,5 s para aparecer, o aviso ainda fica o tempo de ler', 2000 <= ms < 9000, '%s ms à vista, de 2200' % ms); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+    return sum(await asyncio.gather(*[um(*x) for x in tams]), await lento())

@@ -13,6 +13,8 @@ roteiros
                        saidas (zerar o relógio, voltar à montagem, tela acesa, som, quem está sem ficha, quem montou não prova o próprio par) · retomar (sair e voltar em cada passo, em cada modo)
                        recusa girar avisos (barras, lugar na página, teclado aberto com o aparelho deitado, aviso que não cobre nada) · relogio (nada anda quando ele muda de fase) · historico (meses antigos recolhidos, busca, volta ao mesmo lugar, aviso de backup)
                        termos (achar no léxico, por família ou escrever o próprio, com o teclado do celular aberto)
+                       guia (quem percebe algo e não sabe o nome: do momento à família, ao grupo e à nota, parando onde quiser; a roda; a janela da nota)
+                       relato (o que se anotou na prova, contado de novo a partir do que está gravado, contra a tela do relatório, cada exportação e o Histórico)
                        digita digitatablet digitadeitado (escrever com o teclado aberto: o campo, a ação e o aviso à vista, sem a página trocar de desenho) · recorte (nada sob o recorte da câmera nem a barra do sistema)
                        planos (a chance de cada plano do triângulo, na régua e escrita) · distinguidores (a régua de pd do relatório); as duas refazem a conta por fora
                        aparelho (iPhone: sessões sem backup, instalar, foco e lugar na página; o "voltar" do Android fecha a janela)
@@ -299,6 +301,34 @@ async def captura(nav, url, pagina, store):
     async with Tela(nav, url, 768, 1024) as t:
         await t.guarda(store); await t.abre(pagina); r = await t.roda('captura.js'); r['erros'] = t.erros; return r
 
+def sem_colunas(texto, *novas):
+    """O CSV sem as colunas de nome dado: as que uma versão mais nova acrescentou."""
+    import csv, io
+    l = list(csv.reader(io.StringIO(texto))); fora = {i for c in l if 'data' in c for i, x in enumerate(c) if x in novas}; s = io.StringIO()
+    csv.writer(s, lineterminator='\n').writerows([x for i, x in enumerate(c) if i not in fora] for c in l); return s.getvalue()
+
+def aromas(sessao, momentos):
+    """A frase "Aroma e fragrância" refeita dos dados, contando como aroma os momentos dados. None quando não há nenhum termo."""
+    import unicodedata
+    chave = lambda x: re.sub(r'[^a-z0-9]+', ' ', ''.join(c for c in unicodedata.normalize('NFD', x.lower()) if not unicodedata.combining(c))).strip() or x
+    l = {'A': [], 'B': []}
+    for f in sessao['desc']['fichas']:
+        if not f.get('travada') or f.get('ladoPendente'): continue
+        for d in f.get('descritores') or []:
+            L = f['alocacao'][d['pos']]
+            if L in l and re.search(momentos, d.get('fase') or '', re.I) and d.get('termo') and chave(d['termo']) not in map(chave, l[L]): l[L].append(d['termo'])
+    return 'Aroma e fragrância: A %s · B %s' % tuple(', '.join(l[L]) or 'nenhum descritor' for L in 'AB') if l['A'] or l['B'] else None
+
+def sumidas(a, b):
+    """Descritores que uma versão mostrava e a outra não. Até a v2.30 a lista era um texto só ("Mel ×3, doce, com fim seco"); desde a v2.31, um nome por linha."""
+    if isinstance((a or [''])[0], str) == isinstance((b or [''])[0], str): return [] if a == b else [a, b]
+    texto, nomes = (a, b) if isinstance((a or [''])[0], str) else (b, a); r = []
+    for t, n in zip(texto, nomes):
+        t = RETAS(t); t = '' if t == 'nenhum' and not n else t
+        for x in sorted(map(RETAS, n), key=len, reverse=True): t = re.sub(r'(^|, )' + re.escape(x) + r'(?: ×\d+)?(?=, |$)', '', t, count=1) if re.search(r'(^|, )' + re.escape(x) + r'(?: ×\d+)?(?=, |$)', t) else t + ' [só na nova: ' + x + ']'
+        if t.strip(', '): r.append(t)
+    return r
+
 RETAS = lambda x: x.replace('“', '"').replace('”', '"')   # v2.29: aspas curvas, só na tela. Que abrem e fecham no lugar certo, quem confere é a auditoria (aud.js); as exportações continuam com as retas, letra por letra
 def normaliza(r):
     """Tira o que muda de propósito: o número da versão, a conclusão gravada e os códigos novos do JSON, e a linha de quando foi gravada."""
@@ -326,6 +356,21 @@ def normaliza(r):
         for k in ('resumo', 'md', 'json'): o[k] = o[k].replace(' → sem as duas notas', ' → sem dado, sem dado nas fichas')
     for o in r['sess'].values(): o['tela'] = RETAS(o['tela']).replace('Eixo\t\n0\n5\n10\n\tA', 'Eixo\t0 a 10\tA')   # v2.29: a régua do perfil ganhou escala: o título "0 a 10" virou o 0, o 5 e o 10, cada um em cima do seu traço
     for o in r['sess'].values(): o['tela'] = re.sub(r'\nDescritores\n(?=A\n)', '\n', o['tela'], count=1)   # v2.29: os termos da primeira tela ganharam título, como a preferência logo abaixo
+    # v2.31: descritores, retrogosto, impressão livre, notas ao esfriar e justificativa entraram no resumo, na nota .md, no CSV e no JSON, que até a v2.30 não os levavam; e os descritores, no CSV do histórico. Quem confere o que dizem é o roteiro relato
+    for o in r['sess'].values():
+        for k in ('resumo', 'md'):
+            o[k] = re.sub(r'(?m)^(?:> )?(?:Descritores em [AB] \(|Procurados e não achados: |Retrogosto: |Impressão livre \(|Ao esfriar \(|Por que (?:não )?escolheu|Torra × xícara: (?:Descritores|Retrogosto)|(?:descritores_[AB]|retrogosto_[AB]_s): ).*\n?', '', o[k])
+            o[k] = re.sub(r' · ordem das torras — A às .*?se a diferença continua\)', '', o[k]).rstrip('\n')
+        o['csv'] = re.split(r'\r?\n\r?\n(?=(?:descritor|retrogosto|texto),)', o['csv'])[0]
+        j = json.loads(o['json']); a = j['analise']; a.pop('notas', None); a.pop('retrogosto', None)
+        # e o que se cheira na quebra da crosta passou a contar como aroma: a frase nova tem de ser a dos dados, com a crosta; comparada, volta a ser a de antes, sem ela
+        nova, velha = aromas(j['sessao'], 'aroma|fragr|crosta'), aromas(j['sessao'], 'aroma|fragr')
+        if nova != velha:
+            a['relacoesTorraXicara'] = [dict(x, xicara=x['xicara'].replace(nova, velha or ''), txt=x['txt'].replace(nova, velha or '')) for x in a['relacoesTorraXicara'] if velha or x['xicara'] != nova]
+            for k in ('resumo', 'md', 'tela'): o[k] = o[k].replace(nova, velha) if velha else re.sub(r'(?m)^(?:> )?(?:Torra × xícara: )?' + re.escape(nova) + r'(?: — .*)?\n+', '', o[k])
+        for k in ('relacoesTorraXicara', 'alternativas'): a[k] = [x for x in a.get(k) or [] if x.get('atributo') not in ('Descritores', 'Retrogosto') and x.get('k') != 'ordem']
+        o['json'] = json.dumps(j, ensure_ascii=False)
+    r['csvHistorico'] = sem_colunas(r['csvHistorico'], 'descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s'); r['historico'] = r['historico'].replace('Buscar por OCR, objetivo, descritor, lote ou data', 'Buscar')
     r['historico'] = RETAS(r['historico']).replace('\xa0', ' ')
     r['historico'] = r['historico'].replace('Buscar por OCR, objetivo, lote ou data', 'Buscar')   # v2.26: o que a busca olha saiu do exemplo do campo, que cortava com a letra grande, e foi para o rótulo
     return r
@@ -345,6 +390,10 @@ async def comparar(nav, url, base, store):
     """As mesmas sessões na versão antiga e na atual: tela inteira do relatório, campos, resumo, CSV, .md, JSON e Histórico.
     Entre versões de antes e de depois do redesenho (v2.24), as exportações continuam iguais letra por letra e a tela é conferida pelos dados."""
     A, B = await asyncio.gather(captura(nav, url, '/' + base, store), captura(nav, url, '/index.html', store)); saida, dif = [], []
+    for k, o in B['sess'].items():   # v2.31: a quebra da crosta conta como aroma. A frase refeita dos dados tem de estar em cada saída da versão nova, antes de normaliza() a trocar pela de antes
+        s = json.loads(o['json'])['sessao']; quer = aromas(s, 'aroma|fragr|crosta') if all(s['torra'][L].get('importado') for L in 'AB') else None
+        falta = [x for x in ('resumo', 'md', 'tela', 'json') if quer and quer not in RETAS(o[x] if x != 'json' else json.dumps(json.loads(o[x])['analise'], ensure_ascii=False).replace('\\"', '"')).replace('\xa0', ' ')]
+        if falta: dif.append('%s: sem «%s» em %s' % (k, quer, ', '.join(falta)))
     na, nb = A.pop('conclusoes'), B.pop('conclusoes'); ea, eb = A.pop('erros'), B.pop('erros'); A, B = normaliza(A), normaliza(B)
     def cmp(nome, a, b):
         if a == b: return
@@ -354,7 +403,10 @@ async def comparar(nav, url, base, store):
         if not outro: return cmp(nome, a, b)
         p = perdidos(a, b)
         if p: dif.append(nome + ': sem ' + ', '.join(p[:12]))
-    for k in A['sess']: [(tela if c == 'tela' else cmp)(k + ' ' + c, A['sess'][k][c], B['sess'][k][c]) for c in A['sess'][k]]
+    for k in A['sess']:
+        pa, pb = A['sess'][k].pop('palavras'), B['sess'][k].pop('palavras'); f = sumidas(pa, pb)
+        if f: dif.append(k + ' descritores: %s' % f)
+        [(tela if c == 'tela' else cmp)(k + ' ' + c, A['sess'][k][c], B['sess'][k][c]) for c in A['sess'][k]]
     cmp('CSV do histórico', A['csvHistorico'], B['csvHistorico'])
     if not outro and not antes_de(base, 2, 28): cmp('Histórico', A['historico'], B['historico'])   # no redesenho a linha da sessão passou a ter a conclusão; o CSV acima garante os dados
     elif not outro:   # na v2.28 o aviso de backup subiu e os meses antigos se recolhem, com a contagem no título: cada linha continua igual e na mesma ordem, e nenhuma frase da tela se perde
@@ -401,11 +453,11 @@ async def principal(logs, base, quais):
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        import acesso, aparelho, barras, chances, configurar, digita, historico, larguras, macaco, papel, primeirouso, recorte, retomar, semrede, termos, toques
-        R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'termos': lambda: termos.termos(nav, url, Tela), 'digita': lambda: digita.digita(nav, url, Tela), 'digitatablet': lambda: digita.digita(nav, url, Tela, 'tablet'), 'digitadeitado': lambda: digita.digita(nav, url, Tela, 'deitado'), 'planos': lambda: chances.planos(nav, url, Tela), 'recorte': lambda: recorte.recorte(nav, url, Tela), 'distinguidores': lambda: chances.distinguidores(nav, url, Tela, gerar(48)), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
+        import acesso, aparelho, barras, chances, configurar, digita, guia, historico, larguras, macaco, papel, primeirouso, recorte, relato, retomar, semrede, termos, toques
+        R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'termos': lambda: termos.termos(nav, url, Tela), 'guia': lambda: guia.guia(nav, url, Tela), 'relato': lambda: relato.relato(nav, url, Tela, gerar(18), captura), 'digita': lambda: digita.digita(nav, url, Tela), 'digitatablet': lambda: digita.digita(nav, url, Tela, 'tablet'), 'digitadeitado': lambda: digita.digita(nav, url, Tela, 'deitado'), 'planos': lambda: chances.planos(nav, url, Tela), 'recorte': lambda: recorte.recorte(nav, url, Tela), 'distinguidores': lambda: chances.distinguidores(nav, url, Tela, gerar(48)), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
              'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico.historico(nav, url, Tela, gerar(48)), 'aparelho': lambda: aparelho.aparelho(nav, url, Tela, gerar(3)), 'instalado': lambda: aparelho.aparelho(nav, url, Tela, gerar(3), 'instalado'),
              'ajuda390': lambda: primeirouso.ajuda(nav, url, Tela, 390, 844), 'ajuda768': lambda: primeirouso.ajuda(nav, url, Tela, 768, 1024), 'primeirouso': lambda: primeirouso.primeirouso(nav, url, Tela, gerar(3)), 'apagar': lambda: primeirouso.apagar(nav, url, Tela, gerar(3))}
-        if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48, *['sem-zeros'][:antes_de(base, 2, 30)])); R['atualizar'] = lambda: atualizar(nav, url, base)
+        if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48, *['sem-zeros'][:antes_de(base, 2, 30)], *['sem-guia'][:antes_de(base, 2, 31)])); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()
             try: s = await R[nome]()

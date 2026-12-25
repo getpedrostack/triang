@@ -1,6 +1,6 @@
 # Sistema visual · Triângulo OCR
 
-Vale desde a v2.24; a v2.26 acrescentou a letra a 200 %, as telas deitadas e a configuração com a ação sempre à vista; a v2.27, a janela de anotar um termo, o que é próprio do iPhone e o lugar na página ao virar o aparelho; a v2.28, a página com o teclado aberto, a régua de porcentagem, os meses do Histórico e a saída de arquivos; a v2.29, a ajuda de cada tela, a opção explicada antes do toque e a sessão apagada que volta; a v2.30, o 0 da régua contado como nota. Consultar antes de criar ou mudar qualquer tela. O porquê de cada mudança, com as notas de antes e depois, está em `DESIGN_EVOLUTION.md`. O sistema mora em dois lugares do `index.html`: os tokens e componentes na folha de estilo (`:root` em diante) e as peças que montam o HTML no script (bloco "peças do sistema visual"). `node testes/desenho.js` recusa o que foge dele.
+Vale desde a v2.24; a v2.26 acrescentou a letra a 200 %, as telas deitadas e a configuração com a ação sempre à vista; a v2.27, a janela de anotar um termo, o que é próprio do iPhone e o lugar na página ao virar o aparelho; a v2.28, a página com o teclado aberto, a régua de porcentagem, os meses do Histórico e a saída de arquivos; a v2.29, a ajuda de cada tela, a opção explicada antes do toque e a sessão apagada que volta; a v2.30, o 0 da régua contado como nota; a v2.31, o guia sensorial, a roda, a janela da nota, o retrogosto cronometrado e o relatório por xícara. Consultar antes de criar ou mudar qualquer tela. O porquê de cada mudança, com as notas de antes e depois, está em `DESIGN_EVOLUTION.md`. O sistema mora em dois lugares do `index.html`: os tokens e componentes na folha de estilo (`:root` em diante) e as peças que montam o HTML no script (bloco "peças do sistema visual"). `node testes/desenho.js` recusa o que foge dele.
 
 ---
 
@@ -10,7 +10,7 @@ O app é usado em pé, com uma xícara na mão, por quem não pode ser influenci
 
 | Ideia | Como aparece | Por quê |
 |---|---|---|
-| **O círculo é a xícara** | Posição na mesa, amostra A/B, ponto do relógio, passo da ficha. Nada mais é redondo. | Quem vê um círculo sabe que é uma xícara, ou o lugar onde a prova está. |
+| **O círculo é a xícara** | Posição na mesa, amostra A/B, ponto do relógio, rodada do triângulo e a roda de famílias, que é uma xícara cortada em fatias. Nada mais é redondo. | Quem vê um círculo sabe que é uma xícara, ou o lugar onde a prova está. |
 | **O tempo é uma régua** | O que passou é traço cheio, o agora é um ponto, o que falta é traço fino. Vale para o relógio, para os passos e para as quatro etapas na barra. | A mesma leitura em três escalas: segundos, passos e sessão. |
 | **O resto é papel** | Letra, espaço e linha fina. Preenchimento só no que se toca ou no que decide. | Uma superfície cheia chama a atenção; se tudo é caixa, nada chama. |
 
@@ -104,17 +104,17 @@ Três larguras e quatro telas baixas. O verificador recusa um limite que esteja 
 
 | Contêiner | O que muda |
 |---|---|
-| `pagina` < 40rem | celular deitado: somem os pontos da trilha ("passo 2 de 4" já diz) e a linha acima do título não dobra |
+| `pagina` < 40rem | celular deitado: somem os pontos da trilha ("Rodada 2 de 12" já diz) e a linha acima do título não dobra |
 | `pagina` < 34rem | tabela larga vira blocos com o nome de cada dado (`.empilha`) |
 | `pagina` < 33.5rem | tabela de planos em blocos; das âncoras da régua fica só "1 … · 10 …" |
 | `pagina` ≥ 33rem | nome e valor em duas colunas largas (`.kv`, resumo do relatório); na tela inicial, a mesa ao lado do título e "Consultar" em três colunas; no treino, três blocos lado a lado (`.trio`) |
 | `pagina` < 30rem | prévia do .alog em blocos |
 | `pagina` < 26rem | esquerda e direita (ou A e B) uma embaixo da outra |
 | `xicara` < 14.75rem | mede a coluna de uma xícara, e não a página, porque no computador há outra coluna ao lado. Os três estados não cabem numa linha: "Percebi algo" em cima, inteiro, e os dois sem sinal embaixo |
-| `pagina` < 20rem | plano do triângulo: a régua da chance em cima do número, e não ao lado. Anotar um termo: as famílias da biblioteca em duas colunas, em vez de três; uma só abaixo de 13rem. A conta é a da palavra mais comprida, "caramelizado", com a letra de 100 a 200 % |
-| `pagina` < 16rem | letra a 200 % no celular: nome e valor empilham, o nome do eixo sobe para a própria linha, cada rodada vira um bloco. A hora do relógio abre a frase da fase, na mesma linha. No Histórico, "mais 5 sessões" desce para baixo do nome do mês. Sai o que o texto já diz: o cadeado da faixa e, na ficha, os pontos do passo e a régua do tempo |
-| `pagina` < 13rem | a régua ganha a linha inteira, com a nota embaixo; o título da prova desce para o tamanho de título comum |
-| `pagina` < 10.5rem e < 9.5rem | celular estreito com letra a 200 %: títulos e opção um tamanho abaixo, a frase da fase embaixo da hora, quatro opções em duas filas, "Anotar" embaixo do termo e, no Histórico, a data em cima do nome |
+| `pagina` < 20rem | plano do triângulo: a régua da chance em cima do número, e não ao lado. Famílias e momentos em botões (`.lex-ir`): duas colunas, em vez de três; uma só abaixo de 13rem. Na ficha, "Sua ficha" sai da linha do passo, para "Como identificar?" ficar nela |
+| `pagina` < 16rem | letra a 200 % no celular: nome e valor empilham, o nome do eixo sobe para a própria linha, cada rodada vira um bloco. A hora do relógio abre a frase da fase, na mesma linha. No Histórico, "mais 5 sessões" desce para baixo do nome do mês. Sai o que o texto já diz: o cadeado da faixa e, na ficha, a régua do tempo |
+| `pagina` < 13rem | a régua ganha a linha inteira, com a nota embaixo; o título da prova desce para o tamanho de título comum; da linha do passo fica "3 de 4". No guia, a volta é só a seta. Três opções vão uma embaixo da outra, e quatro, em duas filas |
+| `pagina` < 10.5rem e < 9.5rem | celular estreito com letra a 200 %: títulos e opção um tamanho abaixo, a frase da fase embaixo da hora, quatro opções em duas filas, "Anotar" embaixo do termo, o nome das dobras um corpo abaixo e, no Histórico, a data em cima do nome |
 | `barra` ≥ 20rem | celular: marca, etapas e ajuda numa linha só; menos que isso, as etapas descem |
 | `barra` < 13rem | iPhone com a letra ampliada: o nome do app cede o lugar a "Instalar" |
 | `barra` < 30rem | na sessão, o nome do app cede o lugar às etapas. O símbolo sozinho continua um alvo inteiro (52 px) |
@@ -145,7 +145,7 @@ Regra nova de encaixe: medir em qual largura **em rem** a peça deixa de caber e
 | `volta(act, rótulo)` | volta das telas de consulta, na linha acima do título. Do relatório para o Histórico, volta à mesma sessão, com a busca que estava |
 | `secao(título, html)` · `.secoes` · `.duas-col` | seções de página; em `.duas-col`, principal e apoio no computador |
 | `.faixa` | a tela inteira está num modo: "Tela privativa", "Demonstração". Uma por tela |
-| `trilha(total, agora)` | feito · agora · a fazer. Nunca diz se acertou. Série comprida: os pontos descem inteiros para a linha de baixo; os quatro da ficha nunca se partem. Some acima de 18 |
+| `trilha(total, agora)` | as rodadas do triângulo: feita · agora · a fazer. Nunca diz se acertou. Série comprida: os pontos descem inteiros para a linha de baixo. Some acima de 18. A ficha não a usa: "passo 2 de 4" basta, e o lugar é de "Como identificar?" |
 | `.stages` | as quatro etapas; a linha de baixo da barra é o andamento |
 
 ### Ação
@@ -170,7 +170,7 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 |---|---|
 | `opcoes(nome, valor, [[v, título, apoio, curta]], rótulo)` | escolha com consequência. Toda opção diz para que serve antes do toque: uma linha (`curta`) nas outras, o apoio inteiro na marcada |
 | `seg(nome, valor, [[v, título]], rótulo)` | 2 a 4 opções curtas, lado a lado |
-| `.sig` · `.chip` | marcar vários · o que já foi anotado, com ✕. O chip de um termo é também o caminho de volta: tocar no nome (`termo-ver`) abre a janela de termos nele; o ✕ tira, com "Desfazer" |
+| `.sig` · `.chip` | marcar vários · o que já foi anotado, com ✕. O chip de uma nota é também o caminho de volta: tocar no nome (`termo-ver`) abre a janela dela; o ✕ tira, com "Desfazer" |
 | `campo(id, rótulo, controle, nota)` | todo campo, com o rótulo sempre à vista. Placeholder é exemplo, não rótulo, e cabe no campo a 200 %: o que não couber vai para o rótulo |
 | `data-enter="<id do botão>"` + `enterkeyhint` | campo com botão ao lado (nome, sinal): Enter aciona o botão e o foco fica no campo. No campo que busca, Enter fecha o teclado e vai ao primeiro resultado, sem anotar. Na configuração, o campo de uma linha sem botão passa ao seguinte (`enterkeyhint="next"`), e o último fecha o teclado |
 | dobra com resumo (`<small>` na linha) | o que veio repetido da última sessão chega recolhido, com o que vale à vista: "Quem prova", "Ana e Bruno · revezamento". O texto sai de `resumosSetup(d)`, que também o refaz enquanto se digita |
@@ -215,23 +215,64 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 | `.axis` · `.ap` · `.regua` | eixo da ficha; uma linha por posição; bolinha vazada = ainda não avaliado |
 | `.receita` · `.passos` | a receita numa linha e o que fazer, em ordem |
 | `.verdict` · `.decide` | as três perguntas do relatório; `.decide` é a única superfície cheia |
+| `#rXicaras` | a primeira coisa do relatório: uma linha por xícara, com até três descritores (`tresDe`, também no Histórico), quantos ficaram de fora e o retrogosto. Com o mesmo número de fichas, o que está em dúvida vem por último, e a linha diz que está |
+| `#rDescr` · `#rRetroDet` | nos detalhes, a tabela de descritores (nome e família · A · B) e o retrogosto de cada pessoa. "não anotado" e "procurado e não achado" nunca se confundem |
 | `.pl` · `.pl-n` | A e B na mesma régua, com a diferença escrita. O 0, o 5 e o 10 vêm no alto, cada número em cima do seu traço, também no celular. O "não percebido" é um ponto no 0, e a linha diz em qual xícara ("1 não percebido em B"); só o não avaliado fica sem ponto. No celular a régua vem embaixo do texto, com `--e1` de folga, para o ponto de cima não o cobrir. Notas quase iguais: um ponto acima do outro, para o desenho não esconder A nem contradizer o número |
 
-### Anotar um termo
+### Guia sensorial
 
-Uma janela só (`openLexModal(p, nome)`) para buscar na biblioteca, procurar por família ou entrar com a própria palavra. Cada xícara tem o seu botão "Acrescentar termo", que já abre nela.
+Para quem percebe algo e não sabe o nome. Uma janela só (`openGuia(p, o)`), que troca de miolo: cada tela faz uma pergunta, escolher já anota, e a última (`nota`) diz o que se quiser daquela nota. Abre por "Não sei o nome", em cada xícara, ou pelo que a pessoa escreveu na impressão livre e ainda não é nome: "algo doce · descobrir" (`SEM_NOME`). Essas palavras vão junto (`de`).
+
+| Tela (`TELAS_GUIA`) | O que pergunta · como se sai |
+|---|---|
+| `onde` | em que momento aparece, do pó seco ao retrogosto · "Não sei dizer" |
+| `familias` | com o que se parece: a roda ou a lista. Quem percebeu cheirando não vê gosto nem toque · "Não tenho certeza", "Com minhas palavras" |
+| `duvida` | tampar o nariz separa gosto de aroma; depois, "lembra o quê?" leva às famílias mais prováveis |
+| `grupos` · `notas` | do geral ao específico · **"Anotar só Frutado"**, "Nenhuma dessas", "Comparar duas" |
+| `duas` · `comparar` | as duas lado a lado, com o que as separa e a referência de cada uma · "Algo entre as duas" |
+| `palavras` | o que a pessoa escrever, como escreveu |
+| `nota` | quanto aparece, certeza do nome, se agrada nesta xícara, onde aparece, o que é e com o que se confunde. Nada é obrigatório |
+
+- **Parar é resposta, em qualquer nível.** `paraAqui(g)` põe o botão no rodapé. Só não o oferece onde a família não diz nada sem o nome (gosto e toque) ou já tem um termo com o nome dela.
+- **Nunca sabe da torra.** O que vem primeiro na lista muda de uma ficha para outra (`gira`), para não puxar sempre para os mesmos nomes, e é igual nas duas xícaras da ficha. Na roda, as fatias têm o mesmo tamanho e a mesma cor.
+- **O alto fica parado e diz onde se está:** xícara, momento, família e as palavras de antes. "Voltar" devolve a tela com o foco no que se tocou (`hist`, `scroll-padding-block` da lista).
+- **De quem é a palavra fica gravado** (`origem`): `livre` e `escrita` são da pessoa; `lista`, `guia` e `conferida`, com ajuda. O relatório diz.
 
 | Peça | O que é |
 |---|---|
-| `.lex-topo` | "Anotar termo em", as duas xícaras e o campo. Fica parado. A caixa tem altura fixa (`.box:has(> .lex-topo)`) e só `#lexResultados` rola: o campo não anda enquanto se escreve, com ou sem teclado. Em tela com menos de 35rem de altura, a caixa inteira rola. Se com o teclado sobrariam menos de 160 px (celular deitado), "Fechar" vai para o fim da lista, e o campo e o primeiro achado aparecem juntos (`primeiroAchado`) |
-| `.lex-item` (`linhaTermo`) | o que decide a escolha: nome, original e definição. O botão anota e, de novo, tira. Grupo, preparo e fonte ficam na biblioteca |
-| `.lex-det` | fase e intensidade, na linha do termo já anotado e em mais nenhum lugar: são dele, não do próximo |
+| `rodaHtml(famílias, g, meio)` | 12 fatias e, no centro, a saída de quem não sabe por onde começar. Cada fatia é um botão com nome e exemplos; setas não: Tab, Enter e Espaço. Gosto e toque ficam fora dela, em dois botões. É desenho próprio: nada da roda da SCA/WCR |
+| `vistaFams()` | roda na letra normal; com letra ampliada (a partir de 125 %) ou menos de 560 px de altura, lista. "Ver em lista" e "Ver em roda" trocam, e a escolha fica |
+| `linhas(l, classe)` | uma opção por linha: nome, o que o explica e o que o toque faz (abrir, anotar, já anotado) |
+| `cartaoTermo(t)` | definição, referência ("só cheirar" ou "pode provar"), com o que se confunde e de onde vem o nome. O mesmo no guia, na nota e na biblioteca |
+| `COMO` · `confusoesHtml(passo)` | "Como identificar?", sempre no mesmo lugar da ficha: o que mais se confunde **naquele passo**, com o teste para fazer na hora |
+
+### Anotar um termo
+
+Para quem sabe o nome. Uma janela só (`openLexModal(p, nome)`), aberta por "Anotar termo", que já abre na xícara certa: buscar, procurar por família ou entrar com a própria palavra.
+
+| Peça | O que é |
+|---|---|
+| `.lex-topo` + `.rolo` | o alto fica parado e só `.rolo` rola: o campo não anda enquanto se escreve, com ou sem teclado. A caixa tem altura fixa (`.box:has(> .rolo)`), e o mesmo vale para o guia, o retrogosto e "Rever as notas". Em tela com menos de 35rem de altura, a caixa inteira rola. Se com o teclado sobrariam menos de 160 px (celular deitado), "Fechar" vai para o fim da lista, e o campo e o primeiro achado aparecem juntos (`primeiroAchado`) |
+| `.lex-item` (`linhaTermo`) | o que decide a escolha: nome, original e definição. O botão anota e, de novo, tira. Referência, confusões e fonte ficam na nota e na biblioteca |
+| `.lex-det` | fase e intensidade, na linha do termo já anotado: são dele, não do próximo |
 | `.lex-ir` · `.lex-cab` | as famílias, com o campo vazio · a família aberta, com a volta |
 | a linha "Fora da biblioteca: entra como termo seu." | aparece sempre que o que se escreveu não é o nome de um termo: nenhuma busca termina sem saída |
 
 - **A ordem depende só do que se digitou**, nunca da torra nem da origem: nome igual, sinônimo ou original igual, começo de palavra do nome, começo de palavra do sinônimo, família (`searchLex`). Letras no meio de uma palavra não contam.
 - **"Parecidos na biblioteca" só mostra** (`parecidos`): quem anota é a pessoa. Nada troca o que ela escreveu.
-- **O mesmo termo é um só** (`LX.chave`): caixa, acento e hífen não contam. No relatório, "mel" e "Mel" somam (`contaTermos`); o que está gravado não muda.
+- **O mesmo termo é um só** (`LX.chave`): caixa, acento e hífen não contam. No relatório, "mel" e "Mel" somam; o que está gravado não muda.
+
+### Retrogosto e ao esfriar
+
+Duas janelas opcionais, com `.lex-topo` parado e "Pronto" no pé.
+
+| Peça | O que é |
+|---|---|
+| `openRetro()` · `gole(h)` | "Cronometrar o retrogosto", no passo 2: quanto dura, como termina, o que fica e se agrada. O cronômetro é de quem prova: um toque ao engolir, outro quando o sabor some. Vale a hora do toque, e com três goles, a mediana. Fica fora da trava do toque repetido, que num aparelho lento engoliria o "sumiu"; o toque dobrado se conhece pela hora (menos de 0,7 s) |
+| `openRever()` | "Rever as notas nas duas xícaras", no passo 3: como cada nota está mais fria e, na xícara em que ela não foi anotada, "achei" ou "não achei". Quem não responde deixa "não anotado", que não é o mesmo que ausente |
+
+- **Segundo inteiro na tela, décimo no dado.** Entre as duas xícaras, até `R.RUIDO_SEG` (6 s) o relatório não fala em diferença. O número é suposição do app, não medida, e o relatório diz isso.
+- **Duração, limpeza e agrado são respostas separadas.** Durar mais não é ser melhor.
 
 ### Ajuda
 
@@ -263,7 +304,7 @@ O botão da barra explica **a tela em que a pessoa está**, no modo em uso, em 2
 | Repouso | o que se toca tem fundo (`--s2`) ou cor de ação; o que não se toca, não |
 | Cursor | um passo de superfície acima; só com `hover:hover` |
 | Toque | muda na hora (120 ms) |
-| Toque repetido | depois de trocar de tela, abrir ou fechar janela, toques não valem por 500 ms, e no mesmo lugar por 700, renovados enquanto a pessoa insiste (`settle()`). Como a ação fica sempre no mesmo lugar, o segundo toque acertaria o botão da tela seguinte. Quem fica na mesma tela trava apenas o ponto tocado (`settle(false, true)`): vale para todo botão, menos o − e o +, que são para toques seguidos. Rolar solta essa trava. Vale também para as réguas, que respondem ao dedo e não ao clique. O toque no texto de uma caixa de marcar chega duas vezes, a do dedo e a que o navegador repassa à caixa (`eco`): a segunda não é toque repetido |
+| Toque repetido | depois de trocar de tela, abrir ou fechar janela, toques não valem por 500 ms, e no mesmo lugar por 700, renovados enquanto a pessoa insiste (`settle()`). Como a ação fica sempre no mesmo lugar, o segundo toque acertaria o botão da tela seguinte. Quem fica na mesma tela trava apenas o ponto tocado (`settle(false, true)`): vale para todo botão, menos o − e o +, que são para toques seguidos, e o cronômetro do retrogosto, em que o segundo toque é a medida. Rolar solta essa trava. Vale também para as réguas, que respondem ao dedo e não ao clique. O toque no texto de uma caixa de marcar chega duas vezes, a do dedo e a que o navegador repassa à caixa (`eco`): a segunda não é toque repetido |
 | Rolar e ampliar | só o toque e o arrasto para o lado dão nota. Passar o dedo por cima de uma régua para rolar a página, ou usar dois dedos para ampliar ou rolar, devolve a régua ao que era (`eraGesto`). Um polegar em cada régua, para o lado, vale |
 | Sair sem perguntar | só de ficha em branco (`emBranco`). Com algo escrito ou marcado, voltar, sair do app ou recarregar nunca apaga: a ficha volta pela entrega |
 | Tela acesa | com o relógio à vista o aparelho não apaga a tela, até 30 min depois da água; o som volta no primeiro toque depois de recarregar |
@@ -286,7 +327,7 @@ O botão da barra explica **a tela em que a pessoa está**, no modo em uso, em 2
 - Frase curta, no imperativo, com a palavra que a pessoa usa na mesa.
 - "Aparelho", nunca "tablet" ou "celular", quando pode ser qualquer um: quem lê está com ele na mão. O verificador recusa "tablet" num texto de tela.
 - A mesma palavra duas vezes seguidas ("Lote lote") é texto montado sem ler: a auditoria recusa. O que a pessoa digita pode já trazer a palavra do rótulo: `loteTxt` confere.
-- Uma coisa, um nome. O catálogo de termos é a "biblioteca", nunca "léxico"; o que ficou sem número é "nota em branco"; a ficha é "Sua ficha" para quem prova sozinho e "Ficha de Ana" para os outros (`fichaDe`).
+- Uma coisa, um nome. O catálogo de termos é a "biblioteca", nunca "léxico"; o que se percebe é "nota" na ficha e no guia, e "descritor" no relatório; o que ficou sem número é "nota em branco"; a ficha é "Sua ficha" para quem prova sozinho e "Ficha de Ana" para os outros (`fichaDe`).
 - O 0 da régua é "não percebido" e conta como nota, na média e no Δ (desde a v2.30): 6 em A e 0 em B é "menos doçura (−6)". Só o não avaliado fica fora. Sem número não se fala em tamanho: o eixo sem nota numa das xícaras não é "parecido", e a previsão dele é "sem as duas notas", nunca "sem dado".
 - Aspas curvas, aos pares. Quem escreve no teclado usa as retas, e assim ficam o dado gravado e as exportações: `junta` as troca só na tela (`aspas`). A auditoria recusa aspa reta ou sem par.
 - O título não se repete embaixo. Cada dado aparece uma vez por tela.
@@ -355,7 +396,7 @@ WCAG 2.2 AA como piso:
 | Comando | O que pega |
 |---|---|
 | `node testes/desenho.js` | valor solto, token sem uso, contraste, símbolo no lugar de ícone, classe sem uso, anel de foco fora da regra, limite de encaixe que este documento não descreve, "tablet" num texto de tela, tela sem a própria ajuda, expressão regular que deixa o app em branco no Safari antigo |
-| `python testes/tudo.py LOGS versoes/index_vX.html` | a bateria inteira, 70 roteiros em três filas (4 a 8 min): tudo o que está na tabela de baixo, mais os dados e as exportações iguais aos da versão base. Mostra só as falhas |
+| `python testes/tudo.py LOGS versoes/index_vX.html` | a bateria inteira, 72 roteiros em três filas (7 a 13 min): tudo o que está na tabela de baixo, mais os dados e as exportações iguais aos da versão base. Mostra só as falhas |
 | `python testes/rodar.py LOGS [--base versoes/index_vX.html] roteiro …` | só os roteiros pedidos, enquanto se mexe numa tela |
 | `python testes/fotos.py LOGS index.html SAIDA 390x844 768x1024 1440x900` | fotografa as 33 telas do roteiro e mede (`medidas.json`). Com `--contra OUTRA_SAIDA`, lista as que mudaram |
 | `python testes/estados.py LOGS SAIDA 390x844` | fotografa os 85 estados raros: vazio, erro, só leitura, nome e texto compridos, série de 18 rodadas, cada tipo de conclusão |
@@ -384,10 +425,12 @@ WCAG 2.2 AA como piso:
 | primeiro uso: opção sem explicação, demonstração incompleta ou fora do alcance, régua do perfil sem escala ou com o número fora do traço, Enter que não anda, ajuda que manda fazer o que o modo não pede, Histórico vazio que oferece o que não serve | `primeirouso` |
 | sessão apagada que não volta inteira, volta fora do lugar ou some sem ter saído do aparelho | `apagar` |
 | anotar um termo: o certo que não vem primeiro; busca sem saída; resultado atrás do teclado; campo que anda enquanto se escreve; fase que passa para o termo seguinte; palavra escrita que some; o mesmo termo contado duas vezes | `termos` |
+| guia sensorial: fatia ou linha que leva a outro lugar; tela sem saída, ou que diz de qual torra é a xícara; ordem que muda entre as duas xícaras; nome cortado ou de cabeça para baixo na roda; voltar que perde o lugar; família que não se pode anotar sozinha; cronômetro que conta toque dobrado; "não achei" que some; biblioteca com termo sem definição, referência ou origem | `guia` |
+| relatório que troca de xícara o que se percebeu, dá por certo o que está em dúvida, chama de ausente o que só não foi anotado, ou deixa descritor e retrogosto fora do resumo, do CSV, da nota .md, do JSON ou do Histórico; backup com ficha malformada | `relato` |
 | iPhone sem aviso de que os dados podem sumir, ou aviso onde não há risco; instalar que parece perder tudo; Histórico que insiste sem motivo; "Instalar" sobre o nome do app com a letra ampliada; "voltar" que não fecha a janela; onde o toque não põe o foco no botão, página que vai ao topo ao fechar uma janela e foco que volta ao botão errado; anel de foco depois do dedo | `aparelho` |
 | nome, papel, ligação, título; a A/B inteira só pelo teclado; foco perdido ou fora de ordem, desfazer fora de alcance, texto que some no alto contraste | `acesso` `teclado390` `teclado768` `foco` `ordem390` `ordem1440` `forcadas` |
 | texto sobre texto e tabela sem cabeçalho no papel | `papel` |
 | dados, textos e exportações diferentes dos da versão base; sessão antiga que abre diferente; conclusão trocada sem aviso; duas abas gravando uma por cima da outra; "Criar próximo A/B" fora da primeira tela do relatório; relatório que deixa o 0 da régua fora da conta, ou põe nela o não avaliado; app que não abre sem internet | `comparar` `atualizar` `conclusao` `series` `gravacao` `relatorio` `semrede` |
-| combinação que ninguém previu: 6.500 toques ao acaso, com sorteio fixo, conferindo a cada passo a prova cega, os dados e se a ficha em andamento perdeu algo | `macaco` |
+| combinação que ninguém previu: 6.500 toques ao acaso, com sorteio fixo, conferindo a cada passo a prova cega, os dados e se a ficha perdeu algo, em andamento ou ao travar | `macaco` |
 
 **Olhar as fotos faz parte.** O verificador não vê desalinhamento, repetição nem hierarquia. Defeito que só o olho pegou vira regra em `testes/aud.js`, quando dá para medir. Tamanhos de referência: 320×568, 360×800, 390×844, 412×915, 430×932, 768×1024, 1366×768, 1440×900 e 1920×1080.

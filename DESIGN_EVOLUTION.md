@@ -19,6 +19,142 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.31 · 24/12/2026
+
+**Em uma frase:** quem percebe algo e não sabe o nome tem agora um caminho até a palavra, pode parar na família, e o que percebeu abre o relatório e vai inteiro nas exportações.
+
+A rodada parte do pedido que fez do app uma ferramenta de inteligência sensorial aplicada à torra, com a descoberta guiada em primeiro lugar. Três fontes: a sessão real OCR 369 × 370, o Sensory Lexicon da WCR (só os nomes, para conferir correspondência) e a literatura sobre listas de termos, temperatura da xícara e retrogosto. A roda, as famílias, as definições e os testes são redação e desenho do app.
+
+### Problemas encontrados na v2.30
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| Para anotar era preciso saber o nome. "É algo doce, não sei o quê" não tinha onde ficar, a não ser escrito à mão | a janela de termos: busca, ou família e lista de termos, sem como parar na família | alta | toda ficha de quem começa | médio |
+| O que se percebeu quase não saía da ficha: duas palavras por xícara na primeira tela, sem força, momento nem dúvida. No resumo copiado, só os de aroma, e só com os dois `.alog`; no CSV, no cabeçalho da nota .md e no CSV do histórico, nenhum | o código e uma sessão com 8 termos | alta | toda sessão | baixo |
+| Termo anotado numa xícara só lia-se como ausência na outra, mesmo que ninguém tivesse procurado | a lista "Descritores predominantes" | média | toda sessão com termos | baixo |
+| O retrogosto era uma nota de 0 a 10 que junta quanto dura e se é bom | o eixo Finalização, e a pesquisa de julho sobre retrogosto, que separa duração, limpeza e defeito | média | toda ficha | médio |
+| Ao esfriar, só um texto livre: não dava para dizer que o caramelo sumiu | o passo 3 | média | toda ficha | médio |
+| Palavra da pessoa e palavra escolhida numa lista ficavam iguais no dado e no relatório | a ficha gravada | média | toda ficha com termo da lista | baixo |
+| A biblioteca não dizia de onde vem cada nome nem como separar os que se confundem, e tinha uma família "Outros (geralmente indesejáveis)", que não descreve nada | as 79 fichas de termo | baixa | consulta | médio |
+| Aviso contado desde antes de a tela se redesenhar: num aparelho lento ele sai sem ser lido | segurando a página por 2,5 s, ficou 1 ms à vista, de 2.200 | média | aparelho lento | baixo |
+| Avisos com aspas retas. Na demonstração, o motivo da escolha não aparecia | leitura | baixa | rara | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **Guia sensorial**, em "Não sei o nome", ao lado de "Anotar termo", ou em "algo doce · descobrir", quando foi isso que se escreveu na impressão livre: onde aparece, com o que se parece, o grupo e a nota. Dá para parar na família ou no grupo, ficar "entre as duas", comparar, voltar ou escrever do próprio jeito | do geral ao específico, uma pergunta por vez. Quem para na família disse a verdade; quem é empurrado até a nota inventa precisão |
+| **Roda própria**, com 12 famílias do tamanho e da cor umas das outras, e "Não tenho certeza" no centro. Com a letra ampliada ou em tela baixa, a mesma coisa em lista | fatia maior ou mais viva chama. A ordem gira de uma ficha para outra, e é igual nas duas xícaras: o que vem primeiro numa lista é mais marcado |
+| **A janela da nota**: quanto aparece, certeza do nome, se agrada nesta xícara, onde aparece, o que é e com o que se confunde | são respostas diferentes, e nenhuma é obrigatória |
+| **"Como identificar?"** em cada passo da ficha: o que mais se confunde ali (corpo e viscosidade, amargor e adstringência, fim longo e fim bom), com um teste para fazer na hora | a dúvida aparece com a xícara na mão, não no treino |
+| **"Com ajuda"** fica gravado e escrito no relatório | a palavra espontânea e a reconhecida numa lista valem coisas diferentes |
+| **Retrogosto cronometrado**, no passo 2: um toque ao engolir, outro quando some, até três goles; como termina, o que fica e se agrada | duração, limpeza e agrado separados: durar mais não é ser melhor |
+| **"Rever as notas nas duas xícaras"**, no passo 3: como cada nota está mais fria e, na xícara em que ela não foi anotada, "achei" ou "não achei" | é a mesma conferência para as duas perguntas, com um gole de cada. Não ter procurado deixa de parecer ausência |
+| **O relatório abre pelas xícaras**: até três descritores de cada uma e o retrogosto, depois o que mudou, a preferência, a confiança e o que fazer | é a ordem em que se decide: o que existe, o que mudou, qual foi preferido, quanto confiar, o que torrar |
+| Nos detalhes, tabela por família com "não anotado" e "procurado e não achado", e o retrogosto de cada pessoa | o que é resposta e o que é falta de resposta |
+| Descritores, retrogosto, impressão livre, o que se notou ao esfriar e o motivo da escolha no resumo, no CSV e na nota .md; no histórico, em colunas e na busca | é por ali que a prova chega ao registro da torra |
+| Em "Outras explicações", a ordem das torras do dia, quando os dois arquivos têm a hora | na 369 × 370, a segunda torra saiu 45 min depois: tambor mais quente pode explicar parte da diferença |
+| **Biblioteca** pela mesma roda, com uma ficha por termo: definição, onde aparece, referência de casa, com o que se confunde e de onde vem o nome. 14 termos novos, 11 deles do que se come por aqui | acerola, caju, cajá, castanha de caju, jabuticaba, goiaba, goiabada, rapadura, melado, doce de leite e coco queimado são lembrança de quem prova no Brasil |
+| **Treino** termina com dez comparações de dois em dois | antes terminava com a lista das famílias |
+| O aviso conta o tempo de quando aparece | é o tempo de ler |
+
+### Antes e depois
+
+| Medida | v2.30 | v2.31 |
+|---|---|---|
+| "é doce, não sei o quê" | só escrevendo | 5 toques, do botão ao "Pronto": momento, família, "Anotar só Doce e caramelo" |
+| nota específica, sem saber o nome antes | não havia caminho | 5 ou 6 toques |
+| descritores na primeira tela do relatório | 2 por xícara, só a palavra | 3 por xícara, quantos ficaram de fora, o que está em dúvida e o retrogosto |
+| descritores no resumo, no CSV, na nota .md e no CSV do histórico | só os de aroma, no resumo, com os dois `.alog` | todos, com força, momento, certeza, como ficaram ao esfriar, se agradam e se houve ajuda |
+| biblioteca | 79 termos, 11 famílias | 93 termos, 14 famílias, 42 pares com o que os separa; nenhum termo saiu |
+| caminho mais curto até a decisão, sozinho, A/B | 16 toques, 5 campos, 12 telas | o mesmo: nada do que entrou é obrigatório |
+| "Criar próximo A/B" em 390×844, com descritores | de 667 a 723 px | de 665 a 721; com retrogosto, de 683 a 739 |
+| abrir o app, no processador | 126 ms | 146 ms |
+| cada letra na busca de um termo | 7,1 ms | 8,8 ms |
+| demonstração impressa | 8 folhas | 9 folhas |
+| tamanho da página · comprimida | 567.787 · 191.747 bytes | 636.429 · 214.548 bytes |
+
+### A sessão real, OCR 369 × 370
+
+O arquivo exportado em 09/12 tem médias, preferência e decisão, e nenhuma palavra de sabor. Não dá para saber se nada foi anotado: a v2.19, que o gerou, também não punha os descritores na nota. Se a sessão ainda estiver no aparelho em que foi feita, a v2.31 mostra o que ela guardou.
+
+Refeita a partir desse arquivo e dos dois `.alog`, com o que ele traz e nada além, ela dá nas duas versões a mesma decisão. A v2.31 acrescenta que nenhum descritor foi anotado e uma explicação que faltava: a 370 foi torrada 45 min depois da 369. O que decide é repetir com a ordem trocada.
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| o cronômetro perdia o toque do "sumiu" num aparelho lento: a trava do toque repetido o tomava por engano | desta rodada. O teste só falhava com o computador ocupado, e o defeito era do app |
+| voltar de "Comparar duas" deixava o anel de foco cortado na borda da lista, em 7 famílias, no celular pequeno | desta rodada; achado pelos toques ao acaso |
+| no tablet em pé, o retrogosto pedia rolagem para uma janela que cabia inteira | desta rodada; visto na foto |
+| com a letra a 200 %, "Como identificar?" empurrava a primeira régua para fora da primeira tela | desta rodada |
+| "quebra da crosta" cortado nas listas de escolha; palavras partidas no Histórico e no Treino com a letra a 200 % | desta rodada |
+| a biblioteca repetia o nome em inglês quando é igual ao português | desta rodada |
+| o aviso que some antes de ser lido | já existia; apareceu num roteiro que falhou uma vez e passou na seguinte. Freando o processador, voltou em 6 de 16 |
+
+### Decisões
+
+- **O guia não sabe da torra.** Nem do `.alog`, nem da previsão, nem do que se anotou em outra sessão. Também não lembra o que procurar na próxima prova: seria soprar a resposta.
+- **Só abre depois da impressão livre,** e a palavra que a pessoa escreveu vai junto, até ganhar um nome.
+- **Nada disso decide.** Descritor, retrogosto e ajuda não mudam a decisão nem a confiança: 3.217 sessões geradas, com e sem o que o guia grava, dão as mesmas. Entram como descrição e, com os `.alog`, como hipótese.
+- **Sessão antiga continua lida como antes.** Só o que se gravou desde a v2.31 conta também como sinal nas hipóteses, e nada do que está em dúvida.
+- **6 s é suposição.** É a diferença mínima de duração para o relatório falar em mudança, e ele diz que o número é do app. Falta medir quanto a mesma pessoa varia na mesma xícara.
+- **"Nota" na ficha, "descritor" no relatório.** Uma palavra para quem prova, outra para quem lê.
+- **Nomes de família:** "Doce" sozinho também é gosto básico, e virou "Doce e caramelo"; "Outros" virou "Papel e químico", porque a saída para o que não cabe é "Nenhuma dessas" ou "Com minhas palavras". O nome gravado nas sessões antigas fica como está.
+
+**Pensado e recusado:** botão do guia já na impressão livre (chamaria antes de a pessoa tentar); como a nota ficou ao esfriar também na janela dela (duas vezes a mesma pergunta); limite de tempo no cronômetro (não há medida que o sustente); a primeira tela do relatório por atributo, e não por xícara (a pergunta que se faz é o que há em cada uma).
+
+### Maturidade
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Intuitividade | 6 | 7 | quem não sabia o nome não tinha caminho, e a v2.30 dizia 7. Continua a mais baixa: ninguém de fora usou o app ainda |
+| Visualização de dados | 7 | 8 | duas palavras por xícara, e o que ninguém procurou parecendo ausência |
+| Usabilidade | 7 | 8 | o aviso fica o tempo de ler também num aparelho lento |
+| Tipografia | 7 | 8 | os avisos ganharam as aspas do resto do app |
+| As outras 19 | as da v2.30 | as mesmas | nenhuma passa de 8 sem aparelho de verdade e outra pessoa usando |
+
+### Testes
+
+**72 roteiros, 0 falhas**, em 8 min, no código final e numa cópia à parte, com a v2.30 como base de `comparar` e `atualizar`. `desenho.js`: 82 tokens, 27 ícones, 246 classes, menor contraste de texto 4,5. `conclusao.js`: 55 de 55. `decide_cmp.js`: 4.000 sessões com a mesma decisão, síntese, passos, confiança, médias, previsão e torra × xícara da v2.30.
+
+- **Dois roteiros novos.** `guia`: cada caminho da impressão livre à nota, cada saída, a roda, o cronômetro, a revisão ao esfriar e a biblioteca, em até 7 tamanhos, com letra ampliada e só pelo teclado, e nenhuma tela que diga de qual torra é a xícara. `relato`: conta de novo, a partir do que está gravado, o que o relatório, as exportações e o Histórico têm de dizer.
+- **As sessões geradas têm tudo o que o guia grava** (`testes/app.js`), por um sorteio à parte. O `macaco` passou a tocar na roda e a conferir se a ficha perde algo ao travar, que ninguém olhava.
+- **`avisos` confere o tempo à vista** depois de um redesenho demorado; `digita` ganhou o campo do guia com o teclado aberto.
+- **Na auditoria, dentro de uma lista que rola só conta o que está no quadro.** Ela acusava texto sobre texto em linhas que ninguém via.
+- **Voltar atrás:** 30 sessões, 26 com dados do guia, abertas na v2.30 e de novo na v2.31. Nada mudou no que está guardado.
+- **Defeitos plantados: 33, e duas contraprovas na conta da decisão.** Quatro dos 35 passaram na primeira vez, e o furo era do teste: fatia da roda que diz um nome e leva a outro, a frase antiga do aroma aceita na versão nova, o que se perde ao travar e a quebra da crosta, que nenhuma sessão sorteada tinha.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `comparar` | os descritores saem do texto comparado e são conferidos à parte: nenhum que a v2.30 mostrava pode faltar. Nas exportações, o que é novo sai antes de comparar, e quem confere o que diz é o `relato` | a primeira tela e os detalhes mudaram de forma; o resto continua comparado letra por letra |
+| `comparar`, `decide_cmp.js` | o que se cheira na quebra da crosta conta como aroma em "Torra × xícara" | é o momento em que mais se cheira, e ficava fora |
+| `primeirouso` | o porquê do método tem 11 itens, com "Da percepção à palavra"; a primeira linha do relatório diz o que há em cada xícara | é o que entrou |
+| `termos` | as famílias novas; tocar na nota da ficha abre a janela dela | é onde estão a certeza e o quanto agrada |
+| `acesso` | no alto contraste, o que está rolado para fora de uma lista não conta | não está na foto |
+
+### Limites e pendências
+
+- **Nenhuma bancada usou o guia ainda.** Os toques e os segundos aqui são de navegador, com toque simulado. Se ele leva a palavras melhores, só a mesa diz.
+- **Uma lista sempre sugere um pouco.** O app reduz isso (impressão livre antes, ordem que gira, "com ajuda" escrito), e não elimina.
+- **As referências de casa são sugestão, sem calibração.** 66 dos 93 nomes têm correspondente no léxico da WCR; 16 são de uso corrente e 11 são do app. A correspondência dos nomes brasileiros é leitura minha.
+- Na demonstração, que tem retrogosto e três fichas de texto, "Criar próximo A/B" fica em parte abaixo da primeira tela em 390×844.
+- No alto contraste, um dos lados do contorno da fatia em foco fica mais fino, porque a fatia seguinte passa por cima.
+- Continuam da v2.30: tudo medido no Edge; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. Uma bancada de verdade com o guia: duas torras, 30 min, e anotar onde se para.
+2. Medir o retrogosto: a mesma xícara, a mesma pessoa, seis goles. Troca a suposição dos 6 s por um número.
+3. Objetivo vago ("comparação prévia"): perguntar qual atributo importa e oferecer a prova direcional ("qual é a mais doce?"), que decide com menos xícaras que o triângulo.
+4. Diferença entre ET e BT na carga em "Outras explicações", ao lado da temperatura de carga, que o app já aponta.
+5. Treino que volta no que a própria pessoa mais confunde, a partir dos pares e das fichas dela.
+6. Descritores em "O que a torra fez na xícara, entre sessões".
+
+---
+
 ## v2.30 · 24/12/2026
 
 **Em uma frase:** o "não percebido", que é o 0 da régua, passou a contar como 0. Quem sente doçura 6 numa xícara e nenhuma na outra lê "menos doçura (−6)", e não mais uma frase à parte, sem número.

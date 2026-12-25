@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 AQUI = pathlib.Path(__file__).resolve().parent
 FILAS = [
     ['telas768 telas320 letra390 letra768', 'estados768 estados320 raros390letra', 'configurar390 configurar768 toques390 rajadas', 'zoom640 espaco390 espaco768 papel', 'comparar atualizar relatorio', 'deitadoletra150 deitadoletra200'],
-    ['primeira390 deitado844 deitado800 deitado740', 'termos', 'deitado667 deitado1024 larguras600 larga520', 'saidas retomar recusa girar', 'avisos relogio historico conclusao', 'aparelho instalado', 'digita', 'digitatablet digitadeitado', 'macaco gravacao series'],
+    ['primeira390 deitado844 deitado800 deitado740', 'termos', 'guia', 'deitado667 deitado1024 larguras600 larga520', 'saidas retomar recusa girar relato', 'avisos relogio historico conclusao', 'aparelho instalado', 'digita', 'digitatablet digitadeitado', 'macaco gravacao series'],
     ['larguras larguras390letra larguras768letra', 'letra125 letra150 forcadas', 'acesso teclado390 teclado768 foco', 'ordem390 ordem1440 semgravar anotar', 'planos distinguidores recorte', 'ajuda390 ajuda768 primeirouso apagar', 'primeira390letra primeira768letra deitado844letra'],
 ]
 
