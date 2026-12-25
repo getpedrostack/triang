@@ -4,6 +4,40 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-24 · rodada 31 · v2.30 → v2.31 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.30 (md5 156bf149, publicado; arquivado como `versoes/index_v2-30_156bf149.html`) → `index.html` v2.31 (md5 f2e165c7). Commit `6342b4a`. **Não publicado**: no ar continua a v2.30, e publicar depende de pedido. `sw.js` não mudou.
+
+**O problema.** Para anotar um aroma era preciso já saber o nome dele. Quem sentia "algo doce" não tinha onde pôr isso, e o que se anotava quase não saía da ficha: duas palavras por xícara na primeira tela do relatório, e nenhuma no CSV nem no cabeçalho da nota .md. O arquivo da sessão real OCR 369 × 370 mostra o resultado: médias, preferência, decisão, e nenhuma palavra de sabor. Não dá para saber dele se nada foi anotado ou se a exportação deixou de fora.
+
+**Mudança aplicada.** Um guia que vai do momento em que a sensação aparece até a família, o grupo e a nota, e em que parar no meio é resposta; uma roda própria; a janela de cada nota, com certeza e agrado; "Como identificar?" em cada passo; retrogosto cronometrado; a revisão das notas nas duas xícaras, ao esfriar. O relatório abre pelo que há em cada xícara, e os descritores e o retrogosto vão no resumo, no CSV, na nota .md, no JSON e no histórico. A biblioteca foi de 79 para 93 termos, cada um com a origem do nome. A decisão e a confiança não leem nada disso. Motivos, medidas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.30 | v2.31 |
+|---|---|---|
+| "é doce, não sei o quê" | só escrevendo | 5 toques |
+| descritores na primeira tela do relatório | 2 por xícara, só a palavra | 3, com o que ficou de fora, o que está em dúvida e o retrogosto |
+| descritores no resumo, no CSV, na nota .md e no CSV do histórico | só os de aroma, no resumo, com os dois `.alog` | todos |
+| caminho mais curto até a decisão, sozinho | 16 toques, 5 campos, 12 telas | o mesmo |
+| processador: abrir o app · cada letra na busca de um termo | 126 · 7,1 ms | 146 · 8,8 ms |
+
+**O teste instável que tinha razão.** Um roteiro falhou uma vez, com a máquina ocupada, e passou sozinho na seguinte. Em vez de repetir até passar, freei o processador: o aviso "Já está na lista" sumia em 6 de 16. O tempo dele contava desde antes de a tela se redesenhar. Num aparelho lento, qualquer aviso do app saía sem ser lido, em todas as versões até aqui. É a segunda vez na rodada: o cronômetro do retrogosto também só falhava com o computador cheio, e também era o app. **Teste que só falha sob carga pode estar imitando um aparelho lento: antes de chamar de instável, frear o processador e olhar.**
+
+**A primeira versão do teste novo não acusava.** Escrevi a conferência do aviso com o processador freado, e ela passou sem a correção: a máquina estava livre. Trocada por segurar a página 2,5 s logo depois do toque, acusa sempre (1 ms à vista, de 2.200). **Teste de lentidão não pode depender de quão cheio está o computador.**
+
+**O furo que o defeito plantado mostrou.** Tirei a quebra da crosta da conta do aroma e a comparação de decisões passou: nenhuma das sessões sorteadas tinha um termo nesse momento. É a mesma lição da rodada 29, noutro lugar: **valor que a tela deixa escolher tem de aparecer nas sessões de teste.**
+
+**A auditoria que acusava certo e errado ao mesmo tempo.** "Texto sobre texto" numa lista do guia era falso: a linha estava rolada para fora do quadro. Ao olhar de perto, a mesma tela tinha um defeito que ninguém acusava: o anel de foco cortado na borda. Corrigi os dois, cada um no seu lugar.
+
+**Defeitos plantados: 33, e duas contraprovas na conta da decisão.** Quatro passaram na primeira vez, por furo do teste, e são acusados agora.
+
+**Evidência, no código final.** Bateria inteira: 72 roteiros, 0 falhas, em 8 min, numa cópia à parte, com a v2.30 como base de `comparar` e `atualizar`; `desenho.js` sem desvio; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões iguais às da v2.30, e 3.217 com tudo o que o guia grava, com a mesma decisão e a mesma confiança. Voltar atrás: 30 sessões, 26 com dados do guia, abertas na v2.30 e de novo na v2.31, sem nada alterado. As telas novas olhadas no celular, no tablet e no computador, com letra a 200 %, no alto contraste e no papel.
+
+**Limites.** Tudo no Edge, com toque e tamanhos simulados; nenhuma bancada usou o guia. Os 6 s a partir dos quais o relatório fala em retrogosto mais longo são suposição do app, e ele diz isso. As referências de casa não são calibradas.
+
+**Próxima oportunidade.** Uma bancada de verdade com o guia: duas torras, 30 min, e anotar onde se para. Junto dela, seis goles da mesma xícara no cronômetro, para trocar a suposição dos 6 s por uma medida.
+
+---
+
 ## 2026-12-24 · rodada 30 · v2.29 → v2.30 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.29 (md5 02034942, publicado; arquivado como `versoes/index_v2-29_02034942.html`) → `index.html` v2.30 (md5 156bf149). Commit 1b5e726. **Publicado em 24/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma decisão uma sessão feita na v2.29. `sw.js` não mudou.
