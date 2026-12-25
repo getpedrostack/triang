@@ -1,6 +1,6 @@
 """O primeiro uso: cada tela explicada pela própria ajuda, as opções ditas antes de tocar nelas, o relatório de exemplo, e a sessão apagada por engano.
 
-ajuda390, ajuda768: nas 28 telas do caminho (33 menos as janelas), o botão de ajuda explica a tela em que a pessoa está; cabe sem rolar; não traz código nem nome, porque abre
+ajuda390, ajuda768: nas 42 telas do caminho (47 menos as janelas), o botão de ajuda explica a tela em que a pessoa está; cabe sem rolar; não traz código nem nome, porque abre
 também nas telas de prova; e devolve o foco. Que toda tela tenha a sua, testes/desenho.js confere no código.
 primeirouso: o relatório de exemplo a um toque do início, completo; toda opção da configuração com uma linha que a explica; a regra do triângulo só onde há triângulo;
 Enter passa ao campo seguinte; "Sua ficha" para quem prova sozinho; e o Histórico vazio sem o que ainda não serve.
@@ -8,6 +8,7 @@ apagar: a sessão apagada volta inteira, no mesmo lugar da lista e na tela de on
 Até a v2.28 a ajuda era a mesma em todas as telas, e apagar uma sessão não tinha volta.
 """
 import asyncio, json, pathlib
+from rodar import TELAS
 from toques import PREPARA
 
 async def todos(*partes):
@@ -17,9 +18,10 @@ async def todos(*partes):
         except Exception as e: return getattr(e, 'saida', []) + ['FALHA  %s: %s' % (type(e).__name__, str(e)[:300])]
     return sum(await asyncio.gather(*map(uma, partes)), [])
 
-# o mesmo grupo de telas, a mesma ajuda; grupos diferentes, ajudas diferentes
+# o mesmo grupo de telas, a mesma ajuda; grupos diferentes, ajudas diferentes (o mapa de quem prova sozinho tem a sua: ali é a pessoa que monta e prova)
 GRUPO = {'setup dedicado': 'setup', 'setup semelhança': 'setup', 'setup A/B embaralhar aberto': 'setup', 'setup com .alog': 'setup', 'passo1': 'notas', 'passo2': 'notas',
-         'relatório A/B fechado': 'relatório', 'relatório A/B aberto': 'relatório', 'demonstração aberta': 'relatório'}
+         'relatório A/B fechado': 'relatório', 'relatório A/B aberto': 'relatório', 'demonstração aberta': 'relatório',
+         'configuração em pares': 'setup', 'relatório em pares fechado': 'relatório', 'relatório em pares aberto': 'relatório', 'par entrega': 'tri entrega', 'par guardadas': 'par registrada', 'par descanso': 'par registrada', 'início com série à espera': 'home', 'histórico com pares': 'histórico'}
 VE_AJUDA = r"""()=>{ const a=window.audit; window.audit=async n=>{ if(!document.querySelector('.modal')){
     await tap('#helpBtn'); const b=document.querySelector('.modal .box'), t=e=>e?e.textContent.replace(/\s+/g,' ').trim():'', aj=b.querySelector('.ajuda');
     const r={ titulo:t(b.querySelector('h2')), tela:t(aj), itens:aj?aj.children.length:0, dobras:[...b.querySelectorAll('details')].map(d=>[t(d.querySelector('summary')),d.open]), rola:b.scrollHeight-b.clientHeight, vaza:(b.textContent.match(/\b(?:349|350|701|702|Ana|Bruno)\b/)||[''])[0], focoDentro:b.contains(document.activeElement) };
@@ -31,7 +33,7 @@ async def ajuda(nav, url, Tela, l, a):
         V = {}
         async def anota(_, nome, r): V[nome] = r
         await t.ctx.expose_binding('anota', anota); await t.abre(); await t.js(VE_AJUDA); r = await t.roda('walk.js'); t.ok(' · '.join(r), len(r) == 2)
-        t.ok('a ajuda abre em todas as telas do caminho', len(V) == 28 and all(v['fechou'] for v in V.values()), len(V))
+        t.ok('a ajuda abre em todas as telas do caminho', list(V) == [n for n in TELAS if not n.startswith('janela')] and all(v['fechou'] for v in V.values()), len(V))
         sem = [n for n, v in V.items() if not (60 <= len(v['tela']) <= 520 and 2 <= v['itens'] <= 4)]; t.ok('e começa pelo que a pessoa tem na frente, em 2 a 4 frases', not sem, sem)
         por = {}; [por.setdefault(v['tela'], set()).add(GRUPO.get(n, n)) for n, v in V.items()]; mist = [sorted(g) for g in por.values() if len(g) > 1]
         t.ok('cada tela tem a sua: %d textos para %d telas diferentes' % (len(por), len({GRUPO.get(n, n) for n in V})), not mist and len(por) == len({GRUPO.get(n, n) for n in V}), mist)
@@ -44,7 +46,7 @@ async def ajuda(nav, url, Tela, l, a):
         t.ok('o teclado chega às duas dobras e não sai da janela', L == ['Palavras do app', 'Por que este método', 'Entendi', 'Por que este método', 'Palavras do app'], L)
         p = await t.js("""async()=>{ document.querySelectorAll('.modal details').forEach(d=>d.open=true); const t=e=>e.textContent.replace(/\\s+/g,' ').trim(); return { dt:[...document.querySelectorAll('.modal dt')].map(t), dd:[...document.querySelectorAll('.modal dd')].map(e=>t(e).length), porque:document.querySelectorAll('.modal .prosa > p').length, audit:await audit('ajuda aberta') }; }""")
         falta = [x for x in ('Controle', 'Variante', 'Travar', 'Tríade', 'Limiar', 'pd', 'Semelhança', 'Sustentada', 'Sinal', 'Descritor') if not any(x.lower() in d.lower() for d in p['dt'])]
-        t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 11, p['porque'])
+        t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 13, p['porque'])
         t.ok('com tudo aberto, nada passa da borda', p['audit'].endswith(': ok'), p['audit']); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 VISTO = "s=>{ const e=document.querySelector(s); return !!e&&e.checkVisibility(); }"
@@ -68,7 +70,7 @@ async def primeirouso(nav, url, Tela, tres):
     async def opcoes():
         async with Tela(nav, url, 390, 844) as t:
             mudas = "()=>[...document.querySelectorAll('.opcoes button')].filter(b=>b.checkVisibility()&&!(b.querySelector('small')||{textContent:''}).textContent.trim()).map(b=>b.textContent.trim())"
-            await t.abre(); await t.js("tap('[data-act=\"nova\"]')"); tx = await t.js(TEXTO); m = await t.js(mudas); t.ok('toda opção tem uma linha que a explica, sem precisar tocar', not m and await t.js("document.querySelectorAll('.opcoes button').length") == 6, m)
+            await t.abre(); await t.js("tap('[data-act=\"nova\"]')"); tx = await t.js(TEXTO); m = await t.js(mudas); t.ok('toda opção tem uma linha que a explica, sem precisar tocar', not m and await t.js("document.querySelectorAll('.opcoes button').length") == 7, m)
             t.ok('quem chega sabe o que é controle e o que é variante', await t.js("[...document.querySelectorAll('#app .secao')][0].innerText.includes('já usa')"), await t.js("[...document.querySelectorAll('#app .secao')][0].innerText"))
             t.ok('na A/B não há regra de teste, e a tela não fala dela', 'regra de análise' not in tx.lower() and not await t.js("!!document.querySelector('[data-key=\"setup-avancado\"]')"), [x for x in tx.split('\n') if 'regra de an' in x.lower()])
             lead = "document.querySelector('#app .lead').textContent"; t.ok('o que não muda depois de travar é o plano', await t.js(lead) == 'Depois de travar, o plano não muda.', await t.js(lead))

@@ -62,7 +62,7 @@ async def toques(nav, url, Tela, l=390, a=844):
 # cada ponto: como chegar perto dele, o que falta depois de recarregar, o botão e a tela em que os toques têm de parar
 PREPARA = """()=>{ window.confere=()=>document.querySelectorAll('#app [data-bench]').forEach(c=>{ if(!c.checked) c.click(); });
   window.nova=async(modo,mod,nomes)=>{ await tap('[data-act="nova"]'); setv('#fA','OCR 349'); setv('#fB','OCR 350'); setv('#fObjetivo','Mais doçura'); for(const n of nomes){ setv('#fAval',n); await tap('#btnAddAval'); }
-    await tap(btn(modo)); await tap(btn(mod)); const p=document.querySelector('[data-nset]'); if(p) await tap(p); confere(); await w(); };
+    await tap(btn(modo)); await tap(btn(mod)); const p=document.querySelector('[data-nset],[data-parset]'); if(p) await tap(p); confere(); await w(); };
   window.segue=async n=>{ for(let i=0;i<n;i++) await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility()).pop()); };
   /* anota um termo pela janela (desde a v2.27 o campo da página saiu): na xícara p, com o nome escrito ou o do léxico que só difere na caixa */
   window.escolheTermo=x=>[...document.querySelectorAll('.modal [data-termo]')].find(b=>b.dataset.termo.toLowerCase()===x.toLowerCase());
@@ -72,7 +72,10 @@ PONTOS = [
     ('travar o plano', "nova(/^Embaralhar/,/^Comparação cega/,[])", "confere()", '#btnTravar', 'Monte as duas xícaras'),
     ('ir para a outra rodada', "(async()=>{ await nova(/^Revezamento/,/^Só triângulo/,['Ana','Bruno']); await tap('#btnTravar'); await segue(3); })()", "(async()=>{ await segue(1); await tap('.cup'); await tap('#btnConfirmar'); })()", '#btnProxima', 'Quem faz o quê'),
     ('seguir na ficha', "passo1()", "tap('#btnDescPronto')", PROXIMO, 'Finalização, complexidade e limpeza'),
-    ('revelar', "(async()=>{ await passo1(); for(let i=0;i<3;i++) await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref=\"0\"]'); await tap('#btnTravarFicha'); await tap('[data-lado=\"0\"]'); await tap('#btnLadoOk'); })()", "0", '#btnRevelar', 'janela: Revelar os resultados?')]
+    ('revelar', "(async()=>{ await passo1(); for(let i=0;i<3;i++) await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref=\"0\"]'); await tap('#btnTravarFicha'); await tap('[data-lado=\"0\"]'); await tap('#btnLadoOk'); })()", "0", '#btnRevelar', 'janela: Revelar os resultados?'),
+    ('pares: ver o mapa', "(async()=>{ await nova(/^Revezamento/,/^Prova em pares/,['Ana','Bruno']); await tap('#btnTravar'); })()", "0", '#btnPreparar', 'Monte a mesa assim'),
+    ('pares: ir para o próximo', "(async()=>{ await nova(/^Embaralhar/,/^Prova em pares/,[]); await tap('#btnTravar'); await segue(2); })()", "tap('.cup')", '#btnConfirmar', 'Par 2 de 3: qual é a mais doce?'),
+    ('pares: fechar a última mesa', "(async()=>{ await nova(/^Embaralhar/,/^Prova em pares/,[]); await tap('#btnTravar'); for(let m=0;m<2;m++){ if(m) await tap('#btnProxima'); await segue(2); for(let j=0;j<3;j++){ await tap('.cup'); await tap('#btnConfirmar'); } if(!m){ for(const j of [0,1,2]) await tap('[data-fundo=\"'+j+':0\"]'); await tap('#btnFundosOk'); } } })()", "(async()=>{ for(const j of [0,1,2]) await tap('[data-fundo=\"'+j+':0\"]'); })()", '#btnFundosOk', 'Mesas concluídas')]
 RITMOS = [('três toques, um a cada 0,28 s', 3, 280, 1), ('cinco toques, um a cada 0,2 s', 5, 200, 1), ('dois toques, com 0,6 s entre eles', 2, 600, 1), ('três toques, um a cada 0,3 s, com o aparelho seis vezes mais lento', 3, 300, 6)]
 
 async def rajadas(nav, url, Tela, l=390, a=844):
@@ -316,7 +319,7 @@ async def saidas(nav, url, Tela):
         async with Tela(nav, url, 390, 844) as t:
             h1, sessao, ve = await cria(t); await t.js("(async()=>{ await nova(/^Embaralhar/,/^Só triângulo/,[]); await tap('#btnTravar'); await tap('#btnPreparar'); await tap('#btnMontado'); })()"); r = await ve('#btnRemontar')
             if r: await t.js("tap('#btnRemontar')")
-            t.ok('sozinho no triângulo: esqueceu o relógio, volta à montagem', r and await h1() == 'Marque os fundos e sirva', [r, await h1()]); await t.js("(async()=>{ await tap('#btnAgua'); })()"); r = await ve('#btnZerar'); await t.js("(async()=>{ const b=document.querySelector('#btnZerar'); if(b) await tap(b); })()"); s = await sessao()
+            t.ok('sozinho no triângulo: esqueceu o relógio, volta à montagem', r and await h1() == 'Marque e sirva as três', [r, await h1()]); await t.js("(async()=>{ await tap('#btnAgua'); })()"); r = await ve('#btnZerar'); await t.js("(async()=>{ const b=document.querySelector('#btnZerar'); if(b) await tap(b); })()"); s = await sessao()
             t.ok('e o relógio da rodada também se zera', r and not s['tri']['etapa'].get('aguaEm'), [r, s['tri']['etapa']]); await t.js("(async()=>{ if(document.querySelector('#btnAgua')) await tap('#btnAgua'); if(document.querySelector('#btnMontado')) await tap('#btnMontado'); await tap('.cup'); })()"); t.ok('marcou uma xícara, a montagem não volta', await h1() == 'Qual xícara é diferente?' and not await ve('#btnRemontar'), await h1())
             t.ok('uma rodada só no plano, nada registrado', not (await sessao())['tri']['rodadas']); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     async def revezamento():

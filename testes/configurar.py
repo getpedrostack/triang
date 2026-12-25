@@ -2,6 +2,7 @@
 
 São os roteiros configurar390 e configurar768 de testes/rodar.py.
 """
+import asyncio, urllib.parse, urllib.request
 import rodar
 
 # o que a pessoa vê: a linha do botão, as duas dobras do que se repete, a recusa, o foco e o tamanho da tela
@@ -12,7 +13,37 @@ VE = r"""()=>{ const q=s=>document.querySelector(s), tx=e=>e?e.textContent.repla
 CONFERE = "async()=>{ for(const c of document.querySelectorAll('#app [data-bench]')) if(!c.checked) c.click(); await w(); }"
 NOVA = "async([a,b])=>{ if(!document.querySelector('[data-act=\"nova\"]')) await tap('[data-act=\"home\"]'); await tap('[data-act=\"nova\"]'); setv('#fA',a); setv('#fB',b); setv('#fObjetivo','mais doçura'); await w(); }"
 
+ESPERA = 20000   # ms. Com o processador 15 vezes mais lento o toque leva 2,4 s; na bateria, com o computador ocupado, 4 s já não bastaram
+
+async def arquivos(nav, url, l, a):
+    """importar, trocar e remover um .alog tocando nos botões, com a janela de escolher arquivo do navegador: na configuração e no relatório"""
+    async with rodar.Tela(nav, url, l, a) as t:
+        le = lambda nome: urllib.request.urlopen(url + '/logs/' + urllib.parse.quote(nome)).read(); no = lambda onde, act, L: '[data-act="%s"][data-l="%s"][data-alvo="%s"]' % (act, L, onde)
+        async def toca(q): await t.pg.wait_for_timeout(760); await t.pg.locator(q).first.click(timeout=ESPERA)
+        async def escolhe(onde, L, nome):
+            """toca no botão, escolhe o arquivo na janela do navegador e aceita a prévia; devolve o nome do arquivo que ficou escrito"""
+            await t.pg.wait_for_timeout(760)
+            try:
+                async with t.pg.expect_file_chooser(timeout=ESPERA) as fc: await t.pg.locator(no(onde, 'alog-escolher', L)).first.click(timeout=ESPERA)
+            except Exception: return 'a janela de arquivos não abriu'
+            await (await fc.value).set_files({'name': nome, 'mimeType': 'application/octet-stream', 'buffer': await asyncio.to_thread(le, nome)}); await t.pg.wait_for_selector('#alogAplicar'); await toca('#alogAplicar'); await t.js('w(200)'); return await t.js("q=>{ const e=document.querySelector(q); return e?e.parentElement.querySelector('span').firstChild.textContent:'sem arquivo'; }", no(onde, 'alog-remover', L))
+        async def remove(onde, L):
+            """toca no x e confirma; devolve se a janela abriu e se o botão de importar voltou"""
+            await toca(no(onde, 'alog-remover', L)); await t.js('w(200)'); abriu = await t.js("!!document.querySelector('.modal #btnAlogRmOk')")
+            if abriu: await toca('#btnAlogRmOk'); await t.js('w(200)')
+            return abriu, await t.js("q=>!document.querySelector(q)", no(onde, 'alog-remover', L))
+        await t.abre(); await t.js(NOVA, ['OCR 349', 'OCR 350']); await t.js('dobras()'); r = [await escolhe('draft', 'A', 'OCR 349.alog'), await escolhe('draft', 'B', 'OCR 351.alog'), await escolhe('draft', 'B', 'OCR 350.alog')]
+        t.ok('na configuração, o botão abre a janela de arquivos, e “Trocar” troca', r == ['OCR 349.alog', 'OCR 351.alog', 'OCR 350.alog'], r)
+        if r[0] != 'OCR 349.alog': return t.saida
+        r = await remove('draft', 'B'); t.ok('e o x remove, depois de perguntar', r == (True, True), r)
+        await t.js("""async()=>{ await tap(btn(/^Embaralhar/)); await tap(btn(/^Comparação cega/)); }"""); await t.js(CONFERE); await t.js("""async()=>{ await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); for(let i=0;i<3;i++) await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref="0"]'); await tap('#btnTravarFicha'); await tap('[data-lado="0"]'); await tap('#btnLadoOk'); await tap('#btnRevelar'); await tap(btn(/^Revelar$/)); document.querySelectorAll('#app details').forEach(d=>d.open=true); }""")
+        r = await escolhe('sessao', 'B', 'OCR 350.alog'); t.ok('no relatório, o botão também abre a janela de arquivos', r == 'OCR 350.alog', r)
+        await t.js("()=>document.querySelectorAll('#app details').forEach(d=>d.open=true)"); r = await remove('sessao', 'B') if r == 'OCR 350.alog' else r; t.ok('e o x remove', r == (True, True), r); t.ok('.alog, console sem erros', not t.erros, t.erros); return t.saida
+
 async def configurar(nav, url, l, a, alto):
+    return sum(await asyncio.gather(preencher(nav, url, l, a, alto), arquivos(nav, url, l, a)), [])
+
+async def preencher(nav, url, l, a, alto):
     """alto: até onde a configuração repetida pode ir, em px (na v2.25 passava de 3.000 no celular e de 2.700 no tablet)"""
     async with rodar.Tela(nav, url, l, a) as t:
         ve = lambda: t.js(VE); await t.abre(); await t.js("tap('[data-act=\"nova\"]')"); v = await ve()

@@ -1,4 +1,4 @@
-"""Acessibilidade: a semântica das 33 telas do roteiro e a comparação A/B inteira só pelo teclado.
+"""Acessibilidade: a semântica das 47 telas do roteiro e a comparação A/B inteira só pelo teclado.
 
 São os roteiros acesso, teclado390, teclado768 e foco de testes/rodar.py. Não substituem um leitor de tela no aparelho.
 """
@@ -24,7 +24,7 @@ async def semantica(nav, url):
                     await t.pg.keyboard.press(tecla); await t.pg.wait_for_timeout(60)
                     setas.append(await t.js("()=>{ const m=document.querySelectorAll('.cup[aria-checked=true]'); return m.length===1&&m[0]===document.activeElement?m[0].getAttribute('aria-label'):'foco e marca separados'; }"))
         await t.ctx.expose_binding('ver', ver); await t.abre(); await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); await window.ver(n); return r; }; }"); await t.roda('walk.js')
-        t.ok('semântica em %d telas' % n[0], n[0] == 33 and not achados, ['%s [%s]' % x for x in achados.items()][:6])
+        t.ok('semântica em %d telas' % n[0], n[0] == len(rodar.TELAS) and not achados, ['%s [%s]' % x for x in achados.items()][:6])
         t.ok('setas movem e marcam a xícara do triângulo', len(set(setas)) == 3 and 'foco e marca separados' not in setas, setas); t.ok('nenhum pedido de rede fora do app', not rede, rede[:3])
         await t.pg.emulate_media(reduced_motion='reduce'); m = await t.js("()=>[...document.querySelectorAll('*')].filter(e=>{ const c=getComputedStyle(e); return [c.transitionDuration,c.animationDuration].join().split(',').some(x=>parseFloat(x)>.02); }).length")
         t.ok('movimento reduzido: nada anima', m == 0, m); t.ok('console sem erros', not t.erros, t.erros); return t.saida
@@ -117,7 +117,7 @@ async def foco(nav, url):
 # onde está a parada do Tab, com a barra de ações solta na página, no lugar que ela tem no desenho
 LUGAR = r"""()=>{ const e=document.activeElement; if(!e||e===document.body||!e.closest('#app')) return null; const b=document.querySelector('#app .acts-fixas'), p=b&&b.style.position; if(b) b.style.position='static'; const r=e.getBoundingClientRect(), v=[r.left,r.right,r.top+scrollY,r.bottom+scrollY,(e.id||e.getAttribute('aria-label')||e.textContent).trim().slice(0,32)]; if(b) b.style.position=p; return v; }"""
 async def ordem(nav, url, l, a):
-    """O Tab segue a ordem da tela: nenhuma parada fica acima da anterior na mesma coluna. As 33 telas."""
+    """O Tab segue a ordem da tela: nenhuma parada fica acima da anterior na mesma coluna. As 47 telas."""
     async with rodar.Tela(nav, url, l, a) as t:
         sobe, n = [], [0, 0]
         async def ver(_, nome):
@@ -131,7 +131,7 @@ async def ordem(nav, url, l, a):
                 if antes and q[3] <= antes[2] + 2 and q[0] < antes[1] and q[1] > antes[0]: sobe.append('%s: %s → %s' % (nome, antes[4], q[4]))
                 antes = q
         await t.ctx.expose_binding('ver', ver); await t.abre(); await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); await window.ver(n); return r; }; }"); await t.roda('walk.js')
-        t.ok('%d×%d: o Tab desce a tela em %d telas e %d paradas' % (l, a, n[0], n[1]), n[0] == 33 and n[1] > 200 and not sobe, sobe[:12]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        t.ok('%d×%d: o Tab desce a tela em %d telas e %d paradas' % (l, a, n[0], n[1]), n[0] == len(rodar.TELAS) and n[1] > 200 and not sobe, sobe[:12]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 # cores forçadas (alto contraste do sistema): o contraste que a foto mostra dentro de cada texto. O navegador põe uma placa atrás das letras, e o estilo calculado não diz se ela as cobre
 TEXTOS = r"""()=>{ const rolado=(e,y)=>{ for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement) if(/auto|scroll/.test(getComputedStyle(p).overflowY)){ const q=p.getBoundingClientRect(); if(y<q.top||y>q.bottom) return true; } return false; };   /* numa lista que rola, o que está fora do quadro não está na foto */
@@ -143,7 +143,7 @@ LETRAS = r"""async([foto,caixas,escala])=>{ const b=await createImageBitmap(awai
 MARCADA = r"""()=>{ const cara=e=>[e,...e.querySelectorAll('*')].slice(0,8).map(x=>{ const c=getComputedStyle(x); return [c.borderTopWidth,c.borderTopStyle,c.borderTopColor,c.color,c.backgroundColor,c.forcedColorAdjust==='none'?c.boxShadow:'',x.tagName==='svg'].join(); }).join('|'), l=[];
   for(const g of new Set([...document.querySelectorAll('#app [aria-pressed],.box [aria-pressed]')].map(e=>e.parentElement))){ const b=[...g.querySelectorAll(':scope > [aria-pressed]')].filter(e=>e.checkVisibility()), s=b.find(e=>e.ariaPressed==='true'), n=b.find(e=>e.ariaPressed==='false'); if(s&&n&&cara(s)===cara(n)) l.push(s.textContent.trim().slice(0,30)+' × '+n.textContent.trim().slice(0,30)); if(n&&!parseFloat(getComputedStyle(n).borderTopWidth)&&!n.querySelector('.disc')) l.push('sem contorno: '+n.textContent.trim().slice(0,30)); } return l; }"""
 async def forcadas(nav, url):
-    """Com as cores do sistema no lugar das do app, todo texto se lê, a opção marcada se distingue e a faixa das réguas de porcentagem se destaca do trilho: as 33 telas, as famílias da biblioteca e os avisos."""
+    """Com as cores do sistema no lugar das do app, todo texto se lê, a opção marcada se distingue e a faixa das réguas de porcentagem se destaca do trilho: as 47 telas, as famílias da biblioteca e os avisos."""
     import base64, asyncio, chances, toques
     REGUAS = "()=>{ " + chances.TOM + " return [...document.querySelectorAll('.pc')].map(c=>[c.closest('.pd')?'pd':'chance', tom(c.querySelector('u'),c)]); }"
     async def olha(t, nome, ruins):
@@ -154,7 +154,7 @@ async def forcadas(nav, url):
             await t.ctx.close(); t.ctx = await nav.new_context(viewport={'width': 768, 'height': 4200}, device_scale_factor=2, forced_colors='active', color_scheme=cor); t.pg = await t.aba(); ruins, n, reguas = [], [0, 0], []
             async def ver(_, nome): n[0] += 1; n[1] += await olha(t, nome, ruins); reguas.extend(await t.js(REGUAS))
             await t.ctx.expose_binding('ver', ver); await t.abre(); await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); await w(300); await window.ver(n); return r; }; }"); await t.roda('walk.js')
-            t.ok('cores do sistema, tema %s: %d telas e %d textos legíveis, com a escolha marcada' % ('escuro' if cor == 'dark' else 'claro', n[0], n[1]), n[0] == 33 and n[1] > 900 and not ruins, [len(ruins)] + sorted(set(ruins))[:8])
+            t.ok('cores do sistema, tema %s: %d telas e %d textos legíveis, com a escolha marcada' % ('escuro' if cor == 'dark' else 'claro', n[0], n[1]), n[0] == len(rodar.TELAS) and n[1] > 900 and not ruins, [len(ruins)] + sorted(set(ruins))[:8])
             t.ok('e a faixa das réguas de chance e de pd se destaca do trilho, 3 para 1', {x[0] for x in reguas} == {'chance', 'pd'} and all(x[1] >= 3 for x in reguas), sorted({tuple(x) for x in reguas}))
             await t.js('w(500)'); await t.js('limpar()'); await t.pg.goto('about:blank'); await t.abre(); await t.js(toques.PREPARA); ruins = []
             await t.js("(async()=>{ await tap('[data-act=\"biblioteca\"]'); await tap(document.querySelectorAll('[data-lexfam]')[2]); await w(300); })()"); await olha(t, 'biblioteca', ruins); await t.js("tap('[data-act=\"home\"]')")

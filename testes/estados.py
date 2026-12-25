@@ -4,7 +4,7 @@ uso: python testes/estados.py <pasta dos .alog> <pasta de saída> 390x844 768x10
 Cada estado parte de um armazenamento pronto e de alguns toques, passa pela auditoria de aud.js e é fotografado. Em rodar.py (estados768,
 estados320) roda sem fotos. Estado novo no app: acrescentar uma linha em ESTADOS.
 """
-import asyncio, functools, json, pathlib, sys, threading, time
+import asyncio, functools, json, pathlib, re, sys, threading, time
 import rodar
 from playwright.async_api import async_playwright
 
@@ -43,6 +43,10 @@ def agua_ficha(minutos):
 def agua_tri(minutos):
     def f(ss): ss[-1]['tri']['etapa']['aguaEm'] = agora() - int(minutos * 60000)
     return f
+def agua_par(minutos):
+    def f(ss): d = ss[-1]['dir']; d['mesas'][d['etapa']['mesa']]['aguaEm'] = agora() - int(minutos * 60000)
+    return f
+def atributo(ss): ss[-1]['par'].update(alvo={'eixo': 'outro', 'dir': 'menos', 'termo': 'gosto de papel molhado no fim, já morna'})   # 39 letras: o campo aceita 40
 def cansada(ss):
     """cada pessoa já fez vários triângulos nos últimos minutos: depois da resposta, a tela sugere pausa"""
     tri = ss[-1]['tri']; tri['rodadas'] = [{'taster': p['taster'], 't': agora() - 60000, 'status': 'invalidada', 'planoIdx': -1} for p in tri['plano'] for _ in range(2)] + tri['rodadas']
@@ -55,7 +59,8 @@ def comprida(ss):
     ss[:] = json.loads(t); s = ss[-1]; par = s['par']; frase = 'frutas vermelhas maduras com fim de chocolate amargo e um toque de caramelo'
     for L, nota in (('A', ' carga alta, gás cedo'), ('B', ' carga baixa, gás tardio')): par[L]['ocr'] += nota
     par['objetivo'] = 'mais doçura e corpo sem perder a acidez cítrica do lote de altitude'; par['mudancas'] = ['carga 10 °C abaixo, gás reduzido antes do primeiro crack', 'DROP mais tarde']
-    par['previsto'] = {k: 'mais' for k in ('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza')}
+    if s.get('dir'): atributo(ss)
+    else: par['previsto'] = {k: 'mais' for k in ('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza')}
     for f in s.get('desc', {}).get('fichas', []):
         f['descritores'] = [{'pos': p, 'familia': None, 'termo': x, 'fase': 'fragrância (pó seco)', 'intensidade': 'média', 'livre': True} for p in (0, 1) for x in (frase, 'caramelo/rapadura/melado')]
         f['sinais'] = {str(p): {'estado': 'registrado', 'itens': [{'sinal': 'fim levemente medicinal que some quando a xícara esfria', 'fase': 'sensação na boca', 'intensidade': 'em parte das provas', 'livre': True}]} for p in (0, 1)}
@@ -99,6 +104,8 @@ ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await
 HIST = "await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]');"
 PRONTO = "const p=document.querySelector('#btnDescPronto')||btn(/, vou provar$/); if(p) await tap(p);"
 NOVA = "await tap('[data-act=\"nova\"]');"
+MAPA = "const v=document.querySelector('#btnPreparar'); if(v) await tap(v);"
+PROVAR = "const v=document.querySelector('#btnProntoProvar'); if(v) await tap(v);"
 ARQUIVO = "const i=document.querySelector('[data-alogfile=\"A\"]'), d=new DataTransfer(); d.items.add(new File([%s],'OCR 999.alog')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"
 
 # (nome, armazenamento, toques)
@@ -170,6 +177,25 @@ ESTADOS = [
     ('relatório aberto, textos compridos', com('relatório A/B fechado', comprida), ABRE + 'scrollTo(0,0);'),
     ('relatório aberto, eixos só numa das xícaras', com('relatório A/B fechado', so_numa), ABRE + 'scrollTo(0,0);'),
     ('triângulo, relatório com textos compridos', com('demonstração aberta', comprida), ABRE + 'scrollTo(0,0);'),
+    ('pares: janela de prova', com('par prova', agua_par(9)), PROVAR + "await tap('.cup');"),
+    ('pares: fora da janela', com('par prova', agua_par(15)), PROVAR),
+    ('pares: atributo escrito, configuração', vazio, NOVA + "await tap('[data-mod=\"dir\"]'); await tap('[data-atributo=\"outro\"]'); setv('#fAlvoTermo','gosto de papel molhado no fim, já morna'); document.querySelector('#fAlvoTermo').dispatchEvent(new Event('change',{bubbles:true})); await tap('[data-alvodir=\"menos\"]'); await tap('[data-parset]'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"),
+    ('pares: atributo escrito, prova', com('par prova', atributo), PROVAR),
+    ('pares: já provou uma mesa hoje', com('par descanso'), ''),
+    ('pares: janela refazer a mesa', com('par fundos'), "await tap('#btnRefazer');"),
+    ('pares: janela invalidar', com('par guardadas'), ABRE + "await tap('#btnInvalidar');"),
+    ('pares: janela interromper', com('par guardadas'), ABRE + "await tap('#btnInterromper');"),
+    ('pares: janela revelar', com('par fim'), "await tap('#btnRevelar');"),
+    ('textos compridos: pares, quem faz o quê', com('par mesa', comprida), ABRE),
+    ('textos compridos: pares, montagem', com('par mapa', comprida), MAPA),
+    ('textos compridos: pares, montagem sozinho', com('par mapa sozinho', comprida), MAPA),
+    ('textos compridos: pares, entrega', com('par entrega', comprida), ''),
+    ('textos compridos: pares, prova', com('par prova', comprida), PROVAR),
+    ('textos compridos: pares, relatório', com('relatório em pares fechado', comprida), ABRE + 'scrollTo(0,0);'),
+    ('nome sem espaço: pares, quem faz o quê', com('par mesa', colada), ''),
+    ('código sem espaço: pares, montagem', com('par mapa', colada), MAPA),
+    ('código numa palavra só: pares, montagem', com('par mapa', corrida), MAPA),
+    ('código numa palavra só: pares, relatório', com('relatório em pares fechado', corrida), ABRE + 'scrollTo(0,0);'),
     ('série aberta na v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]'));"),
     ('janela encerrar a v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]')); await tap('[data-act=\"legado-encerrar\"]');"),
 ]
@@ -183,9 +209,9 @@ async def tipos_de_conclusao(nav, url, geradas_json, pagina):
         return vistos
 
 async def preparar(nav, url, logs, pagina='/index.html', gerar=None):
-    g = gerar(60) if gerar else rodar.gerar_sessoes(logs, 60)
-    c, tipos = await asyncio.gather(cenas(nav, url, pagina), tipos_de_conclusao(nav, url, g, pagina))
-    return {'cenas': c, 'geradas': g, 'tipos': tipos}
+    gerar = gerar or (lambda n, *x: rodar.gerar_sessoes(logs, n, *x)); g = gerar(60)
+    c, tipos, pares = await asyncio.gather(cenas(nav, url, pagina), tipos_de_conclusao(nav, url, g, pagina), tipos_de_conclusao(nav, url, gerar(30, 'pares'), pagina))
+    return {'cenas': c, 'geradas': g, 'tipos': {**tipos, **pares}}
 
 async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=None, so=None, abas=4, fonte=None):
     """Audita (e, com foto, fotografa) cada estado numa largura. Devolve as linhas de resultado, na ordem da lista.
@@ -201,6 +227,7 @@ async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=Non
             await t.pg.goto(url + '/icon.svg'); await t.js("o=>{localStorage.clear(); for(const k in o) localStorage.setItem(k,o[k]);}", arm(base)); await t.abre(pagina)
             if js: await t.js('async()=>{' + js + '}')
             r = await t.js("async n=>{ await Promise.all(document.getAnimations().map(x=>x.finished.catch(()=>0))); return audit(n); }", nome)
+            if re.match(r'(pares: )?janela ', nome) and not re.search('janela de prova|fora da janela', nome) and not await t.js("!!document.querySelector('.modal')"): r = nome + ': a janela não abriu'
             if foto: await foto(t, i, nome)
             if nome.startswith('relatório '): r2 = await t.js("async n=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260); return audit(n+' aberto'); }", nome); r = r if r2.endswith(': ok') else r2
         except Exception as e: r = nome + ': ' + str(e).split('\n')[0][:200]

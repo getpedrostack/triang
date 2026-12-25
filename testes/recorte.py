@@ -1,9 +1,10 @@
 """Recorte da câmera, cantos arredondados e a barra do sistema (env(safe-area-inset-*)): nenhum texto nem controle embaixo deles.
 
-recorte: as 33 telas com as áreas de um iPhone de recorte, em pé e deitado. O que fica preso na tela (barras, janela, aviso) respeita os quatro lados; o que rola, os dois lados e o fim da
+recorte: as 47 telas com as áreas de um iPhone de recorte, em pé e deitado. O que fica preso na tela (barras, janela, aviso) respeita os quatro lados; o que rola, os dois lados e o fim da
 página. As áreas são impostas ao navegador do teste (Emulation.setSafeAreaInsetsOverride); não é um iPhone. Até a v2.27, deitado, o aviso passageiro ficava sob o recorte da direita.
 """
 import asyncio
+from rodar import TELAS
 
 APARELHOS = {'em pé': (390, 844, {'top': 47, 'right': 0, 'bottom': 34, 'left': 0}), 'deitado': (844, 390, {'top': 0, 'right': 47, 'bottom': 21, 'left': 47})}
 VE = r"""R=>{ const orig=window.audit; window.sob=[]; window.avisos=0;
@@ -23,5 +24,5 @@ async def recorte(nav, url, Tela):
             cdp = await t.ctx.new_cdp_session(t.pg); await cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {**areas, **{k + 'Max': v for k, v in areas.items()}}}); await t.abre(); lidas = await t.js("()=>{ const e=document.createElement('i'); e.style.cssText='position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(e); const c=getComputedStyle(e), r=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])); e.remove(); return r; }")
             t.ok(nome + ': as áreas do aparelho valem no navegador do teste', lidas == [areas[k] for k in ('top', 'right', 'bottom', 'left')], lidas); await t.js(VE, areas); r = await t.roda('walk.js'); sob = await t.js('window.sob')
             await t.js("async()=>{ await tap('[data-act=\"home\"]'); const s=[...document.querySelectorAll('.modal button')].find(b=>/^Descartar/.test(b.textContent)); if(s) await tap(s); await tap('[data-act=\"nova\"]'); const x=document.querySelector('#fAval'); setv('#fAval','Zeca'); await tap('#btnAddAval'); setv('#fAval','Zeca'); await tap('#btnAddAval'); await w(260); await audit('aviso na configuração'); }")
-            sob = await t.js('window.sob'); t.ok(nome + ': nada sob o recorte, os cantos nem a barra do sistema, nas 33 telas e no aviso', not sob and '33' in ' '.join(r) and await t.js('window.avisos>0'), [len(sob), sob[:6], r[:1]]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+            sob = await t.js('window.sob'); t.ok(nome + ': nada sob o recorte, os cantos nem a barra do sistema, nas %d telas e no aviso' % len(TELAS), not sob and str(len(TELAS)) in ' '.join(r) and await t.js('window.avisos>0'), [len(sob), sob[:6], r[:1]]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     return sum(await asyncio.gather(*[um(n, *v) for n, v in APARELHOS.items()]), [])

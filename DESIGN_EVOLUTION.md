@@ -19,6 +19,141 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.32 · 25/12/2026
+
+**Em uma frase:** quando já se sabe o que procurar ("B é mais doce?"), o app pergunta só isso, em pares às cegas, e diz em quantos a torra esperada venceu, em quais dias e o que a prova não responde.
+
+A rodada parte de uma sessão real, a OCR 369 × 370: a 370 saiu mais doce, e faltava como confirmar sem gastar dezenas de xícaras. Três fontes: a nota escrita depois dela, os 31 `.alog` reais da pasta (OCR 340 a 370) e a literatura sobre testes de discriminação.
+
+### Problemas encontrados na v2.31
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| "B é mais doce?" não tinha prova. A ficha é uma observação de bancada, e o triângulo pergunta outra coisa ("são diferentes?") | 12 tríades, 36 xícaras: 63 % de chance de concluir quando a diferença é clara, 7 % quando é fina | alta | toda vez que se quer confirmar | alto |
+| O objetivo podia não dizer o que precisava melhorar ("Comparação prévia"), e o app não perguntava | a sessão real | média | objetivo vago | médio |
+| O relatório não conferia o objetivo: "mais doçura" escrito, a nota de doçura na ficha, e nada ligando as duas coisas | a primeira tela do relatório | média | toda A/B | baixo |
+| "Outras explicações" não olhava o calor que chega ao grão antes do 1º crack | na 369 × 370, a ET − BT foi 9,5 °C maior na segunda. Em 11 de 12 pares de torras seguidas no mesmo dia, a segunda teve mais | média | toda A/B com os dois `.alog` | baixo |
+| A data da nota .md era a de Greenwich: a sessão das 22 h saía com o dia seguinte | leitura do código e uma sessão tarde da noite | baixa | prova à noite | baixo |
+| "demonstração" partida ao meio no Histórico, no celular estreito com a letra a 200 % | 344 e 360 px | baixa | rara | baixo |
+| "Corpo Corpo é peso", "Doce Doce é gosto": na janela da nota, a linha do que se confunde repetia a palavra | duas das 84 linhas, contadas nos 93 termos. O primeiro toque foi ao acaso, na última bateria | baixa | rara | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **Prova em pares**, uma quarta opção em "Como comparar". Em cada par, uma xícara de cada torra e uma pergunta: "Qual é a mais doce?" | com a pergunta certa, escolher entre duas é mais fácil do que achar a diferente entre três |
+| **O atributo e a direção.** O app lê do objetivo o que ele já diz ("coado menos seco" → menos secura), mostra o que leu e deixa mudar. Nos pares é a pergunta do teste; na A/B é opcional, numa dobra | é uma pergunta a menos para quem já escreveu, e a pergunta que faltava para quem não escreveu |
+| **A mesa:** três pares servidos juntos, para uma pessoa, com um relógio só. Uma por pessoa a cada dia, e a série espera na tela inicial | seis xícaras é o que se prova de 8 a 14 min sem uma atrapalhar a outra. É regra do app, não de norma |
+| **Uma chance em faixa** em cada plano, da diferença fina à clara, na mesma régua do triângulo, com xícaras, café, dias e tempo | antes de provar ninguém sabe o tamanho da diferença. Um número só pareceria promessa |
+| **A pergunta é sempre por "mais"**, também quando se quer menos | perguntar "qual é a menos amarga?" diria o que se espera |
+| **O relatório diz** em quantos pares a torra esperada venceu, cada dia ao lado do total, e que só se perguntou por aquilo | o total sozinho esconde o dia que foi para o outro lado |
+| **"O objetivo pede mais doçura: apareceu em B (+2)"**, na primeira tela da A/B | é a pergunta que a pessoa fez ao começar |
+| **"Confirmar em pares"**, no relatório da A/B, com o mesmo par, o mesmo objetivo e o atributo já postos | só aparece quando há o que confirmar: some se a ficha mostrou o contrário, se A serviu melhor, se o preparo destoou ou se mudou mais de uma coisa na torra |
+| **"Ou corpo?"**, no lugar de "Corpo", antes do que separa dois nomes, na janela da nota | é a dúvida de quem está provando, e a palavra não se repete |
+| **"Calor antes do 1º crack"** em "Outras explicações": a ET − BT média dos 198 °C ao 1º crack em cada torra, e o que fazer | é explicação ao lado das outras, nunca causa. Sem a medida nos dois arquivos, não aparece |
+| Depois de confirmar, a próxima batelada é **torrar B de novo, na mesma posição do dia** | a prova fala destas duas bateladas. Se foi a mudança que trouxe a doçura, só a repetição diz |
+
+### A conta
+
+Binomial exata de um lado, acaso 1/2, α 0,05, com o número de pares travado antes de provar. "Fina" é a diferença em que se acertam cerca de 3 em cada 4 pares (76 %); "clara", a que faz acertar 2 em cada 3 triângulos, e que nos pares dá 95 %.
+
+| Prova | Xícaras | Conclui com | No palpite | Fina | Clara |
+|---|---|---|---|---|---|
+| 6 pares | 12 | 6 | 1,6 % | 19 % | 73 % |
+| 9 pares | 18 | 8 | 2,0 % | 33 % | 93 % |
+| 12 pares | 24 | 10 | 1,9 % | 42 % | 98 % |
+| 24 pares | 48 | 17 | 3,2 % | 80 % | mais de 99 % |
+| triângulo, 12 tríades | 36 | 8 | 1,9 % | 7 % | 63 % |
+| triângulo, 24 tríades | 72 | 13 | 2,8 % | 15 % | 93 % |
+
+As chances vêm de um modelo (Thurstone), e só valem se o atributo e a direção estiverem certos.
+
+### Antes e depois
+
+| Medida | v2.31 | v2.32 |
+|---|---|---|
+| confirmar "B é mais doce", com 36 xícaras | 12 tríades: de 7 a 63 % de chance | 18 pares: de 75 a mais de 99 % |
+| uma mesa, sozinho | não havia | 13 toques; 20 min pela estimativa do app |
+| do relatório da A/B até a prova travada | montar do zero | "Confirmar em pares", o plano e o lembrete de bancada |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| abrir o app, no processador | 149 ms | 167 ms |
+| Histórico · relatório · cada letra de um termo | 51 · 100 · 12,4 ms | 50 · 95 · 12,0 ms |
+| tamanho da página · comprimida | 636.429 · 214.087 bytes | 702.523 · 232.921 bytes |
+
+A seção da v2.31 diz 16 toques no caminho mais curto. A conta deixava de fora os quatro do lembrete de bancada, que são obrigatórios, e somava um numa opção que já vem marcada. Contado de novo, dá 19 nas duas versões.
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| importar, trocar e remover o `.alog` pararam de funcionar: `data-alvo` passou a servir a duas coisas, e o clique lia a outra primeiro | desta rodada. Um estado raro acusou, por um erro no console; os outros testes punham o arquivo direto no campo, e a foto não mostra. `desenho.js` recusa agora dois nomes que brigam, e `configurar` abre a janela de arquivos tocando no botão |
+| código dentro do atributo de um backup era executado na linha do Histórico | desta rodada; achado com um arquivo feito para isso |
+| a A/B mandava confirmar em pares um atributo que a ficha tinha mostrado ao contrário | desta rodada |
+| "Criar próxima prova em pares" chegava sem o que mudou na torra | desta rodada |
+| no celular deitado com a barra do navegador à vista (800×304), a terceira linha do mapa e a dos fundos ficavam fora da tela | desta rodada; achado pela bateria |
+| ali mesmo, com código comprido, a letra A ficava colada na xícara B | desta rodada; visto na foto, depois de corrigir o de cima |
+| código comprido numa palavra só passava da borda do relatório a 320 px e com a letra a 200 % | desta rodada; visto na foto |
+| o placar aparecia três vezes na primeira tela | desta rodada |
+
+### Decisões
+
+- **Uma moeda por par, sem equilibrar.** Metade para cada lado parece mais justo, mas quem reparte as respostas ao meio acertaria os 6 de 6 em 5 % das vezes, e não em 1,6 %.
+- **O número de pares não muda depois de travado.** Não se para ao alcançar o limiar nem se somam pares a uma série fechada.
+- **O total decide, e o dia pesa na confiança.** Uma pessoa só, um dia que foi para o outro lado, duas mesas da mesma pessoa no mesmo dia, mesa invalidada ou desvio: no máximo "indicativa". Provas da mesma pessoa se parecem, e somá-las como se fossem de pessoas diferentes daria certeza demais.
+- **O contrário do esperado é observação forte, não conclusão:** o plano só testava um lado.
+- **Não confirmar não é mostrar que são iguais.** O relatório diz até onde a diferença ainda poderia ir, pelo limite de 95 %.
+- **Os pares não dizem qual agrada mais, e não adotam B.**
+- **5 °C na ET − BT é regra do app,** tirada dos arquivos do próprio torrador: em torras seguidas do mesmo dia, as diferenças se separavam entre 4,6 e 8 °C. Só marca "atenção"; não entra na decisão.
+- **Sessão antiga abre com a mesma decisão.** Nada foi acrescentado ao que ela guarda, e o atributo só é lido do objetivo em sessão nova.
+
+**Pensado e recusado:** pares com a dupla em "Embaralhar sem olhar" (uma resposta sobre o fundo teria de servir a duas escolhas diferentes); mostrar o placar de cada dia ao fim dele (saber muda o jeito de provar no dia seguinte); recomendar um plano (quanto vale confirmar é de quem torra); semelhança em pares (a pergunta seria outra); medir a chance com um número só.
+
+### Maturidade
+
+As 23 notas são as da v2.31. A rodada abre um caminho e não muda os que existiam. A Intuitividade, 7, continua a mais baixa, e agora há quatro jeitos de comparar: cada um diz para que serve antes do toque, e ninguém de fora escolheu entre eles ainda.
+
+### Testes
+
+**No código final:** bateria inteira, 74 roteiros, 0 falhas, em 10 min, numa cópia à parte, com a v2.30, que está no ar, como base de `comparar` e `atualizar`; `comparar` e `paresdados` também contra a v2.31; `desenho.js` sem desvio; `pares.js` 156 de 156; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.31. A bateria anterior, com o "Corpo Corpo" ainda na tela, tinha acusado só ele.
+
+- **Dois roteiros novos.** `pares`: do objetivo ao relatório, sozinho, com duas pessoas e com preparador dedicado, em dias diferentes, recarregando em cada passo e lendo a página inteira de cada tela de quem prova. `paresdados`: 36 séries geradas, contadas de novo contra a tela, o resumo, o CSV, a nota .md, o JSON e o Histórico; backup com defeito e com código dentro; e a volta de uma versão antiga.
+- **`pares.js`, sem navegador:** limiares, chances e limites contra uma conta refeita à parte, com inteiros exatos e integração numérica; a leitura do objetivo; o sorteio; os ramos da decisão; a ET − BT dos arquivos reais.
+- **14 telas e 25 estados raros a mais** passam pelas auditorias de sempre, em todas as larguras, com letra ampliada, só pelo teclado, no alto contraste e no papel. O `macaco` começa dois dos sete sorteios já dentro de uma série em pares.
+- **`comparar` amarra cada exceção à versão em que ela nasceu.** Contra a v2.31, descritores e retrogosto voltaram a ser comparados letra por letra: antes, a exceção da rodada anterior continuava valendo para sempre.
+- **Voltar atrás:** 7 séries em pares abertas na v2.31 e de novo na v2.32, com as respostas, o plano e o atributo como estavam. A v2.31 não conhece a prova: mostra essas sessões como comparação sem ficha.
+- **A janela de cada nota, nos 93 termos,** em `guia`: definição, referência, com o que se confunde, e nenhuma palavra repetida.
+- **Defeitos plantados: 45, todos acusados.** Três só depois de apertar o teste.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `comparar` | contra versões até a v2.31, a linha do calor, o botão "Confirmar em pares" e a data da nota saem antes de comparar, cada um conferido antes contra o dado da sessão | é o que entrou ou foi corrigido |
+| `relatorio` | a frase do objetivo, com a nota que faltou | é a frase nova da primeira tela |
+| `conclusao` | o complemento da decisão é comparado com as aspas da tela trocadas pelas do dado | a decisão passou a citar a pergunta dos pares |
+| `primeirouso` | sete opções na configuração, no lugar de seis; 13 itens no porquê do método, no lugar de 11 | a quarta forma de comparar, os pares e a mesa por dia |
+| `saidas` | no triângulo sozinho, "Marque e sirva as três" no lugar de "Marque os fundos e sirva" | o título diz quantas; nos pares são seis |
+
+### Limites e pendências
+
+- **Nenhuma mesa de pares foi provada ainda.** As séries dos testes são simuladas, e os 20 min por mesa são estimativa, não medida.
+- **A vantagem dos pares depende de acertar a pergunta.** Num estudo com bebidas complexas, o triângulo achou mais do que os pares, ao contrário do que o modelo previa. Por isso o app diz "deve confirmar com menos xícaras", e manda ao triângulo quem não sabe onde está a diferença.
+- **Sozinho, a pessoa viu o mapa e vira as xícaras no fim de cada mesa,** e então pode saber parte do placar antes do fim, como já acontecia no triângulo. O número de pares travado impede de parar na hora boa, mas não apaga essa lembrança. Alguém que embaralhe ou anote os fundos resolve.
+- Três pares por mesa, 6 s no retrogosto e 5 °C na ET − BT são regras do app. As duas primeiras não foram medidas.
+- Uma torra registrada em outro lugar, sem a ET no arquivo, não tem a linha do calor; importação feita antes da v2.32 também não, até o arquivo ser trazido de novo.
+- Continuam da v2.31: tudo medido no Edge; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. Uma série de verdade: a 369 × 370, "Qual é a mais doce?", 6 pares em dois dias. De quebra, mede quanto dura uma mesa.
+2. Uma mesa de calibração: um par óbvio e um par de xícaras iguais, para saber se quem prova distingue o que diz distinguir.
+3. Treino que volta no que a própria pessoa mais confunde, a partir dos pares e das fichas dela.
+4. Seis goles da mesma xícara no cronômetro, para trocar os 6 s por uma medida.
+5. ET − BT também na tabela Torra A × B e em "O que a torra fez na xícara, entre sessões", com os descritores.
+6. Alguém que nunca viu o app escolher entre os quatro jeitos de comparar, sem explicação.
+
+---
+
 ## v2.31 · 24/12/2026
 
 **Em uma frase:** quem percebe algo e não sabe o nome tem agora um caminho até a palavra, pode parar na família, e o que percebeu abre o relatório e vai inteiro nas exportações.

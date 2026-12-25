@@ -195,6 +195,17 @@ async def guia(nav, url, Tela):
             t.ok('uma nota que surgiu frio abre o guia já nesse momento', m[0] == 'familias' and 'quando esfriou' in m[1] and (x['pos'], x['termo'], x['fase']) == (1, 'Frutado', 'ao esfriar'), [m, x]); m = [await t.js(CHIPS), await t.js("()=>document.querySelector('#rever').textContent.replace(/\\s+/g,' ')")]; t.ok('a ficha mostra o que mudou, e só cobra o que falta procurar', any('Caramelo' in x and 'sumiu' in x for x in m[0][0]) and 'Caramelo' in m[1] and 'Rosa' not in m[1], m)
             t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
+    async def janela():
+        """a janela da nota, para os 93 termos: o que é, como conferir e o que separa de cada vizinho. A bateria achou "Corpo Corpo é peso" por sorteio; aqui, nenhum termo fica de fora"""
+        async with Tela(nav, url, 390, 844) as t:
+            await t.abre(); await t.js(PREPARA); await t.js(PASSO3, ['rosa', '']); await t.js(FICHA); o = await t.store()
+            o['sessoes'][-1]['desc']['fichas'][-1]['descritores'] = [{'pos': 0, 'termo': n, 'familia': f, 'fase': '', 'intensidade': ''} for n, f in await t.js("OCRLEX.TERMS.map(t=>[t.nome,t.familia])")]
+            await t.guarda(json.dumps(o)); await t.abre(); await t.js(PREPARA); await t.js("tap('#btnDescPronto')"); await t.js('w(200)')
+            r = await t.js(r"""async()=>{ const f=[], n=document.querySelectorAll('[data-act="termo-ver"]').length; for(let i=0;i<n;i++){ document.querySelector('[data-act="termo-ver"][data-i="'+i+'"]').click(); await w(0); const m=document.querySelector('.modal'), d=m&&m.querySelector('details'); if(!d){ f.push(i+': sem janela ou sem explicação'); continue; }
+                  d.open=true; const x=m.innerText.replace(/\u00a0/g,' ').replace(/[“”]/g,'"'), T=OCRLEX.termo(m.querySelector('h2').textContent.trim()), rep=x.match(/(?<![\p{L}\d])(\p{L}{2,}) \1(?![\p{L}\d])/iu);
+                  if(rep) f.push((T?T.nome:i)+': "'+rep[0]+'"'); if(!T||!x.includes(T.def)||!x.includes(T.ref.texto)||OCRLEX.vizinhos(T.nome).some(([o,y])=>!x.toLowerCase().includes(o.toLowerCase())||!x.includes(y))) f.push((T?T.nome:i)+': falta o que é, a referência ou o que separa de um vizinho'); m.querySelector('[data-act="fechar"]').click(); await w(0); } return [n,f]; }""")
+            t.ok('a janela de cada um dos 93 termos diz o que é, como conferir e o que separa dos vizinhos, sem repetir palavra', r[0] == 93 and not r[1], r); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+
     async def encaixe2(l, a, fonte=None):
         """retrogosto e rever as notas cabem em qualquer tela, vazios e cheios"""
         async with Tela(nav, url, l, a) as t:
@@ -244,7 +255,7 @@ async def guia(nav, url, Tela):
             a = await ate('onde sabor'); await k.press('Enter'); await t.js(ASSENTA); r.append(await foco()); b = await ate('fam Floral'); nome = await t.js("document.activeElement.getAttribute('aria-label')||''"); anel = await t.js("()=>{ const c=getComputedStyle(document.activeElement.querySelector('path')||document.activeElement); return c.stroke; }"); await k.press('Space'); await t.js(ASSENTA); r.append(await foco()); m = await t.js(TELA)
             t.ok('o foco vai ao título de cada tela, e a roda se escolhe pelo teclado', a and b and r == ['mTitle'] * 3 and m == 'notas' and nome.startswith('Floral'), [a, b, r, m, nome, anel]); await k.press('Escape'); await t.js('w(200)'); x = await foco(); t.ok('Esc fecha e devolve o foco ao botão da xícara', x == 'btnGuia1', x); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
-    todos = [(catalogo,), (caminho, 390, 844), (caminho, 768, 1024), (saidas,), (dedo,), (cega,), (roda, 320, 640), (roda, 390, 844), (roda, 768, 1024), (encaixe, 320, 568), (encaixe, 360, 640), (encaixe, 390, 844), (encaixe, 390, 844, 24), (encaixe, 390, 844, 32), (encaixe, 844, 390), (encaixe, 768, 1024), (como, 320, 568), (como, 390, 844), (como, 390, 844, 32), (como, 768, 1024), (como, 844, 390), (retro,), (rever,), (encaixe2, 320, 568), (encaixe2, 360, 640), (encaixe2, 390, 844), (encaixe2, 390, 844, 24), (encaixe2, 390, 844, 32), (encaixe2, 844, 390), (encaixe2, 768, 1024), (biblioteca, 320, 568), (biblioteca, 390, 844), (biblioteca, 390, 844, 32), (biblioteca, 844, 390), (biblioteca, 768, 1024), (biblioteca, 1280, 800), (teclas,)]
+    todos = [(catalogo,), (caminho, 390, 844), (caminho, 768, 1024), (saidas,), (dedo,), (cega,), (roda, 320, 640), (roda, 390, 844), (roda, 768, 1024), (encaixe, 320, 568), (encaixe, 360, 640), (encaixe, 390, 844), (encaixe, 390, 844, 24), (encaixe, 390, 844, 32), (encaixe, 844, 390), (encaixe, 768, 1024), (como, 320, 568), (como, 390, 844), (como, 390, 844, 32), (como, 768, 1024), (como, 844, 390), (retro,), (rever,), (janela,), (encaixe2, 320, 568), (encaixe2, 360, 640), (encaixe2, 390, 844), (encaixe2, 390, 844, 24), (encaixe2, 390, 844, 32), (encaixe2, 844, 390), (encaixe2, 768, 1024), (biblioteca, 320, 568), (biblioteca, 390, 844), (biblioteca, 390, 844, 32), (biblioteca, 844, 390), (biblioteca, 768, 1024), (biblioteca, 1280, 800), (teclas,)]
     so = os.environ.get('GUIA', '').split(',') if os.environ.get('GUIA') else None   # GUIA=roda,dedo roda só esses, enquanto se mexe neles
     async def um(c):
         try: return await c[0](*c[1:])

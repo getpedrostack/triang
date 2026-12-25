@@ -2,19 +2,21 @@
 
 uso: python testes/rodar.py <pasta dos .alog> [--base versoes/index_vX.html] [roteiro ...]
 roteiros
-  as 33 telas          telas768 telas320 · letra390 letra768 (letra a 200 %) · letra125 letra150 (no celular, em várias larguras) · zoom640 (1280×800 com zoom de 200 %)
+  as 47 telas          telas768 telas320 · letra390 letra768 (letra a 200 %) · letra125 letra150 (no celular, em várias larguras) · zoom640 (1280×800 com zoom de 200 %)
                        espaco390 espaco768 (espaçamento de texto da norma) · forcadas (cores do sistema, tema escuro e claro)
                        larguras larguras600 larguras390letra larguras768letra (as larguras entre um aparelho e outro) · larga520 (janela de computador larga e baixa)
                        deitadoletra150 deitadoletra200 (celular deitado com letra ampliada)
   a primeira tela      primeira390 deitado844 deitado800 deitado740 deitado667 deitado1024 · primeira390letra primeira768letra (letra a 200 %) deitado844letra (a 150 %)
                        o que se usa em cada passo, sem rolar; a ação sempre no mesmo lugar
-  85 estados raros     estados768 estados320 raros390letra
-  uso                  configurar390 configurar768 · toques390 rajadas (toques repetidos, em vários ritmos) · anotar (rolar e toque que sobra não dão nota; o que se escreve chega à ficha travada)
+  110 estados raros    estados768 estados320 raros390letra
+  uso                  configurar390 configurar768 (preencher sem saltos; importar, trocar e tirar o .alog pelos botões) · toques390 rajadas (toques repetidos, em vários ritmos) · anotar (rolar e toque que sobra não dão nota; o que se escreve chega à ficha travada)
                        saidas (zerar o relógio, voltar à montagem, tela acesa, som, quem está sem ficha, quem montou não prova o próprio par) · retomar (sair e voltar em cada passo, em cada modo)
                        recusa girar avisos (barras, lugar na página, teclado aberto com o aparelho deitado, aviso que não cobre nada) · relogio (nada anda quando ele muda de fase) · historico (meses antigos recolhidos, busca, volta ao mesmo lugar, aviso de backup)
                        termos (achar no léxico, por família ou escrever o próprio, com o teclado do celular aberto)
                        guia (quem percebe algo e não sabe o nome: do momento à família, ao grupo e à nota, parando onde quiser; a roda; a janela da nota)
                        relato (o que se anotou na prova, contado de novo a partir do que está gravado, contra a tela do relatório, cada exportação e o Histórico)
+                       pares (a prova em pares do atributo à revelação, sozinho e em dupla, em dias diferentes: nada conta o placar nem a direção esperada antes da hora) ·
+                       paresdados (cada série contada de novo contra a tela, as exportações e o Histórico; backup com defeito ou com código dentro)
                        digita digitatablet digitadeitado (escrever com o teclado aberto: o campo, a ação e o aviso à vista, sem a página trocar de desenho) · recorte (nada sob o recorte da câmera nem a barra do sistema)
                        planos (a chance de cada plano do triângulo, na régua e escrita) · distinguidores (a régua de pd do relatório); as duas refazem a conta por fora
                        aparelho (iPhone: sessões sem backup, instalar, foco e lugar na página; o "voltar" do Android fecha a janela)
@@ -33,6 +35,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 CHAVE = 'triangulo_ocr_v3'
 ler = lambda nome: (AQUI / nome).read_text(encoding='utf-8')
+TELAS = re.findall(r"audit\('([^']+)'\)", ler('walk.js'))   # os nomes das telas do roteiro: 33 até a v2.31 e, depois delas, as da prova em pares
 # o app guarda a cópia que abre sem internet logo depois de abrir, e aí o rodapé muda; esperar por ela deixa cada tela sempre igual
 COPIA = "async()=>{ for(let i=0;i<200 && !location.pathname.includes('/versoes/') && !document.documentElement.classList.contains('tem-copia');i++) await new Promise(r=>setTimeout(r,20)); }"
 
@@ -104,20 +107,22 @@ async def telas(nav, url, l, a, fonte=None, estilo=None):
         t.ok(' · '.join(r), len(r) == 2); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 # o que cada tela precisa mostrar sem rolar, fora da tela nem debaixo da barra de ações: o instrumento e, nas perguntas, também a ação
-PRIMEIRA = """nome=>{ const h=innerHeight, w=innerWidth, baixa=h<=480, bar=document.querySelector('.acts-fixas'), rb=bar&&getComputedStyle(bar).position==='sticky'&&bar.getBoundingClientRect(), tx=[...document.querySelectorAll('#app textarea')].map(e=>e.getBoundingClientRect()), pilha=baixa&&tx.length>1&&tx[1].top>=tx[0].bottom&&tx[1].top<h, mapa=[h<340?'.mapa .disc':'.mapa .lugar'].concat(baixa?[]:['.passos']), sempre=baixa&&w>=600&&parseFloat(getComputedStyle(document.documentElement).fontSize)<24&&!document.querySelector('.modal')?['.cab h1','.cab .lead','.clock'].filter(s=>document.querySelector('#app '+s)):[], P={ 'mapa':mapa, 'tri mapa':mapa, 'livre':[pilha?'#livre0':'textarea'], 'passo1':[baixa?'.axis:nth-of-type(1) .regua':'.regua'], 'passo2':[baixa?'.axis:nth-of-type(1) .regua':'.regua'], 'escolha':['.xicara .disc','[data-pref=nenhuma]'],
-    'lado':['.xicara .disc','#btnLadoOk'], 'tri prova':['.xicara .disc','#btnConfirmar'], 'entrega':['#btnDescPronto'], 'tri entrega':['#btnProntoProvar'], 'aguarda':['#btnMesmoPar'], 'tri registrada':['#btnProxima'] };
-  if(parseFloat(getComputedStyle(document.documentElement).fontSize)>=24) Object.assign(P, baixa?{ 'mapa':[], 'tri mapa':[], 'livre':[], 'passo1':[], 'passo2':[], 'escolha':[], 'lado':['.xicara .disc > span:not(.marca)'], 'tri prova':[], 'entrega':[], 'tri entrega':[], 'aguarda':[], 'tri registrada':[] }:w<600?{ 'mapa':[], 'tri mapa':[], 'livre':[], 'passo1':['.axis:nth-of-type(1) .regua:has([data-pos="0"])'], 'passo2':[], 'escolha':[], 'tri prova':['#btnConfirmar'] }:{ 'mapa':['.mapa .lugar'], 'tri mapa':['.mapa .lugar'], 'passo1':['.axis:nth-of-type(1) .regua'], 'passo2':['.axis:nth-of-type(1) .regua'] });   /* letra ampliada: no celular, montar, escrever e escolher pedem uma rolagem; deitado, da pergunta curta aparece ao menos a palavra de cada xícara */
+PRIMEIRA = """nome=>{ const h=innerHeight, w=innerWidth, baixa=h<=480, bar=document.querySelector('.acts-fixas'), rb=bar&&getComputedStyle(bar).position==='sticky'&&bar.getBoundingClientRect(), tx=[...document.querySelectorAll('#app textarea')].map(e=>e.getBoundingClientRect()), pilha=baixa&&tx.length>1&&tx[1].top>=tx[0].bottom&&tx[1].top<h, mapa=[h<340?'.mapa .disc':'.mapa .lugar'].concat(baixa?[]:['.passos']), sempre=baixa&&w>=600&&!(document.querySelector('.setup')&&scrollY)&&parseFloat(getComputedStyle(document.documentElement).fontSize)<24&&!document.querySelector('.modal')?['.cab h1','.cab .lead','.clock'].filter(s=>document.querySelector('#app '+s)):[], P={ 'mapa':mapa, 'tri mapa':mapa, 'livre':[pilha?'#livre0':'textarea'], 'passo1':[baixa?'.axis:nth-of-type(1) .regua':'.regua'], 'passo2':[baixa?'.axis:nth-of-type(1) .regua':'.regua'], 'escolha':['.xicara .disc','[data-pref=nenhuma]'],
+    'lado':['.xicara .disc','#btnLadoOk'], 'tri prova':['.xicara .disc','#btnConfirmar'], 'entrega':['#btnDescPronto'], 'tri entrega':['#btnProntoProvar'], 'aguarda':['#btnMesmoPar'], 'tri registrada':['#btnProxima'],
+    'par mapa':mapa, 'par mapa sozinho':mapa, 'par entrega':['#btnProntoProvar'], 'par prova':['.xicara .disc','#btnConfirmar'], 'par guardadas':['#btnProxima'], 'par fundos':['[data-fundo]','#btnFundosOk'], 'par descanso':['#btnParar'], 'par fim':['#btnRevelar'] };
+  if(parseFloat(getComputedStyle(document.documentElement).fontSize)>=24) Object.assign(P, baixa?{ 'mapa':[], 'tri mapa':[], 'livre':[], 'passo1':[], 'passo2':[], 'escolha':[], 'lado':['.xicara .disc > span:not(.marca)'], 'tri prova':[], 'entrega':[], 'tri entrega':[], 'aguarda':[], 'tri registrada':[], 'par mapa':[], 'par mapa sozinho':[], 'par entrega':[], 'par prova':[], 'par guardadas':[], 'par fundos':[], 'par descanso':[], 'par fim':[] }:w<600?{ 'mapa':[], 'tri mapa':[], 'par mapa':[], 'par mapa sozinho':[], 'par prova':['#btnConfirmar'], 'par fundos':['#btnFundosOk'], 'livre':[], 'passo1':['.axis:nth-of-type(1) .regua:has([data-pos="0"])'], 'passo2':[], 'escolha':[], 'tri prova':['#btnConfirmar'] }:{ 'mapa':['.mapa .lugar'], 'tri mapa':['.mapa .lugar'], 'par mapa':['.mapa .par-m:first-of-type .lugar'], 'par mapa sozinho':['.mapa .par-m:first-of-type .lugar'], 'passo1':['.axis:nth-of-type(1) .regua'], 'passo2':['.axis:nth-of-type(1) .regua'] });   /* letra ampliada: no celular, montar, escrever e escolher pedem uma rolagem; deitado, da pergunta curta aparece ao menos a palavra de cada xícara */
   return (P[nome]||[]).concat(sempre).map(s=>{ const l=[...document.querySelectorAll('#app '+s)].filter(e=>e.checkVisibility()); const f=l.filter(e=>{ const r=e.getBoundingClientRect(); if(h<340&&e.matches('[data-pref=nenhuma]')) return r.top>h-16; /* com a barra do navegador à vista, basta ver que ele está ali */ return r.top<0||r.bottom>h+1||(rb&&!bar.contains(e)&&r.bottom>rb.top+1&&r.left<rb.right&&r.right>rb.left); }); return l.length&&!f.length?'':nome+': '+s+(l.length?' fora da primeira tela (até '+Math.round(Math.max(...f.map(e=>e.getBoundingClientRect().bottom)))+' de '+Math.round(rb?rb.top:h)+')':' não existe'); }).filter(Boolean).concat(nome==='relatório A/B fechado'&&parseFloat(getComputedStyle(document.documentElement).fontSize)<24&&new Set([...document.querySelectorAll('.xic .placar > span')].map(e=>Math.round(e.getBoundingClientRect().top))).size!==1?[nome+': a linha da preferência quebrou e empurra a decisão para baixo']:[]); }"""
+# na configuração, a página fica onde o toque a deixou (vSetupKeep): com ela rolada, o título não conta
 # onde está a ação principal: a borda de fora do botão, que não muda quando ele divide a linha com o "voltar"
 ACAO = """()=>{ if(document.querySelector('.modal')) return ''; const b=document.querySelector('#app .acts-fixas'); if(!b) return ''; const r=[...b.querySelectorAll('.btn.big')].pop().getBoundingClientRect(); return Math.round(r.right)+' × '+Math.round(r.bottom); }"""
 async def primeira(nav, url, l, a, fonte=None):
-    """As mesmas 33 telas, com o instrumento de cada passo da prova à vista sem rolar: celular em pé e deitado, tablet deitado, letra a 200 %."""
+    """As mesmas 47 telas, com o instrumento de cada passo da prova à vista sem rolar: celular em pé e deitado, tablet deitado, letra a 200 %."""
     async with Tela(nav, url, l, a) as t:
         fora, vistas = [], []; t.fonte = fonte or t.fonte
         async def ver(_, nome): vistas.append(nome); fora.extend(await t.js(PRIMEIRA, nome))
         async def lugar(_, nome): acoes.setdefault(await t.js(ACAO), []).append(nome)
         acoes = {}; await t.ctx.expose_binding('ver', ver); await t.ctx.expose_binding('lugar', lugar); await t.abre(); await t.js("()=>{ const a=window.audit; window.audit=async n=>{ const r=a(n); await window.ver(n); await window.lugar(n); return r; }; }"); r = await t.roda('walk.js')
-        t.ok(' · '.join(r), len(r) == 2); t.ok('%d×%d: xícaras, réguas e campos na primeira tela' % (l, a), len(vistas) == 33 and not fora, ' | '.join(fora)); acoes.pop('', None)
+        t.ok(' · '.join(r), len(r) == 2); t.ok('%d×%d: xícaras, réguas e campos na primeira tela' % (l, a), vistas == TELAS and not fora, ' | '.join(fora)); acoes.pop('', None)
         t.ok('%d×%d: a ação principal no mesmo lugar em %d telas' % (l, a, sum(map(len, acoes.values()))), len(acoes) == 1 and len(sum(acoes.values(), [])) > 15, acoes); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 async def raros(nav, url, l, a, pronto, fonte=None):
@@ -166,6 +171,7 @@ async def relatorio(nav, url):
         # "não avaliado" continua fora: aí faltam mesmo as duas notas
         for f in (f1, f2): f['eixos'][str(1 - ia)]['docura'] = {'estado': 'nao_avaliado', 'v': None}
         await reabre(); x = [await le('#rPrevisao'), await linha('Doçura'), await t.js(RESUMO), await le('#rSintese'), await reobs()]
+        al = await le('#rAlvo'); t.ok('e o objetivo diz que faltou a nota, sem inventar direção', al == 'O objetivo pede mais doçura: faltou a nota de uma das xícaras.', al); x[3] = x[3].replace(al, '')
         t.ok('não avaliado não é 0: sem média, sem Δ e sem conferência', x[0].endswith('Previsto, sem as duas notas para conferir: doçura.') and 'previa cair, sem as duas notas' in x[1] and x[1].endswith(' 4,5 — —') and 'doçura ↓ → sem as duas notas' in x[2] and 'doçura —' in x[2] and 'doçura' not in x[3].split('Como previsto')[0] and 'doçura' not in x[4], [x[0], x[1], x[3], x[4]])
         t.ok('console sem erros', not t.erros, t.erros); return saida + t.saida
 
@@ -201,7 +207,7 @@ async def conclusao(nav, url):
         await t.js(REVELA)
         s = (await t.store())['sessoes'][0]; c = s.get('conclusao') or {}
         t.ok('revelar grava a conclusão', c.get('motivo') == 'revelacao' and c.get('chave', '').startswith('obs-B'), c)
-        dec = await t.js(TXT, '#rDecisao'); t.ok('a tela mostra a gravada', dec == (c['partes']['forte'] + ' ' + c['partes']['resto']).strip() and await t.js(TXT, '#rDecMais') == c['partes']['complemento'], dec)
+        dec = await t.js(TXT, '#rDecisao'); t.ok('a tela mostra a gravada', dec == (c['partes']['forte'] + ' ' + c['partes']['resto']).strip() and (await t.js(TXT, '#rDecMais')).translate({0x201c: '"', 0x201d: '"'}) == c['partes']['complemento'], [dec, c['partes']])   # aspas curvas, só na tela
         t.ok('sem avisos', not await t.js("!!document.querySelector('#rOutra,#rRevista')")); t.ok('"Como cheguei" diz quando foi gravada', (await t.js(TXT, '#rGravada')).startswith('Conclusão gravada em '))
         await t.abre(); s2 = (await t.store())['sessoes'][0]; t.ok('reabrir não muda a sessão', s2 == s, [k for k in s if s.get(k) != s2.get(k)])
 
@@ -330,7 +336,15 @@ def sumidas(a, b):
     return r
 
 RETAS = lambda x: x.replace('“', '"').replace('”', '"')   # v2.29: aspas curvas, só na tela. Que abrem e fecham no lugar certo, quem confere é a auditoria (aud.js); as exportações continuam com as retas, letra por letra
-def normaliza(r):
+def calor(sessao):
+    """A linha "Calor antes do 1º crack" refeita dos dados: (estado, decide, atenção). None quando falta a medida num dos .alog."""
+    a, b = [((sessao['torra'][L].get('importado') or {}).get('campos') or {}).get('etbt') for L in 'AB']
+    if not a or not b or a['u'] != b['u']: return None
+    n = lambda x: ('%.1f' % x).rstrip('0').rstrip('.').replace('.', ','); d = round(b['v'] - a['v'], 1); pesa = abs(d) >= 5
+    return ('ET − BT dos 198 °C ao 1º crack: A %s · B %s %s (B %s%s)' % (n(a['v']), n(b['v']), a['u'], '+' if d > 0 else '−' if d < 0 else '±', n(abs(d))),
+            'repetir com as duas na mesma posição do dia e com a mesma carga, para o calor chegar igual' if pesa else 'calor parecido nas duas: pesa pouco aqui', pesa)
+
+def normaliza(r, base=None):
     """Tira o que muda de propósito: o número da versão, a conclusão gravada e os códigos novos do JSON, e a linha de quando foi gravada."""
     f = lambda x: re.sub(r'\bv2\.\d+\b', 'vX', x) if isinstance(x, str) else x
     for o in r['sess'].values():
@@ -357,7 +371,7 @@ def normaliza(r):
     for o in r['sess'].values(): o['tela'] = RETAS(o['tela']).replace('Eixo\t\n0\n5\n10\n\tA', 'Eixo\t0 a 10\tA')   # v2.29: a régua do perfil ganhou escala: o título "0 a 10" virou o 0, o 5 e o 10, cada um em cima do seu traço
     for o in r['sess'].values(): o['tela'] = re.sub(r'\nDescritores\n(?=A\n)', '\n', o['tela'], count=1)   # v2.29: os termos da primeira tela ganharam título, como a preferência logo abaixo
     # v2.31: descritores, retrogosto, impressão livre, notas ao esfriar e justificativa entraram no resumo, na nota .md, no CSV e no JSON, que até a v2.30 não os levavam; e os descritores, no CSV do histórico. Quem confere o que dizem é o roteiro relato
-    for o in r['sess'].values():
+    for o in r['sess'].values() if antes_de(base, 2, 31) else ():
         for k in ('resumo', 'md'):
             o[k] = re.sub(r'(?m)^(?:> )?(?:Descritores em [AB] \(|Procurados e não achados: |Retrogosto: |Impressão livre \(|Ao esfriar \(|Por que (?:não )?escolheu|Torra × xícara: (?:Descritores|Retrogosto)|(?:descritores_[AB]|retrogosto_[AB]_s): ).*\n?', '', o[k])
             o[k] = re.sub(r' · ordem das torras — A às .*?se a diferença continua\)', '', o[k]).rstrip('\n')
@@ -370,7 +384,12 @@ def normaliza(r):
             for k in ('resumo', 'md', 'tela'): o[k] = o[k].replace(nova, velha) if velha else re.sub(r'(?m)^(?:> )?(?:Torra × xícara: )?' + re.escape(nova) + r'(?: — .*)?\n+', '', o[k])
         for k in ('relacoesTorraXicara', 'alternativas'): a[k] = [x for x in a.get(k) or [] if x.get('atributo') not in ('Descritores', 'Retrogosto') and x.get('k') != 'ordem']
         o['json'] = json.dumps(j, ensure_ascii=False)
-    r['csvHistorico'] = sem_colunas(r['csvHistorico'], 'descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s'); r['historico'] = r['historico'].replace('Buscar por OCR, objetivo, descritor, lote ou data', 'Buscar')
+    # v2.32: "Calor antes do 1º crack" entrou em "Outras explicações" (já conferida contra os dados em comparar(), sai), e o relatório A/B ganhou o botão "Confirmar em pares", que o roteiro pares confere
+    for o in r['sess'].values() if antes_de(base, 2, 32) else ():
+        for k in ('resumo', 'md'): o[k] = re.sub(r' · calor antes do 1º crack — .*?\(decide: [^)]*\)', '', o[k])
+        o['md'] = re.sub(r'(?m)^data: \d{4}-\d\d-\d\d$', 'data: (conferida)', o['md'], count=1)
+        o['tela'] = re.sub(r'\nConfirmar em pares\n"[^"\n]+"', '', re.sub(r'\nCalor antes do 1º crack[^\n]*', '', o['tela'])); j = json.loads(o['json']); j['analise']['alternativas'] = [x for x in j['analise'].get('alternativas') or [] if x['k'] != 'calor']; o['json'] = json.dumps(j, ensure_ascii=False)
+    r['csvHistorico'] = sem_colunas(r['csvHistorico'], *(('descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s') if antes_de(base, 2, 31) else ()), *(('prova', 'atributo') if antes_de(base, 2, 32) else ())); r['historico'] = r['historico'].replace('Buscar por OCR, objetivo, descritor, lote ou data', 'Buscar')
     r['historico'] = RETAS(r['historico']).replace('\xa0', ' ')
     r['historico'] = r['historico'].replace('Buscar por OCR, objetivo, lote ou data', 'Buscar')   # v2.26: o que a busca olha saiu do exemplo do campo, que cortava com a letra grande, e foi para o rótulo
     return r
@@ -394,7 +413,14 @@ async def comparar(nav, url, base, store):
         s = json.loads(o['json'])['sessao']; quer = aromas(s, 'aroma|fragr|crosta') if all(s['torra'][L].get('importado') for L in 'AB') else None
         falta = [x for x in ('resumo', 'md', 'tela', 'json') if quer and quer not in RETAS(o[x] if x != 'json' else json.dumps(json.loads(o[x])['analise'], ensure_ascii=False).replace('\\"', '"')).replace('\xa0', ' ')]
         if falta: dif.append('%s: sem «%s» em %s' % (k, quer, ', '.join(falta)))
-    na, nb = A.pop('conclusoes'), B.pop('conclusoes'); ea, eb = A.pop('erros'), B.pop('erros'); A, B = normaliza(A), normaliza(B)
+        c = calor(s) if antes_de(base, 2, 32) else None; alt = [x for x in json.loads(o['json'])['analise']['alternativas'] if x['k'] == 'calor']   # v2.32: a linha do calor tem de ser a dos dados em cada saída que mostra as outras explicações (só com triângulo, é só o JSON), e não existir sem eles
+        quer = [('json', bool(c) == bool(alt) and (not c or (alt[0]['estado'], alt[0]['decide'], alt[0]['atencao']) == c)), *[(x, (' · calor antes do 1º crack — %s (decide: %s)' % c[:2] in o[x].replace('\xa0', ' ')) if c and ' · lote — ' in o[x] else 'calor antes do 1º crack' not in o[x]) for x in ('resumo', 'md')],
+                ('tela', ('\nCalor antes do 1º crack%s: %s. Decide: %s.' % (' · atenção' if c[2] else '', *c[:2]) in o['tela'].replace('\xa0', ' ')) if c and '\nLote: ' in o['tela'] else 'Calor antes do 1º crack' not in o['tela'])] if antes_de(base, 2, 32) else []
+        dia = time.strftime('%Y-%m-%d', time.localtime(s['criadaEm'] / 1000))   # v2.32: a data da nota é a do dia da prova; até a v2.31 era a de Greenwich, e a sessão das 22 h saía com o dia seguinte
+        if antes_de(base, 2, 32) and '\ndata: %s\n' % dia not in o['md']: dif.append('%s: a nota não leva a data da prova, %s' % (k, dia))
+        falta = [x for x, tem in quer if not tem]
+        if falta: dif.append('%s: a linha do calor não é a dos dados (%s) em %s' % (k, c, ', '.join(falta)))
+    na, nb = A.pop('conclusoes'), B.pop('conclusoes'); ea, eb = A.pop('erros'), B.pop('erros'); A, B = normaliza(A, base), normaliza(B, base)
     def cmp(nome, a, b):
         if a == b: return
         i = next((i for i, (x, y) in enumerate(zip(a or '', b or '')) if x != y), min(len(a or ''), len(b or ''))); dif.append(nome + ': «' + (a or '')[max(0, i - 80):i + 80].replace('\n', '⏎') + '» × «' + (b or '')[max(0, i - 80):i + 80].replace('\n', '⏎') + '»')
@@ -453,10 +479,11 @@ async def principal(logs, base, quais):
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        import acesso, aparelho, barras, chances, configurar, digita, guia, historico, larguras, macaco, papel, primeirouso, recorte, relato, retomar, semrede, termos, toques
+        import acesso, aparelho, barras, chances, configurar, digita, direcional, guia, historico, larguras, macaco, papel, primeirouso, recorte, relato, retomar, semrede, termos, toques
         R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'termos': lambda: termos.termos(nav, url, Tela), 'guia': lambda: guia.guia(nav, url, Tela), 'relato': lambda: relato.relato(nav, url, Tela, gerar(18), captura), 'digita': lambda: digita.digita(nav, url, Tela), 'digitatablet': lambda: digita.digita(nav, url, Tela, 'tablet'), 'digitadeitado': lambda: digita.digita(nav, url, Tela, 'deitado'), 'planos': lambda: chances.planos(nav, url, Tela), 'recorte': lambda: recorte.recorte(nav, url, Tela), 'distinguidores': lambda: chances.distinguidores(nav, url, Tela, gerar(48)), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
              'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico.historico(nav, url, Tela, gerar(48)), 'aparelho': lambda: aparelho.aparelho(nav, url, Tela, gerar(3)), 'instalado': lambda: aparelho.aparelho(nav, url, Tela, gerar(3), 'instalado'),
              'ajuda390': lambda: primeirouso.ajuda(nav, url, Tela, 390, 844), 'ajuda768': lambda: primeirouso.ajuda(nav, url, Tela, 768, 1024), 'primeirouso': lambda: primeirouso.primeirouso(nav, url, Tela, gerar(3)), 'apagar': lambda: primeirouso.apagar(nav, url, Tela, gerar(3))}
+        R.update({'pares': lambda: direcional.pares(nav, url, Tela), 'paresdados': lambda: direcional.paresdados(nav, url, Tela, gerar(36, 'pares'), captura, base)})
         if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48, *['sem-zeros'][:antes_de(base, 2, 30)], *['sem-guia'][:antes_de(base, 2, 31)])); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()

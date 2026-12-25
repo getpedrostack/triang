@@ -16,4 +16,4 @@ async def papel(nav, url, Tela):
             await t.pg.emulate_media(media='print'); await t.pg.set_viewport_size({'width': 688, 'height': 971}); n, p = await t.js(MEDE); folhas.append(nome)
             await t.pg.emulate_media(media='screen'); await t.pg.set_viewport_size({'width': 768, 'height': 1024}); t.ok('%s no papel: %d trechos de texto' % (nome, n), n > 60 and not p, ' · '.join(p[:8]))
         await t.ctx.expose_binding('ver', ver); await t.abre(); await t.js("()=>{ window.audit=async n=>{ await window.ver(n); return n+': ok'; }; }"); await t.roda('walk.js')
-        t.ok('os três relatórios foram ao papel', len(folhas) == 3, folhas); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        t.ok('os cinco relatórios foram ao papel', len(folhas) == 5, folhas); t.ok('console sem erros', not t.erros, t.erros); return t.saida

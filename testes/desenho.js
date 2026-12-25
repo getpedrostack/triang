@@ -89,11 +89,16 @@ if (/const AJUDA = \{/.test(js)) {
   const trecho = (de, ate) => { const i = js.indexOf(de), j = js.indexOf(ate, i); return i < 0 || j < 0 ? '' : js.slice(i, j); }, todas = (x, re) => [...x.matchAll(re)].map(m => m[1]);
   const tem = new Set([...trecho('const AJUDA = {', '\n  };').matchAll(/^ {4}(?:'([\w.]+)'|(\w+)): \[/gm)].map(m => m[1] || m[2]));
   const fases = (de, ate) => todas(trecho(de, ate), /\be\.fase === '(\w+)'/g), passos = trecho('const PASSOS_FICHA = [', '];');
-  const telas = new Set([...todas(trecho('function draw() {', '\n  }'), /case '(\w+)':/g).filter(v => v !== 'tri' && v !== 'desc'), ...fases('function vTri(s) {', '\n  const confirmar').map(f => 'tri.' + f),
+  const telas = new Set([...todas(trecho('function draw() {', '\n  }'), /case '(\w+)':/g).filter(v => v !== 'tri' && v !== 'desc' && v !== 'dir'), ...fases('function vTri(s) {', '\n  const confirmar').map(f => 'tri.' + f), ...fases('function vDir(s) {', '\n  const fechaMesa').map(f => 'dir.' + f),
     ...fases('function vDesc(s) {', '\n  function ladoDoPar').filter(f => f !== 'ficha').map(f => 'desc.' + f), ...(passos.match(/\{[^}]*\}/g) || []).map(o => /eixos:/.test(o) ? 'desc.notas' : 'desc.' + (o.match(/curto: '([^']+)'/) || [])[1])]);
   if (telas.size < 20) erros.push('ajuda: só achei ' + telas.size + ' telas no código; a conferência ficou cega');
   [...telas].filter(k => !tem.has(k)).forEach(k => erros.push('tela sem ajuda: ' + k)); [...tem].filter(k => !telas.has(k)).forEach(k => erros.push('ajuda de uma tela que não existe: ' + k));
 } else erros.push('ajuda: a tabela AJUDA não está no script');
+
+/* ---------- o ouvinte de clique lê alguns data-* antes do data-act: botão que tem os dois obedece ao primeiro, e a ação dele nunca acontece ---------- */
+const ouvinte = js.slice(js.indexOf("document.addEventListener('click', e => {"), js.indexOf('switch (el.dataset.act)')), antes = [...new Set([...ouvinte.matchAll(/^ {4}if \(el\.dataset\.(\w+)(?: != null)?\)/gm)].map(m => m[1]))];
+if (antes.length < 20) erros.push('clique: só achei ' + antes.length + ' nomes lidos antes do data-act; a conferência ficou cega');
+const texto = l => l.replace(/\\'/g, ''); js.split('\n').forEach((l, i) => { for (const n of antes) if (new RegExp('data-act="[^>]*\\sdata-' + n + '="|\\sdata-' + n + '="[^>]*data-act="').test(texto(l)) || new RegExp("' data-l=\"' \\+ L \\+ '\" data-" + n + '=').test(l)) erros.push('botão com data-act e data-' + n + ', que o clique lê primeiro: linha ' + (i + 1) + ' do script'); });
 
 /* ---------- o Safari anterior ao 16.4 não lê (?<= nem (?<!: uma só no script e o app inteiro abre em branco ---------- */
 for (const m of html.matchAll(/\(\?<[=!]/g)) erro(m.index, 'expressão regular que deixa o app em branco no Safari antigo', html.slice(m.index - 30, m.index + 30));

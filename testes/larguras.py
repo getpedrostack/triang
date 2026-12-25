@@ -1,6 +1,7 @@
-"""As 33 telas em muitas larguras, sem recarregar a página: a auditoria de cada tela (aud.js) é refeita a cada largura. Aparelho não tem só 390 e 768:
+"""As 47 telas em muitas larguras, sem recarregar a página: a auditoria de cada tela (aud.js) é refeita a cada largura. Aparelho não tem só 390 e 768:
 um celular pequeno, uma janela dividida ao meio ou um tablet com letra ampliada caem entre as quebras do desenho, onde ninguém olhou."""
 import re
+from rodar import TELAS
 
 async def varre(nav, url, Tela, larguras, altura, fonte=None):
     async with Tela(nav, url, larguras[0], altura) as t:
@@ -15,4 +16,4 @@ async def varre(nav, url, Tela, larguras, altura, fonte=None):
             await t.pg.set_viewport_size({'width': larguras[0], 'height': altura})
         await t.ctx.expose_binding('ver', ver); await t.abre(); await t.js("()=>{ window._aud=window.audit; window.audit=async n=>{ await window.ver(n); return n+': ok'; }; }"); await t.roda('walk.js'); onde = ' letra a %d %%' % (fonte / .16) if fonte else ''
         for (nome, _), (p, ls) in achou.items(): t.ok('%s em %s%s' % (nome, ' '.join(map(str, ls)), onde), False, p[:240])
-        t.ok('33 telas em %d larguras, de %d a %d%s' % (len(larguras), larguras[0], larguras[-1], onde), len(vistas) == 33 and not achou, '%d telas' % len(vistas)); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        t.ok('%d telas em %d larguras, de %d a %d%s' % (len(TELAS), len(larguras), larguras[0], larguras[-1], onde), vistas == TELAS and not achou, '%d telas' % len(vistas)); t.ok('console sem erros', not t.erros, t.erros); return t.saida
