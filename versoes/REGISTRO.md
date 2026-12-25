@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-25 · rodada 32 · v2.31 → v2.32 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.31 (md5 f2e165c7, não publicado; arquivado como `versoes/index_v2-31_f2e165c7.html`) → `index.html` v2.32 (md5 8aa7cdd7). Commit `34821c1`. **Não publicado**: no ar continua a v2.30, e publicar depende de pedido. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.31 (md5 f2e165c7, não publicado; arquivado como `versoes/index_v2-31_f2e165c7.html`) → `index.html` v2.32 (md5 8aa7cdd7). Commit `34821c1`. **Publicado em 25/12/2026**, a pedido, junto com a v2.31: a página no ar é idêntica à testada, abre com e sem internet, não dá erro no console e abre com a mesma conclusão uma sessão feita na v2.30. Um aparelho que guardava a cópia da v2.30 recebe a nova na primeira abertura com rede, e o roteiro `pares` passa inteiro na própria página publicada. `sw.js` não mudou.
 
 **O problema.** Depois da OCR 369 × 370 ficou uma pergunta simples: a 370 é mesmo mais doce? O app não tinha como responder. A comparação A/B é uma observação de uma bancada, e o triângulo pergunta outra coisa, se as duas são diferentes, com 36 xícaras para 63 % de chance quando a diferença é clara. E o objetivo escrito era "Comparação prévia": nada dizia qual atributo decidia, e o app não perguntou.
 
@@ -43,7 +43,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-24 · rodada 31 · v2.30 → v2.31 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.30 (md5 156bf149, publicado; arquivado como `versoes/index_v2-30_156bf149.html`) → `index.html` v2.31 (md5 f2e165c7). Commit `6342b4a`. **Não publicado**: no ar continua a v2.30, e publicar depende de pedido. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.30 (md5 156bf149, publicado; arquivado como `versoes/index_v2-30_156bf149.html`) → `index.html` v2.31 (md5 f2e165c7). Commit `6342b4a`, enviado em 25/12/2026 com a v2.32; esta versão não chegou a ficar no ar. `sw.js` não mudou.
 
 **O problema.** Para anotar um aroma era preciso já saber o nome dele. Quem sentia "algo doce" não tinha onde pôr isso, e o que se anotava quase não saía da ficha: duas palavras por xícara na primeira tela do relatório, e nenhuma no CSV nem no cabeçalho da nota .md. O arquivo da sessão real OCR 369 × 370 mostra o resultado: médias, preferência, decisão, e nenhuma palavra de sabor. Não dá para saber dele se nada foi anotado ou se a exportação deixou de fora.
 
