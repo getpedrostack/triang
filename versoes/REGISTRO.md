@@ -4,6 +4,43 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-25 · rodada 32 · v2.31 → v2.32 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.31 (md5 f2e165c7, não publicado; arquivado como `versoes/index_v2-31_f2e165c7.html`) → `index.html` v2.32 (md5 8aa7cdd7). Commit `34821c1`. **Não publicado**: no ar continua a v2.30, e publicar depende de pedido. `sw.js` não mudou.
+
+**O problema.** Depois da OCR 369 × 370 ficou uma pergunta simples: a 370 é mesmo mais doce? O app não tinha como responder. A comparação A/B é uma observação de uma bancada, e o triângulo pergunta outra coisa, se as duas são diferentes, com 36 xícaras para 63 % de chance quando a diferença é clara. E o objetivo escrito era "Comparação prévia": nada dizia qual atributo decidia, e o app não perguntou.
+
+**Mudança aplicada.** Prova em pares: em cada par, uma xícara de cada torra e uma pergunta só, "Qual é a mais doce?". Três pares por pessoa a cada dia, número travado antes de provar, leitura do total e de cada dia. O atributo e a direção saem do que o objetivo já diz, e dá para mudar. Na comparação A/B, o relatório confere o objetivo com a ficha e oferece "Confirmar em pares" quando há o que confirmar. Em "Outras explicações" entrou o calor antes do 1º crack (ET − BT dos 198 °C ao 1º crack), lido dos dois `.alog`. Decisão, confiança, conclusão gravada, resumo, CSV, nota .md, JSON, Histórico, busca e restauração conhecem a prova nova; sessão antiga abre com a mesma decisão. Motivos, contas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.31 | v2.32 |
+|---|---|---|
+| confirmar "B é mais doce", com 36 xícaras | triângulo, 12 tríades: de 7 a 63 % de chance | 18 pares: de 75 a mais de 99 % |
+| objetivo que diz o atributo | um texto que ninguém confere | lido, mostrado e conferido com a ficha |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| processador: abrir o app · Histórico com 48 sessões · relatório | 149 · 51 · 100 ms | 167 · 50 · 95 ms |
+
+**O nome que já tinha dono.** Os botões do atributo nasceram com `data-alvo`, que já era dos botões do `.alog`. O clique lia o atributo primeiro, e importar, trocar e remover o `.alog` pararam de funcionar. A bateria não via: os roteiros punham o arquivo direto no campo. Um estado raro acusou pelo erro no console, e ainda assim dava a tela por boa, sem notar que a janela não tinha aberto. Agora `desenho.js` recusa dois nomes que o clique disputa, `configurar` abre a janela de arquivos tocando no botão, e os estados raros conferem se a janela abriu. **Antes de batizar um `data-*`, procurar se ele já existe. E o teste toca no botão que a pessoa toca.**
+
+**O teste que só falhava com o computador cheio, desta vez, estava errado.** `configurar` passou de 4 s esperando um clique. Pela regra da rodada 31, freei o processador antes de julgar: 15 vezes mais lento, o toque responde em 2,4 s e funciona. O app estava certo e o prazo do teste, curto. **A regra vale nos dois sentidos: olhar primeiro, culpar depois.**
+
+**A exceção que não vencia.** `comparar` ignorava descritores e retrogosto, porque a v2.30 não os exportava. Contra a v2.31, isso esconderia qualquer erro neles. Cada exceção diz agora até que versão vale. **Exceção de teste sem prazo vira ponto cego.**
+
+**A foto que não mudava.** Corrigi o placar repetido no Histórico e a foto continuava igual. A sessão de exemplo trazia a conclusão gravada pelo código de antes, e a gravada vale, de propósito. **Mexeu em `decide`: tirar `conclusao` e `proximo` dos exemplos antes de olhar.**
+
+**O defeito que o acaso achou.** Na última bateria, um toque ao acaso abriu a nota Cremosidade e leu "Corpo Corpo é peso". O erro vinha da v2.31, em duas das 84 linhas, e nenhum roteiro lia todas. Agora `guia` abre a janela dos 93 termos. A primeira versão dessa conferência passou com o defeito à vista: numa string comum do Python, `\1` vira outro caractere e a busca não acha nada. **O que o acaso acha vira conferência fixa, e a conferência só vale depois de acusar.**
+
+**O número repetido de memória.** A tabela dizia 16 toques no caminho mais curto, como na v2.31. Contado de novo, dá 19 nas duas versões: a conta antiga deixava de fora os quatro do lembrete de bancada, que são obrigatórios, e somava um numa opção que já vem marcada. É a mesma lição da rodada 30: **medida herdada se refaz.**
+
+**Defeitos plantados: 45.** Três passaram na primeira vez, por furo do teste, e são acusados agora.
+
+**Evidência, no código final.** Bateria inteira, 74 roteiros, 0 falhas, em 10 min, numa cópia à parte, com a v2.30, que está no ar, como base de `comparar` e `atualizar`; `comparar` e `paresdados` também contra a v2.31; `desenho.js` sem desvio; `pares.js` 156 de 156; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.31. Voltar atrás: 7 séries em pares abertas na v2.31 e de novo na v2.32, com as respostas, o plano e o atributo como estavam. As telas novas olhadas no celular em pé e deitado, no tablet e com a letra a 200 %.
+
+**Limites.** Nenhuma mesa de pares foi provada: as séries dos testes são simuladas, e os 20 min por mesa são estimativa. Tudo no Edge, com toque e tamanhos simulados. A vantagem dos pares sobre o triângulo vem de um modelo e de estudos com outros alimentos; num deles, com bebidas complexas, foi o contrário. Três pares por mesa e 5 °C na ET − BT são regras do app.
+
+**Próxima oportunidade.** Uma série de verdade: a 369 × 370, "Qual é a mais doce?", 6 pares em dois dias, anotando quanto dura cada mesa. Depois, uma mesa de calibração, com um par óbvio e um par igual.
+
+---
+
 ## 2026-12-24 · rodada 31 · v2.30 → v2.31 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.30 (md5 156bf149, publicado; arquivado como `versoes/index_v2-30_156bf149.html`) → `index.html` v2.31 (md5 f2e165c7). Commit `6342b4a`. **Não publicado**: no ar continua a v2.30, e publicar depende de pedido. `sw.js` não mudou.
