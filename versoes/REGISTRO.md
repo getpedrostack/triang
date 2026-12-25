@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-25 · rodada 33 · v2.32 → v2.33 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.32 (md5 8aa7cdd7, no ar; arquivado como `versoes/index_v2-32_8aa7cdd7.html`) → `index.html` v2.33 (md5 e103207f). Commit `f371576`. **Não publicado:** só com pedido. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.32 (md5 8aa7cdd7, no ar; arquivado como `versoes/index_v2-32_8aa7cdd7.html`) → `index.html` v2.33 (md5 e103207f). Commit `f371576`. **Publicado em 25/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. Três sessões feitas na v2.32, no mesmo endereço, chegam iguais: a A/B revelada e a demonstração abrem com a mesma conclusão, e uma série em pares pela metade continua na v2.33, agora com notas, até o relatório. Um aparelho que guardava a cópia da v2.32 recebe a nova na primeira abertura com rede. Os roteiros `pares` e `guia` passam inteiros na própria página publicada. `sw.js` não mudou.
 
 **O problema.** O guia da v2.31 levava até a família e parava numa lista de nomes: servia a quem já reconhecia a fruta. A prova em pares da v2.32 servia seis xícaras às cegas e só guardava a escolha. O retrogosto perguntava se agrada "no todo", e o café que começa bem e termina mal sumia na média. E nada, em lugar nenhum, dizia se 1 ponto de diferença é do café ou de quem dá a nota.
 
