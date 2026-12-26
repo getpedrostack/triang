@@ -1,4 +1,4 @@
-"""A bateria inteira de uma vez, em 8 a 13 minutos: três filas ao mesmo tempo, grupos de três ou quatro roteiros, e o app sem internet no fim, sozinho.
+"""A bateria inteira de uma vez, em 7 a 13 minutos: três filas ao mesmo tempo, grupos de três ou quatro roteiros, e o app sem internet no fim, sozinho.
 Mais filas que isso atrasam os toques e dão falha falsa.
 
 uso: python testes/tudo.py LOGS versoes/index_vX.html [pasta das saídas]
@@ -11,7 +11,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 FILAS = [
     ['telas768 telas320 letra390 letra768', 'estados768 estados320 raros390letra', 'configurar390 configurar768 toques390 rajadas', 'zoom640 espaco390 espaco768 papel', 'comparar atualizar relatorio', 'deitadoletra150 deitadoletra200'],
     ['primeira390 deitado844 deitado800 deitado740', 'termos', 'guia', 'deitado667 deitado1024 larguras600 larga520', 'saidas retomar recusa girar relato', 'avisos relogio historico conclusao', 'aparelho instalado', 'digita', 'digitatablet digitadeitado', 'macaco gravacao series'],
-    ['larguras larguras390letra larguras768letra', 'letra125 letra150 forcadas', 'acesso teclado390 teclado768 foco', 'ordem390 ordem1440 semgravar anotar', 'planos distinguidores recorte', 'pares paresdados', 'ajuda390 ajuda768 primeirouso apagar', 'primeira390letra primeira768letra deitado844letra'],
+    ['larguras larguras390letra larguras768letra', 'letra125 letra150 forcadas', 'acesso teclado390 teclado768 foco', 'ordem390 ordem1440 semgravar anotar', 'planos distinguidores recorte', 'pares paresdados treino painel', 'ajuda390 ajuda768 primeirouso apagar', 'primeira390letra primeira768letra deitado844letra'],
 ]
 
 def grupo(nomes, logs, base, saida):

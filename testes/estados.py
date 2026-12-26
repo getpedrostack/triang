@@ -109,6 +109,15 @@ def dezoito(ss):
     tri = ss[-1]['tri']; tri['plano'] = (tri['plano'] * 3)[:18]; tri['nPlanejado'] = 18
 def primeira_espera(ss): ss[-1]['desc']['aguaEm'] = agora() - 9 * 60000; ss[-1]['desc']['fichas'][0]['minInicio'] = 3
 
+def treinado(*rodadas, sessoes=0):
+    """rodadas de treino feitas há tantos dias: (dias, código, combinado, encontrado)"""
+    def faz(b):
+        st = {'schema': 3, 'sessoes': json.loads(b['geradas'])['sessoes'][:sessoes], 'treino': [dict({'t': agora() - int(d * 864e5), 'id': i}, **({'r': q} if i == 'palavras' else {'quis': q, 'era': e or q})) for d, i, q, e in rodadas]}
+        return {rodar.CHAVE: json.dumps(st)}
+    return faz
+FIM, TRES, LONGO = ['Secura', 'Amargor', 'Acidez'], ['Papel', 'Madeira', 'Cereal cru'], ['Papel / papelão', 'Medicinal / fenólico']
+VIVIDO = treinado((40, 'fim', FIM, None), (33, 'fim', FIM, None), (20, 'fim', FIM, None), (9, 'secos', TRES, ['Madeira', 'Cereal cru', 'Papel']), (3, 'par:' + '|'.join(LONGO), LONGO, LONGO[::-1]), (2, 'palavras', [['Mel', 'Caramelo', 1], ['Jasmim', 'Rosa', 0]], None), (1, 'cacau', ['Cacau', 'Chocolate amargo', 'Chocolate ao leite'], None), sessoes=12)
+
 ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"
 HIST = "await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]');"
 PRONTO = "const p=document.querySelector('#btnDescPronto')||btn(/, vou provar$/); if(p) await tap(p);"
@@ -210,6 +219,19 @@ ESTADOS = [
     ('código sem espaço: pares, montagem', com('par mapa', colada), MAPA),
     ('código numa palavra só: pares, montagem', com('par mapa', corrida), MAPA),
     ('código numa palavra só: pares, relatório', com('relatório em pares fechado', corrida), ABRE + 'scrollTo(0,0);'),
+    ('treino com história', VIVIDO, "await tap('[data-act=\"home\"]'); await tap('#btnTreino');" + ABRE + 'scrollTo(0,0);'),
+    ('treino, nada para hoje', treinado((0, 'fim', FIM, None)), "await tap('#btnTreino');"),
+    ('treino, os nomes mais compridos', VIVIDO, "await tap('[data-act=\"home\"]'); await tap('#btnTreino'); await tap('[data-id^=\"par:\"]'); await tap('#btnTreinoVirar');"),
+    ('treino, os nomes mais compridos trocados', VIVIDO, "await tap('[data-act=\"home\"]'); await tap('#btnTreino'); await tap('[data-id^=\"par:\"]'); await tap('#btnTreinoVirar'); await tap('[data-trlugar=\"0:1\"]'); await tap('#btnTreinoOk');"),
+    ('treino, chocolates na mesa', vazio, "await tap('#btnTreino'); await tap('[data-id=\"cacau\"]'); await tap('#btnTreinoVirar');"),
+    ('treino só para cheirar', vazio, "await tap('#btnTreino'); await tap('[data-id=\"queima\"]');"),
+    ('treino só leitura', lambda b: {rodar.CHAVE: json.dumps({'schema': 9, 'sessoes': []})}, "await tap('#btnTreino'); await tap('#btnTreinar'); await tap('#btnTreinoVirar'); await tap('[data-trlugar=\"0:2\"]'); await tap('#btnTreinoOk');"),
+    ('início com treino para hoje', VIVIDO, "await tap('[data-act=\"home\"]');"),
+    ('janela restaurar só o treino', vazio, "await tap('[data-act=\"historico\"]'); const i=document.querySelector('#fileRestaurar'), d=new DataTransfer(); d.items.add(new File([JSON.stringify({schema:3,sessoes:[],treino:[{t:Date.now(),id:'fim',quis:['Secura','Amargor','Acidez'],era:['Secura','Amargor','Acidez']}]})],'b.json')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"),
+    ('configuração com os registros do painel', vazio, NOVA + "await put(['OCR 372.alog','registros_painel/OCR_371_25-12-2026-1.md','OCR 371.alog','registros_painel/OCR_372_25-12-2026-1.md'],'A'); await tap('#alogAplicar'); await w(200); await tap('#alogAplicar'); await w(200);" + ABRE),
+    ('prévia com o registro do painel', vazio, NOVA + "await put(['registros_painel/OCR_371_25-12-2026-1.md','OCR 371.alog'],'A');"),
+    ('prévia sem o registro', vazio, NOVA + "await put('OCR 371.alog','A');"),
+    ('registro de outra torra', vazio, NOVA + "await put('OCR 371.alog','A'); await put('registros_painel/OCR_372_25-12-2026-1.md','A');"),
     ('série aberta na v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]'));"),
     ('janela encerrar a v1', lambda b: json.loads(rodar.ler('legado_v1.json')), "await tap(document.querySelector('[data-act=\"retomar\"]')); await tap('[data-act=\"legado-encerrar\"]');"),
 ]

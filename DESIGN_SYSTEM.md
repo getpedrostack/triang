@@ -105,7 +105,7 @@ Três larguras e quatro telas baixas. O verificador recusa um limite que esteja 
 | Contêiner | O que muda |
 |---|---|
 | `pagina` < 40rem | celular deitado: somem os pontos da trilha ("Rodada 2 de 12" já diz) e a linha acima do título não dobra |
-| `pagina` < 34rem | tabela larga vira blocos com o nome de cada dado (`.empilha`) |
+| `pagina` < 35rem | tabela larga vira blocos com o nome de cada dado (`.empilha`) |
 | `pagina` < 33.5rem | tabela de planos em blocos; das âncoras da régua fica só "1 … · 10 …" |
 | `pagina` ≥ 33rem | nome e valor em duas colunas largas (`.kv`, resumo do relatório); na tela inicial, a mesa ao lado do título e "Consultar" em três colunas; no treino, três blocos lado a lado (`.trio`) |
 | `pagina` < 30rem | prévia do .alog em blocos |
@@ -204,7 +204,9 @@ O marcado é igual em todas: fundo `--selecao`, anel de 2 px, peso 600 e, quando
 | `.mes` (`mesesHist`) | mês do Histórico. As 8 sessões mais recentes ficam à vista; as outras, por mês, numa linha com a conta. O que caberia em quatro linhas não se recolhe. Um mês fechado só é escrito ao abrir (`escreveMes`); a busca abre os que têm o que se procura e depois os devolve como estavam |
 | `avisoBackup(id, n, frase, botões)` | quantas sessões estão fora do backup, com o botão: o mesmo na tela inicial e no alto do Histórico |
 | `table.t` · `.empilha` · `.tscroll` | tabela; no celular `.empilha` vira blocos com `data-label` |
-| `.traj` | gás e ar: quando, quanto e em que fase, um ajuste por linha |
+| `.traj` | gás e ar: quando, quanto e em que fase, um ajuste por linha. Vem do `.alog` ou do registro do painel de torra, e a coluna de origem diz qual |
+| `.curva` · `.cv` (`curvaRor`) | "RoR em volta do 1º crack": as duas torras alinhadas nele, de um minuto e meio antes até o DROP, com um ponto em cada ajuste de gás e a linha tracejada no ponto comum. Um eixo só, na unidade do arquivo. O desenho é `aria-hidden`: embaixo, uma frase por amostra, com o selo, diz os mesmos números. No papel e no alto contraste, A vai tracejada, para não depender da cor. Nem a queda nem o repique são chamados de defeito |
+| `#rRegua` | recado acima das duas torras, só quando o 1º crack de uma foi marcado pelo Artisan e o da outra por quem ouviu: diz de que ponto a comparação conta. Na tabela, o número do arquivo fica embaixo do comparado ("no arquivo, …") |
 | `abNaRegua(rótulo, linhas)` | A e B como pontos na mesma régua de 0 a 10, uma linha por eixo ou por dia, com as médias e o Δ escritos: o perfil da ficha e as notas dadas nos pares |
 | `.varia` | "Quanto as notas variam", no Histórico: por atributo, quanto mudam as notas dadas a xícaras iguais, quanto mudam de um dia para outro e até que tamanho uma diferença cabe nisso; embaixo, quantas vezes a da esquerda foi a escolhida. Sem duas mesas com notas, diz o que falta, nunca um número |
 | legenda de tabela | mora na mesma dobra que a tabela e abre com ela |
@@ -308,6 +310,21 @@ Duas janelas opcionais, com `.lex-topo` parado e "Pronto" no pé.
 - **Segundo inteiro na tela, décimo no dado.** Entre as duas xícaras, até `R.RUIDO_SEG` (6 s) o relatório não fala em diferença. O número é suposição do app, não medida, e o relatório diz isso.
 - **Duração, limpeza e agrado são respostas separadas.** Durar mais não é ser melhor.
 - **O começo e o fim também.** É o que deixa ver o café que começa bem e termina mal: "começa agradando e termina incomodando". Os três goles e os segundos são da mesma xícara: viram uma mediana, nunca três provas.
+
+### Treino
+
+Fora da prova (`ST.treino`): nada do que se faz aqui chega ao relatório de uma sessão, e nada de uma prova chega aqui antes de revelada.
+
+| Peça | O que é |
+|---|---|
+| `vTreino` | uma coisa para fazer, e o resto para consultar: "Para agora" (`#btnTreinar`, com o motivo dentro do botão), "Só palavras", a lista dos exercícios às cegas com o que se sabe de cada um e, em dobras, as famílias já anotadas e as referências oficiais. Sem nada vencido, diz quando é a próxima volta |
+| `vExercicio` | às cegas: `monta` (o que servir, o que iguala os copos e o que fazer, em ordem) · `confere` · `fim`. De palavras: `palavra`, uma pergunta por tela, conferida na hora · `palavras`, a conta. Quem recarrega no meio volta ao mesmo exercício |
+| `.lugares` (`lugaresTreino`) | "O que estava onde?": um copo por linha, da esquerda para a direita, já marcado como se tudo tivesse dado certo. Tocar num nome troca dois copos entre si: a mesa continua com um de cada, e quem acertou só confirma. O botão diz quantos estão no lugar |
+
+- **Todo acerto vem com o que a sorte daria:** "4 de 6 certas. Por sorte, seriam 3."
+- **O erro diz o que fazer com ele:** o que se trocou pelo quê, como comparar de novo sabendo qual é qual e quando volta.
+- **Sem pontos, medalhas nem dias seguidos.** O que cresce é o intervalo depois do qual ainda se acerta.
+- **Diz o que não treina:** as palavras treinam o nome, e não o paladar; as famílias anotadas mostram onde se tem olhado, e não o quanto se acerta.
 
 ### Ajuda
 
@@ -431,11 +448,12 @@ WCAG 2.2 AA como piso:
 | Comando | O que pega |
 |---|---|
 | `node testes/desenho.js` | valor solto, token sem uso, contraste, símbolo no lugar de ícone, classe sem uso, anel de foco fora da regra, limite de encaixe que este documento não descreve, "tablet" num texto de tela, tela sem a própria ajuda, botão cujo toque o app entrega a outro (dois `data-*` que o clique lê), expressão regular que deixa o app em branco no Safari antigo |
-| `python testes/tudo.py LOGS versoes/index_vX.html` | a bateria inteira, 74 roteiros em três filas (8 a 13 min): tudo o que está na tabela de baixo, mais os dados e as exportações iguais aos da versão base. Mostra só as falhas |
+| `python testes/tudo.py LOGS versoes/index_vX.html` | a bateria inteira, 76 roteiros em três filas (7 a 13 min): tudo o que está na tabela de baixo, mais os dados e as exportações iguais aos da versão base. Mostra só as falhas |
 | `python testes/rodar.py LOGS [--base versoes/index_vX.html] roteiro …` | só os roteiros pedidos, enquanto se mexe numa tela |
-| `node testes/tracos.js index.html` · `variacao.js` · `descricao.js` | o guia por características (toda pergunta separa, todo termo se alcança, nada some calado); as notas dos pares e quanto variam, contra uma conta refeita à parte; o que pode ir para a descrição do cliente. Menos de 1 s cada um. Os de estatística são `pares.js` e `conclusao.js` |
-| `python testes/fotos.py LOGS index.html SAIDA 390x844 768x1024 1440x900` | fotografa as 48 telas do roteiro e mede (`medidas.json`). Com `--contra OUTRA_SAIDA`, lista as que mudaram |
-| `python testes/estados.py LOGS SAIDA 390x844` | fotografa os 115 estados raros: vazio, erro, só leitura, nome e texto compridos, série de 18 rodadas, cada tipo de conclusão |
+| `node testes/tracos.js index.html` · `variacao.js` · `descricao.js` · `treino.js` | o guia por características (toda pergunta separa, todo termo se alcança, nada some calado); as notas dos pares e quanto variam, contra uma conta refeita à parte; o que pode ir para a descrição do cliente; quando cada exercício volta, o que se pergunta e o que a sorte daria. Menos de 1 s cada um. Os de estatística são `pares.js` e `conclusao.js` |
+| `node testes/regua.js index.html LOGS versoes/index_v2-33_e103207f.html` | os arquivos de torra contra uma conta refeita à parte: 1º crack na mesma régua, RoR, queda e repique, calor, o registro do painel juntado à torra certa, e a sessão antiga lida como antes. Uns 5 s |
+| `python testes/fotos.py LOGS index.html SAIDA 390x844 768x1024 1440x900` | fotografa as 55 telas do roteiro e mede (`medidas.json`). Com `--contra OUTRA_SAIDA`, lista as que mudaram |
+| `python testes/estados.py LOGS SAIDA 390x844` | fotografa os 128 estados raros: vazio, erro, só leitura, nome e texto compridos, série de 18 rodadas, cada tipo de conclusão |
 | `--fonte 32` nos dois últimos | letra do aparelho a 200 % |
 | `python testes/tempo.py LOGS versoes/index_vX.html index.html` | quanto trabalho cada versão dá ao processador: abrir, Histórico com 48 sessões, relatório, escolha na configuração, janela de termos, cada letra e cada quadro de rolagem. Conta só o da página: vale mesmo com o computador ocupado |
 | `python testes/comparativo.py …` | pranchas de antes e depois, com a mesma sessão nas duas versões |
@@ -463,6 +481,8 @@ WCAG 2.2 AA como piso:
 | anotar um termo: o certo que não vem primeiro; busca sem saída; resultado atrás do teclado; campo que anda enquanto se escreve; fase que passa para o termo seguinte; palavra escrita que some; o mesmo termo contado duas vezes | `termos` |
 | guia sensorial: fatia ou linha que leva a outro lugar; tela sem saída, ou que diz de qual torra é a xícara; ordem que muda entre as duas xícaras; nome cortado ou de cabeça para baixo na roda; voltar que perde o lugar; família que não se pode anotar sozinha; cronômetro que conta toque dobrado; "não achei" que some; biblioteca com termo sem definição, referência ou origem; janela de nota sem o que a separa das vizinhas, ou com palavra repetida, nos 98 termos; pergunta que não se responde, pista dada como certeza, nota que perde o lugar ao ganhar nome; sensação do retrogosto no segundo errado | `guia` |
 | prova em pares: tela que conta o placar, a torra ou a direção esperada antes da hora; mapa que não é o sorteado; resposta que muda ou se perde ao recarregar; mesa refeita com a mesma ordem ou para outra pessoa; dois dias lidos como um só; nota pedida antes da escolha, que trava a resposta, reaparece no par seguinte ou muda com a rolagem; preferência contada como se houvesse um lado esperado | `pares` |
+| registro do painel juntado à torra errada; ajuste de gás que some, se repete ou perde a hora; 1º crack do Artisan comparado com o ouvido; Δ que não é o das duas células ao lado; curva que some do relatório, do resumo ou do JSON; importação estragada dentro de um backup; arquivos demais, de menos ou de outro tipo sem explicação | `painel` |
+| treino: rodada que se perde ao recarregar ou no backup; volta no dia errado; segunda rodada do dia valendo como memória; toque dobrado que responde; resposta que muda depois de conferida; dúvida que não diz de qual prova veio | `treino` |
 | série em pares contada de um jeito no aparelho e de outro no relatório, no resumo, no CSV, na nota .md, no JSON ou no Histórico; backup com série malformada, ou com código dentro do que alguém escreveu | `paresdados` |
 | relatório que troca de xícara o que se percebeu, dá por certo o que está em dúvida, chama de ausente o que só não foi anotado, ou deixa descritor e retrogosto fora do resumo, do CSV, da nota .md, do JSON ou do Histórico; backup com ficha malformada | `relato` |
 | iPhone sem aviso de que os dados podem sumir, ou aviso onde não há risco; instalar que parece perder tudo; Histórico que insiste sem motivo; "Instalar" sobre o nome do app com a letra ampliada; "voltar" que não fecha a janela; onde o toque não põe o foco no botão, página que vai ao topo ao fechar uma janela e foco que volta ao botão errado; anel de foco depois do dedo | `aparelho` |

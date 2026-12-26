@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.33">
+<meta name="ocr-build" content="v2.34">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -265,6 +265,8 @@ input[type=checkbox][aria-invalid=true]{border-color:var(--erro)} input[type=che
 /* o nome fica ao lado dos botões quando a letra cabe; senão, em cima */
 .prev-row{display:flex;flex-wrap:wrap;gap:var(--e1) var(--e2);align-items:center} .prev-row .seg{flex:1 1 13rem}
 .pilha > .prev-row .seg{flex-basis:11rem} .prev-row .pn{flex:0 0 6.5rem;font:var(--t-apoio-f);color:var(--ink-2)}
+/* o que estava em cada lugar: três nomes numa linha só. Onde não cabem ao lado do lugar (320 px), ele sobe */
+.lugares .pn{flex-basis:4.5rem} .pilha.lugares > .prev-row .seg{flex-basis:14rem}
 :is(.sigitem,.lex-det) select{padding-inline:var(--e3) calc(var(--e3) + var(--ico))} @media (max-width:359px){select{padding-inline:var(--e3) calc(var(--e3) + var(--ico))}}
 
 /* ---------- amostra A e B: a xícara vista de cima, sempre com a letra ---------- */
@@ -457,7 +459,7 @@ input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-
 }
 /* celular deitado com a barra do navegador à vista: do relógio fica a hora e o que fazer, e as folgas caem um passo */
 @media (max-height:340px) and (min-width:600px) and (max-width:1247px) and (min-height:17em){
-  .tela:not(.momento) .clock-bar,.momento .anel{display:none} #app{padding-top:var(--e2)} .tela:not(.momento,.setup) > .cab > h1{margin-bottom:var(--e2)}
+  .tela:not(.momento) .clock-bar,.momento .anel{display:none} #app{padding-top:var(--e2)} .secoes{gap:var(--e6)} .tela:not(.momento,.setup) > .cab > h1{margin-bottom:var(--e2)}
   .tela > .faixa{min-height:var(--e8);margin-block:calc(-1*var(--e2)) var(--e2);padding-block:var(--e1)} .tela > .acts-fixas{padding-block:var(--e2) max(var(--e2),env(safe-area-inset-bottom))}
   /* prova em pares: a letra da amostra vai para o lado do código, e as três linhas cabem inteiras */
   .corpo:has(> :is(.pares,.troca)){gap:var(--e3)} .mapa.pares{gap:var(--e1) var(--e4)} .pares .lugar{grid-template-columns:var(--e10) minmax(0,auto) minmax(max-content,1fr)} .pares .lugar > .disc{grid-row-end:2} .pares .lugar > small{grid-area:1/3} .pilha:has(> .prev-row){gap:var(--e2)}
@@ -471,9 +473,9 @@ table.t th{font:var(--t-apoio);color:var(--ink-3)} table.t thead th{font:var(--t
 table.t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;color:var(--ink-3)} .descr :is(th,td):not(:first-child){width:38%} .rodadas .ico{width:var(--ico-p);height:var(--ico-p);color:var(--ink-3)}
 .tscroll{overflow-x:auto}
-.traj{display:grid;grid-template-columns:auto minmax(min-content,1fr);gap:var(--e1) var(--e2)} .traj > span{display:grid;grid-column:1/-1;grid-template-columns:2.5rem minmax(min-content,1fr);grid-template-columns:subgrid;column-gap:var(--e2)} .traj small{color:var(--ink-3)} .torra-ab td.num small{display:block;max-width:6.5rem;margin-left:auto;white-space:normal;color:var(--ink-3)}
-.torra-ab th:first-child{width:22%} .torra-ab th:nth-child(2),.torra-ab th:nth-child(3){width:27%} .previa th:first-child{width:35%} .previa th:last-child{width:30%} .perfil td:nth-child(2){width:44%} .varia th:not(:first-child){width:24%}
-@container pagina (width < 34rem){
+.traj{display:grid;grid-template-columns:auto minmax(min-content,1fr);gap:var(--e1) var(--e2)} .traj > span{display:grid;grid-column:1/-1;grid-template-columns:2.5rem minmax(min-content,1fr);grid-template-columns:subgrid;column-gap:var(--e2)} .traj small{color:var(--ink-3)} .torra-ab td small{color:var(--ink-3)} .torra-ab td > span > small{display:block} .torra-ab td.num small{max-width:6.5rem;margin-left:auto;white-space:normal}
+.torra-ab :is(th,td):not(:last-child){padding-right:var(--e3)} .torra-ab th:first-child{width:22%} .torra-ab th:nth-child(2),.torra-ab th:nth-child(3){width:27%} .previa th:first-child{width:35%} .previa th:last-child{width:30%} .perfil td:nth-child(2){width:44%} .varia th:not(:first-child){width:24%}
+@container pagina (width < 35rem){
   /* onde as colunas não cabem, a tabela vira blocos rotulados: nada fora da tela */
   table.t:not(.empilha,.planos,.previa) .num{white-space:normal}
   table.t.empilha,table.t.empilha tbody,table.t.empilha tr,table.t.empilha th,table.t.empilha td{display:block;width:auto}
@@ -552,6 +554,10 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 .hyp{display:grid;gap:var(--e2);padding-top:var(--e4);border-top:var(--traco) solid var(--linha)} .hyp h4{display:flex;align-items:center;gap:var(--e2)}
 .origin{font:var(--t-apoio);color:var(--ink-3)}
 /* perfil: A e B na mesma régua, com a diferença escrita */
+/* RoR em volta do 1º crack: o SVG estica com a coluna, e a letra fica fora dele, para não encolher junto */
+.curva{display:grid;gap:var(--e3)} .cv{position:relative;height:12rem;margin:var(--e6) var(--e3) var(--e6) var(--e8)} .cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cv path{fill:none;stroke-width:var(--traco-f);stroke-linejoin:round;vector-effect:non-scaling-stroke} .cv .cv-g{stroke:var(--linha);stroke-width:var(--traco)} .cv .cv-c{stroke:var(--contorno);stroke-width:var(--traco);stroke-dasharray:var(--e1)} .cv .cv-A{stroke:var(--a)} .cv .cv-B{stroke:var(--b)} .cv .cv-p{stroke-width:var(--e2);stroke-linecap:round}
+.cv span{position:absolute;font:var(--t-legenda);color:var(--ink-3);white-space:nowrap} .cv-y{right:calc(100% + var(--e2));top:var(--p);transform:translateY(-50%)} :is(.cv-x,.cv-n){top:calc(100% + var(--e2));left:var(--p);transform:translateX(-50%)} .cv .cv-n{top:auto;bottom:calc(100% + var(--e1));color:var(--ink-2)}
 .perfil :is(th,td){vertical-align:middle!important} :is(.perfil,.contagem) small{display:block;color:var(--ink-3)}
 .pl,.pl-n{margin-inline:6px} .pl{position:relative;display:block;height:var(--e6)} .pl-n{display:flex;justify-content:space-between} .pl-n b{width:2ch;margin-inline:-1ch;text-align:center;white-space:nowrap;font-weight:inherit} .pl::before{content:"";position:absolute;inset:auto 0;top:11px;height:var(--traco-f);background:linear-gradient(var(--linha),var(--linha))}
 .pl i{position:absolute;top:var(--e1);left:var(--x);width:var(--e4);height:var(--e4);margin-left:calc(-1*var(--e2));border-radius:var(--rx);background:var(--a);box-shadow:0 0 0 var(--traco-f) var(--bg)} .pl i.B{background:var(--b)} .pl i.jA{top:calc(-1*var(--traco-f))} .pl i.jB{top:calc(var(--e3) - var(--traco-f))} /* notas quase iguais: um em cima do outro, cada um na sua nota */
@@ -661,7 +667,7 @@ html:not(.tem-copia) .com-copia{display:none}
   :root{--bg:Canvas;--s1:Canvas;--s2:ButtonFace;--s3:GrayText;--linha:GrayText;--contorno:CanvasText;--ink:CanvasText;--ink-2:CanvasText;--ink-3:CanvasText;--acao:Highlight;--acao-cursor:Highlight;--acao-toque:Highlight;--sobre-acao:HighlightText;--selecao:Canvas;--a:CanvasText;--b:Highlight;--sobre-amostra:Canvas;--cafe:Canvas;--atencao:CanvasText;--sobre-atencao:Canvas;--erro:CanvasText;--sobre-erro:Canvas}
   .btn:not(.quiet,.icone),.seg button,.opcoes button,.sig button,.lex-ir button,.chip,.box,.note,.decide,.tag{border:var(--traco) solid} .btn:disabled{color:GrayText;border-color:GrayText}
   :is(.seg,.opcoes,.sig) button[aria-pressed=true],.btn.marcado{border:var(--e1) solid Highlight} .toast .btn{color:var(--bg)}
-  .pc{background:var(--s2)} .roda :is(path,circle){stroke:var(--contorno)}
+  .pc{background:var(--s2)} .roda :is(path,circle){stroke:var(--contorno)} .cv .cv-A:not(.cv-p){stroke-dasharray:var(--e2) var(--e1)}
   .btn.primary,.btn.danger,.toast,.toast *,.faixa,.am,input[type=range],input[type=checkbox],.regua,.disc,.trilha,.clock-bar,.pl,.pc,.stages li::after,.note::before,.err::before,summary::after{forced-color-adjust:none}
 }
 /* papel: os mesmos componentes com os tokens claros. As grades viram blocos, que o navegador sabe partir entre páginas; campo vira linha */
@@ -676,6 +682,7 @@ html:not(.tem-copia) .com-copia{display:none}
   h2,h3,h4,.rot,summary{break-after:avoid} .verdict > div,.quick li,.hyp,.campo,.grid2,tr,li{break-inside:avoid}
   :is(input[type=text],select,textarea){min-height:0;padding:0 0 var(--e1);border:0;border-bottom:var(--traco) solid var(--linha);border-radius:0;background:none;resize:none} ::placeholder,select:has([value=""]:checked){color:transparent}
   .so-papel{display:flex;justify-content:space-between;align-items:center} #app{padding:0} .verdict > .decide{border:var(--traco) solid var(--linha)} .faixa{box-shadow:none;clip-path:none;border:var(--traco-f) solid var(--ink);background:none;color:var(--ink);padding-inline:var(--e3);margin:0 0 var(--e4)}
+  .cv .cv-A{stroke:var(--ink)} .cv .cv-A:not(.cv-p){stroke-dasharray:var(--e2) var(--e1)} .curva{display:block} .curva > * + *{margin-top:var(--e3)}
   .assina-t{color:var(--ink)} .assina-t small{color:var(--ink-2)}
   .am,.pl i,.pl u,.pl b,.pc,.pc *,.disc,.escudo,.note::before,input[type=checkbox],input[type=checkbox]::before{print-color-adjust:exact;-webkit-print-color-adjust:exact} details > summary::after{display:none}
 }
@@ -742,8 +749,10 @@ html:not(.tem-copia) .com-copia{display:none}
     /* a nota em palavra, na descrição para o cliente: abaixo do primeiro corte é baixa, do segundo em diante é alta. É a escala de quem provou, sem referência de fora */
     GRAU_NOTA: Object.freeze([3.5, 6.5]),
     /* calor antes do 1º crack: média de ET − BT dos 198 °C de BT ao 1º crack, e a diferença entre as duas torras que pesa, 5 °C. Regra do app, tirada dos .alog do próprio torrador: em torras
-       seguidas do mesmo dia a segunda teve a ET − BT maior em 11 de 12 pares, e as diferenças se separavam entre 4,6 e 8 °C */
+       seguidas do mesmo dia a segunda teve a ET − BT maior em 12 de 13 pares, e as diferenças se separam entre 4,6 e 6,2 °C (refeito com 33 arquivos, na mesma régua, na v2.34) */
     CALOR_BT: 198, CALOR_DIF: 5,
+    /* repique: o RoR que cai depois do 1º crack e torna a subir. Abaixo de 1 °C/min é o tremor da curva: nos 33 .alog do torrador, as que não voltam ficam até 0,7, e as que voltam começam em 1,0 */
+    CORTE_REPIQUE: 1,
     /* teto de rodadas do triângulo: semelhança pede séries longas (pd 20 % ⇒ ~86 rodadas para 80 % de chance) */
     NMAX: 90
   });
@@ -1374,9 +1383,41 @@ html:not(.tem-copia) .com-copia{display:none}
     return { ocr, cafeArquivo, pistas, conflitos };
   }
 
-  /* ---------- resumo do perfil ---------- */
   const fin = x => typeof x === 'number' && isFinite(x);
   const r1 = x => Math.round(x * 10) / 10, R = root.OCR.REGRAS;
+  /* ---------- a curva em volta do 1º crack (desde a v2.34; importações anteriores não têm) ----------
+     O Artisan marca o 1º crack sozinho quando a BT passa de phases[2]; quem ouve e toca marca outra hora, e uma marca não se compara com a outra. Por isso cada torra leva os dois pontos:
+     a marca (auto diz de que tipo é) e a passagem por essa temperatura. De cada um: a hora, a BT, o RoR e o calor (ET − BT, em média, dos CALOR_BT até ali). E o RoR de seis em seis segundos,
+     do minuto e meio antes ao DROP. RoR, aqui, é a inclinação da BT em 30 s, com a mediana de três leituras, que tira o ponto falso da sonda. A mesma conta serve ao .alog e ao registro do painel */
+  const PASSO_ROR = 6, MEIA_ROR = 15;
+  function medidor(t, bt, et, fim, unidade) {
+    const l = t.map((x, i) => i).filter(i => fin(t[i]) && t[i] >= 0 && t[i] <= fim && fin(bt[i]) && bt[i] > 0);
+    const liso = l.map((i, k) => [bt[l[k - 1]], bt[i], bt[l[k + 1]]].filter(x => x != null).sort((a, b) => a - b)[1]);
+    let v = 0; l.forEach((i, k) => { if (bt[i] < bt[l[v]]) v = k; });   /* ponto de virada: antes dele a BT ainda está caindo da carga */
+    const k0 = x => { for (let k = v; k < l.length; k++) if (bt[l[k]] >= x) return k; return null; }, corte = unidade === '°F' ? R.CALOR_BT * 1.8 + 32 : R.CALOR_BT;
+    const ror = x => { const p = l.map((i, k) => [t[i] - x, liso[k]]).filter(q => Math.abs(q[0]) <= MEIA_ROR), n = p.length; if (n < 4) return null;
+      const mt = p.reduce((a, q) => a + q[0], 0) / n, mb = p.reduce((a, q) => a + q[1], 0) / n, vt = p.reduce((a, q) => a + (q[0] - mt) ** 2, 0); return vt ? r1(60 * p.reduce((a, q) => a + (q[0] - mt) * (q[1] - mb), 0) / vt) : null; };
+    /* só com a ET registrada em mais da metade da janela */
+    const calor = x => { const a = k0(corte), j = a == null ? [] : l.slice(a).filter(i => t[i] <= x), c = j.filter(i => fin(et[i]) && et[i] > 0).map(i => et[i] - bt[i]); return c.length > 1 && c.length * 2 > j.length ? r1(c.reduce((p, q) => p + q, 0) / c.length) : null; };
+    /* quando a BT passou de x, entre duas leituras, e a BT numa hora */
+    const quando = x => { const k = k0(x); if (!k) return null; const a = l[k - 1], b = l[k]; return bt[b] === bt[a] ? t[b] : t[a] + (x - bt[a]) / (bt[b] - bt[a]) * (t[b] - t[a]); };
+    const btEm = x => { const k = l.findIndex(i => t[i] >= x); if (k < 0) return null; if (!k) return bt[l[0]]; const a = l[k - 1], b = l[k]; return bt[a] + (x - t[a]) / (t[b] - t[a]) * (bt[b] - bt[a]); };
+    return { minima: l.length ? bt[l[v]] : null, passou: x => { const k = k0(x); return k == null ? null : l[k]; }, quando, ror, calor, ponto: (x, b) => ({ t: r1(x), bt: r1(b == null ? btEm(x) : b), ror: ror(x), calor: calor(x) }) };
+  }
+  function lerCurva(t, bt, et, marca, drop, em, unidade) {
+    const M = medidor(t, bt, et, t[drop], unidade), p = fin(em) && em > 0 ? M.passou(em) : null, ini = Math.max(0, Math.round((p == null ? t[marca] : t[p]) - 90)), ror = [];
+    for (let x = ini; x <= t[drop] - MEIA_ROR; x += PASSO_ROR) ror.push(M.ror(x));
+    return { em: p == null ? null : em, auto: p != null && Math.abs(marca - p) <= 1, marca: M.ponto(t[marca], bt[marca]), passa: p == null ? null : M.ponto(t[p], bt[p]), de: ini, passo: PASSO_ROR, ror,
+      fim: { ror: M.ror(t[drop] - MEIA_ROR), calor: fin(et[drop]) && et[drop] > 0 ? r1(et[drop] - bt[drop]) : null } };
+  }
+  /** a curva e o registro do painel que voltam num backup: ou estão inteiros, ou a importação não serve. Sem curva (importação até a v2.33), nada a conferir */
+  function curvaOk(I) {
+    const V = I.curva, P = I.painel, hora = c => !!c && !!c.v && fin(c.v.t), num = x => x == null || fin(x), ponto = p => !!p && fin(p.t) && [p.bt, p.ror, p.calor].every(num);
+    if (P != null && typeof P.arquivo !== 'string') return false; if (V == null) return true;
+    return [V.marca, V.fim].every(Boolean) && ponto(V.marca) && (V.passa == null || ponto(V.passa)) && num(V.em) && fin(V.de) && V.passo > 0 && Array.isArray(V.ror) && V.ror.length < 1000 && V.ror.every(num) && num(V.fim.ror) && num(V.fim.calor) && hora(I.campos.fc) && hora(I.campos.drop);
+  }
+
+  /* ---------- resumo do perfil ---------- */
   function resumir(d, nome) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw erro('o conteúdo não é um perfil do Artisan');
     const timex = Array.isArray(d.timex) ? d.timex : null, bt = Array.isArray(d.temp2) ? d.temp2 : null;
@@ -1444,6 +1485,8 @@ html:not(.tem-copia) .com-copia{display:none}
       for (; i <= fcs; i++) { janela++; if (tem(et, i) && tem(bt, i)) l.push(et[i] - bt[i]); }
       if (l.length > 1 && l.length * 2 > janela) put('etbt', r1(l.reduce((a, b) => a + b, 0) / l.length), 'app', { u: unidade, nota: 'média dos ' + R.CALOR_BT + ' °C de BT ao 1º crack' });
     }
+    let curva = null;
+    if (unidade && ordemOk && charge != null && fcs != null && drop != null) curva = lerCurva(timex.map(x => x - t0), bt, et || [], fcs, drop, Array.isArray(d.phases) ? d.phases[2] : null, unidade);
     const confere = (rot, a, b, tol, u) => { if (a != null && fin(b) && Math.abs(a - b) > tol) conflitos.push(rot + ': app ' + a + u + ' × Artisan ' + r1(b) + u); };
     const uT = ' ' + (unidade || '');
     confere('carga (BT)', campos.carga && campos.carga.v, comp.CHARGE_BT, 0.3, uT);
@@ -1494,11 +1537,51 @@ html:not(.tem-copia) .com-copia{display:none}
     const id = identificar(nome, d);
     if (!RE_OCR.test(String(nome || '').replace(/^.*[\\/]/, ''))) avisos.push('nome do arquivo sem código OCR: confira a identificação');
     return { arquivo: String(nome || '').replace(/^.*[\\/]/, ''), artisan: typeof d.version === 'string' ? d.version : '', data: data.trim(), unidade,
-      campos, eventos, avisos, conflitos: id.conflitos.concat(conflitos), id: { ocr: id.ocr, cafeArquivo: id.cafeArquivo, pistas: id.pistas }, anotacoes: anot, descartados: foraOrdem };
+      campos, eventos, avisos, conflitos: id.conflitos.concat(conflitos), id: { ocr: id.ocr, cafeArquivo: id.cafeArquivo, pistas: id.pistas }, anotacoes: anot, descartados: foraOrdem, curva };
   }
   function lerAlog(texto, nome) {
     if (!String(texto || '').trim()) throw erro('arquivo vazio');
     return resumir(parsePy(texto), nome);
+  }
+  /* ---------- registro do painel de torra (.md, desde a v2.34) ----------
+     Desde outubro de 2026 o gás, o ar, a rotação e o toque do 1º crack são registrados no painel, e o .alog já não os traz. O painel salva um .md por torra, com um bloco JSON no fim.
+     Ele completa o .alog da mesma torra, nunca o substitui: tempos, DROP e RoR de fase continuam sendo os do Artisan. O conteúdo é lido como dado e nada dele é executado */
+  const CANAIS = { gas: ['Gás', v => v + ' mbar'], ar: ['Ar', v => 'Ar ' + v], rpm: ['Rotação', v => v + ' rpm'] }, objeto = x => !!x && typeof x === 'object' && !Array.isArray(x), virgula = v => String(v).replace('.', ',');
+  const HORA = /^(\d{4})-(\d\d)-(\d\d)[ _T](\d\d):(\d\d)/, PAINEL_FORMATO = 'torra-painel/registro', ehPainel = (nome, texto) => /\.md$/i.test(nome) || (!/\.alog$/i.test(nome) && String(texto).includes(PAINEL_FORMATO));
+  function lerPainel(texto, nome) {
+    const b = /```json\s*([\s\S]*?)```(?![\s\S]*```json)/.exec(String(texto || '')); if (!b) throw erro('não achei o bloco de dados que o painel de torra grava no fim do registro');
+    let j; try { j = JSON.parse(b[1]); } catch (e) { throw erro('o bloco de dados do registro está incompleto'); }
+    if (!objeto(j) || j.formato !== PAINEL_FORMATO || !objeto(j.registro)) throw erro('não é um registro do painel de torra');
+    if (j.v !== 1) throw erro('o registro está num formato que este app ainda não lê (v' + j.v + ')');
+    const r = j.registro, L = (Array.isArray(r.reads) ? r.reads : []).filter(x => Array.isArray(x) && fin(x[0]) && fin(x[1])), m = objeto(r.marks) ? r.marks : {}; if (L.length < 20 || !fin(m.drop)) throw erro('o registro não tem as leituras da torra');
+    const log = objeto(r.ctrl) && Array.isArray(r.ctrl.log) ? r.ctrl.log : [], eventos = [], ult = {};
+    log.filter(x => objeto(x) && fin(x.t) && fin(x.v) && x.t <= m.drop && CANAIS.hasOwnProperty(x.canal) && !x.retirado && !x.naoFeito).sort((a, c) => a.t - c.t).forEach(x => { if (ult[x.canal] !== x.v) eventos.push({ t: x.t, canal: x.canal, v: x.v }); ult[x.canal] = x.v; });   /* o toque e a leitura do manômetro são o mesmo ajuste */
+    const kg = x => fin(x) && x > 0 ? x / 1000 : null, W = objeto(r.parede) ? r.parede : {}, h = HORA.exec(r.id);
+    const carga = fin(Date.parse(W.carga)) ? Date.parse(W.carga) : h ? Date.UTC(+h[1], h[2] - 1, +h[3], +h[4], +h[5] - 1) - m.drop * 1000 : null;   /* os registros de antes de novembro de 2026 só têm a hora em que foram feitos, logo depois do DROP */
+    return { arquivo: String(nome || '').replace(/^.*[\\/]/, ''), app: typeof j.app === 'string' ? j.app.slice(0, 40) : '', cafe: objeto(r.cafe) && typeof r.cafe.nome === 'string' ? r.cafe.nome.trim().slice(0, 60) : '', num: fin(r.torraNum) ? r.torraNum : null, carga, tz: fin(W.tzMin) ? W.tzMin : null,
+      t: L.map(x => x[0]), bt: L.map(x => x[1]), et: L.map(x => fin(x[2]) ? x[2] : null), drop: m.drop, toque: objeto(r.markSrc) && r.markSrc.fc === 'manual' && fin(m.fc) ? m.fc : null, eventos, verde: kg(r.massIn), torrado: kg(r.massOut) };
+  }
+  /* o .alog e o registro da mesma torra: a hora da carga tem de ser a mesma (até 10 min; entre duas torras seguidas passam mais de 20), e a BT, que é da mesma sonda, tem de passar pelos mesmos pontos com a mesma
+     diferença de relógio (o zero do painel às vezes é a queda da BT, segundos depois do CHARGE). Dessa diferença sai a hora de cada ajuste no relógio do .alog */
+  function juntaPainel(I, P) {
+    const c = I.campos, V = I.curva; if (!V || !V.passa || !c.amarelo) throw erro('este .alog foi lido sem os pontos que permitem juntar o registro: escolha os dois arquivos juntos');
+    const M = medidor(P.t, P.bt, P.et, P.drop, I.unidade), d = [V.passa, c.amarelo.v].map(p => { const x = M.quando(p.bt); return x == null ? NaN : p.t - x; }), desvio = (d[0] + d[1]) / 2, h = HORA.exec(I.data || '');
+    const hora = h && P.carga != null ? Date.UTC(+h[1], h[2] - 1, +h[3], +h[4], +h[5]) + (P.tz != null ? P.tz : new Date(+h[1], h[2] - 1, +h[3], +h[4], +h[5]).getTimezoneOffset()) * 6e4 - P.carga : 0;
+    if (Math.abs(hora) > 6e5 || !(Math.abs(desvio) <= 20) || Math.abs(d[0] - d[1]) > 5 || Math.abs(c.drop.v.t - P.drop - desvio) > 25 || (c.tp && Math.abs(c.tp.v.bt - M.minima) > 0.5)) throw erro('o registro ' + P.arquivo + ' é de outra torra: a curva não bate com a de ' + I.arquivo);
+    const J = JSON.parse(JSON.stringify(I)), k = J.campos, u = I.unidade, põe = (x, v, o, extra) => { if (v != null) k[x] = Object.assign({ v, o }, extra || {}); };
+    J.painel = { arquivo: P.arquivo, app: P.app, cafe: P.cafe, desvio: r1(desvio), toque: P.toque != null };
+    if (!J.eventos.some(e => e.grupo === 'gas') || gasSemMudanca(J.eventos) || J.eventos.some(e => e.o === 'painel')) {
+      J.eventos = P.eventos.map(e => ({ t: r1(e.t + desvio), tipo: CANAIS[e.canal][0], grupo: e.canal, texto: CANAIS[e.canal][1](virgula(e.v)), valor: e.v, unidade: { gas: 'mbar', rpm: 'rpm' }[e.canal] || null, fase: e.t + desvio < 0 ? 'antes da carga' : 'durante a torra', o: 'painel' }));
+      J.avisos = J.avisos.filter(a => !/^(gás|evento de gás)/.test(a));
+    }
+    if (P.toque != null) {
+      const p = M.ponto(P.toque), t = r1(P.toque + desvio), T = c.drop.v.t, fase = (a, b) => b.t > a.t ? r1((b.bt - a.bt) / (b.t - a.t) * 60) : null, ur = { u: u + '/min', nota: 'inclinação da BT em 30 s, calculada pelo app' };
+      Object.assign(J.curva, { auto: false, marca: Object.assign(p, { t }) }); põe('fc', { t, bt: p.bt }, 'painel', { u }); põe('dev', r1(T - t), 'app', { u: 's' }); põe('dtr', r1((T - t) / T * 100), 'app', { u: '%' });
+      põe('rorFc', p.ror, 'app', ur); põe('rorMai', fase(c.amarelo.v, p), 'app', { u: u + '/min' }); põe('rorDev', fase(p, c.drop.v), 'app', { u: u + '/min' }); põe('etbt', p.calor, 'app', { u });
+    }
+    if (P.verde) { põe('pesoVerde', P.verde, 'painel', { u: 'Kg' }); if (P.torrado && P.torrado < P.verde) { põe('pesoTorrado', P.torrado, 'painel', { u: 'Kg' }); põe('perda', r1((1 - P.torrado / P.verde) * 100), 'app', { u: '%' }); J.avisos = J.avisos.filter(a => !/^peso torrado/.test(a)); } }
+    const num = RE_OCR.exec(I.id.ocr); if (P.num != null && num && Number(num[1]) !== P.num) J.conflitos.push('o registro do painel é da OCR ' + P.num + ', e o .alog, da ' + I.id.ocr);
+    return J;
   }
   /* há gás registrado, mas nenhum ajuste depois do primeiro dentro da torra: o arquivo só tem a configuração inicial */
   function gasSemMudanca(eventos) {
@@ -1506,7 +1589,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return gas.length > 0 && !gas.slice(1).some(e => e.fase === 'durante a torra');
   }
 
-  const api = { parsePy, identificar, resumir, lerAlog, gasSemMudanca };
+  const api = { parsePy, identificar, resumir, lerAlog, gasSemMudanca, ehPainel, lerPainel, juntaPainel, curvaOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRALOG = api;
 })(this);
 
@@ -1830,22 +1913,6 @@ html:not(.tem-copia) .com-copia{display:none}
     'cereal cru': 'Grão sem torrar, farinha ou aveia seca.', vegetal: 'Grama, vagem ou chá verde.', fumaça: 'Fogueira ou defumado, quase sempre no fim do gole.', 'apagado / plano': 'Pouco sabor, igual do começo ao fim.'
   };
 
-  /* comparações de treino — fora da sessão */
-  const TREINO = [
-    { titulo: 'Secura × amargor × acidez', nota: 'Os três se confundem no fim do gole. Prove separado, com água entre um e outro.', itens: [
-      { nome: 'Secura (adstringência)', como: 'É tato: a boca repuxa e seca depois de engolir. Não tem gosto próprio.', ref: 'chá preto forte, 5 min de infusão', uso: 'provar' },
-      { nome: 'Amargor', como: 'É gosto: aparece no fundo da língua e cresce depois de engolir.', ref: 'água tônica sem gelo, goles pequenos', uso: 'provar' },
-      { nome: 'Acidez', como: 'É gosto: faz salivar nas laterais da língua; vivo e curto.', ref: 'água com algumas gotas de limão', uso: 'provar' } ] },
-    { titulo: 'Papel × madeira × cereal cru', nota: 'Três "secos" diferentes: envelhecimento, grão velho, pouco desenvolvimento.', itens: [
-      { nome: 'Papel / papelão', como: 'Úmido, sem doçura; lembra filtro molhado.', ref: 'papel-filtro molhado', uso: 'cheirar' },
-      { nome: 'Madeira', como: 'Seco de tábua; aparece em café velho.', ref: 'lasca de madeira crua', uso: 'cheirar' },
-      { nome: 'Cereal cru', como: 'Farinha, grão sem tostar; doce fraco.', ref: 'aveia em flocos crua', uso: 'provar' } ] },
-    { titulo: 'Tostado × fumaça × queimado', nota: 'Do agradável ao defeito. Cheire de longe as referências de queima.', itens: [
-      { nome: 'Cereal torrado', como: 'Biscoito, torrada dourada; agradável.', ref: 'torrada de pão de forma', uso: 'provar' },
-      { nome: 'Fumaça', como: 'Madeira queimando; nariz e finalização.', ref: 'chá lapsang souchong', uso: 'cheirar' },
-      { nome: 'Queimado / cinza', como: 'Acre, carbonizado, deixa resíduo seco.', ref: 'torrada queimada', uso: 'cheirar' } ] }
-  ];
-
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   /* sem acento, com um espaço só entre as palavras: "noz mosc" acha "Noz-moscada" */
   const palavras = s => fold(s).replace(/[^a-z0-9]+/g, ' ').trim(), chave = s => palavras(s) || fold(s).trim(), alfa = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
@@ -1880,7 +1947,105 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function subsOf(familia) { return [...new Set(TERMS.filter(t => t.familia === familia).map(t => t.sub))]; }
 
-  const api = { TERMS, FAMILIAS, RODA, TREINO, CONFUSOES, LINKS, ATRIBUICAO, FONTE, GRAUS, PARES, MOMENTOS, LEMBRA, PISTAS, familia, termo, vizinhos, perguntas, investiga, tracos, separa, exercicio, soCheiro, searchLex, parecidos, chave, subsOf, fold };
+  /* ---------- treino que pergunta (v2.34), fora da sessão ----------
+     Às cegas, com o que há na cozinha: três copos iguais, embaralhados de olhos fechados e deixados numa ordem combinada; depois se viram, e a mesa mostra o que estava em cada lugar.
+     Só palavras: duas notas que se confundem e uma característica que é de uma e não é da outra, tirada da biblioteca.
+     O registro guarda só o que aconteceu ({t, id, quis, era} ou {t, id:'palavras', r:[[certa, outra, acertou]]}). O resto se calcula daqui, e nada disto entra na decisão de uma prova */
+  const ESPERA = [1, 3, 7, 21, 60], diaN = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  const chavePar = (a, b) => [a, b].sort(new Intl.Collator('pt-BR').compare).join('|'), termoDe = i => i.termo || i.nome;
+  /* iguala: o que fazer para só o sabor, ou o cheiro, dizer qual é qual. Se uma das referências só se cheira, todas se cheiram */
+  function monta(id, titulo, nota, iguala, itens) {
+    const l = itens.map(x => { if (typeof x !== 'string') return x; const t = termo(x); return { nome: t.nome, como: t.def, ref: t.ref.texto.replace(' (cheirar)', ''), uso: t.ref.uso }; });
+    return { id, titulo, nota, iguala, itens: l, uso: l.some(x => x.uso === 'cheirar') ? 'cheirar' : 'provar' };
+  }
+  const MISSOES = [
+    monta('fim', 'Secura × amargor × acidez', 'Os três se confundem no fim do gole.', 'Deixe a tônica perder o gás e sirva os três na mesma temperatura.', [
+      { nome: 'Secura', termo: 'Adstringência', como: 'É tato: a boca repuxa e seca depois de engolir. Não tem gosto próprio.', ref: 'chá preto forte, 5 min de infusão', uso: 'provar' },
+      { nome: 'Amargor', termo: 'Amargo', como: 'É gosto: aparece no fundo da língua e cresce depois de engolir.', ref: 'água tônica sem gelo, goles pequenos', uso: 'provar' },
+      { nome: 'Acidez', termo: 'Ácido', como: 'É gosto: faz salivar nas laterais da língua; vivo e curto.', ref: 'água com algumas gotas de limão', uso: 'provar' }]),
+    monta('doces', 'Mel × caramelo × açúcar queimado', 'O mesmo doce, do floral ao que passou do ponto.', 'Dissolva uma colher de chá de cada um em meio copo de água morna, para a textura não entregar.', ['Mel', 'Caramelo', 'Açúcar queimado']),
+    monta('acidos', 'Limão × maçã verde × vinagre', 'Três acidezes: a viva, a de fruta verde e a que passou do ponto.', 'Rale a casca do limão e a maçã. Do vinagre, bastam gotas num papel.', ['Limão', 'Maçã verde', { nome: 'Vinagre', termo: 'Acético', como: 'Ácido que pica no nariz, sem fruta por trás.', ref: 'vinagre de vinho branco diluído', uso: 'cheirar' }]),
+    monta('castanhas', 'Amendoim × amêndoa × avelã', 'Todas são castanha tostada. Muda o que vem junto.', 'Triture as três: o formato e a casca entregam.', ['Amendoim', 'Amêndoa', 'Avelã']),
+    monta('cacau', 'Cacau × chocolate amargo × ao leite', 'Do pó seco ao cremoso.', 'Rale os dois chocolates, para ficarem como o pó.', ['Cacau', 'Chocolate amargo', 'Chocolate ao leite']),
+    monta('frutas', 'Fruta fresca × madura × fermentada', 'Três pontos da mesma fruta: viva, doce e já com álcool.', 'Pique as frutas miúdo. Do vinho, bastam gotas num papel.', [
+      { nome: 'Fresca', termo: 'Laranja', como: 'Viva e limpa, com casca.', ref: 'gomo de laranja e raspas da casca', uso: 'provar' }, { nome: 'Madura', termo: 'Manga', como: 'Doce e cremosa, quase sem acidez.', ref: 'manga madura', uso: 'provar' },
+      { nome: 'Fermentada', termo: 'Vinhoso', como: 'Fruta com álcool por cima, como vinho.', ref: 'vinho tinto', uso: 'cheirar' }]),
+    monta('queima', 'Tostado × fumaça × queimado', 'Do agradável ao defeito.', 'Esfarele as torradas. Da queimada, pouco, e cheire de longe.', [
+      { nome: 'Tostado', termo: 'Cereal torrado', como: 'Biscoito, torrada dourada; agradável.', ref: 'torrada de pão de forma', uso: 'provar' }, { nome: 'Fumaça', como: 'Madeira queimando; nariz e finalização.', ref: 'chá lapsang souchong', uso: 'cheirar' },
+      { nome: 'Queimado', como: 'Acre, carbonizado, deixa resíduo seco.', ref: 'torrada queimada', uso: 'cheirar' }]),
+    monta('secos', 'Papel × madeira × cereal cru', 'Três “secos” diferentes: filtro ou embalagem, grão velho e pouco desenvolvimento.', 'Pique o papel e a madeira. Molhe só o papel.', [
+      { nome: 'Papel', termo: 'Papel / papelão', como: 'Úmido, sem doçura; lembra filtro molhado.', ref: 'papel-filtro molhado', uso: 'cheirar' }, { nome: 'Madeira', como: 'Seco de tábua; aparece em café velho.', ref: 'lasca de madeira crua', uso: 'cheirar' },
+      { nome: 'Cereal cru', como: 'Farinha, grão sem tostar; doce fraco.', ref: 'aveia em flocos crua', uso: 'provar' }]),
+    monta('citricas', 'Limão × laranja × tangerina', 'Todas são casca e suco. Muda o quanto pica e o quanto perfuma.', 'Use só raspas da casca, na mesma quantidade.', ['Limão', 'Laranja', 'Tangerina']),
+    monta('especiarias', 'Canela × cravo × noz-moscada', 'Quentes as três, e fáceis de trocar quando aparecem de leve.', 'Rale ou quebre na hora, em pouca quantidade: o cravo toma conta.', ['Canela', 'Cravo', 'Noz-moscada'])
+  ];
+  /** o exercício deste código. Fora da lista, só o de um par da biblioteca, que nasce de uma dúvida anotada numa prova; a ordem dos nomes não importa */
+  const idPar = (a, b) => 'par:' + chavePar(a, b);
+  function missao(id) {
+    const m = MISSOES.find(x => x.id === id); if (m) return m; const p = /^par:([^|]+)\|([^|]+)$/.exec(id || ''), l = p && chavePar(p[1], p[2]).split('|').map(termo); if (!l || !l[0] || !l[1] || l[0] === l[1]) return null;
+    const v = vizinhos(l[0].nome).find(x => x[0] === l[1].nome), n = l.map(t => t.nome), so = l.some(t => t.ref.uso === 'cheirar');
+    return monta(idPar(...n), n[0] + ' × ' + n[1][0].toLowerCase() + n[1].slice(1), v ? v[1] : 'O par que ficou em dúvida numa prova.', so ? 'Pique miúdo, na mesma quantidade.' : 'Deixe os dois com textura, quantidade e temperatura parecidas.', n);
+  }
+  /** quando vale repetir. A primeira vez do dia é a que mede a memória. Certo depois do intervalo combinado, o próximo é maior; certo antes da hora, ele não foi testado e fica como está; errado, volta amanhã.
+      lembrou: o maior intervalo, em dias, depois do qual se acertou tudo, desde o último erro */
+  function espaca(ev) {
+    let nivel = 0, lembrou = 0, ultimo = null, volta = null;
+    ev.slice().sort((a, b) => a.t - b.t).forEach(e => { const d = diaN(e.t); if (d === ultimo) return;
+      if (!e.ok) { nivel = lembrou = 0; volta = d + 1; }
+      else { if (ultimo != null) lembrou = Math.max(lembrou, d - ultimo); if (!nivel || d - ultimo >= ESPERA[nivel - 1]) nivel = Math.min(nivel + 1, ESPERA.length); volta = d + ESPERA[nivel - 1]; }
+      ultimo = d; });
+    return { nivel, lembrou, ultimo, volta };
+  }
+  /** como vai um exercício. sorte: o que se acertaria embaralhando sem provar, em média um copo por rodada, sejam dois ou três */
+  function andamento(reg, id, agora) {
+    const rs = reg.filter(r => r.id === id && r.quis).sort((a, b) => a.t - b.t), m = new Map(); let certos = 0, total = 0;
+    rs.forEach(r => { const vi = new Set(); r.quis.forEach((q, i) => { total++; if (q === r.era[i]) { certos++; return; } const k = chavePar(q, r.era[i]); if (!vi.has(k)) { vi.add(k); m.set(k, (m.get(k) || 0) + 1); } }); });
+    const e = espaca(rs.map(r => ({ t: r.t, ok: r.quis.every((q, i) => q === r.era[i]) })));
+    return Object.assign(e, { n: rs.length, certos, total, sorte: rs.length, vence: e.volta != null && diaN(agora) >= e.volta, ultima: rs[rs.length - 1] || null, erro: rs.filter(r => r.quis.some((q, i) => q !== r.era[i])).pop() || null, trocas: [...m].map(([k, n]) => { const [a, b] = k.split('|'); return { a, b, n }; }).sort((x, y) => y.n - x.n) });
+  }
+  /* as palavras: cada par da biblioteca tem a sua própria volta */
+  const PERG = [], miolo = s => palavras(s).split(' ').filter(w => w.length > 2 && !/^(com|sem|dos|das|que|uma)$/.test(w));
+  /* "O grão parece cozido? Cozido." já é a resposta para Milho cozido: a pergunta não pode trazer palavra do nome nem do sinônimo de nenhum dos dois, com qualquer fim */
+  const entrega = (q, ts) => { const v = miolo(q.join(' ')); return ts.some(t => [t.nome].concat(t.sinonimos).some(x => miolo(x).some(w => v.some(y => { const n = Math.min(w.length, y.length, 4); return w.slice(0, n) === y.slice(0, n); })))); };
+  const pergs = () => PERG.length ? PERG : PERG.push(...PARES.map(([a, b, porque]) => ({ a, b, porque, k: chavePar(a, b), qs: separa(a, b).filter(q => !entrega(q, [termo(a), termo(b)])) })).filter(x => x.qs.length)) && PERG;
+  function porPar(reg) { const m = new Map(); reg.forEach(r => (r.id === 'palavras' ? r.r : []).forEach(([c, o, sim]) => { const k = chavePar(c, o); if (!m.has(k)) m.set(k, []); m.get(k).push({ t: r.t, ok: !!sim }); })); return m; }
+  function palavrasTreino(reg, agora) {
+    const evs = [...porPar(reg).values()], l = evs.flat(), h = diaN(agora);
+    return { n: reg.filter(r => r.id === 'palavras').length, certos: l.filter(x => x.ok).length, total: l.length, sorte: l.length / 2, vencem: evs.filter(e => h >= espaca(e).volta).length };
+  }
+  /** seis perguntas: primeiro as que errou, depois as que venceram, as que ficaram em dúvida numa prova e as novas, estas no máximo duas da mesma família. A que já saiu hoje só volta se faltar */
+  function rodada(reg, duvidas, agora, rng) {
+    const h = diaN(agora), evs = porPar(reg), duv = new Set(duvidas.flatMap(d => [d.nome, d.com]).filter(Boolean)), porFam = {}, out = [];
+    const vez = p => { const e = evs.get(p.k) && espaca(evs.get(p.k)); return !e ? duv.has(p.a) || duv.has(p.b) ? 2 : 3 : e.ultimo === h ? 5 : h < e.volta ? 4 : e.nivel ? 1 : 0; };
+    const l = pergs().map(p => [vez(p), rng(), p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    [2, 99].forEach(teto => l.forEach(([v, , p]) => { const f = termo(p.a).familia; if (out.length > 5 || out.includes(p) || (v > 2 && (porFam[f] || 0) >= teto)) return; porFam[f] = (porFam[f] || 0) + 1; out.push(p); }));
+    return out.map(p => { const [q, deA, deB] = p.qs[Math.floor(rng() * p.qs.length)], a = rng() < 0.5, certa = a ? p.a : p.b, outra = a ? p.b : p.a; return { certa, outra, q, dica: a ? deA : deB, porque: p.porque, ops: rng() < 0.5 ? [certa, outra] : [outra, certa] }; });
+  }
+  /** o que fazer agora e por quê: o que errou, o que venceu, o que ficou em dúvida numa prova de verdade, o que ainda não fez. Feito um hoje, sem nada vencido, basta */
+  function proxima(reg, duvidas, agora) {
+    const h = diaN(agora), ids = [...new Set(MISSOES.map(m => m.id).concat(reg.filter(r => r.quis && missao(r.id)).map(r => r.id)))], l = ids.map((id, i) => Object.assign({ id, i }, andamento(reg, id, agora)));
+    const v = l.filter(x => x.vence).sort((a, b) => !!a.nivel - !!b.nivel || (h - b.volta) / ESPERA[Math.max(b.nivel, 1) - 1] - (h - a.volta) / ESPERA[Math.max(a.nivel, 1) - 1] || a.i - b.i)[0];
+    if (v) return { id: v.id, por: v.nivel ? 'volta' : 'errou' };
+    for (const d of duvidas) {
+      const a = termo(d.nome), viz = a && (termo(d.com) || termo((vizinhos(a.nome)[0] || [])[0])); if (!a) continue;
+      const tem = (m, t) => m.itens.some(i => termoDe(i) === t.nome), m = MISSOES.find(x => tem(x, a) && (!termo(d.com) || tem(x, viz))), id = m ? m.id : viz && idPar(a.nome, viz.nome); if (!id) continue;
+      const u = andamento(reg, id, agora).ultima; if (!u || u.t < d.t) return { id, por: 'duvida', de: d };
+    }
+    const nova = l.find(x => !x.n), falta = l.filter(x => x.volta != null).sort((a, b) => a.volta - b.volta || a.i - b.i)[0], hoje = l.some(x => x.ultimo === h);
+    return nova && !hoje ? { id: nova.id, por: 'comeco' } : { id: null, por: hoje ? 'feito' : 'emdia', volta: falta.volta, qual: falta.id };
+  }
+  /** só o que está inteiro: um backup pode trazer qualquer coisa */
+  function limpaTreino(l) {
+    const nome = x => typeof x === 'string' && x.length > 0 && x.length <= 60;
+    return (Array.isArray(l) ? l : []).filter(r => r && typeof r === 'object' && Number.isFinite(r.t) && r.t > 0 && r.t < 864e13 && typeof r.id === 'string' && r.id.length <= 140 && (r.id === 'palavras' ?
+      Array.isArray(r.r) && r.r.length > 0 && r.r.length <= 60 && r.r.every(x => Array.isArray(x) && x.length === 3 && nome(x[0]) && nome(x[1]) && (x[2] === 0 || x[2] === 1)) :
+      Array.isArray(r.quis) && Array.isArray(r.era) && r.quis.length >= 2 && r.quis.length <= 4 && r.quis.every(nome) && new Set(r.quis).size === r.quis.length && r.era.length === r.quis.length && r.quis.every(x => r.era.includes(x))));
+  }
+  /** as rodadas dos dois lados, sem repetir; da mesma rodada de palavras, a que tem mais respostas */
+  function juntaTreino(a, b) { const m = new Map(); a.concat(b).forEach(r => { const k = r.t + '|' + r.id, x = m.get(k); if (!x || (r.r && x.r && r.r.length > x.r.length)) m.set(k, r); }); return [...m.values()].sort((x, y) => x.t - y.t); }
+  const treino = { MISSOES, missao, idPar, andamento, palavras: palavrasTreino, perguntas: rodada, proxima, limpa: limpaTreino, junta: juntaTreino, diaN };
+
+  const api = { TERMS, FAMILIAS, RODA, treino, CONFUSOES, LINKS, ATRIBUICAO, FONTE, GRAUS, PARES, MOMENTOS, LEMBRA, PISTAS, familia, termo, vizinhos, perguntas, investiga, tracos, separa, exercicio, soCheiro, searchLex, parecidos, chave, subsOf, fold };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRLEX = api;
 })(this);
 
@@ -2109,34 +2274,73 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   /* temperatura (e RoR) só se compara na mesma unidade; uma unidade ausente também bloqueia */
   const mesmaUnidade = (IA, IB) => (IA.unidade || null) === (IB.unidade || null);
+  /* o 1º crack na mesma régua (desde a v2.34). A marca automática do Artisan (a BT passou de 205 °C) e a de quem ouviu e tocou não são o mesmo instante: comparadas uma com a outra, inventavam diferença de
+     desenvolvimento, de DTR e de RoR. marca: as duas automáticas na mesma temperatura, e valem os números de sempre; ouvido: as duas marcadas por quem ouviu; passa: uma de cada jeito, e as duas contam da
+     passagem por essa temperatura; fora: não há ponto em comum, e o que depende do 1º crack sai da comparação. Importação de antes da v2.34 não diz o tipo da marca: BT diferente no 1º crack denuncia */
+  const DO_CRACK = ['maillard', 'fc', 'dev', 'dtr', 'rorMai', 'rorFc', 'rorDev'], TIPO_CRACK = V => V.auto ? 'pelo Artisan, ao passar de ' + fmtNum(V.em) : 'por quem ouviu';
+  function regua(IA, IB) {
+    const a = IA.curva, b = IB.curva, u = IA.unidade || '°C', na = 'O 1º crack de A foi marcado ', mesma = a && b && a.em != null && a.em === b.em && a.passa && b.passa && mesmaUnidade(IA, IB);
+    if (a && b) { if (a.auto && b.auto && mesma) return { tipo: 'marca', txt: '' };
+      if (!a.auto && !b.auto) return { tipo: 'ouvido', A: a.marca, B: b.marca, txt: '' };
+      if (mesma) return { tipo: 'passa', A: a.passa, B: b.passa, em: a.em, txt: na + TIPO_CRACK(a) + (a.auto ? ' ' + u : '') + '; o de B, ' + TIPO_CRACK(b) + (b.auto ? ' ' + u : '') + '. Para medir igual, as duas contam a partir dos ' + fmtNum(a.em) + ' ' + u + '.' };
+      return { tipo: 'fora', txt: na + TIPO_CRACK(a) + '; o de B, ' + TIPO_CRACK(b) + '. Sem um ponto em comum, o que depende dele fica fora da comparação.' }; }
+    const fa = valT(IA, 'fc', 'bt'), fb = valT(IB, 'fc', 'bt');
+    return fa != null && fb != null && mesmaUnidade(IA, IB) && Math.abs(fa - fb) >= (u === '°F' ? 2.7 : 1.5) ? { tipo: 'fora', txt: 'O 1º crack parece marcado de jeitos diferentes em A (' + fmtNum(fa) + ' ' + u + ') e B (' + fmtNum(fb) + ' ' + u + '). Importe de novo os dois .alog para medir as duas do mesmo ponto.' } : { tipo: 'marca', txt: '' };
+  }
+  /* o que se calcula do 1º crack, contado de um ponto p da curva */
+  function doPonto(I, p) {
+    const y = I.campos.amarelo && I.campos.amarelo.v, z = I.campos.drop && I.campos.drop.v, r = x => Math.round(x * 10) / 10, sobe = (a, b) => a && b && b.t > a.t && a.bt != null && b.bt != null ? r((b.bt - a.bt) / (b.t - a.t) * 60) : null;
+    return { fc: p.t, maillard: y ? r(p.t - y.t) : null, dev: z ? r(z.t - p.t) : null, dtr: z && z.t > 0 ? r((z.t - p.t) / z.t * 100) : null, rorFc: p.ror, rorMai: sobe(y, p), rorDev: sobe(p, z) };
+  }
+  /* o maior repique do RoR depois de t0: desce até o vale e torna a subir */
+  function repique(I, t0) {
+    const V = I && I.curva, l = V ? V.ror.map((r, i) => [V.de + i * V.passo - t0, r]).filter(x => x[0] >= -V.passo / 2 && x[1] != null) : []; if (l.length < 2) return null;
+    let q = { volta: 0 }, m = l[0]; l.forEach(x => { if (x[1] < m[1]) m = x; if (x[1] - m[1] > q.volta) q = { volta: Math.round((x[1] - m[1]) * 10) / 10, menos: m[1], emMenos: Math.max(0, m[0]), mais: x[1], emMais: x[0] }; });
+    if (q.volta < R.CORTE_REPIQUE) q = { volta: q.volta, menos: m[1], emMenos: Math.max(0, m[0]) }; return q;
+  }
+  /* o RoR de uma torra em volta do 1º crack, em uma frase: a hora conta do 1º crack */
+  function dizRor(I, G, L) {
+    const V = I && I.curva; if (!V) return ''; const t0 = pontoCrack(I, G, L), q = repique(I, t0), p = G && G[L] || V.marca, h = x => '+' + Math.floor(x / 60) + ':' + String(Math.round(x % 60)).padStart(2, '0'); if (!q || p.ror == null) return '';
+    return fmtNum(p.ror) + (G && G.tipo === 'passa' ? ' aos ' + fmtNum(G.em) + ' ' + (I.unidade || '') : ' no 1º crack') + (q.mais != null ? ', cai a ' + fmtNum(q.menos) + ' em ' + h(q.emMenos) + ' e volta a ' + fmtNum(q.mais) + ' em ' + h(q.emMais) : ', desce a ' + fmtNum(q.menos) + ' em ' + h(q.emMenos) + ', sem repique');
+  }
+  const pontoCrack = (I, G, L) => (G && G[L] && G[L].t) != null ? G[L].t : valT(I, 'fc', 't');
   function difsTorra(s) {
     const IA = s.torra && s.torra.A && s.torra.A.importado, IB = s.torra && s.torra.B && s.torra.B.importado;
     if (!IA || !IB) return null;
     const u = IA.unidade || IB.unidade || '', itens = [], fora = [], ed = foraEditados(s.torra), uOk = mesmaUnidade(IA, IB);
     const motUn = 'unidade diferente: A ' + (IA.unidade || 'ausente') + ', B ' + (IB.unidade || 'ausente');
-    const add = (k, rot, a, b, lim, un) => { if (a == null || b == null) return;
+    const add = (k, rot, a, b, lim, un, pesa) => { if (a == null || b == null) return;
       if (ed[k]) { fora.push({ k, rot, motivo: ed[k] }); return; }
       if (!uOk && (k === 'drop' || k === 'carga' || /^ror/.test(k))) { fora.push({ k, rot, motivo: motUn }); return; }
-      const d = Math.round((b - a) * 10) / 10; itens.push({ k, rot, a, b, d, un, notavel: Math.abs(d) >= lim }); };
+      const d = Math.round((b - a) * 10) / 10; itens.push({ k, rot, a, b, d, un, notavel: pesa == null ? Math.abs(d) >= lim : pesa }); };
+    /* o que depende do 1º crack: nos dois pelo mesmo tipo de marca (ver regua); fora dela, não se compara. O 1º crack editado à mão já sai por ed */
+    const G = regua(IA, IB), P = G.A ? { A: doPonto(IA, G.A), B: doPonto(IB, G.B) } : null, art = P ? '' : ' (Artisan)';
+    const crack = (k, rot, a, b, lim, un) => { if (G.tipo === 'fora' && a != null && b != null && !ed[k]) { fora.push({ k, rot: rot.replace(' (Artisan)', ''), motivo: '1º crack marcado de jeitos diferentes' }); return; } if (P) { a = P.A[k]; b = P.B[k]; } add(k, rot, a, b, lim, un); };
     /* duração das fases (fim da secagem marcado no Artisan; Maillard = fim da secagem → 1º crack) */
     const maillard = I => { const fy = valT(I, 'amarelo', 't'), fct = valT(I, 'fc', 't'); return fy != null && fct != null ? Math.round((fct - fy) * 10) / 10 : null; };
     add('total', 'tempo total', valT(IA, 'total'), valT(IB, 'total'), 15, 's');
     add('seca', 'secagem', valT(IA, 'amarelo', 't'), valT(IB, 'amarelo', 't'), 15, 's');
-    add('maillard', 'Maillard', maillard(IA), maillard(IB), 15, 's');
-    add('fc', '1º crack', valT(IA, 'fc', 't'), valT(IB, 'fc', 't'), 15, 's');
-    add('dev', 'desenvolvimento', valT(IA, 'dev'), valT(IB, 'dev'), 10, 's');
-    add('dtr', 'DTR', valT(IA, 'dtr'), valT(IB, 'dtr'), 1, 'p.p.');
+    crack('maillard', 'Maillard', maillard(IA), maillard(IB), 15, 's');
+    crack('fc', '1º crack', valT(IA, 'fc', 't'), valT(IB, 'fc', 't'), 15, 's');
+    crack('dev', 'desenvolvimento', valT(IA, 'dev'), valT(IB, 'dev'), 10, 's');
+    crack('dtr', 'DTR', valT(IA, 'dtr'), valT(IB, 'dtr'), 1, 'p.p.');
     add('drop', 'BT no DROP', valT(IA, 'drop', 'bt'), valT(IB, 'drop', 'bt'), 1, u);
     add('carga', 'carga (BT)', valT(IA, 'carga'), valT(IB, 'carga'), 3, u);
     add('rorSec', 'RoR na secagem (Artisan)', valT(IA, 'rorSec'), valT(IB, 'rorSec'), 1, u + '/min');
-    add('rorMai', 'RoR na Maillard (Artisan)', valT(IA, 'rorMai'), valT(IB, 'rorMai'), 1, u + '/min');
-    add('rorFc', 'RoR no 1º crack (Artisan)', valT(IA, 'rorFc'), valT(IB, 'rorFc'), 1, u + '/min');
-    add('rorDev', 'RoR no desenvolvimento (Artisan)', valT(IA, 'rorDev'), valT(IB, 'rorDev'), 1, u + '/min');
-    const gasDev = I => { const fct = valT(I, 'fc', 't'); if (fct == null) return [];
+    crack('rorMai', 'RoR na Maillard' + art, valT(IA, 'rorMai'), valT(IB, 'rorMai'), 1, u + '/min');
+    crack('rorFc', 'RoR no 1º crack' + art, valT(IA, 'rorFc'), valT(IB, 'rorFc'), 1, u + '/min');
+    crack('rorDev', 'RoR no desenvolvimento' + art, valT(IA, 'rorDev'), valT(IB, 'rorDev'), 1, u + '/min');
+    /* a curva depois do 1º crack (desde a v2.34): a volta do RoR e o calor que ainda havia no DROP */
+    if (IA.curva && IB.curva && uOk && G.tipo !== 'fora') { const v = [IA, IB].map((I, i) => repique(I, pontoCrack(I, G, 'AB'[i])));
+      /* sem repique vale 0, como a tabela diz; se a diferença pesa, decide a volta medida: 0,9 e 1 não são uma diferença de 1 */
+      if (v[0] && v[1] && v.some(q => q.mais != null)) add('repique', 'repique do RoR depois do 1º crack', ...v.map(q => q.mais == null ? 0 : q.volta), R.CORTE_REPIQUE, u + '/min', Math.abs(Math.round((v[1].volta - v[0].volta) * 10) / 10) >= R.CORTE_REPIQUE); }
+    if (IA.curva && IB.curva && uOk) add('calorFim', 'ET − BT no DROP', IA.curva.fim.calor, IB.curva.fim.calor, R.CALOR_DIF, u);
+    const fcDe = I => pontoCrack(I, G, I === IA ? 'A' : 'B');
+    const gasDev = I => { const fct = fcDe(I); if (fct == null) return [];
       return (I.eventos || []).filter(e => e.grupo === 'gas' && e.fase === 'durante a torra' && e.valor != null && e.t >= fct); };
     const gasPosFc = I => { const ev = gasDev(I); return ev.length ? ev.map(e => e.valor) : null; };
     /* quanto tempo depois do 1º crack veio o último ajuste de gás (registro de quando, não de quanto); ajuste no próprio 1C não conta */
-    const gasUlt = I => { const fct = valT(I, 'fc', 't'), ev = gasDev(I).filter(e => e.t > fct); return ev.length ? Math.round((ev[ev.length - 1].t - fct) * 10) / 10 : null; };
+    const gasUlt = I => { const fct = fcDe(I), ev = gasDev(I).filter(e => e.t > fct); return ev.length ? Math.round((ev[ev.length - 1].t - fct) * 10) / 10 : null; };
     const semGas = ['A', 'B'].filter(L => { const ev = (L === 'A' ? IA : IB).eventos || []; return !ev.some(e => e.grupo === 'gas') || window.OCRALOG.gasSemMudanca(ev); });
     if (!ed.gasUlt && !semGas.length) add('gasUlt', 'último ajuste de gás após o 1º crack', gasUlt(IA), gasUlt(IB), 15, 's');
     const lacunas = [['perda', 'perda de massa'], ['cor', 'cor']].filter(([k]) => !IA.campos[k] || !IB.campos[k])
@@ -2144,7 +2348,7 @@ html:not(.tem-copia) .com-copia{display:none}
     if (ed.fc && (gasPosFc(IA) || gasPosFc(IB))) fora.push({ k: 'gas', rot: 'gás depois do 1º crack', motivo: 'calculado de campo editado à mão' });
     const pA = IA.campos.pesoVerde, pB = IB.campos.pesoVerde;
     if (pA && pB && (pA.u || '') !== (pB.u || '')) fora.push({ k: 'pesoVerde', rot: 'peso verde', motivo: 'unidade diferente: A ' + (pA.u || 'ausente') + ', B ' + (pB.u || 'ausente') });
-    return { itens, gasPosFc: ed.fc ? { A: null, B: null } : { A: gasPosFc(IA), B: gasPosFc(IB) }, semGas, lacunas, fora, unidade: uOk ? u : '' };
+    return { itens, gasPosFc: ed.fc ? { A: null, B: null } : { A: gasPosFc(IA), B: gasPosFc(IB) }, semGas, lacunas, fora, unidade: uOk ? u : '', regua: G, pontos: P };
   }
   const fmtNum = v => String(Math.round(v * 10) / 10).replace('.', ',');
   const fmtDif = it => (it.d > 0 ? '+' : it.d < 0 ? '−' : '±') + fmtNum(Math.abs(it.d)) + ' ' + it.un;
@@ -2170,29 +2374,33 @@ html:not(.tem-copia) .com-copia{display:none}
       if (pos.length <= 2) return pos.map(i => nome + (i === a.length - 1 ? ' no fim' : ' no ' + (i + 1) + 'º ajuste') + ': A ' + a[i] + ' · B ' + b[i]).join(' · '); }
     return fa !== fb ? nome + ' no fim: A ' + fa + ' · B ' + fb : nome + ': passos diferentes (A ' + a.join('→') + ' · B ' + b.join('→') + ')';
   }
+  /* de onde se leu: só dos .alog ou, com o registro do painel de torra junto, dos arquivos da torra. E os passos de gás e ar de uma torra, que podem estar num ou no outro */
+  const osArquivos = torra => ['A', 'B'].some(L => torra && torra[L] && torra[L].importado && torra[L].importado.painel) ? 'arquivos da torra' : '.alog';
+  const passosDele = (I, g) => ' como no controle (mesmos passos do ' + (I.eventos.some(e => e.grupo === g && e.o === 'painel') ? 'registro do painel' : '.alog') + ' dele)';
   function entradasDif(torra, mudancas) {
     const IA = torra && torra.A && torra.A.importado, IB = torra && torra.B && torra.B.importado;
     if (!IA || !IB) return [];
     /* a fase anotada pela próxima batelada ("(fase: …)", "mudança na fase: …") não declara decisão de entrada: só conta o que a pessoa escreveu */
     const decl = (mudancas || []).map(x => String(x).replace(/\s*\(fase: [^)]*\)\s*$/, '').replace(/^mudança na fase: .*$/, '')).join('\n'), out = [];
     /* manter: o texto para cada controle possível (A, ou B depois de uma adoção registrada) */
-    const push = (k, txt, mA, mB, nota) => out.push({ k, txt: txt + (nota || ''), linha: txt + ' (lido nos .alog)', manter: { A: mA, B: mB || mA }, declarada: DECL[k].test(decl) });
+    const push = (k, txt, mA, mB, nota) => out.push({ k, txt: txt + (nota || ''), linha: txt + ' (lido nos ' + osArquivos(torra) + ')', manter: { A: mA, B: mB || mA }, declarada: DECL[k].test(decl) });
     /* gás e ar vêm dos eventos do .alog, que a edição do texto não muda: a comparação continua e diz qual lado foi editado */
-    const notaEd = k => { const L = ['A', 'B'].filter(x => torra[x] && torra[x].editados && torra[x].editados[k]); return L.length ? ' (passos do .alog; texto de ' + L.join(' e ') + ' editado à mão: confira)' : ''; };
+    const notaEd = k => { const L = ['A', 'B'].filter(x => torra[x] && torra[x].editados && torra[x].editados[k]); return L.length ? ' (passos ' + (osArquivos(torra) === '.alog' ? 'do .alog' : 'dos arquivos da torra') + '; texto de ' + L.join(' e ') + ' editado à mão: confira)' : ''; };
     const u = IA.unidade || IB.unidade || '';
     const cA = valT(IA, 'carga'), cB = valT(IB, 'carga');
     /* unidades diferentes (ou uma ausente): sem comparação; o relatório lista em "fora da comparação" e a prévia avisa */
     if (cA != null && cB != null && mesmaUnidade(IA, IB) && Math.abs(cB - cA) >= 3) push('carga', 'carga (BT): A ' + fmtNum(cA) + ' · B ' + fmtNum(cB) + ' ' + u, 'carga (BT) como no controle: ' + fmtNum(cA) + ' ' + u, 'carga (BT) como no controle: ' + fmtNum(cB) + ' ' + u);
     const pA = IA.campos.pesoVerde, pB = IB.campos.pesoVerde;
-    if (pA && pB && pA.u === pB.u && Math.abs(pB.v - pA.v) >= 0.05) push('peso', 'peso verde: A ' + fmtNum(pA.v) + ' · B ' + fmtNum(pB.v) + ' ' + pA.u, 'peso verde como no controle: ' + fmtNum(pA.v) + ' ' + pA.u, 'peso verde como no controle: ' + fmtNum(pB.v) + ' ' + pA.u);
+    if (pA && pB && pA.o === pB.o && pA.u === pB.u && Math.abs(pB.v - pA.v) >= 0.05) push('peso', 'peso verde: A ' + fmtNum(pA.v) + ' · B ' + fmtNum(pB.v) + ' ' + pA.u, 'peso verde como no controle: ' + fmtNum(pA.v) + ' ' + pA.u, 'peso verde como no controle: ' + fmtNum(pB.v) + ' ' + pA.u);
     /* arquivo que só registrou a configuração inicial (ex.: OCR 363) não diz o que se fez durante a torra: gás e ar ficam sem comparação */
     const OA = window.OCRALOG, registrou = !OA.gasSemMudanca(IA.eventos) && !OA.gasSemMudanca(IB.eventos);
     const gA = seqEv(IA, 'gas'), gB = seqEv(IB, 'gas');
     if (registrou && gA.length && gB.length && gA.join('|') !== gB.join('|')) {
-      push('gas', difSeq('gás', gA, gB), 'gás como no controle (mesmos passos do .alog dele)', null, notaEd('gas')); }
-    const aA = seqEv(IA, 'ar'), aB = seqEv(IB, 'ar');
+      push('gas', difSeq('gás', gA, gB), 'gás' + passosDele(IA, 'gas'), 'gás' + passosDele(IB, 'gas'), notaEd('gas')); }
+    /* o Artisan escreve "Ar 1 100%", e o painel, "Ar 1": com um de cada lado, compara-se só a posição */
+    const pos = l => IA.painel || IB.painel ? l.map(v => v.replace(/^(ar\s*[\d.,]+)\s+100\s*%$/i, '$1')) : l, aA = pos(seqEv(IA, 'ar')), aB = pos(seqEv(IB, 'ar'));
     if (registrou && aA.length && aB.length && aA.join('|') !== aB.join('|')) {
-      push('ar', difSeq('ar', aA, aB), 'ar como no controle (mesmos passos do .alog dele)', null, notaEd('ar')); }
+      push('ar', difSeq('ar', aA, aB), 'ar' + passosDele(IA, 'ar'), 'ar' + passosDele(IB, 'ar'), notaEd('ar')); }
     return out;
   }
   /* para uma hipótese na amostra L: os dados de torra acompanham ou não? (L − outra) */
@@ -2212,8 +2420,8 @@ html:not(.tem-copia) .com-copia{display:none}
         partes.push('gás depois do 1º crack (último ajuste é o que fica até o DROP): ' + L + ' ' + (gL ? gL.map(fmtNum).join('→') + ' mbar' : 'sem registro') + ' · ' + outra + ' ' + (gO ? gO.map(fmtNum).join('→') + ' mbar' : 'sem registro'));
         if (mL != null && mO != null) { if (mL > mO) pro++; else if (mL < mO) contra++; } }
     }
-    if (!partes.length) return 'Dados dos .alog: nenhuma diferença marcante de torra ligada a esta hipótese entre ' + L + ' e ' + outra + '.';
-    return 'Dados dos .alog (associação, não prova causa): ' + partes.join('; ') + ' — ' + (pro && !contra ? 'acompanha a hipótese' : contra && !pro ? 'não acompanha a hipótese' : pro && contra ? 'sinais mistos' : 'nada aqui pesa a favor ou contra') + '.';
+    if (!partes.length) return 'Dados dos ' + osArquivos(s.torra) + ': nenhuma diferença marcante de torra ligada a esta hipótese entre ' + L + ' e ' + outra + '.';
+    return 'Dados dos ' + osArquivos(s.torra) + ' (associação, não prova causa): ' + partes.join('; ') + ' — ' + (pro && !contra ? 'acompanha a hipótese' : contra && !pro ? 'não acompanha a hipótese' : pro && contra ? 'sinais mistos' : 'nada aqui pesa a favor ou contra') + '.';
   }
 
   function hypotheses(s) {
@@ -2239,7 +2447,7 @@ html:not(.tem-copia) .com-copia{display:none}
         const viaAlog = torraParaHipotese(s, h.chave, L), D = difsTorra(s);
         if (viaAlog) favor.push(viaAlog);
         else if (tr && tr.alog) favor.push('Curva vinculada: ' + tr.alog + ' (importe os dois .alog para comparar a torra).');
-        const falta = D && D.lacunas.length ? ' Medir ' + D.lacunas.join(' e ') + ' (ausentes nos .alog).' : '';
+        const falta = D && D.lacunas.length ? ' Medir ' + D.lacunas.join(' e ') + ' (ausentes nos ' + osArquivos(s.torra) + ').' : '';
         res.push({ amostra: L, ocr, chave: h.chave, titulo: h.titulo, status: 'hipótese', observado: 'Observado: ' + partes.join('; ') + '.',
           favor, alternativas: h.alternativas.slice(), proximo: h.proximo + falta, historico: HISTORICO[h.chave] || [] });
       });
@@ -2286,6 +2494,18 @@ html:not(.tem-copia) .com-copia{display:none}
    * (entre); e, em todos os pares, quantas vezes escolheu a da esquerda.
    */
   const chaveAlvo = al => al.eixo + (al.eixo === 'outro' ? ':' + root.OCRLEX.chave(C.alvoNome(al)) : '');
+  /** o que quem provou deixou em dúvida, da prova mais nova à mais antiga: é daí que o treino tira o próximo exercício. Só de sessão já revelada: antes disso, seria mostrar a ficha de um a outro */
+  const reveladas = ss => ss.filter(s => !s.demo && (s.status === 'revelada' || s.status === 'interrompida') && s.desc && Array.isArray(s.desc.fichas)).sort((a, b) => b.criadaEm - a.criadaEm);
+  function duvidas(sessoes) {
+    return reveladas(sessoes).flatMap(s => s.desc.fichas.filter(R.fichaValida).flatMap(f => (f.descritores || []).map(d => { const e = Array.isArray(d.entre) && d.entre.length === 2 && d.entre;
+      return e || d.certeza === 'dúvida' ? Object.assign({ nome: e ? e[0] : d.termo, t: f.travadaEm || s.criadaEm, par: s.par.A.ocr + ' × ' + s.par.B.ocr }, e ? { com: e[1] } : {}) : null; }).filter(Boolean)));
+  }
+  /** as famílias que já apareceram, contadas por prova: com as palavras de quem provou ou só com ajuda do app. Mostra onde se tem olhado; não é acerto */
+  function repertorio(sessoes) {
+    const LX = root.OCRLEX, m = {}; reveladas(sessoes).forEach(s => { const v = {}; s.desc.fichas.filter(R.fichaValida).forEach(f => (f.descritores || []).forEach(d => { const t = LX.termo(d.termo), k = t ? t.familia : d.familia; if (k) v[k] = v[k] || !ORIGEM[d.origem]; }));
+      Object.entries(v).forEach(([k, sua]) => { const x = m[k] = m[k] || { n: 0, suas: 0 }; x.n++; if (sua) x.suas++; }); });
+    return LX.FAMILIAS.map(k => Object.assign({ familia: k, n: 0, suas: 0 }, m[k]));
+  }
   function constancia(sessoes) {
     const LX = root.OCRLEX, G = new Map();
     sessoes.filter(s => s.dir && s.dir.revelado && !s.demo && C.alvoOk(s.par.alvo)).forEach(s => { const al = s.par.alvo, nome = C.notaNome(al), ns = C.notasPar(s);
@@ -2324,7 +2544,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return x && T.B > T.A ? { eixo: x.eixo, dir: R.direcao(x.d) } : null;
   }
   const DE_CHEIRO = /aroma|fragr|crosta/i;   /* momentos em que se cheira, sem beber */
-  const TORRA_XIC = ['seca', 'maillard', 'dev', 'dtr', 'drop', 'rorSec', 'rorMai', 'rorFc', 'rorDev', 'gasUlt'];
+  const TORRA_XIC = ['seca', 'maillard', 'dev', 'dtr', 'drop', 'rorSec', 'rorMai', 'rorFc', 'rorDev', 'repique', 'calorFim', 'gasUlt'];
   function relacoesXicara(s) {
     const D = difsTorra(s), fs = fichas(s), dr = leDir(s);
     if (!D || (!fs.length && !dr)) return [];
@@ -2333,7 +2553,7 @@ html:not(.tem-copia) .com-copia{display:none}
       .concat(entradasDif(s.torra, mud).filter(x => x.k === 'gas' || x.k === 'ar').map(x => x.txt + (x.declarada ? ' (mudança declarada)' : '')));
     const P = profile(s), out = [];
     const linha = (atributo, xic) => out.push({ atributo, xicara: xic, torra: torra.slice(),
-      txt: xic + (torra.length ? ' — ao lado de: ' + torra.join(' · ') + '. Hipótese (associação, não causa).' : ' — sem diferença marcante de torra nos .alog para associar.') });
+      txt: xic + (torra.length ? ' — ao lado de: ' + torra.join(' · ') + '. Hipótese (associação, não causa).' : ' — sem diferença marcante de torra nos ' + osArquivos(s.torra) + ' para associar.') });
     /* prova em pares: só o que ela confirmou, na direção esperada ou na contrária */
     if (dr && (dr.sig || dr.contraria)) { const n = dr.dois ? C.GOSTO.nome : C.alvoNome(s.par.alvo), rot = n[0].toUpperCase() + n.slice(1); linha(rot, rot + ': ' + dirTxt(s, dr)); }
     [['docura', 'Doçura'], ['finalizacao', 'Finalização (retrogosto)']].forEach(([k, rot]) => { const d = P.delta[k];
@@ -2380,13 +2600,14 @@ html:not(.tem-copia) .com-copia{display:none}
     if (hA.length && hB.length && tA !== tB && IA.data.slice(0, 10) === IB.data.slice(0, 10)) { const [p, q, h] = tA < tB ? ['A', 'B', hA] : ['B', 'A', hB], m = Math.round(Math.abs(tB - tA) / 6e4);
       out.push({ k: 'ordem', rot: 'Ordem das torras', atencao: false, estado: p + ' às ' + Number(h[0]) + ':' + h[1] + ', ' + q + ' ' + (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '')) + ' depois', decide: 'torrar na ordem trocada (' + q + ' antes de ' + p + ') e ver se a diferença continua' }); }
     /* calor antes do 1º crack: com o mesmo gás, a torra que vem depois no dia costuma receber mais. Só quando os dois .alog trazem a ET */
-    const eA = IA && IA.campos.etbt, eB = IB && IB.campos.etbt;
+    const G = IA && IB && regua(IA, IB), igual = G && G.tipo === 'marca', ate = !igual && G && IA.curva && IB.curva && IA.curva.passa && IB.curva.passa && IA.curva.em === IB.curva.em ? IA.curva.em : null;
+    const cal = I => igual ? I.campos.etbt : ate != null && I.curva.passa.calor != null ? { v: I.curva.passa.calor, u: I.unidade } : null, eA = G && cal(IA), eB = G && cal(IB);
     if (eA && eB && eA.u === eB.u) { const d = eB.v - eA.v, pesa = Math.abs(d) >= R.CALOR_DIF * (eA.u === '°F' ? 1.8 : 1);
-      out.push({ k: 'calor', rot: 'Calor antes do 1º crack', atencao: pesa, estado: 'ET − BT dos ' + (eA.u === '°F' ? fmtNum(R.CALOR_BT * 1.8 + 32) : R.CALOR_BT) + ' ' + eA.u + ' ao 1º crack: A ' + fmtNum(eA.v) + ' · B ' + fmtNum(eB.v) + ' ' + eA.u + ' (B ' + fmtSg(d) + ')',
+      out.push({ k: 'calor', rot: 'Calor antes do 1º crack', atencao: pesa, estado: 'ET − BT dos ' + (eA.u === '°F' ? fmtNum(R.CALOR_BT * 1.8 + 32) : R.CALOR_BT) + (igual ? ' ' + eA.u + ' ao 1º crack: A ' : ' aos ' + fmtNum(ate) + ' ' + eA.u + ': A ') + fmtNum(eA.v) + ' · B ' + fmtNum(eB.v) + ' ' + eA.u + ' (B ' + fmtSg(d) + ')',
         decide: pesa ? 'repetir com as duas na mesma posição do dia e com a mesma carga, para o calor chegar igual' : 'calor parecido nas duas: pesa pouco aqui' }); }
     /* lote: o informado na sessão e o café de cada .alog (peso verde diferente já aparece como decisão de entrada) */
     const cA = String((s.torra && s.torra.A && s.torra.A.cafe) || '').trim(), cB = String((s.torra && s.torra.B && s.torra.B.cafe) || '').trim();
-    const pA = IA && IA.campos.pesoVerde, pB = IB && IB.campos.pesoVerde, pesoDif = pA && pB && pA.u === pB.u && Math.abs(pB.v - pA.v) >= 0.05;
+    const pA = IA && IA.campos.pesoVerde, pB = IB && IB.campos.pesoVerde, pesoDif = pA && pB && pA.o === pB.o && pA.u === pB.u && Math.abs(pB.v - pA.v) >= 0.05;
     const cafeDif = cA && cB && cA.toLowerCase() !== cB.toLowerCase();
     out.push({ k: 'lote', rot: 'Lote', atencao: !!(cafeDif || pesoDif),
       estado: (s.lote ? loteTxt(s.lote) : 'lote não informado') + (cafeDif ? ' · café A ' + cA + ' × B ' + cB : cA && cB ? ' · mesmo café nos dois .alog' : '') + (pesoDif ? ' · peso verde A ' + fmtNum(pA.v) + ' × B ' + fmtNum(pB.v) + ' ' + pA.u : ''),
@@ -2411,7 +2632,7 @@ html:not(.tem-copia) .com-copia{display:none}
   const ROT_AP = { dev: ['desenvolvimento mais longo', 'desenvolvimento mais curto'], dtr: ['DTR maior', 'DTR menor'], drop: ['DROP mais quente', 'DROP mais frio'],
     total: ['torra mais longa', 'torra mais curta'], fc: ['1º crack mais tarde', '1º crack mais cedo'], seca: ['secagem mais longa', 'secagem mais curta'],
     maillard: ['Maillard mais longa', 'Maillard mais curta'], carga: ['carga mais quente', 'carga mais fria'], rorFc: ['RoR maior no 1º crack', 'RoR menor no 1º crack'],
-    gasUlt: ['último ajuste de gás mais tarde', 'último ajuste de gás mais cedo'] };
+    gasUlt: ['último ajuste de gás mais tarde', 'último ajuste de gás mais cedo'], repique: ['repique maior do RoR', 'repique menor do RoR'], calorFim: ['mais calor no DROP', 'menos calor no DROP'] };
   function aprendizado(sessoes) {
     const grupos = {}, porSessao = {};
     (sessoes || []).forEach(s => {
@@ -2606,8 +2827,8 @@ html:not(.tem-copia) .com-copia{display:none}
     }
     /* decisões de entrada que os .alog mostram diferentes e "O que mudou" não declara: explicação alternativa, nunca causa provada */
     const nd = entradasDif(s.torra, mud).filter(x => !x.declarada);
-    add('nao-declarada', nd.length, 'Os .alog mostram decisões de torra diferentes que não estão em "O que mudou": ' + nd.map(x => x.txt).join(' · ') + '. O que se percebeu na xícara pode vir também daí.');
-    if (nd.length) fr.atencao.push('Atenção: os .alog mostram também ' + nd.map(x => x.txt).join(' · ') + ', fora de "O que mudou" — o resultado vale para essas diferenças juntas, não só para a mudança declarada.',
+    add('nao-declarada', nd.length, 'Os ' + osArquivos(s.torra) + ' mostram decisões de torra diferentes que não estão em "O que mudou": ' + nd.map(x => x.txt).join(' · ') + '. O que se percebeu na xícara pode vir também daí.');
+    if (nd.length) fr.atencao.push('Atenção: os ' + osArquivos(s.torra) + ' mostram também ' + nd.map(x => x.txt).join(' · ') + ', fora de "O que mudou" — o resultado vale para essas diferenças juntas, não só para a mudança declarada.',
       'Para isolar, igualar ao controle na próxima batelada.');
     /* complemento: o "mais" sem a conferência da previsão, que a tela já mostra em "O que percebi na xícara" */
     const partes = Object.assign({ acao: fr.acao.join(' '), mais: fr.mais.join(' '), atencao: fr.atencao.join(' '), complemento: fr.mais.filter(x => x !== frPrev).join(' ') }, titulo || { forte: fr.acao[0], resto: fr.acao.slice(1).join(' ') });
@@ -2809,7 +3030,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return { titulo, detalhe: motivo[0].toUpperCase() + motivo.slice(1) + '.' + (manteve ? '' : ' ' + (o.motivo === 'abertura' ? 'Antes' : 'Na revelação') + ', em ' + dia(o.em) + ', com a ' + o.versao + ': ' + o.partes.acao + ' Confiança: ' + confiancaTxt(o.confianca) + '.') };
   }
 
-  const api = { SINAIS, FASES, RETRO, EVOLUCAO, CERTEZA, AGRADO, ORIGEM, DE_CHEIRO, mediana, notas, principais, tracosDe, dizNota, retro, dizRetro, ondas, pioram, repetem, outrasTxt, descricao, limpaFicha, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, oAlvo, paraPares, paraPreferir, vence, frase, dirTxt, foraEditados, aprendizado, constancia, medidaDe, chaveAlvo, contraVariacao,
+  const api = { osArquivos, regua, repique, pontoCrack, dizRor, duvidas, repertorio, SINAIS, FASES, RETRO, EVOLUCAO, CERTEZA, AGRADO, ORIGEM, DE_CHEIRO, mediana, notas, principais, tracosDe, dizNota, retro, dizRetro, ondas, pioram, repetem, outrasTxt, descricao, limpaFicha, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, oAlvo, paraPares, paraPreferir, vence, frase, dirTxt, foraEditados, aprendizado, constancia, medidaDe, chaveAlvo, contraVariacao,
     gravarConclusao, reverConclusao, usarRegraAtual, conclusaoVigente, confiancaVigente, confiancaTxt, historiaConclusao, conclusaoOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
@@ -2821,7 +3042,7 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.33';
+  const VERSAO = 'v2.34';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -2952,7 +3173,7 @@ html:not(.tem-copia) .com-copia{display:none}
   /* ponteiro de retomada; na configuração leva o rascunho junto (inclui .alog importados antes de travar) */
   function saveUI() {
     if (READONLY) return;
-    try { localStorage.setItem(UI_KEY, JSON.stringify({ cur: UI.cur, view: UI.view, draft: UI.view === 'setup' ? UI.draft : null })); } catch (e) { /* */ }
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ cur: UI.cur, view: UI.view, draft: UI.view === 'setup' ? UI.draft : null, treino: UI.view === 'treino' && UI.tr && UI.tr.id !== 'palavras' ? UI.tr.id : null })); } catch (e) { /* */ }
   }
   function showSaveError(err) {
     if ($('#saveErr')) return;
@@ -3260,7 +3481,7 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'legado': return s ? vLegadoAberta(s) : vHome();
       case 'historico': return vHistorico();
       case 'biblioteca': return vBiblioteca();
-      case 'treino': return vTreino();
+      case 'treino': return UI.tr ? vExercicio() : vTreino();
       default: return vHome();
     }
   }
@@ -3333,7 +3554,7 @@ html:not(.tem-copia) .com-copia{display:none}
       secao('Consultar', '<ul class="lista tres">' +
         item('historico', ' id="btnHistorico"', 'historico', 'Histórico', nR ? nR + (nR === 1 ? ' sessão neste aparelho' : ' sessões neste aparelho') : 'Suas sessões ficam aqui') +
         item('biblioteca', ' id="btnBiblioteca"', 'livro', 'Biblioteca sensorial', LX.TERMS.length + ' termos, do geral ao específico') +
-        item('treino', ' id="btnTreino"', 'alvo', 'Treino', 'Sensações que se confundem, lado a lado') + '</ul>') +
+        item('treino', ' id="btnTreino"', 'alvo', 'Treino', treinoInicio()) + '</ul>') +
       '<footer class="rodape">' + assinatura() + '<p class="tiny"><span class="com-copia">Funciona sem internet. </span>Os dados ficam neste aparelho. ' + esc(VERSAO) + '.</p></footer></div>', null);
   }
 
@@ -3391,7 +3612,7 @@ html:not(.tem-copia) .com-copia{display:none}
         '<select aria-label="Origem de ' + lab + '" data-bind="' + b + k + '.o"><option value="">origem</option>' +
         [['medido', 'medido'], ['marcado', 'marcado'], ['calculado', 'calculado'], ['informado', 'informado'], ['editado', 'à mão']].map(([v, t]) => '<option value="' + v + '"' + (obj[k].o === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>')).join('');
   }
-  const ORIGEM_NOTA = 'Medido = sensor. Marcado = evento marcado no Artisan. Calculado = pelo app ou pelo Artisan (o .alog importado diz qual). Informado = digitado ou dito. À mão = valor do .alog corrigido aqui (o do arquivo fica guardado). Campo vazio = faltante.';
+  const ORIGEM_NOTA = 'Medido = sensor. Marcado = evento marcado no Artisan ou no painel de torra. Calculado = pelo app ou pelo Artisan (o .alog importado diz qual). Informado = digitado ou dito. À mão = valor do .alog corrigido aqui (o do arquivo fica guardado). Campo vazio = faltante.';
   /* os campos de A e de B lado a lado, com a legenda das origens uma vez só */
   const torraCampos = (prefix, tr, na, nb) => '<div class="posicoes emparelha" style="--n:' + (RFIELDS.length + 2) + '">' + [['A', na], ['B', nb]].map(([L, n]) => '<div role="group" aria-label="Torra ' + L + ': ' + esc(n) + '"><h3 class="cod">' + am(L) + esc(n) + '</h3>' + roastFields(prefix, tr[L], L) + '</div>').join('') + '</div>' + dica('O que quer dizer cada origem', '<p>' + ORIGEM_NOTA + '</p>');
   /* campo de torra que veio do .alog e foi corrigido à mão: origem "editado" e o valor do arquivo guardado em tr.editados[k].
@@ -3463,9 +3684,12 @@ html:not(.tem-copia) .com-copia{display:none}
       (np ? '; para poder dizer que é pequena (< 25 %), use n = ' + np + (k > 1 ? ' (múltiplo de ' + k + ' avaliadores)' : '') + '.' : '.');
   }
   /* ================= IMPORTAR .alog (lido no aparelho; nada é enviado nem executado) ================= */
-  const ORIGEM = { medido: 'medido (sensor)', marcado: 'marcado no Artisan', artisan: 'calculado pelo Artisan', app: 'calculado pelo app', registro: 'digitado no Artisan', editado: 'editado à mão' };
+  const ORIGEM = { medido: 'medido (sensor)', marcado: 'marcado no Artisan', artisan: 'calculado pelo Artisan', app: 'calculado pelo app', registro: 'digitado no Artisan', painel: 'registrado no painel de torra', editado: 'editado à mão' };
   /* na tabela Torra A × B, a origem em uma palavra; o que cada uma quer dizer fica num toque, abaixo dela */
-  const ORIGEM_CURTA = { medido: 'sensor', marcado: 'marcado', artisan: 'Artisan', app: 'app', registro: 'digitado', editado: 'à mão' };
+  const ORIGEM_CURTA = { medido: 'sensor', marcado: 'marcado', artisan: 'Artisan', app: 'app', registro: 'digitado', painel: 'painel', editado: 'à mão' };
+  /* como o 1º crack foi marcado: sozinho, por temperatura, ou por quem ouviu (só importações da v2.34 em diante sabem) */
+  const origemFc = (I, curta) => { const c = I && I.campos.fc, V = I && I.curva; if (!c) return ''; if (!V || c.o === 'painel') return c.o === 'painel' && !curta ? 'marcado no painel de torra' : (curta ? ORIGEM_CURTA : ORIGEM)[c.o] || c.o;
+    return V.auto ? curta ? 'automático' : 'automático do Artisan, ao passar de ' + num1(V.em) + ' ' + (I.unidade || '') : curta ? 'marcado' : 'marcado à mão no Artisan'; };
   /* campos do .alog (importado.campos) ↔ campos de torra editáveis (RFIELDS), lidos da tabela única do núcleo */
   const ALOG_RF = Object.fromEntries(C.CAMPOS_TORRA.filter(c => c.arq).map(c => [c.arq, c.k]));
   const fmtSeg = x => x == null ? '—' : (x < 0 ? '−' : '') + Math.floor(Math.abs(x) / 60) + ':' + String(Math.round(Math.abs(x) % 60)).padStart(2, '0');
@@ -3488,6 +3712,8 @@ html:not(.tem-copia) .com-copia{display:none}
     if (typeof v === 'number') return num1(v) + u;
     return String(v);
   }
+  /* os controles que há para mostrar: a rotação só existe no registro do painel */
+  const CONTROLES = (...Is) => [['gas', 'Gás'], ['ar', 'Ar']].concat(Is.some(I => I && (I.eventos || []).some(e => e.grupo === 'rpm')) ? [['rpm', 'Rotação do tambor']] : []);
   /* cada ajuste numa linha: quando, quanto e em que fase */
   const linhasTraj = x => !x ? '—' : '<span class="traj">' + x.split(' → ').map(p => { const m = /^(.*?) @(\d+:\d\d)(?: \((.*)\))?$/.exec(p), a = /^(.*) \(antes da carga\)$/.exec(p);
     return '<span><span class="num">' + (m ? m[2] : '—') + '</span><span>' + esc(cola(m ? m[1] : a ? a[1] : p)) + (m && m[3] || a ? ' <small>' + esc(a ? 'antes da carga' : m[3]) + '</small>' : '') + '</span></span>'; }).join('') + '</span>';
@@ -3515,25 +3741,43 @@ html:not(.tem-copia) .com-copia{display:none}
     set('dev', c.dev && valorAlog('dev', c.dev), 'calculado'); set('dtr', c.dtr && valorAlog('dtr', c.dtr), 'calculado');
     /* RoR médio por fase só em importações da v2.17 em diante; sem ele, o texto é o de antes */
     const rorTxt = [['rorSec', 'secagem '], ['rorMai', 'Maillard '], ['rorFc', 'no 1º crack '], ['rorDev', 'desenvolvimento ']].filter(([k]) => c[k]).map(([k, rot]) => rot + valorAlog(k, c[k])).join(' · ');
-    set('ror', rorTxt && rorTxt + ' (Artisan)', 'calculado');
+    const deQuem = [...new Set(['rorSec', 'rorMai', 'rorFc', 'rorDev'].filter(k => c[k]).map(k => ORIGEM_CURTA[c[k].o]))].join(' e ');
+    set('ror', rorTxt && rorTxt + ' (' + deQuem + ')', 'calculado');
     set('perda', c.perda && valorAlog('perda', c.perda), 'calculado'); set('cor', c.cor && c.cor.v, 'informado');
     return out;
   }
-  function alogErro(nome, msg) {
-    openModal('<h2 id="mTitle">Não deu para ler ' + esc(nome) + '</h2><p class="small">' + esc(msg[0].toUpperCase() + msg.slice(1)) + '.</p>' +
+  function alogErro(nome, msg, titulo) {
+    openModal('<h2 id="mTitle">' + (titulo || 'Não deu para ler ' + esc(nome)) + '</h2><p class="small">' + esc(msg[0].toUpperCase() + msg.slice(1)) + '.</p>' +
       '<p class="small">Nada foi alterado: os dados de A e de B continuam como estavam. O conteúdo do arquivo não foi executado.</p>' +
       '<div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div>');
   }
-  function lerArquivoAlog(file, L, alvo) {
-    if (!file) return;
-    if (file.size > 6 * 1024 * 1024) return alogErro(file.name, 'arquivo grande demais para um .alog');
-    const rd = new FileReader();
-    rd.onload = () => { let r; try { r = ALOG.lerAlog(String(rd.result || ''), file.name); } catch (e) { return alogErro(file.name, e && e.alog ? e.message : 'não consegui interpretar o conteúdo'); } abrirPreviaAlog(L, r, alvo); };
-    rd.onerror = () => alogErro(file.name, 'o aparelho não deixou ler o arquivo');
-    rd.readAsText(file);
+  /* os arquivos de uma torra ou das duas, de uma vez: o .alog e, se houver, o registro do painel (.md), que completa o .alog da mesma torra. Cada .alog tem a sua prévia. Com dois, cada um vai para o lado do
+     código já escrito; sem código, a torra mais antiga é a A. O registro sozinho entra na prévia aberta ou no .alog já importado */
+  function lerArquivosTorra(files, L, alvo) {
+    const l = [...(files || [])], grande = l.find(f => f.size > 6 * 1024 * 1024); if (!l.length) return;
+    if (grande) return alogErro(grande.name, 'arquivo grande demais para um .alog');
+    const aberta = $('#alogCod') && UI.alogPend; if (aberta) Object.assign(aberta, { cod: $('#alogCod').value, cafe: $('#alogCafe').value });
+    const lados = alvo === 'sessao' ? S().torra : UI.draft.torra;
+    Promise.all(l.map(f => new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok([f.name, String(rd.result || '')]); rd.onerror = () => ok([f.name, null]); rd.readAsText(f); }))).then(lidos => {
+      const regs = []; let ts = [];
+      for (const [nome, txt] of lidos) {
+        if (txt == null) return alogErro(nome, 'o aparelho não deixou ler o arquivo');
+        try { if (ALOG.ehPainel(nome, txt)) regs.push(ALOG.lerPainel(txt, nome)); else ts.push({ r: ALOG.lerAlog(txt, nome) }); } catch (e) { return alogErro(nome, e && e.alog ? e.message : 'não consegui interpretar o conteúdo'); }
+      }
+      if (ts.length > 2) return alogErro(ts[2].r.arquivo, 'são no máximo dois .alog de uma vez, o de A e o de B', 'Arquivos demais');
+      const so = !ts.length; if (so) ts = aberta ? [aberta] : [L, L === 'A' ? 'B' : 'A'].filter(x => lados[x] && lados[x].importado).map(x => ({ L: x, r: lados[x].importado }));
+      if (!ts.length) return alogErro(regs[0].arquivo, 'o registro do painel completa o .alog da mesma torra: escolha os dois arquivos de uma vez', 'Falta o .alog');
+      for (const p of regs) { let falha = ''; const t = ts.find(t => { try { t.r = ALOG.juntaPainel(t.r, p); t.recado = ''; return t.junto = true; } catch (e) { falha = falha || (e && e.alog ? e.message : 'não consegui juntar o registro'); return false; } });
+        if (!t) { if (so && !aberta) return alogErro(p.arquivo, falha, 'O registro não entrou'); ts.forEach(x => { x.recado = falha; }); } }
+      if (so) ts = ts.filter(t => t.junto || t === aberta);
+      const cod = x => String((alvo === 'sessao' ? S().par[x].ocr : UI.draft[x]) || '').replace(/[\s_]/g, '').toUpperCase(), de = t => String(t.r.id.ocr || '').replace(/[\s_]/g, '').toUpperCase();
+      if (ts.length === 2 && !so) { if (String(ts[1].r.data || '') < String(ts[0].r.data || '')) ts.reverse(); if (cod('A') && cod('A') === de(ts[1]) || cod('B') && cod('B') === de(ts[0])) ts.reverse(); ts[0].L = 'A'; ts[1].L = 'B'; }
+      ts[0].L = ts[0].L || L; abrirPreviaAlog(ts[0], alvo, aberta && so ? aberta.depois : ts.slice(1));
+    });
   }
-  function abrirPreviaAlog(L, r, alvo) {
-    UI.alogPend = { L, r, alvo };
+  const semGasNo = r => !(r.eventos || []).some(e => e.grupo === 'gas') || ALOG.gasSemMudanca(r.eventos);   /* o painel de torra tem os ajustes que o .alog não trouxe */
+  function abrirPreviaAlog(t, alvo, depois) {
+    const L = t.L, r = t.r; UI.alogPend = { L, r, alvo, depois: depois || [], recado: t.recado };
     const s = alvo === 'sessao' ? S() : null, d = UI.draft;
     const torraAtual = alvo === 'sessao' ? (s.torra[L] || {}) : (d.torra[L] || {});
     const codAtual = alvo === 'sessao' ? s.par[L].ocr : '';
@@ -3556,19 +3800,23 @@ html:not(.tem-copia) .com-copia{display:none}
       .map(k => (torraAtual.editados && torraAtual.editados[k] ? 'editado à mão' : 'digitado') + ' em ' + rot(k) + ': “' + (String(torraAtual[k].v).length > 60 ? String(torraAtual[k].v).slice(0, 60) + '…' : torraAtual[k].v) + '”');
     const descart = r.descartados || [];
     const linhas = camposVisiveis(r).map(([k, rot]) => { const c = r.campos[k];
-      return '<tr><th>' + rot + '</th><td>' + esc(valorAlog(k, c)) + '</td><td class="tiny" data-label="origem">' + (c ? esc(ORIGEM[c.o] || c.o) : descart.includes(k) ? 'descartado: fora de ordem' : 'ausente no arquivo') + '</td></tr>'; }).join('') +
-      [['gas', 'Gás'], ['ar', 'Ar']].map(([g, rot]) => '<tr><th>' + rot + '</th><td>' + linhasTraj(trajetoria(r, g)) + '</td><td class="tiny" data-label="origem">' + (trajetoria(r, g) ? 'marcado no Artisan' : 'ausente no arquivo') + '</td></tr>').join('');
+      return '<tr><th>' + rot + '</th><td>' + esc(valorAlog(k, c)) + '</td><td class="tiny" data-label="origem">' + (c ? esc(k === 'fc' ? origemFc(r) : ORIGEM[c.o] || c.o) : descart.includes(k) ? 'descartado: fora de ordem' : 'ausente no arquivo') + '</td></tr>'; }).join('') +
+      CONTROLES(r).map(([g, rot]) => '<tr><th>' + rot + '</th><td>' + linhasTraj(trajetoria(r, g)) + '</td><td class="tiny" data-label="origem">' + (trajetoria(r, g) ? ORIGEM[r.eventos.find(e => e.grupo === g).o] || 'marcado no Artisan' : 'ausente no arquivo') + '</td></tr>').join('');
     const anot = r.anotacoes || {};
     const pistas = r.id.pistas.map((p, i) => '<li><span class="tiny">campo ' + esc(p.campo) + ':</span> “' + esc(p.texto.length > 140 ? p.texto.slice(0, 140) + '…' : p.texto) + '”' +
       (p.sugestao ? ' <button class="btn quiet" type="button" data-act="alog-pista" data-i="' + i + '">Usar “' + esc(p.sugestao) + '” como café</button>' : ' <span class="tiny">(anotação: não usada como nome)</span>') + '</li>').join('') +
       ['roastingnotes', 'cuppingnotes'].filter(k => anot[k]).map(k => '<li><span class="tiny">campo ' + k + ':</span> “' + esc(anot[k].length > 140 ? anot[k].slice(0, 140) + '…' : anot[k]) + '” <span class="tiny">(anotação do arquivo, não interpretada)</span></li>').join('');
     openModal('<h2 id="mTitle">Prévia do .alog de&nbsp;' + L + '</h2>' +
-      '<p class="tiny">' + esc(r.arquivo) + ' · Artisan ' + esc(r.artisan || '?') + ' · torra de ' + esc(dataAlog(r.data) || 'data ausente') + ' · unidade ' + esc(r.unidade || 'ausente') + '. Lido neste aparelho; nada foi enviado.</p>' +
+      '<p class="tiny">' + esc(r.arquivo) + ' · Artisan ' + esc(r.artisan || '?') + ' · torra de ' + esc(dataAlog(r.data) || 'data ausente') + ' · unidade ' + esc(r.unidade || 'ausente') + (r.painel ? ' · com o registro do painel, ' + esc(r.painel.arquivo) : '') + '. Lido neste aparelho; nada foi enviado.</p>' +
+      (UI.alogPend.depois.length ? '<p class="small">Depois desta vem a prévia de&nbsp;' + UI.alogPend.depois[0].L + '.</p>' : '') +
+      (t.recado ? '<div class="note danger" id="alogRecado"><b>O registro do painel não entrou.</b> ' + esc(t.recado[0].toUpperCase() + t.recado.slice(1)) + '.</div>' : '') +
+      (!r.painel && !t.recado && semGasNo(r) ? '<div class="note" id="alogPainel">Este .alog não traz os ajustes de gás. Se você torrou com o painel aberto, junte o registro dele (.md): vêm o gás, o ar e o 1º crack que você marcou.' +
+        '<div class="row"><button class="btn quiet" type="button" data-act="alog-escolher" data-l="' + L + '" data-alvo="' + alvo + '">Juntar o registro</button>' + alogArq(alvo, L) + '</div></div>' : '') +
       /* o que "Aplicar" substitui fica no topo: a janela abre no começo, com "Aplicar" no rodapé fixo */
-      (torraAtual.importado ? '<div class="note warn">' + L + ' já tem dados de ' + esc(torraAtual.importado.arquivo) + ': aplicar substitui. A outra amostra não muda.</div>' : '') +
+      (torraAtual.importado && !(r.painel && torraAtual.importado.arquivo === r.arquivo) ? '<div class="note warn">' + L + ' já tem dados de ' + esc(torraAtual.importado.arquivo) + ': aplicar substitui. A outra amostra não muda.</div>' : '') +
       (subst.length ? '<div class="note warn" id="alogSubst"><b>Aplicar substitui o que foi escrito à mão</b><ul class="small">' + subst.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
-      '<div class="grid2">' + campo('alogCod', am(L) + 'Identificação da torra', '<input type="text" id="alogCod" value="' + esc(alvo === 'sessao' ? codAtual : r.id.ocr) + '"' + (alvo === 'sessao' ? ' disabled' : '') + '>') +
-      campo('alogCafe', 'Café', '<input type="text" id="alogCafe" value="' + esc(r.id.cafeArquivo || torraAtual.cafe || '') + '" placeholder="' + (r.id.cafeArquivo ? '' : 'não informado') + '">') + '</div>' +
+      '<div class="grid2">' + campo('alogCod', am(L) + 'Identificação da torra', '<input type="text" id="alogCod" value="' + esc(alvo === 'sessao' ? codAtual : t.cod || r.id.ocr) + '"' + (alvo === 'sessao' ? ' disabled' : '') + '>') +
+      campo('alogCafe', 'Café', '<input type="text" id="alogCafe" value="' + esc(t.cafe || r.id.cafeArquivo || torraAtual.cafe || r.painel && r.painel.cafe || '') + '" placeholder="' + (r.id.cafeArquivo ? '' : 'não informado') + '">') + '</div>' +
       (pistas ? '<p class="small">Dentro do arquivo (nada é aplicado sozinho):</p><ul class="small">' + pistas + '</ul>' : '') +
       '<table class="t previa"><thead><tr><th>Dado</th><th>Valor</th><th>Origem</th></tr></thead>' + linhas + '</table>' +
       (r.avisos.length ? '<div class="note warn"><b>Ausente ou incompleto</b><ul class="small">' + r.avisos.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
@@ -3589,17 +3837,19 @@ html:not(.tem-copia) .com-copia{display:none}
       Object.keys(campos).forEach(k => { tr[k] = campos[k]; });
       tr.alog = r.arquivo; tr.importado = r; tr.cafe = cafe; tr.importCampos = Object.keys(campos); tr.editados = {};
     };
-    if (p.alvo === 'sessao') { const s = S(); if (!s) return closeModal(); s.torra[p.L] = s.torra[p.L] || C.emptyRoast(); aplicar(s.torra[p.L]); touch(s); closeModal(); save(); vRelatorioKeep(); toast('Dados de ' + p.L + ' aplicados'); return; }
+    if (p.alvo === 'sessao') { const s = S(); if (!s) return closeModal(); s.torra[p.L] = s.torra[p.L] || C.emptyRoast(); aplicar(s.torra[p.L]); touch(s); closeModal(); save(); vRelatorioKeep(); return depoisDe(p); }
     const d = UI.draft; d.torra[p.L] = d.torra[p.L] || C.emptyRoast(); aplicar(d.torra[p.L]);
     if (cod) d[p.L] = cod;
     if (!d.lote.trim() && cafe) { const o = d.torra[p.L === 'A' ? 'B' : 'A'].cafe; if (!o || o === cafe) d.lote = cafe; }
-    closeModal(); vSetup(); toast('Dados de ' + p.L + ' aplicados');
+    closeModal(); vSetup(); depoisDe(p);
   }
+  /* veio mais de um .alog: a prévia do outro lado abre em seguida */
+  function depoisDe(p) { const n = p.depois && p.depois[0]; if (n) abrirPreviaAlog(n, p.alvo, p.depois.slice(1)); else toast('Dados de ' + p.L + ' aplicados'); }
   /* na configuração: decisões de entrada que diferem nos .alog e ainda não estão em "O que mudou" */
   function avisoEntradas(d) {
     const nd = AN.entradasDif(d.torra, String(d.mudancas || '').split('\n').map(x => x.trim()).filter(Boolean)).filter(x => !x.declarada);
     if (!nd.length) return '';
-    return '<div class="note warn" id="alogEntradas"><b>Os .alog mostram ' + (nd.length === 1 ? 'outra decisão de torra diferente' : 'outras decisões de torra diferentes') + ':</b> ' + nd.map(x => esc(x.txt)).join(' · ') +
+    return '<div class="note warn" id="alogEntradas"><b>Os ' + AN.osArquivos(d.torra) + ' mostram ' + (nd.length === 1 ? 'outra decisão de torra diferente' : 'outras decisões de torra diferentes') + ':</b> ' + nd.map(x => esc(x.txt)).join(' · ') +
       '. Se fez parte do plano, acrescente em "O que mudou"; se não, a xícara pode refletir também essa diferença.' +
       '<div class="row"><button class="btn ghost" type="button" id="btnAlogMud" data-act="alog-mudancas">Acrescentar a "O que mudou"</button></div></div>';
   }
@@ -3612,18 +3862,35 @@ html:not(.tem-copia) .com-copia{display:none}
   /* .alog de uma amostra: importar, ou o arquivo importado com trocar e remover */
   function importCel(alvo, torra, L) {
     const im = torra[L] && torra[L].importado, at = ' data-l="' + L + '" data-alvo="' + alvo + '"';
-    return '<div class="alog">' + (im ? '<div class="alog-lido">' + ico('arquivo') + '<span>' + esc(im.arquivo) + '<small>' + [im.cafe && esc(im.cafe), im.avisos.length && im.avisos.length + (im.avisos.length === 1 ? ' lacuna' : ' lacunas'), im.conflitos.length && im.conflitos.length + (im.conflitos.length === 1 ? ' conflito' : ' conflitos')].filter(Boolean).join(' · ') + '</small></span>' +
-        '<button class="btn quiet" type="button" data-act="alog-escolher"' + at + ' aria-label="Trocar .alog de ' + L + '">Trocar</button><button class="btn icone" type="button" data-act="alog-remover"' + at + ' aria-label="Remover .alog de ' + L + '">' + ico('x') + '</button></div>' :
+    return '<div class="alog">' + (im ? '<div class="alog-lido">' + ico('arquivo') + '<span>' + esc(im.arquivo) + (im.painel ? ' + painel' : '') + '<small>' + [im.cafe && esc(im.cafe), im.avisos.length && im.avisos.length + (im.avisos.length === 1 ? ' lacuna' : ' lacunas'), im.conflitos.length && im.conflitos.length + (im.conflitos.length === 1 ? ' conflito' : ' conflitos')].filter(Boolean).join(' · ') + '</small></span>' +
+        '<button class="btn quiet" type="button" data-act="alog-escolher"' + at + ' aria-label="Trocar .alog de ' + L + '">Trocar</button><button class="btn icone" type="button" data-act="alog-remover"' + at + ' aria-label="Remover .alog de ' + L + '">' + ico('x') + '</button></div>' + (im.curva && !im.painel && semGasNo(im) ? '<button class="btn quiet" type="button" data-act="alog-escolher"' + at + '>Juntar o registro do painel de ' + L + '</button>' : '') :
       '<button class="btn ghost larga" type="button" data-act="alog-escolher"' + at + '>' + ico('arquivo') + 'Importar .alog de ' + L + '</button>') + alogArq(alvo, L) + '</div>';
   }
-  const alogArq = (alvo, L) => '<input type="file" class="sr-only" tabindex="-1" aria-hidden="true" data-alogfile="' + L + '" data-alvo="' + alvo + '">';
+  const alogArq = (alvo, L) => '<input type="file" class="sr-only" tabindex="-1" aria-hidden="true" multiple data-alogfile="' + L + '" data-alvo="' + alvo + '">';
   function linhaImport(alvo, torra) { return '<div class="grid2">' + importCel(alvo, torra, 'A') + importCel(alvo, torra, 'B') + '</div>'; }
+
+  /* o RoR das duas torras alinhado no 1º crack: a queda, o repique e a hora de cada ajuste de gás no mesmo desenho. O desenho só mostra; a frase embaixo diz os números, e nenhum dos dois diz se é bom ou ruim */
+  function curvaRor(s, A, B) {
+    const D = AN.difsTorra(s), G = D && D.regua, tem = [['A', A, 'cv-A'], ['B', B, 'cv-B']].map(([L, nome, cor]) => ({ L, nome, cor, I: s.torra[L] && s.torra[L].importado })).filter(x => x.I && x.I.curva && AN.dizRor(x.I, G, x.L));
+    if (!tem.length || (G && G.tipo === 'fora') || (tem[1] && tem[0].I.unidade !== tem[1].I.unidade)) return '';
+    tem.forEach(x => { const V = x.I.curva, t0 = AN.pontoCrack(x.I, G, x.L); x.p = V.ror.map((r, i) => [V.de + i * V.passo - t0, r]).filter(q => q[1] != null && q[0] >= -90); x.fim = x.I.campos.drop.v.t - t0;
+      const em = t => { const i = x.p.findIndex(q => q[0] >= t); if (i < 1) return null; const a = x.p[i - 1], b = x.p[i]; return a[1] + (t - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); };
+      x.gas = x.I.eventos.filter(e => e.grupo === 'gas' && e.t != null).map(e => [e.t - t0, em(e.t - t0)]).filter(q => q[1] != null); });
+    const u = tem[0].I.unidade + '/min', todos = tem.flatMap(x => x.p.map(q => q[1])), alto = Math.max(...todos), passo = [1, 2, 4, 5, 10, 20].find(p => alto / p <= 3) || 40, y1 = passo * Math.ceil(alto / passo), y0 = Math.min(0, passo * Math.floor(Math.min(...todos) / passo)), x1 = Math.max(...tem.map(x => x.fim));
+    const X = t => Math.round((t + 90) / (x1 + 90) * 1000) / 10, Y = r => Math.round((y1 - r) / (y1 - y0) * 1000) / 10, ys = [], xs = []; for (let y = y0; y <= y1; y += passo) ys.push(y); for (let m = -1; m * 60 < x1 - 20; m++) xs.push(m);
+    return '<div class="curva" id="rCurva"><h3>RoR em volta do 1º crack</h3><div class="cv" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + ys.map(y => '<path class="cv-g" d="M0,' + Y(y) + 'H100"/>').join('') + '<path class="cv-c" d="M' + X(0) + ',0V100"/>' +
+      tem.map(x => '<path class="' + x.cor + '" d="M' + x.p.map(q => X(q[0]) + ',' + Y(q[1])).join('L') + '"/>' + x.gas.map(q => '<path class="' + x.cor + ' cv-p" d="M' + X(q[0]) + ',' + Y(q[1]) + 'h0"/>').join('')).join('') + '</svg>' +
+      ys.map(y => '<span class="cv-y" style="--p:' + Y(y) + '%">' + y + '</span>').join('') + xs.map(m => '<span class="cv-x" style="--p:' + X(m * 60) + '%">' + (m > 0 ? '+' + m : m < 0 ? '−' + -m : '0') + '</span>').join('') + '<span class="cv-n" style="--p:' + X(0) + '%">' + (G && G.tipo === 'passa' ? num1(G.em) + '\u00a0' + esc(tem[0].I.unidade) : '1º crack') + '</span></div>' +
+      '<p class="tiny">Em ' + esc(u) + ', por minuto de torra, até o DROP.' + (tem.some(x => x.gas.length) ? ' Ponto: ajuste de gás.' : '') + '</p>' +
+      '<div class="linhas small">' + tem.map(x => amTxt(x.L, '<b>' + esc(x.nome) + ':</b> ' + esc(cola(AN.dizRor(x.I, G, x.L))) + '.')).join('') + '</div>' +
+      dica('Como o RoR foi calculado', '<p>É quanto a BT sobe em 30 segundos, com a mesma conta nas duas torras. O Artisan calcula de outro jeito, e o número dele pode ser um pouco diferente.</p><p>Repique é o RoR que cai depois do 1º crack e torna a subir 1 °C/min ou mais. A curva mostra o que aconteceu na torra; o que isso fez na xícara, só a prova diz.</p>') + '</div>';
+  }
 
   /* torra A × B lado a lado no relatório (só após revelar): valor, Δ B − A e origem de cada dado */
   function tabelaTorra(s, A, B) {
     const IA = s.torra.A && s.torra.A.importado, IB = s.torra.B && s.torra.B.importado;
     if (!IA && !IB) return '<p class="small">Nenhum .alog importado. Importe os dois para ver a torra lado a lado.</p>';
-    const D = AN.difsTorra(s), MAPA = { total: 'total', amarelo: 'seca', maillard: 'maillard', fc: 'fc', drop: 'drop', dev: 'dev', dtr: 'dtr', carga: 'carga', rorSec: 'rorSec', rorMai: 'rorMai', rorFc: 'rorFc', rorDev: 'rorDev' };
+    const D = AN.difsTorra(s), G = D && D.regua, PT = D && D.pontos, MAPA = { total: 'total', amarelo: 'seca', maillard: 'maillard', fc: 'fc', drop: 'drop', dev: 'dev', dtr: 'dtr', carga: 'carga', rorSec: 'rorSec', rorMai: 'rorMai', rorFc: 'rorFc', rorDev: 'rorDev' };
     const dif = k => { if (!D || !MAPA[k]) return ''; const it = D.itens.find(i => i.k === MAPA[k]); if (it) return esc(cola(AN.fmtDif(it)));
       const f = D.fora.find(i => i.k === MAPA[k]); return f ? '<span class="tiny">fora: ' + esc(f.motivo) + '</span>' : ''; };
     const trOf = I => I === IA ? s.torra.A : s.torra.B;
@@ -3633,10 +3900,13 @@ html:not(.tem-copia) .com-copia{display:none}
       if (me) return esc(tr[rk].v || '—') + ' <span class="tiny">' + esc(me) + '</span>';
       /* calculado de um campo corrigido à mão (1C, DROP, RoR) nesta amostra: valor do arquivo, marcado */
       const dep = AN.foraEditados({ A: tr })[k] === 'calculado de campo editado à mão' ? ' <span class="tiny">do arquivo; depende de campo editado à mão</span>' : '';
-      return I.campos[k] ? esc(valorAlog(k, I.campos[k])) + dep : '<span class="tiny">' + ((I.descartados || []).includes(k) ? 'descartado: fora de ordem' : 'ausente') + '</span>'; };
+      /* com o 1º crack marcado de jeitos diferentes, a linha mostra o que se comparou, e o do arquivo embaixo */
+      const L = I === IA ? 'A' : 'B', noArq = I.campos[k] && valorAlog(k, I.campos[k]), v = PT && !dep && noArq && k in PT[L] ? valorAlog(k, { v: k === 'fc' ? G[L] : PT[L][k], u: I.campos[k].u }) : noArq;
+      if (v && v !== noArq) return esc(v) + '<small>no arquivo, ' + esc(noArq) + '</small>';
+      return I.campos[k] ? esc(noArq) + dep : '<span class="tiny">' + ((I.descartados || []).includes(k) ? 'descartado: fora de ordem' : 'ausente') + '</span>'; };
     const traj = (I, g) => { if (!I) return '—'; const tr = trOf(I), me = marcaEd(tr, g);
       return me ? esc(tr[g].v || '—') + ' <span class="tiny">' + esc(me) + '</span>' : linhasTraj(trajetoria(I, g, !!marcaEd(tr, 'fc'))); };
-    const org = k => { const c = (IA && IA.campos[k]) || (IB && IB.campos[k]); return c ? ORIGEM_CURTA[c.o] || c.o : ''; };
+    const org = k => { const c = (IA && IA.campos[k]) || (IB && IB.campos[k]); if (!c) return ''; if (k === 'fc') return [...new Set([IA, IB].map(I => origemFc(I, true)).filter(Boolean))].join(' e '); return PT && k in PT.A ? 'app' : ORIGEM_CURTA[c.o] || c.o; };
     const la = ' data-label="A · ' + esc(A) + '"', lb = ' data-label="B · ' + esc(B) + '"';
     /* anotações do Artisan (notas de torra e de prova): texto do arquivo, não interpretado */
     const notas = I => { const an = I.anotacoes || {}, cut = x => x.length > 140 ? x.slice(0, 140) + '…' : x;
@@ -3646,18 +3916,23 @@ html:not(.tem-copia) .com-copia{display:none}
       .map(([rot, f]) => '<tr><th>' + rot + '</th><td' + la + (rot === 'Anotações' ? ' class="quebra"' : '') + '>' + '<span>' + (IA ? f(IA) : '—') + '</span></td><td' + lb + (rot === 'Anotações' ? ' class="quebra"' : '') + '>' + '<span>' + (IB ? f(IB) : '—') + '</span></td><td></td><td></td></tr>').join('');
     /* duração da Maillard (fim da secagem → 1º crack), calculada dos marcos guardados */
     const celMai = I => { if (!I) return '<span class="tiny">sem .alog</span>'; if (marcaEd(trOf(I), 'fc')) return '<span class="tiny">calculado de campo editado à mão</span>';
-      const a = I.campos.amarelo, f = I.campos.fc; return a && f ? esc(fmtSeg(f.v.t - a.v.t)) : '<span class="tiny">ausente</span>'; };
+      const a = I.campos.amarelo, f = I.campos.fc; if (PT && a) return esc(fmtSeg(PT[I === IA ? 'A' : 'B'].maillard)); return a && f ? esc(fmtSeg(f.v.t - a.v.t)) : '<span class="tiny">ausente</span>'; };
     const linhaMai = '<tr><th>Maillard (da secagem ao 1º crack)</th><td' + la + '><span>' + celMai(IA) + '</span></td><td' + lb + '><span>' + celMai(IB) + '</span></td><td class="num" data-label="Δ B − A"><span>' + dif('maillard') + '</span></td><td class="tiny" data-label="origem">app</td></tr>';
+    /* a curva depois do 1º crack (importações da v2.34 em diante) */
+    const tira = (k, rot, f) => [IA, IB].some(I => I && I.curva) && !(G && G.tipo === 'fora' && k === 'repique') ? '<tr><th>' + rot + '</th>' + [[IA, la], [IB, lb]].map(([I, at]) => '<td' + at + '><span>' + (I && I.curva ? f(I, I === IA ? 'A' : 'B') : '<span class="tiny">' + (I ? 'importar de novo' : 'sem .alog') + '</span>') + '</span></td>').join('') +
+      '<td class="num" data-label="Δ B − A"><span>' + (D && D.itens.find(i => i.k === k) ? esc(cola(AN.fmtDif(D.itens.find(i => i.k === k)))) : '') + '</span></td><td class="tiny" data-label="origem">app</td></tr>' : '';
+    const linhasCurva = tira('repique', 'Repique do RoR depois do 1º crack', (I, L) => { const q = AN.repique(I, AN.pontoCrack(I, G, L)); return !q ? '<span class="tiny">curto demais para medir</span>' : q.mais == null ? 'sem repique' : esc('+' + num1(q.volta) + ' ' + I.unidade + '/min'); }) +
+      tira('calorFim', 'ET − BT no DROP', I => I.curva.fim.calor == null ? '<span class="tiny">ausente</span>' : esc(num1(I.curva.fim.calor).replace('-', '−') + ' ' + I.unidade));
     const gu = D && D.itens.find(i => i.k === 'gasUlt');
-    const linhas = camposVisiveis(IA, IB).map(([k, rot]) => '<tr><th>' + rot + '</th><td' + la + '><span>' + cel(IA, k) + '</span></td><td' + lb + '><span>' + cel(IB, k) + '</span></td><td class="num" data-label="Δ B − A"><span>' + dif(k) + '</span></td><td class="tiny" data-label="origem">' + esc(org(k)) + '</td></tr>' + (k === 'amarelo' ? linhaMai : '')).join('') +
-      [['gas', 'Gás'], ['ar', 'Ar']].map(([g, rot]) => { const f = D && D.fora.find(i => i.k === g);
-        return '<tr><th>' + rot + '</th><td class="small"' + la + '><span>' + traj(IA, g) + '</span></td><td class="small"' + lb + '><span>' + traj(IB, g) + '</span></td><td class="num" data-label="Δ B − A"><span>' + (f ? '<span class="tiny">fora: ' + esc(f.motivo) + '</span>' : g === 'gas' && gu ? esc(cola(AN.fmtDif(gu))) + '<small>último ajuste após o 1C</small>' : '') + '</span></td><td class="tiny" data-label="origem">marcado</td></tr>'; }).join('');
+    const linhas = camposVisiveis(IA, IB).map(([k, rot]) => '<tr><th>' + rot + '</th><td' + la + '><span>' + cel(IA, k) + '</span></td><td' + lb + '><span>' + cel(IB, k) + '</span></td><td class="num" data-label="Δ B − A"><span>' + dif(k) + '</span></td><td class="tiny" data-label="origem">' + esc(org(k)) + '</td></tr>' + (k === 'amarelo' ? linhaMai : k === 'rorDev' ? linhasCurva : '')).join('') +
+      CONTROLES(IA, IB).map(([g, rot]) => { const f = D && D.fora.find(i => i.k === g);
+        return '<tr><th>' + rot + '</th><td class="small"' + la + '><span>' + traj(IA, g) + '</span></td><td class="small"' + lb + '><span>' + traj(IB, g) + '</span></td><td class="num" data-label="Δ B − A"><span>' + (f ? '<span class="tiny">fora: ' + esc(f.motivo) + '</span>' : g === 'gas' && gu ? esc(cola(AN.fmtDif(gu))) + '<small>último ajuste após o 1C</small>' : '') + '</span></td><td class="tiny" data-label="origem">' + [...new Set([IA, IB].map(I => I && I.eventos.find(e => e.grupo === g)).filter(Boolean).map(e => ORIGEM_CURTA[e.o] || 'marcado'))].join(' e ') + '</td></tr>'; }).join('');
     const avisos = [['A', IA], ['B', IB]].filter(([, I]) => I && (I.avisos.length || I.conflitos.length))
       .map(([L, I]) => '<li><b>' + L + ':</b> ' + esc(I.avisos.concat(I.conflitos).join('; ')) + '</li>').join('');
     const fora = D && D.fora.length ? '<li><b>Fora da comparação:</b> ' + esc(D.fora.map(f => f.rot + ' (' + f.motivo + ')').join('; ')) + '</li>' : '';
-    return '<div id="torraAB" class="pilha"><div class="tscroll"><table class="t torra-ab empilha"><thead><tr><th>Dado</th><th>A · ' + esc(A) + '</th><th>B · ' + esc(B) + '</th><th class="num">Δ B − A</th><th>Origem</th></tr></thead>' + meta + linhas + '</table></div>' +
+    return '<div id="torraAB" class="pilha">' + (G && G.txt ? '<div class="note" id="rRegua">' + esc(cola(G.txt)) + '</div>' : '') + curvaRor(s, A, B) + '<div class="tscroll"><table class="t torra-ab empilha"><thead><tr><th>Dado</th><th>A · ' + esc(A) + '</th><th>B · ' + esc(B) + '</th><th class="num">Δ B − A</th><th>Origem</th></tr></thead>' + meta + linhas + '</table></div>' +
       (avisos || fora ? '<ul class="small">' + fora + avisos + '</ul>' : '') +
-      dica('De onde vem cada valor', '<p>Tudo é lido dos .alog, neste aparelho. <b>Sensor</b>: medido na torra. <b>Marcado</b>: evento que você marcou no Artisan. <b>Artisan</b>: calculado por ele. <b>App</b>: calculado aqui. <b>Digitado</b>: escrito no Artisan. Valor editado à mão fica fora do Δ.</p><p>Ao lado da xícara, uma diferença de torra é associação, não causa.</p>') + '</div>';
+      dica('De onde vem cada valor', '<p>Tudo é lido dos seus arquivos, neste aparelho. <b>Sensor</b>: medido na torra. <b>Marcado</b>: evento que você marcou no Artisan. <b>Automático</b>: 1º crack que o Artisan marcou sozinho, por temperatura. <b>Painel</b>: registrado no painel de torra. <b>Artisan</b>: calculado por ele. <b>App</b>: calculado aqui. <b>Digitado</b>: escrito no Artisan. Valor editado à mão fica fora do Δ.</p><p>Ao lado da xícara, uma diferença de torra é associação, não causa.</p>') + '</div>';
   }
 
   /* ================= CUSTO DE CADA PLANO (estimativa a validar na bancada) ================= */
@@ -3859,7 +4134,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const rep = d.repete;
     render('<div class="tela setup"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Nova comparação</h1><p class="lead">Depois de travar, o plano ' + (d.mod === 'desc' ? 'não muda' : 'e a regra de análise não mudam') + '.</p></header>' +
       '<div class="corpo"><div class="secoes">' +
-      secao('As duas torras', (reais() ? '' : '<p class="small">Controle é a torra que você já usa. Variante é a que mudou.</p>') + '<div class="grid2 amostras">' + amostraC('A', 'Controle', 'OCR_369') + amostraC('B', 'Variante', 'OCR_370') + '</div><p class="tiny">O .alog é opcional: sugere o código e lê os dados da torra neste aparelho.</p>' + campo('fLote', 'Lote do café verde', txt('fLote', 'lote', d.lote, 'ex.: Arara P17'))) +
+      secao('As duas torras', (reais() ? '' : '<p class="small">Controle é a torra que você já usa. Variante é a que mudou.</p>') + '<div class="grid2 amostras">' + amostraC('A', 'Controle', 'OCR_369') + amostraC('B', 'Variante', 'OCR_370') + '</div><p class="tiny">O .alog é opcional: sugere o código e lê os dados da torra neste aparelho. Com ele, o registro do painel (.md) traz o gás e o 1º crack que você marcou. Dá para escolher os das duas torras de uma vez.</p>' + campo('fLote', 'Lote do café verde', txt('fLote', 'lote', d.lote, 'ex.: Arara P17'))) +
       secao('O que você quer descobrir', campo('fObjetivo', 'Objetivo da comparação', txt('fObjetivo', 'objetivo', d.objetivo, 'coado menos seco')) +
         campo('fMudancas', 'O que mudou na torra entre A e B', '<textarea id="fMudancas" data-bind="draft.mudancas" placeholder="gás depois do 1C">' + esc(d.mudancas) + '</textarea>', 'Uma mudança por linha.') + avisoEntradas(d) + (d.mod === 'desc' || d.mod === 'tri+desc' ? '<div class="dobras">' + alvoSetup(d) + prevSetup(d) + '</div>' : '')) +
       (rep ? secao('Repetido ' + esc(rep.de), '<p class="tiny">' + diaTxt(rep.em) + '. Abra uma linha para mudar.</p><div class="dobras">' + dobra('quem', 'Quem prova', quem) + dobra('comparar', 'Como comparar', comparar) + '</div>') :
@@ -4627,7 +4902,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const difsHtml = (torraNot.length ? '<dl class="difs">' + torraNot.map(i => '<div><dt>' + esc(i.rot) + '</dt><dd>' + esc(cola(AN.fmtDif(i))) + '</dd></div>').join('') + '</dl>' : '<p>Sem diferença marcante nos dados importados.</p>') + gasAr.map(x => '<p>' + esc(cola(x)) + '</p>').join('');
     const torraLine = !IA && !IB ? '<p>Sem .alog importado (dá para importar em "Torra", abaixo).</p>' : !IA || !IB ? '<p>Só ' + (IA ? 'A' : 'B') + ' tem .alog importado.</p>' : difsHtml +
       [D2.semGas.length ? 'Gás não registrado durante a torra em ' + D2.semGas.join(' e ') + '.' : '', D2.lacunas.length ? (D2.lacunas.length > 1 ? 'Faltam ' : 'Falta ') + D2.lacunas.join(' e ') + '.' : '',
-        D2.fora.length ? 'Fora da comparação: ' + D2.fora.map(f => f.rot).join(', ') + ' (' + [...new Set(D2.fora.map(f => /^unidade/.test(f.motivo) ? 'unidade diferente' : 'editado à mão'))].join(' ou ') + ').' : ''].filter(Boolean).map(x => '<p class="tiny">' + esc(x) + '</p>').join('');
+        (F => F.length ? 'Fora da comparação: ' + F.map(f => f.rot).join(', ') + ' (' + [...new Set(F.map(f => /^unidade/.test(f.motivo) ? 'unidade diferente' : 'editado à mão'))].join(' ou ') + ').' : '')(D2.fora.filter(f => !/^1º crack/.test(f.motivo))), D2.regua.txt].filter(Boolean).map(x => '<p class="tiny">' + esc(x) + '</p>').join('');
     const descTxt = bigDeltas.length ? B + ': ' + [...new Set(bigDeltas.slice(0, 3).map(x => x.d > 0))].map(m => (m ? 'mais ' : 'menos ') + lista(bigDeltas.slice(0, 3).filter(x => x.d > 0 === m).map(x => x.a.name.toLowerCase() + ' (' + fmtSigned(x.d) + ')'))).join('; ') :
       /* "parecidas" só quando algum eixo foi pontuado nas duas amostras */
       C.AXES.some(a => P.delta[a.k] != null) ? 'intensidades parecidas (diferenças abaixo de ' + R.CORTE_TXT + ')' : 'nenhum eixo pontuado nas duas amostras';
@@ -4757,7 +5032,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const REL = AN.relacoesXicara(s);
     const assoc = D2 && (fichas.length || dr) ? '<h3>Torra × xícara</h3><p class="rot">O que mudou na torra (B − A)</p><div class="linhas small">' + difsHtml + '</div>' +
       '<p class="rot">O que mudou na xícara</p>' + (REL.length ? '<ul class="small" id="rRelacoes">' + REL.map(r => '<li>' + escBarra(cola(r.xicara)) + '</li>').join('') + '</ul>' : '<p class="small">' + (dr ? 'Os pares não confirmaram a direção: nada a associar à torra.' : esc(cola(descTxt[0].toUpperCase() + descTxt.slice(1))) + '.') + '</p>') +
-      '<p class="tiny">Associação para orientar a próxima medição, não prova de causa: o mesmo efeito pode vir do grão, da idade pós-torra ou do preparo (veja abaixo).' + (D2.lacunas.length ? ' Próximo dado a medir: ' + esc(D2.lacunas.join(' e ')) + ' (ausentes nos .alog).' : '') + '</p>' : '';
+      '<p class="tiny">Associação para orientar a próxima medição, não prova de causa: o mesmo efeito pode vir do grão, da idade pós-torra ou do preparo (veja abaixo).' + (D2.lacunas.length ? ' Próximo dado a medir: ' + esc(D2.lacunas.join(' e ')) + ' (ausentes nos ' + AN.osArquivos(s.torra) + ').' : '') + '</p>' : '';
     /* explicações alternativas: o estado lido e o dado que decide */
     const ALT = fichas.length || dr ? AN.alternativas(s) : [];
     const altHtml = ALT.length ? '<h3>Outras explicações</h3><ul class="small" id="rAlternativas">' + ALT.map(a => '<li><b>' + esc(a.rot) + (a.atencao ? ' · atenção' : '') + ':</b> ' + esc(a.estado) + '. <span class="muted">Decide: ' + esc(a.decide) + '.</span></li>').join('') + '</ul>' : '';
@@ -4769,7 +5044,7 @@ html:not(.tem-copia) .com-copia{display:none}
       campo('nxMan', 'Manter', '<textarea id="nxMan" data-bind="proximo.manterTxt">' + esc((prox.manterTxt != null ? prox.manterTxt : prox.manter.join('\n'))) + '</textarea>') +
       nxL('nxCrit', 'Critério sensorial de sucesso', 'criterio', prox.criterio) + nxL('nxProva', 'Plano da nova prova cega', 'prova', prox.prova);
     /* regra que não se aplicou e cujo texto levaria números ou nomes: dita como condição, sem lacuna */
-    const SE = { isolar: 'A variante mudou mais de uma decisão de torra: isolar uma por vez.', previsao: 'Há previsão registrada antes da prova: conferir com a ficha cega.', 'nao-declarada': 'Os .alog mostram decisões de torra fora de "O que mudou": avisar e igualar ao controle.', dias: 'Série em mais de um dia: ler dia a dia, sem somar os dias como se fossem um.' };
+    const SE = { isolar: 'A variante mudou mais de uma decisão de torra: isolar uma por vez.', previsao: 'Há previsão registrada antes da prova: conferir com a ficha cega.', 'nao-declarada': 'Os ' + AN.osArquivos(s.torra) + ' mostram decisões de torra fora de "O que mudou": avisar e igualar ao controle.', dias: 'Série em mais de um dia: ler dia a dia, sem somar os dias como se fossem um.' };
     const prevPasso = () => 'Previsão registrada antes da prova: ' + PVr.map(x => x.nome.toLowerCase() + ': ' + prevTxt(x)).join('; ') + '. Uma sessão mostra a direção, não a confirma.';
     const passosHtml = sim => D.passos.filter(p => p.aplica === sim).map(p => '<li>' + esc(naTela(!sim ? SE[p.regra] || p.texto : p.regra === 'previsao' && PVr.length ? prevPasso() : p.texto)) + '</li>').join('');
     const como = (VG.outra ? '<p class="small"><b>Passos pelas regras desta versão (' + esc(VERSAO) + ').</b> A conclusão que vale foi gravada com a ' + esc(VG.c.versao) + '.</p>' : '') + '<ul class="small">' + passosHtml(true) + '</ul>' + dica('Regras que não se aplicaram (' + D.passos.filter(p => !p.aplica).length + ')', '<ul class="small">' + passosHtml(false) + '</ul>') +
@@ -4959,15 +5234,82 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   /* abre a família; vazio volta para todas, com o foco na que estava aberta */
   function abreFamilia(v) { const de = UI.lexFam; UI.lexFam = v || null; pintaBib(v ? 'h2' : '[data-lexfam="' + CSS.escape(de || '*') + '"]'); }
+  /* ================= TREINO =================
+     Fora da sessão. A lista diz o que vale fazer agora, e por quê. UI.tr é o que está aberto: um exercício às cegas ({id, fase, era, reg}) ou uma rodada de palavras ({id: 'palavras', fase: 'palavra', qs, i, disse, reg}).
+     O que aconteceu entra em ST.treino na hora, e só isso; as voltas, as trocas e as contas saem de LX.treino. Nada daqui chega à análise de uma prova */
+  const TR = LX.treino, regTreino = () => TR.limpa(ST.treino), diasTxt = n => n + '\u00a0' + (n === 1 ? 'dia' : 'dias'), min1 = x => x[0].toLowerCase() + x.slice(1), LUGARES = { 2: ['Esquerda', 'Direita'], 3: ['Esquerda', 'Meio', 'Direita'] };
+  const quandoVolta = v => { const d = v - TR.diaN(Date.now()); return d <= 0 ? 'hoje' : d === 1 ? 'amanhã' : 'em ' + diasTxt(d); };
+  const foraDoLugar = r => r.quis.filter((q, i) => q !== r.era[i]), trocou = r => { const t = foraDoLugar(r); return t.length > 2 ? 'trocou os três' : 'trocou ' + lista(t.map(min1)); };
+  const estadoTreino = a => !a.n ? 'Ainda não feito' : a.nivel ? (a.vence ? 'Hora de repetir' : (a.lembrou ? 'Certo depois de ' + diasTxt(a.lembrou) : 'Tudo certo') + ' · volta ' + quandoVolta(a.volta)) :
+    (x => x[0].toUpperCase() + x.slice(1))(trocou(a.erro)) + (a.vence ? ' · hora de tentar de novo' : ' · volta ' + quandoVolta(a.volta));
+  function porqueTreino(px, a, m) {
+    const d = px.de; return { errou: 'Na última vez, você ' + (a.erro ? trocou(a.erro) : 'errou') + '. Depois de uma noite, vale tentar de novo.', volta: 'Você acertou tudo há ' + diasTxt(TR.diaN(Date.now()) - a.ultimo) + '. Acertar outra vez agora é o que mostra memória.',
+      duvida: d && ('Na prova ' + d.par + ', você ficou ' + (d.com ? 'entre ' + min1(d.nome) + ' e ' + min1(d.com) : 'em dúvida sobre ' + min1(d.nome)) + '.'), comeco: m.nota }[px.por];
+  }
   function vTreino() {
-    UI.cur = null;
-    render('<div class="secoes"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Treino</h1><p class="lead">Fora da sessão. Compare sensações que se confundem, com referências caseiras. Água entre uma e outra.</p></header>' +
-      LX.TREINO.map(t => '<section class="secao"><div class="cab"><h2>' + esc(t.titulo) + '</h2><p class="small">' + esc(t.nota) + '</p></div><div class="trio">' +
-        t.itens.map(i => '<div><h3>' + esc(i.nome) + '</h3><p class="small">' + esc(i.como) + '</p><p class="tiny"><span class="uso ' + i.uso + '">' + (i.uso === 'cheirar' ? 'só cheirar' : 'pode provar') + '</span>' + esc(i.ref) + '</p></div>').join('') + '</div></section>').join('') +
-      '<p class="tiny">As referências são sugestão OCR, não calibrada.</p>' +
+    UI.cur = null; UI.tr = null;
+    const reg = regTreino(), agora = Date.now(), px = TR.proxima(reg, AN.duvidas(ST.sessoes), agora), m = px.id && TR.missao(px.id), pal = TR.palavras(reg, agora), and = id => TR.andamento(reg, id, agora), rep = AN.repertorio(ST.sessoes), sem = rep.filter(x => !x.n);
+    const linha = x => '<li><button class="item opcao" type="button" data-act="treino-abrir" data-id="' + esc(x.id) + '"><span class="i-t">' + esc(x.titulo) + '<small>' + esc(estadoTreino(and(x.id))) + '</small></span>' + ico('dir') + '</button></li>';
+    const pares = [...new Set(reg.filter(r => /^par:/.test(r.id)).map(r => r.id))].map(TR.missao).filter(Boolean);
+    render('<div class="secoes"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Treino</h1><p class="lead">Fora da prova, com a boca descansada.</p></header>' +
+      '<section class="secao" id="trAgora"><h2>Para agora</h2>' + (m ? '<div class="actions"><button class="btn dupla primary" id="btnTreinar" type="button" data-act="treino-abrir" data-id="' + esc(m.id) + '"><span>' + esc(m.titulo) + '<small>' + esc(porqueTreino(px, and(m.id), m)) + '</small></span>' + ico('seta') + '</button></div>' :
+        '<p class="small">' + (px.por === 'feito' ? 'Por hoje, basta.' : 'Nada para repetir hoje.') + ' A próxima volta é ' + quandoVolta(px.volta) + ': ' + esc(TR.missao(px.qual).titulo) + '.</p>') + '</section>' +
+      '<section class="secao" id="trPalavras"><h2>Só palavras</h2><p class="small">Sem material: uma característica, duas notas que se confundem. Treina o nome, não o paladar.' + (pal.total ? ' Até aqui, ' + pal.certos + ' de ' + pal.total + ' certas; por sorte, seria a metade.' : '') + '</p>' +
+        '<div class="row"><button class="btn ghost" id="btnPalavras" type="button" data-act="treino-palavras">Fazer seis perguntas</button></div></section>' +
+      secao('Às cegas, com o que há na cozinha', '<ul class="lista" id="trLista">' + pares.concat(TR.MISSOES).map(linha).join('') + '</ul>') +
       '<section class="secao"><div class="cab"><h2>Dois a dois</h2><p class="small">O que mais se confunde na ficha, com um teste para fazer na hora.</p></div>' + confusoesHtml() +
         '<div class="row"><button class="btn ghost" type="button" data-act="biblioteca">' + ico('livro') + 'Abrir a biblioteca</button></div></section>' +
-      secao('Referências oficiais', '<p class="small">' + esc(LX.ATRIBUICAO) + '</p>' + linksHtml()) + '</div>', null);
+      '<div class="dobras">' + (sem.length < rep.length ? det('tr-fams', 'Famílias que você já anotou', '<ul class="small">' + rep.filter(x => x.n).sort((x, y) => y.n - x.n).map(x => '<li><b>' + esc(x.familia) + '</b> em ' + x.n + (x.n === 1 ? ' prova' : ' provas') + ', ' + (x.suas ? (x.suas === x.n ? 'sempre' : x.suas) + ' com as suas palavras' : 'só com ajuda') + '</li>').join('') + '</ul>' +
+          (sem.length ? '<p class="small">Ainda sem nenhuma nota: ' + esc(lista(sem.map(x => min1(x.familia)))) + '.</p>' : '') + '<p class="tiny">Mostra onde você tem olhado, e não o quanto acerta. Quem diz isso são os exercícios às cegas.</p>', false) : '') +
+        det('tr-ref', 'Referências oficiais', '<p class="small">' + esc(LX.ATRIBUICAO) + '</p>' + linksHtml(), false) + '</div></div>', null);
+  }
+  function vExercicio() {
+    const e = UI.tr, m = TR.missao(e.id), n = m && m.itens.length, reg = regTreino(), a = m && TR.andamento(e.reg && !reg.includes(e.reg) ? TR.junta(reg, [e.reg]) : reg, e.id, Date.now()), sobre = volta('treino', 'Treino'); UI.cur = null;
+    if (e.fase === 'monta') {
+      const cheira = m.uso === 'cheirar', ordem = '<b>' + m.itens.map(i => esc(i.nome)).join(' · ') + '</b>';
+      render(tela({ sobre, titulo: esc(m.titulo), lead: esc(m.nota), corpo: '<div class="trio">' + m.itens.map(i => '<div><h2>' + esc(i.nome) + '</h2><p class="small">' + esc(i.como) + '</p><p class="tiny">' + esc(i.ref) + '</p></div>').join('') + '</div>' +
+          passos(['Um de cada em copos iguais, com o nome escrito embaixo. ' + esc(m.iguala), 'Feche os olhos e embaralhe os copos.', (cheira ? 'Sem abrir os olhos, cheire um por vez. <b>Só cheirar: nenhum destes vai à boca.</b>' : 'Sem abrir os olhos, prove um por vez, com água no meio.') + ' Deixe na mesa nesta ordem, da esquerda para a direita: ' + ordem + '.', 'Abra os olhos e vire os copos.']) +
+          (a.n ? '<p class="small">Até aqui, ' + a.certos + ' de ' + a.total + ' copos no lugar. Por sorte, seriam ' + a.sorte + '.</p>' : '') + '<p class="tiny">As referências são sugestão OCR, não calibrada. Deixe de fora o que você não pode comer.</p>',
+        acoes: '<button class="btn primary big" id="btnTreinoVirar" type="button" data-act="treino-virar">Virei os copos</button>' }), null);
+    } else if (e.fase === 'confere') {
+      const certos = e.era.filter((x, i) => x === i).length;
+      render(tela({ sobre, titulo: 'O que estava onde?', lead: 'Está marcado como se tudo tivesse dado certo. Mude só o que trocou.', corpo: '<div class="pilha lugares" id="trLugares">' + lugaresTreino(e, m) + '</div>',
+        acoes: '<button class="btn primary big" id="btnTreinoOk" type="button" data-act="treino-ok">' + rotuloTreino(certos, n) + '</button>' }), null);
+      announce('Diga o que estava em cada lugar.');
+    } else if (e.fase === 'fim') {
+      const fora = foraDoLugar(e.reg), tudo = !fora.length, rever = m.itens.filter(i => fora.includes(i.nome)), primeira = regTreino().filter(r => r.id === e.id && TR.diaN(r.t) === TR.diaN(e.reg.t)).length < 2;
+      render(tela({ tipo: 'momento', anel: tudo ? 'ok' : 'repetir', titulo: tudo ? 'Tudo no lugar' : (n - fora.length) + ' de ' + n + ' no lugar', lead: !tudo ? 'Você ' + trocou(e.reg) + '. Embaralhar outra vez hoje ajuda a aprender; o que mede a memória é a volta, amanhã.' :
+          !primeira ? 'A primeira rodada do dia é a que mede a memória. A volta é ' + quandoVolta(a.volta) + '.' : a.lembrou ? 'Certo depois de ' + diasTxt(a.lembrou) + ' de intervalo. A próxima volta é ' + quandoVolta(a.volta) + '.' :
+          'Por sorte, isso acontece 1 vez em ' + (n > 2 ? 6 : 2) + '. A volta é ' + quandoVolta(a.volta) + ': acertar depois de um intervalo é o que mostra memória.',
+        corpo: (tudo ? '' : '<div class="note"><b>Compare de novo, agora sabendo qual é qual.</b>' + rever.map(i => '<p><b>' + esc(i.nome) + '.</b> ' + esc(i.como) + '</p>').join('') + '</div>') + (READONLY ? '<div class="note warn">Esta janela está só para leitura: a rodada não foi guardada.</div>' : ''),
+        depois: '<div class="menores"><button class="btn quiet" id="btnTreinoCorrigir" type="button" data-act="treino-corrigir">Corrigir o que marquei</button>' + (tudo ? '<button class="btn quiet" id="btnTreinoDeNovo" type="button" data-act="treino-denovo">Embaralhar outra vez</button>' : '<button class="btn quiet" id="btnTreinoParar" type="button" data-act="treino">Parar por hoje</button>') + '</div>',
+        acoes: tudo ? '<button class="btn primary big" id="btnTreinoFim" type="button" data-act="treino">Terminar</button>' : '<button class="btn primary big" id="btnTreinoDeNovo" type="button" data-act="treino-denovo">Embaralhar outra vez</button>' }), null);
+      announce(tudo ? 'Tudo no lugar.' : (n - fora.length) + ' de ' + n + ' no lugar.');
+    } else if (e.fase === 'palavra') {
+      const p = e.qs[e.i], tot = e.qs.length;
+      render(tela({ sobre: sobre + '<span>Palavras <b>' + (e.i + 1) + '</b>\u00a0de\u00a0' + tot + '</span>' + trilha(tot, e.i), titulo: esc(p.q), lead: '<b>' + esc(p.dica[0].toUpperCase() + p.dica.slice(1)) + '.</b> Qual das duas é?',
+        corpo: '<div id="trDisse">' + opcoes('trdisse', null, p.ops.map(x => [esc(x), esc(x)]), 'Qual das duas é?') + '</div><div id="trPorque" role="status"></div>', acoes: '<button class="btn primary big" id="btnTreinoProx" type="button" data-act="treino-prox" disabled>' + (e.i + 1 < tot ? 'Próxima' : 'Ver como foi') + '</button>' }), null);
+    } else if (e.fase === 'palavras') {
+      const errou = e.qs.filter((p, i) => e.reg.r[i] && !e.reg.r[i][2]), tot = e.reg.r.length;
+      render(tela({ sobre, titulo: (tot - errou.length) + ' de ' + tot + ' certas', lead: 'Por sorte, seriam ' + num1(tot / 2) + '. As respostas são as da biblioteca do app.',
+        corpo: (errou.length ? '<p class="small">' + (errou.length === 1 ? 'Esta volta amanhã. Toque nela' : 'Estas voltam amanhã. Toque numa') + ' para fazer às cegas, com uma referência de cada.</p><ul class="lista">' + errou.map(p => '<li><button class="item opcao" type="button" data-act="treino-abrir" data-id="' + esc(TR.idPar(p.certa, p.outra)) + '"><span class="i-t">' + esc(p.certa) + ' × ' + esc(min1(p.outra)) + '<small>' + esc(p.porque) + '</small></span>' + ico('dir') + '</button></li>').join('') + '</ul>' : '<p class="small">Cada uma volta depois de um intervalo maior.</p>'),
+        depois: '<div class="menores"><button class="btn quiet" id="btnPalavrasMais" type="button" data-act="treino-palavras">Mais seis</button></div>', acoes: '<button class="btn primary big" id="btnTreinoFim" type="button" data-act="treino">Terminar</button>' }), null);
+    }
+  }
+  const rotuloTreino = (certos, n) => certos === n ? 'Tudo certo' : 'Guardar: ' + certos + ' de ' + n + ' no lugar';
+  const lugaresTreino = (e, m) => e.era.map((x, i) => '<div class="prev-row"><span class="pn" aria-hidden="true">' + LUGARES[m.itens.length][i] + '</span>' + seg('trlugar', i + ':' + x, m.itens.map((y, j) => [i + ':' + j, esc(y.nome)]), LUGARES[m.itens.length][i], 'tres') + '</div>').join('');
+  const treinoInicio = () => { const px = TR.proxima(regTreino(), AN.duvidas(ST.sessoes), Date.now()); return px.id && px.por !== 'comeco' ? 'Para agora: ' + TR.missao(px.id).titulo : 'Às cegas, com o que há na cozinha'; };
+  const abreTreino = id => { if (!TR.missao(id)) return; UI.tr = { id, fase: 'monta' }; if (UI.view !== 'treino') return go('treino'); vExercicio(); };
+  /* só leitura: a conta aparece, e nada se guarda */
+  const guardaTreino = r => { if (READONLY) return; if (!Array.isArray(ST.treino)) ST.treino = []; ST.treino.push(r); };
+  const tiraTreino = r => { if (Array.isArray(ST.treino)) ST.treino = ST.treino.filter(x => x !== r); };
+  function comecaPalavras() { UI.tr = { id: 'palavras', fase: 'palavra', i: 0, reg: { t: Date.now(), id: 'palavras', r: [] }, qs: TR.perguntas(regTreino(), AN.duvidas(ST.sessoes), Date.now(), C.cryptoRng()) }; vExercicio(); }
+  /* a resposta conta uma vez, a primeira; quem sai no meio leva o que já respondeu */
+  function dizPalavra(nome) {
+    const e = UI.tr, p = e && e.fase === 'palavra' && e.qs[e.i]; if (!p || e.reg.r.length > e.i) return; const sim = nome === p.certa;
+    if (!e.reg.r.length) guardaTreino(e.reg); e.reg.r.push([p.certa, p.outra, sim ? 1 : 0]); saveLater();
+    $$('[data-trdisse]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.trdisse === nome)); });
+    $('#trPorque').innerHTML = '<div class="note' + (sim ? '' : ' warn') + '"><b>' + (sim ? 'Certo.' : 'É ' + esc(min1(p.certa)) + '.') + '</b> ' + esc(p.porque) + '</div>'; junta($('#trPorque')); $('#btnTreinoProx').disabled = false; medir();
   }
   /* ================= TERMOS DA FICHA =================
      Uma janela só para buscar no léxico, procurar por família ou entrar com o próprio termo. Quem prova escreve com o teclado do aparelho aberto: a caixa tem
@@ -5242,7 +5584,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function analysis(s) { const VG = AN.conclusaoVigente(s);
     return Object.assign({ decisao: VG.D, confianca: VG.CF, perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s), relacoesTorraXicara: AN.relacoesXicara(s), alternativas: AN.alternativas(s), previsao: AN.previsao(s), notas: AN.notas(s), retrogosto: AN.retro(s) }, fichasNaAnalise(s) ? { descricao: Object.fromEntries(['A', 'B'].map(L => { const d = descrDe(s, L); return [L, { texto: d.final, editada: d.editada }]; })) } : {},
-      s.dir ? { pares: Object.assign(C.dirStats(s), C.lerNotas(s) ? { notas: C.lerNotas(s) } : {}) } : {}, AN.oAlvo(s) ? { objetivo: AN.oAlvo(s) } : {},
+      s.dir ? { pares: Object.assign(C.dirStats(s), C.lerNotas(s) ? { notas: C.lerNotas(s) } : {}) } : {}, AN.oAlvo(s) ? { objetivo: AN.oAlvo(s) } : {}, AN.difsTorra(s) ? { torra: AN.difsTorra(s) } : {},
       VG.outra ? { conclusaoDestaVersao: { decisao: VG.outra.D.decisao, sintese: VG.outra.D.sintese, confianca: VG.outra.CF } } : {}); }
   /* previsão conferida em uma linha curta (Caderno e nota .md); só depois da revelação */
   function prevResumo(s) { const PV = AN.previsao(s).filter(x => x.st !== 'sem-dado'); return PV.length ? PV.filter(x => x.st === 'confirma').length + ' de ' + PV.length + ' na direção prevista' : ''; }
@@ -5292,6 +5634,9 @@ html:not(.tem-copia) .com-copia{display:none}
       const gasTxt = marcaEd(tr, 'gas') ? tr.gas.v + ' [' + marcaEd(tr, 'gas') + ']' : trajetoria(I, 'gas', !!marcaEd(tr, 'fc'));
       L.push('Torra ' + X + ' (' + I.arquivo + (I.cafe ? ', ' + I.cafe : '') + '): ' + ['fc', 'drop', 'total', 'dev', 'dtr', 'rorFc', 'perda'].filter(k => I.campos[k]).map(k => ({ fc: '1C', drop: 'DROP', total: 'total', dev: 'dev', dtr: 'DTR', rorFc: 'RoR 1C', perda: 'perda' })[k] + ' ' + val(k)).join(' · ') +
         (gasTxt ? ' · gás ' + gasTxt : '') + (I.avisos.length ? ' · lacunas: ' + I.avisos.join('; ') : '')); });
+    const DT = AN.difsTorra(s), GT = DT && DT.regua, rorDe = ['A', 'B'].map(X => [X, AN.dizRor(s.torra && s.torra[X] && s.torra[X].importado, GT, X)]).filter(x => x[1]);
+    if (GT && GT.txt) L.push('Comparação das torras: ' + GT.txt + (DT.pontos ? ' Contado assim: ' + ['A', 'B'].map(X => X + ' desenvolvimento ' + fmtSeg(DT.pontos[X].dev) + ', DTR ' + num1(DT.pontos[X].dtr) + ' %').join(' · ') + '.' : ''));
+    if (rorDe.length && !(GT && GT.tipo === 'fora')) L.push('RoR em volta do 1º crack (subida da BT em 30 s, em °/min, calculada pelo app): ' + rorDe.map(x => x.join(' ')).join(' · '));
     const fichas = s.desc.fichas.filter(R.fichaValida);
     if (fichas.length) L.push('Descritiva (' + fichasTxt(fichas) + ', escala OCR 0–10 de intensidade, 0 = não percebido): Δ B−A ' + C.AXES.map(x => x.name.toLowerCase() + ' ' + fmtSigned(P.delta[x.k])).join(' · '));
     L.push(...palavrasDe(s, a, fichas));
@@ -5409,40 +5754,41 @@ html:not(.tem-copia) .com-copia{display:none}
       if (tr.editados != null && !obj(tr.editados)) delete tr.editados;
       const I = tr.importado; if (I == null) return;
       const coerente = obj(I) && typeof I.arquivo === 'string' && obj(I.campos) && Object.values(I.campos).every(c => obj(c) && 'v' in c) &&
-        Array.isArray(I.eventos) && I.eventos.every(obj) && Array.isArray(I.avisos) && Array.isArray(I.conflitos) && (I.descartados == null || Array.isArray(I.descartados));
+        Array.isArray(I.eventos) && I.eventos.every(obj) && Array.isArray(I.avisos) && Array.isArray(I.conflitos) && (I.descartados == null || Array.isArray(I.descartados)) && ALOG.curvaOk(I);
       if (!coerente) { delete tr.importado; alogRuim.set(s.id, (alogRuim.get(s.id) || 0) + 1); } }));
     const aqui = new Map(ST.sessoes.map(s => [s.id, s]));
     const novas = [], maisNovas = []; let iguais = 0;
     ok.forEach(x => { const cur = aqui.get(x.id); if (!cur) novas.push(x); else if ((x.atualizadaEm || 0) > (cur.atualizadaEm || 0)) maisNovas.push(x); else iguais++; });
     const alogRemovidos = novas.concat(maisNovas).reduce((t, x) => t + (alogRuim.get(x.id) || 0), 0);
     /* o arquivo tem tudo o que há aqui, tão novo quanto: depois de restaurar, ele é o backup deste aparelho */
-    const completo = ST.sessoes.every(s => s.demo || ok.some(x => x.id === s.id && (x.atualizadaEm || 0) >= (s.atualizadaEm || 0)));
-    return { novas, maisNovas, iguais, completo, ilegiveis: sess.length - ok.length, alogRemovidos, provasRuins: novas.concat(maisNovas).filter(x => provaRuim.has(x.id)).length, notasRuins: novas.concat(maisNovas).filter(x => notaRuim.has(x.id)).length, ignorar: Array.isArray(o.legadoIgnorado) ? o.legadoIgnorado.filter(k => typeof k === 'string') : [] };
+    const trA = regTreino(), trB = TR.limpa(o.treino), so = l => JSON.stringify(l), completo = ST.sessoes.every(s => s.demo || ok.some(x => x.id === s.id && (x.atualizadaEm || 0) >= (s.atualizadaEm || 0))) && so(TR.junta(trB, trA)) === so(TR.junta(trB, []));
+    return { novas, maisNovas, iguais, completo, treino: trB, treinos: so(TR.junta(trA, trB)) === so(TR.junta(trA, [])) ? 0 : Math.max(1, TR.junta(trA, trB).length - trA.length), ilegiveis: sess.length - ok.length, alogRemovidos, provasRuins: novas.concat(maisNovas).filter(x => provaRuim.has(x.id)).length, notasRuins: novas.concat(maisNovas).filter(x => notaRuim.has(x.id)).length, ignorar: Array.isArray(o.legadoIgnorado) ? o.legadoIgnorado.filter(k => typeof k === 'string') : [] };
   }
   function abrirRestauro(nome, txt) {
     const r = lerBackup(txt);
     if (r.err) return openModal('<h2 id="mTitle">Não deu para restaurar</h2><p class="small">' + esc(r.err) + '</p><div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div>');
     UI.restauro = r;
-    const muda = r.novas.length + r.maisNovas.length;
+    const muda = r.novas.length + r.maisNovas.length, treina = r.treinos ? '<tr><td>Rodadas de treino (entram)</td><td class="num">' + r.treinos + '</td></tr>' : '';
     openModal('<h2 id="mTitle">Restaurar backup?</h2><p class="small"><b>' + esc(nome) + '</b></p><table class="t">' +
       '<tr><td>Sessões novas (entram)</td><td class="num">' + r.novas.length + '</td></tr>' +
       '<tr><td>Mais recentes que as deste aparelho (substituem)</td><td class="num">' + r.maisNovas.length + '</td></tr>' +
       '<tr><td>Iguais ou mais antigas (ficam como estão)</td><td class="num">' + r.iguais + '</td></tr>' +
-      (r.ilegiveis ? '<tr><td>Ilegíveis (ignoradas)</td><td class="num">' + r.ilegiveis + '</td></tr>' : '') + '</table>' +
+      treina + (r.ilegiveis ? '<tr><td>Ilegíveis (ignoradas)</td><td class="num">' + r.ilegiveis + '</td></tr>' : '') + '</table>' +
       (r.alogRemovidos ? '<p class="tiny">' + (r.alogRemovidos === 1 ? '1 importação .alog ilegível sai' : r.alogRemovidos + ' importações .alog ilegíveis saem') + ' das sessões restauradas. Os campos de torra digitados ficam.</p>' : '') +
       (r.provasRuins ? '<p class="tiny">Em ' + nSess(r.provasRuins) + ', parte do que se marcou nos descritores ou no retrogosto está ilegível e sai. O resto da ficha fica.</p>' : '') +
       (r.notasRuins ? '<p class="tiny">Em ' + nSess(r.notasRuins) + ', há notas ilegíveis nas xícaras dos pares, e elas saem. As respostas ficam.</p>' : '') +
       '<p class="tiny">Nenhuma sessão deste aparelho é apagada.</p>' +
-      (muda ? '<div class="actions-2"><button class="btn ghost" id="restCancel" type="button" data-act="fechar">Cancelar</button><button class="btn primary" id="restOk" type="button" data-act="restaurar-ok">Restaurar ' + muda + '</button></div>' :
+      (muda || treina ? '<div class="actions-2"><button class="btn ghost" id="restCancel" type="button" data-act="fechar">Cancelar</button><button class="btn primary" id="restOk" type="button" data-act="restaurar-ok">Restaurar ' + (muda || 'o treino') + '</button></div>' :
         '<div class="actions"><button class="btn primary" id="restCancel" type="button" data-act="fechar">Nada a restaurar</button></div>'), '#restCancel');
   }
   function aplicarRestauro() {
     const r = UI.restauro; UI.restauro = null; if (!r || READONLY) return closeModal();
     r.novas.forEach(x => ST.sessoes.push(x));
     r.maisNovas.forEach(x => { const i = ST.sessoes.findIndex(y => y.id === x.id); if (i >= 0) ST.sessoes[i] = x; });
+    if (r.treinos) ST.treino = TR.junta(regTreino(), r.treino);
     ST.legadoIgnorado = [...new Set((ST.legadoIgnorado || []).concat(r.ignorar))]; if (r.completo) ST.ultimoBackupEm = Date.now();
     closeModal();
-    if (save()) { const n = r.novas.length + r.maisNovas.length; toast(n + (n === 1 ? ' sessão restaurada' : ' sessões restauradas')); }
+    if (save()) { const n = r.novas.length + r.maisNovas.length; toast(!n ? 'Treino restaurado' : n + (n === 1 ? ' sessão restaurada' : ' sessões restauradas')); }
     go('historico');
   }
   function copyText(t, okMsg) {
@@ -5524,7 +5870,7 @@ html:not(.tem-copia) .com-copia{display:none}
   });
   document.addEventListener('change', e => {
     const t = e.target, s = S();
-    if (t.dataset.alogfile) { const file = t.files && t.files[0]; t.value = ''; return lerArquivoAlog(file, t.dataset.alogfile, t.dataset.alvo); }
+    if (t.dataset.alogfile) { const l = [...(t.files || [])]; t.value = ''; return lerArquivosTorra(l, t.dataset.alogfile, t.dataset.alvo); }
     if (t.id === 'fileRestaurar') { const file = t.files && t.files[0]; t.value = ''; if (!file) return;
       const rd = new FileReader(); rd.onload = () => abrirRestauro(file.name, String(rd.result || '')); rd.onerror = () => toast('Não consegui ler o arquivo'); rd.readAsText(file); return; }
     if (t.dataset.bench != null) { UI.draft.bench[t.dataset.bench] = t.checked; limpaFalta(); return; }
@@ -5620,6 +5966,10 @@ html:not(.tem-copia) .com-copia{display:none}
     if (el.dataset.lado) { const f = curFicha(s); if (!f || !f.ladoPendente) return; UI.ladoSel = { k: s.id, i: Number(el.dataset.lado) };
       $$('[data-lado]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
       const ok = $('#btnLadoOk'); if (ok) { ok.disabled = false; ok.textContent = 'Confirmar: fundo ' + (UI.ladoSel.i + 1) + ' à esquerda'; } return; }
+    /* o que estava em cada lugar: dois copos trocam entre si, e a mesa continua com um de cada */
+    if (el.dataset.trlugar) { const e = UI.tr; if (!e || e.fase !== 'confere') return; const [i, j] = el.dataset.trlugar.split(':').map(Number), k = e.era.indexOf(j), m = TR.missao(e.id); e.era[k] = e.era[i]; e.era[i] = j;
+      $$('[data-trlugar]').forEach(b => { const [x, y] = b.dataset.trlugar.split(':').map(Number); b.setAttribute('aria-pressed', String(e.era[x] === y)); }); $('#btnTreinoOk').textContent = rotuloTreino(e.era.filter((x, n) => x === n).length, m.itens.length); return; }
+    if (el.dataset.trdisse) return dizPalavra(el.dataset.trdisse);
     if (el.dataset.fundo) { const e = s && s.dir && s.dir.etapa; if (!e || e.fase !== 'fundos') return; const f = fundosSel(s, e), [j, i] = el.dataset.fundo.split(':').map(Number); f.v[j] = i;
       $$('[data-fundo^="' + j + ':"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); $('#btnFundosOk').disabled = s.dir.mesas[e.mesa].resp.some((_, n) => f.v[n] == null); return; }
     const act = el.dataset.act; if (!act) return;
@@ -5636,7 +5986,14 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'biblioteca': return go('biblioteca');
       case 'descobrir': return openGuia(null, { fam: UI.lexFam, tela: 'investiga' });
       case 'lex-vista': UI.guiaVista = el.dataset.v; return pintaBib('[data-act="lex-vista"]');
-      case 'treino': return go('treino');
+      case 'treino': UI.tr = null; return go('treino');
+      case 'treino-abrir': return abreTreino(el.dataset.id);
+      case 'treino-palavras': return comecaPalavras();
+      case 'treino-virar': UI.tr.fase = 'confere'; UI.tr.era = TR.missao(UI.tr.id).itens.map((_, i) => i); return vExercicio();
+      case 'treino-ok': { const e = UI.tr, q = TR.missao(e.id).itens.map(i => i.nome); if (e.fase !== 'confere') return; e.reg = { t: Date.now(), id: e.id, quis: q, era: e.era.map(i => q[i]) }; guardaTreino(e.reg); e.fase = 'fim'; return vExercicio(); }
+      case 'treino-corrigir': tiraTreino(UI.tr.reg); UI.tr.reg = null; UI.tr.fase = 'confere'; return vExercicio();
+      case 'treino-denovo': return abreTreino(UI.tr.id);
+      case 'treino-prox': { const e = UI.tr; if (e.fase !== 'palavra' || e.reg.r.length <= e.i) return; if (e.i + 1 < e.qs.length) e.i++; else e.fase = 'palavras'; return vExercicio(); }
       case 'add-aval': { const d = UI.draft, n = d.avaliadores.length, v = d.aval; if (!String(v || '').trim()) return pede($('#fAval'), 'Escreva o nome de quem prova');
         poeAval(d); if (d.avaliadores.length === n) toast('Já está na lista: ' + nomeDe(v, d.avaliadores)); return vSetupKeep(el, '#fAval'); }
       /* depois de remover, o foco vai para o próximo × (ou para "Adicionar"), nunca para o campo de texto: o teclado não abre */
@@ -5790,7 +6147,7 @@ html:not(.tem-copia) .com-copia{display:none}
         return entrega('triangulo_ocr_backup_' + fileStamp() + '.json', JSON.stringify(ST, null, 2), 'application/json', 'do backup', () => {
           if (READONLY) return; ST.ultimoBackupEm = em; saveLater(); if (UI.view === 'historico') return pintaBackup(); const f = $('#modalRoot .modal') && document.activeElement; if (UI.view === 'home') draw(); if (f) f.focus(); }); }
       case 'restaurar': if (!READONLY) $('#fileRestaurar').click(); return;
-      case 'alog-escolher': { const inp = $('[data-alogfile="' + el.dataset.l + '"][data-alvo="' + el.dataset.alvo + '"]'); if (inp) inp.click(); return; }
+      case 'alog-escolher': { const inp = el.parentElement.querySelector('[data-alogfile]') || $('[data-alogfile="' + el.dataset.l + '"][data-alvo="' + el.dataset.alvo + '"]'); if (inp) inp.click(); return; }
       case 'alog-aplicar': return aplicarAlog();
       case 'alog-mudancas': { const d = UI.draft; if (!d) return;
         const linhas = String(d.mudancas || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -5895,7 +6252,7 @@ html:not(.tem-copia) .com-copia{display:none}
   const AJUDA = {
     home: ['<b>Preparar.</b> Diga quais são as duas torras e o que mudou. O app sorteia as posições das xícaras.', '<b>Provar e registrar.</b> Descreva cada xícara e escolha a que serve melhor ao objetivo, sem saber qual é qual.',
       '<b>Interpretar.</b> No fim, o app mostra qual era qual, quanto os dados sustentam e o que fazer na próxima batelada.', 'As sessões ficam só neste aparelho: de vez em quando, baixe um backup no Histórico.'],
-    setup: ['<b>Controle (A)</b> é a torra que você já usa; <b>variante (B)</b>, a que mudou. Se houver os arquivos .alog, eles preenchem os dados da torra.', 'O <b>objetivo</b> decide a escolha no fim: escreva o que deveria melhorar na xícara.',
+    setup: ['<b>Controle (A)</b> é a torra que você já usa; <b>variante (B)</b>, a que mudou. Se houver os arquivos .alog, eles preenchem os dados da torra: dá para escolher de uma vez os das duas e os registros do painel (.md).', 'O <b>objetivo</b> decide a escolha no fim: escreva o que deveria melhorar na xícara.',
       'A comparação cega A/B basta no dia a dia. Para confirmar, a prova em pares pergunta por um atributo ou pela sua preferência, e o triângulo, se dá para perceber alguma diferença.', 'Para provar sem mais ninguém, escolha “Embaralhar sem olhar”.'],
     'tri.rodada': ['Cada rodada é uma tríade: três xícaras, duas iguais e uma diferente.', ['Você monta, embaralha sem olhar e prova. O mapa serve só para marcar os fundos.', 'A tela diz quem prepara e quem prova. Entregue o aparelho a quem prepara: só essa pessoa vê o mapa.'],
       '“Algo saiu do protocolo?” registra um desvio, refaz a última rodada ou interrompe a série.'],
@@ -5927,7 +6284,12 @@ html:not(.tem-copia) .com-copia{display:none}
     legado: ['Esta série começou na primeira versão do app, que não guardava o plano de cada pessoa.', '“Abrir a v1 e concluir” leva às rodadas que faltam, com os mesmos dados.', '“Encerrar aqui como incompleta” revela o que já foi feito, sem conclusão estatística.'],
     historico: ['As sessões ficam aqui por data. Toque numa para abrir o relatório, ou para continuar de onde parou.', 'O backup guarda tudo num arquivo só. “Restaurar backup” acrescenta o que falta e não apaga nada.', 'Para apagar uma sessão, abra-a: o botão fica no fim do relatório.'],
     biblioteca: ['Toque numa família na roda, ou busque pelo nome, por um sinônimo ou pelo que a nota lembra, como “doce escuro”.', '“Descobrir por características” faz as perguntas da prova, sem anotar nada: bom treino com qualquer café ou alimento.', 'Cada termo diz o que observar, como conferir em casa, com o que se confunde e um exercício curto.', 'A última linha diz se o nome tem correspondente no léxico da WCR ou se foi acrescentado pela OCR.'],
-    treino: ['Exercícios para separar sensações que se confundem, com o que se tem em casa.', 'Em “Dois a dois”, cada par traz um teste para fazer na hora da prova.', '“Só cheirar” não é para provar. Tome água entre uma referência e outra.', 'Treine fora da sessão, com o paladar descansado.']
+    treino: ['“Para agora” escolhe o exercício: o que saiu errado, o que está na hora de repetir, o que ficou em dúvida numa prova sua ou um novo.', 'Quem acerta depois de um intervalo recebe um intervalo maior: 1, 3, 7, 21 e 60 dias. Um erro traz de volta no dia seguinte.', '“Só palavras” treina o nome, sem material. O paladar se treina às cegas.', 'O treino fica fora das provas: não muda nenhuma análise.'],
+    'treino.monta': ['Os olhos fechados são o que faz valer: a cor e o copo entregam antes da boca.', 'Você põe os copos na ordem combinada e só depois os vira. O nome escrito embaixo é a resposta.', 'Pode sair do app enquanto prepara: o exercício volta aqui.'],
+    'treino.confere': ['Leia o nome embaixo de cada copo, da esquerda para a direita.', 'Se dois trocaram de lugar, basta marcar um deles: o outro muda junto.', 'Marque o que aconteceu, mesmo quando deu errado. É o erro que diz o que treinar.'],
+    'treino.fim': ['“Por sorte” é a chance de acertar tudo embaralhando sem provar.', 'A primeira rodada do dia é a que mede a memória. As outras servem para aprender.', '“Corrigir o que marquei” volta um passo e tira esta rodada da conta.'],
+    'treino.palavra': ['A característica é de uma das duas e não é da outra, segundo a biblioteca do app.', 'Só a primeira resposta conta. Logo depois aparece o que separa as duas.', 'Dá para sair no meio: o que já foi respondido fica guardado.'],
+    'treino.palavras': ['O que saiu errado volta amanhã; o que saiu certo, depois de um intervalo maior.', '“Fazer às cegas” leva o mesmo par para a cozinha, com uma referência de cada.']
   };
   const PALAVRAS = [['Controle (A) e variante (B)', 'Controle é a torra que você já usa. Variante é a que mudou e está em prova.'],
     ['Travar', 'Fechar o plano ou a ficha. Depois disso não muda, para que o resultado não influencie a regra nem a resposta.'],
@@ -5950,7 +6312,7 @@ html:not(.tem-copia) .com-copia{display:none}
     '<p><b>Prova em pares, para confirmar um atributo</b> Use quando já souber o que procurar: “B é mais doce que A?”. Escolher entre duas é mais fácil do que achar a diferente entre três, e por isso a mesma diferença deve se confirmar com menos xícaras. O preço é que ela só responde pelo atributo e pela direção escolhidos antes da prova: se a diferença estiver em outra parte da xícara, quem pode achá-la é o triângulo. Dá também para perguntar qual se prefere: aí qualquer das duas pode vencer, a conta olha os dois lados, e a resposta vale para quem provou, sem dizer por quê. O acaso acerta metade, e a conta é a cauda exata da binomial (α\u00a0=\u00a00,05).</p>' +
     '<p><b>Uma mesa por dia</b> Três pares por pessoa a cada dia deixam a boca descansar, e o relatório mostra cada dia à parte. Provas da mesma pessoa se parecem entre si: somar tudo como se fossem pessoas diferentes daria certeza demais.</p>' +
     '<p><b>Triângulo, para confirmar</b> Use quando precisar saber se a diferença é perceptível. Planos curtos (6 a 12 tríades) mostram na configuração o custo em preparos, xícaras, café e tempo, e a chance de detectar. Um resultado abaixo do limiar continua inconclusivo. O plano fica travado: não dá para provar até "dar certo" e parar.</p>' +
-    '<p><b>Dados do .alog</b> São lidos no próprio aparelho, sem executar o arquivo. Cada valor diz a origem (medido, marcado no Artisan, calculado pelo Artisan ou pelo app, digitado). Ficam fora das telas de prova e, no relatório, aparecem ao lado da xícara como associação, nunca como causa.</p>' +
+    '<p><b>Dados do .alog</b> São lidos no próprio aparelho, sem executar o arquivo. Cada valor diz a origem (medido, marcado no Artisan ou no painel de torra, calculado pelo Artisan ou pelo app, digitado). O 1º crack só se compara do mesmo ponto nas duas torras: o que você ouviu, ou a temperatura em que o Artisan marca sozinho. Ficam fora das telas de prova e, no relatório, aparecem ao lado da xícara como associação, nunca como causa.</p>' +
     '<p><b>O triângulo responde uma pergunta</b> Conseguimos distinguir as duas torras? Três xícaras, duas iguais; acertar por sorte acontece uma vez em três. O app compara os acertos com a cauda exata da binomial (α\u00a0=\u00a00,05).</p>' +
     '<p><b>Por que o resultado fica oculto</b> Saber se acertou muda a forma de provar as próximas rodadas. Esconder reduz essa influência — mas não elimina memória, fadiga, ordem e resíduo na boca.</p>' +
     '<p><b>Repetições</b> A mesma pessoa pode repetir rodadas no teste de diferença (ISO\u00a04120:2021). A conclusão fala desses avaliadores; um painel tem 24 a 30 pessoas.</p>' +
@@ -5961,7 +6323,7 @@ html:not(.tem-copia) .com-copia{display:none}
     '<p><b>Defeitos</b> O app registra sinais observáveis e só depois sugere hipóteses, com alternativas e o próximo dado a medir. Nada vira diagnóstico automático.</p>';
   /* a chave da ajuda: a tela; na prova, a fase; na ficha, o passo. Sem sessão ou sem fase, a mesma tela que draw() mostra nesse caso */
   function telaAjuda(s) {
-    const v = UI.view; if (v !== 'tri' && v !== 'desc' && v !== 'dir') return s || !/^(relatorio|legado)$/.test(v) ? v : 'home';
+    const v = UI.view; if (v === 'treino' && UI.tr) return 'treino.' + UI.tr.fase; if (v !== 'tri' && v !== 'desc' && v !== 'dir') return s || !/^(relatorio|legado)$/.test(v) ? v : 'home';
     const fase = s && ((s[v].etapa || {}).fase || { tri: 'rodada', dir: 'mesa', desc: 'prep' }[v]), p = fase === 'ficha' && PASSOS_FICHA[passoFicha(s)];
     return !s ? 'home' : v + '.' + (!p ? fase : p.eixos ? 'notas' : p.curto);
   }
@@ -6003,6 +6365,8 @@ html:not(.tem-copia) .com-copia{display:none}
     if (s && ptr.view === 'relatorio') { UI.cur = s.id; return go('relatorio'); }
     /* configuração em andamento (com .alog já importados) volta como estava; o checklist de bancada é refeito */
     if (ptr && ptr.view === 'setup' && ptr.draft && typeof ptr.draft === 'object') { UI.draft = Object.assign(newDraft(), ptr.draft, { bench: {}, err: '' }); return go('setup'); }
+    /* os copos estão na mesa: o exercício aberto volta às instruções */
+    if (ptr && ptr.view === 'treino' && TR.missao(ptr.treino)) return abreTreino(ptr.treino);
     go('home');
   }
   boot();

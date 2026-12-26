@@ -35,6 +35,10 @@ const st=JSON.parse(await blob.text()); st.sessoes.forEach(x=>{x.id=x.id+'_c'; x
 R.push(await audit('janela restaurar')); await fechaJanela(/Cancelar|Nada/);
 await tap('[data-act="demo"]'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(300); R.push(await audit('demonstração aberta'));
 await tap('[data-act="home"]'); await tap('[data-act="biblioteca"]'); R.push(await audit('biblioteca')); await tap('[data-act="home"]'); await tap('[data-act="treino"]'); R.push(await audit('treino'));
+/* o treino que pergunta (desde a v2.34): um exercício às cegas com troca e outro certo, e as seis perguntas de palavra */
+if(window.OCRLEX.treino){
+  await tap('#btnTreinar'); R.push(await audit('treino exercício')); await tap('#btnTreinoVirar'); R.push(await audit('treino copos virados')); await tap('[data-trlugar="0:1"]'); await tap('#btnTreinoOk'); R.push(await audit('treino com troca')); await tap('#btnTreinoDeNovo'); await tap('#btnTreinoVirar'); await tap('#btnTreinoOk'); R.push(await audit('treino no lugar')); await tap('#btnTreinoFim');
+  await tap('#btnPalavras'); R.push(await audit('treino palavra')); await tap('[data-trdisse]'); R.push(await audit('treino palavra respondida')); await tap('#btnTreinoProx'); for(let i=0;i<5;i++){ await tap('[data-trdisse]'); await tap('#btnTreinoProx'); } R.push(await audit('treino palavras no fim')); }
 /* prova em pares (desde a v2.32): com duas pessoas até o relatório, e depois sozinho, até a pausa entre um dia e outro */
 const marca=async()=>{ [...document.querySelectorAll('#app input[type=checkbox]')].filter(e=>e.checkVisibility()&&!e.checked).forEach(c=>c.click()); await w(); };
 const pares=async(modo,n,so)=>{ await tap('[data-act="home"]'); await tap('[data-act="nova"]'); setv('#fA','OCR 369'); setv('#fB','OCR 370'); setv('#fObjetivo','Mais doçura no coado'); setv('#fMudancas','carga mais quente'); await dobras(); if(so) await tap('[data-act="rm-aval"][data-i="1"]'); await tap(btn(modo)); await tap('[data-mod="dir"]'); await tap('[data-parset="'+n+'"]'); };

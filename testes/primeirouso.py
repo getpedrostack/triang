@@ -1,6 +1,6 @@
 """O primeiro uso: cada tela explicada pela própria ajuda, as opções ditas antes de tocar nelas, o relatório de exemplo, e a sessão apagada por engano.
 
-ajuda390, ajuda768: nas 43 telas do caminho (48 menos as janelas), o botão de ajuda explica a tela em que a pessoa está; cabe sem rolar; não traz código nem nome, porque abre
+ajuda390, ajuda768: nas 50 telas do caminho (55 menos as janelas), o botão de ajuda explica a tela em que a pessoa está; cabe sem rolar; não traz código nem nome, porque abre
 também nas telas de prova; e devolve o foco. Que toda tela tenha a sua, testes/desenho.js confere no código.
 primeirouso: o relatório de exemplo a um toque do início, completo; toda opção da configuração com uma linha que a explica; a regra do triângulo só onde há triângulo;
 Enter passa ao campo seguinte; "Sua ficha" para quem prova sozinho; e o Histórico vazio sem o que ainda não serve.
@@ -21,7 +21,7 @@ async def todos(*partes):
 # o mesmo grupo de telas, a mesma ajuda; grupos diferentes, ajudas diferentes (o mapa de quem prova sozinho tem a sua: ali é a pessoa que monta e prova)
 GRUPO = {'par escolhida': 'par prova', 'setup dedicado': 'setup', 'setup semelhança': 'setup', 'setup A/B embaralhar aberto': 'setup', 'setup com .alog': 'setup', 'passo1': 'notas', 'passo2': 'notas',
          'relatório A/B fechado': 'relatório', 'relatório A/B aberto': 'relatório', 'demonstração aberta': 'relatório',
-         'configuração em pares': 'setup', 'relatório em pares fechado': 'relatório', 'relatório em pares aberto': 'relatório', 'par entrega': 'tri entrega', 'par guardadas': 'par registrada', 'par descanso': 'par registrada', 'início com série à espera': 'home', 'histórico com pares': 'histórico'}
+         'configuração em pares': 'setup', 'relatório em pares fechado': 'relatório', 'relatório em pares aberto': 'relatório', 'par entrega': 'tri entrega', 'par guardadas': 'par registrada', 'par descanso': 'par registrada', 'início com série à espera': 'home', 'treino no lugar': 'treino com troca', 'treino palavra respondida': 'treino palavra', 'histórico com pares': 'histórico'}
 VE_AJUDA = r"""()=>{ const a=window.audit; window.audit=async n=>{ if(!document.querySelector('.modal')){
     await tap('#helpBtn'); const b=document.querySelector('.modal .box'), t=e=>e?e.textContent.replace(/\s+/g,' ').trim():'', aj=b.querySelector('.ajuda');
     const r={ titulo:t(b.querySelector('h2')), tela:t(aj), itens:aj?aj.children.length:0, dobras:[...b.querySelectorAll('details')].map(d=>[t(d.querySelector('summary')),d.open]), rola:b.scrollHeight-b.clientHeight, vaza:(b.textContent.match(/\b(?:349|350|701|702|Ana|Bruno)\b/)||[''])[0], focoDentro:b.contains(document.activeElement) };

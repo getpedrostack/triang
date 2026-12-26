@@ -1,4 +1,4 @@
-"""Acessibilidade: a semântica das 48 telas do roteiro e a comparação A/B inteira só pelo teclado.
+"""Acessibilidade: a semântica das 55 telas do roteiro e a comparação A/B inteira só pelo teclado.
 
 São os roteiros acesso, teclado390, teclado768 e foco de testes/rodar.py. Não substituem um leitor de tela no aparelho.
 """
@@ -117,7 +117,7 @@ async def foco(nav, url):
 # onde está a parada do Tab, com a barra de ações solta na página, no lugar que ela tem no desenho
 LUGAR = r"""()=>{ const e=document.activeElement; if(!e||e===document.body||!e.closest('#app')) return null; const b=document.querySelector('#app .acts-fixas'), p=b&&b.style.position; if(b) b.style.position='static'; const r=e.getBoundingClientRect(), v=[r.left,r.right,r.top+scrollY,r.bottom+scrollY,(e.id||e.getAttribute('aria-label')||e.textContent).trim().slice(0,32)]; if(b) b.style.position=p; return v; }"""
 async def ordem(nav, url, l, a):
-    """O Tab segue a ordem da tela: nenhuma parada fica acima da anterior na mesma coluna. As 48 telas."""
+    """O Tab segue a ordem da tela: nenhuma parada fica acima da anterior na mesma coluna. As 55 telas."""
     async with rodar.Tela(nav, url, l, a) as t:
         sobe, n = [], [0, 0]
         async def ver(_, nome):
@@ -143,7 +143,7 @@ LETRAS = r"""async([foto,caixas,escala])=>{ const b=await createImageBitmap(awai
 MARCADA = r"""()=>{ const cara=e=>[e,...e.querySelectorAll('*')].slice(0,8).map(x=>{ const c=getComputedStyle(x); return [c.borderTopWidth,c.borderTopStyle,c.borderTopColor,c.color,c.backgroundColor,c.forcedColorAdjust==='none'?c.boxShadow:'',x.tagName==='svg'].join(); }).join('|'), l=[];
   for(const g of new Set([...document.querySelectorAll('#app [aria-pressed],.box [aria-pressed]')].map(e=>e.parentElement))){ const b=[...g.querySelectorAll(':scope > [aria-pressed]')].filter(e=>e.checkVisibility()), s=b.find(e=>e.ariaPressed==='true'), n=b.find(e=>e.ariaPressed==='false'); if(s&&n&&cara(s)===cara(n)) l.push(s.textContent.trim().slice(0,30)+' × '+n.textContent.trim().slice(0,30)); if(n&&!parseFloat(getComputedStyle(n).borderTopWidth)&&!n.querySelector('.disc')) l.push('sem contorno: '+n.textContent.trim().slice(0,30)); } return l; }"""
 async def forcadas(nav, url):
-    """Com as cores do sistema no lugar das do app, todo texto se lê, a opção marcada se distingue e a faixa das réguas de porcentagem se destaca do trilho: as 48 telas, as famílias da biblioteca e os avisos."""
+    """Com as cores do sistema no lugar das do app, todo texto se lê, a opção marcada se distingue e a faixa das réguas de porcentagem se destaca do trilho: as 55 telas, as famílias da biblioteca e os avisos."""
     import base64, asyncio, chances, toques
     REGUAS = "()=>{ " + chances.TOM + " return [...document.querySelectorAll('.pc')].map(c=>[c.closest('.pd')?'pd':'chance', tom(c.querySelector('u'),c)]); }"
     async def olha(t, nome, ruins):

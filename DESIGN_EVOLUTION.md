@@ -19,6 +19,126 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.34 · 25/12/2026
+
+**Em uma frase:** as duas torras passam a ser medidas do mesmo ponto, o gás que o `.alog` já não traz vem do registro do painel, a queda e a volta do RoR aparecem desenhadas, e o Treino deixa de ser uma página para ler: pergunta, confere na hora e volta no que a pessoa troca.
+
+A rodada começou pela 371 × 372, as duas torras mais novas, abertas na v2.33 como quem vai prová-las. O relatório dizia que a 372 tinha desenvolvido 56 s a mais. Não tinha.
+
+### Problemas encontrados na v2.33
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| **O 1º crack de uma torra era comparado com o da outra sem olhar quem o marcou.** O Artisan marca sozinho, quando a BT passa de 205 °C; quem ouve e toca marca depois. Desenvolvimento, DTR, Maillard, RoR e o calor antes do 1º crack saem dessa hora | 370 × 371: "desenvolvimento −6 s"; contado do mesmo ponto, +22 s. 371 × 372: +56 s, e são +28 s; RoR no 1º crack +5,7 °C/min, e é +0,5 | alta | 2 dos 32 pares de torras seguidas, e a próxima prova planejada é um deles | médio |
+| "Gás não registrado", com o gás registrado em outro arquivo | os 10 `.alog` mais novos (OCR 363 a 372) trazem, no máximo, o valor inicial; o registro do painel de torra da 371 e o da 372 trazem dez ajustes cada um | alta | toda torra desde outubro de 2026 | médio |
+| Nada falava da queda e da volta do RoR depois do 1º crack | o relatório; nos 33 arquivos, 9 voltam a subir 1 °C/min ou mais | média | toda A/B com os `.alog` | médio |
+| O Treino era só leitura: três trios para montar, sem perguntar, sem conferir e sem lembrar | a tela | alta | todo treino | alto |
+| A dúvida anotada numa prova ("entre mel e caramelo") não levava a nada depois | o relatório e o Treino | média | toda prova com dúvida | baixo |
+| Trazer os arquivos das duas torras pedia escolher e aplicar duas vezes | a configuração | baixa | toda A/B com `.alog` | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **O 1º crack na mesma régua.** As duas marcadas pelo Artisan: vale o de sempre. As duas de ouvido: a hora ouvida. Uma de cada jeito: as duas contam de quando a BT passou pela mesma temperatura, e a tela diz isso. Sem ponto em comum, o que depende do 1º crack sai da comparação | uma marca comparada com a outra inventava diferença de torra. O número do arquivo continua à vista, embaixo do comparado |
+| "automático" ou "marcado", na origem do 1º crack | são dois instantes diferentes, e quem lê precisa saber de qual se fala |
+| **O registro do painel de torra** (`.md`) entra junto do `.alog`: gás, ar, rotação, peso verde e o 1º crack ouvido, cada ajuste na hora do relógio do Artisan | é onde esses dados estão desde outubro. Ele completa o `.alog` e nunca o substitui |
+| Só entra se for **da mesma torra**: a hora da carga e a curva têm de bater. Se não bater, a tela diz qual arquivo e por quê | um registro trocado poria o gás de uma torra na outra, e nada acusaria |
+| Até quatro arquivos numa escolha só | cada um acha o seu lado, pelo código ou pela data |
+| **"RoR em volta do 1º crack":** as duas torras alinhadas nele, com um ponto em cada ajuste de gás, e uma frase por torra: "5,9 no 1º crack, cai a 3 em +0:44 e volta a 5,2 em +1:32" | o desenho mostra a forma, e a frase diz os números. Serve também a quem não vê o desenho |
+| Repique do RoR e ET − BT no DROP entram nas diferenças de torra, em "Torra × xícara" e no Histórico entre sessões | são as duas perguntas do fim da torra: o calor voltou? quanto ainda havia? |
+| **O Treino pergunta.** Dez exercícios às cegas, com o que há na cozinha: três copos, dizer o que estava em cada lugar, conferir | saber na hora se acertou melhora o acerto (Cain et al., 1998, *Chemical Senses*), e isso uma página para ler não dá |
+| **"Para agora"** traz um exercício e o motivo: o que se errou, o que venceu, o que ficou em dúvida numa prova, o que ainda não se fez | a pessoa não precisa escolher por onde começar |
+| **A volta espera** 1, 3, 7, 21 e 60 dias; quem erra volta amanhã. Só a primeira rodada do dia conta para isso | acertar de novo cinco minutos depois não mostra memória |
+| **"Só palavras":** seis perguntas da biblioteca, sem preparar nada | treina o nome, e a tela diz que não treina o paladar: usar sempre o mesmo nome ajuda a aprender a que grupo um cheiro pertence (Vanek et al., 2020, *Cognition*), mas não a distinguir melhor um cheiro do outro (Cormiea et al., 2023, *Scientific Reports*) |
+| O acerto vem com **o que a sorte daria** | 4 de 6 parece bom até se saber que a metade viria de graça |
+| "Famílias que você já anotou", com as próprias palavras ou só com ajuda | mostra onde se tem olhado, e a tela diz que isso não é acerto |
+
+### A conta
+
+- **RoR:** a inclinação da BT em 30 s, com a mediana de três leituras. A mesma conta serve ao `.alog` e ao registro do painel.
+- **Repique:** depois do 1º crack, o quanto o RoR torna a subir desde o ponto mais baixo. Abaixo de 1 °C/min é tremor da curva: nos 33 arquivos, os que não voltam ficam até 0,7, e os que voltam começam em 1,0.
+- **Juntar o registro:** a hora da carga até 10 min da do `.alog` (entre duas torras seguidas do mesmo dia passam 21 min ou mais), a BT com o mesmo ponto mais baixo, e a mesma diferença de relógio em dois pontos da curva.
+- **Treino:** três copos, seis ordens possíveis; embaralhar sem provar acerta em média um. O próximo intervalo só cresce quando se acerta depois do intervalo combinado.
+- **Nada disso entra na decisão nem na confiança.** Sessão antiga abre com a mesma conclusão.
+
+### Antes e depois
+
+| Medida | v2.33 | v2.34 |
+|---|---|---|
+| 371 × 372, desenvolvimento · DTR · RoR no 1º crack | +56 s · +6,8 p.p. · +5,7 °C/min | só com os `.alog`: +28 s · +3,1 p.p. · +0,5. Com os registros, pelo 1º crack ouvido: +38,9 s · +4,7 p.p. · +1,2 |
+| 370 × 371, desenvolvimento | −6 s | +22 s |
+| ajustes de gás da 371 e da 372 no relatório | nenhum | dez em cada uma, com a hora e a fase |
+| queda e volta do RoR | nada | desenhadas e ditas numa frase |
+| trazer os arquivos das duas torras | duas escolhas de arquivo e quatro toques | uma escolha, de até quatro arquivos, e três toques |
+| treino | leitura | exercício a 2 toques do início; acertou tudo, mais 2; trocou dois, mais 3; seis palavras, 12 |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| abrir o app · Histórico · relatório · cada letra de um termo, no processador | 151 · 54 · 89 · 9,2 ms | 163 · 47 · 95 · 9,2 ms |
+| tamanho da página · comprimida | 776.618 · 256.612 bytes | 836.145 · 276.443 bytes |
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| "sem repique" de um lado, "+2,2" do outro, e a diferença escrita "+2,1": a conta usava um número que a tabela não mostrava | desta rodada; visto ao listar o que mudou contra a v2.33. Agora os 496 pares dos 32 arquivos marcados pelo Artisan têm de fechar a conta |
+| com o gás lido só no registro do painel, a recomendação mandava repetir "os mesmos passos do .alog dele", onde não há nenhum | desta rodada; visto na releitura do código. Agora cada frase diz de que arquivo se leu, e sem registro o texto é o de sempre |
+| curva ou registro estragado dentro de um backup entrava como veio | desta rodada; agora só aquela importação fica de fora, com o aviso de sempre |
+| a tabela da torra rolava para o lado entre 576 e 591 px de largura: "automático" é mais comprido que "marcado" | desta rodada; achado pela bateria |
+| no celular deitado com a barra do navegador à vista, a terceira resposta do Treino e o fim do botão "Para agora" ficavam fora da tela | desta rodada; achado pela bateria |
+
+### Decisões
+
+- **Nenhum número do arquivo é trocado.** Muda o ponto de onde a comparação conta, e a tela diz qual.
+- **A curva não julga.** Nem a queda nem o repique são chamados de defeito: "o que isso fez na xícara, só a prova diz".
+- **O registro do painel é dado, não comando.** Nada dele é executado, e só entra o que o relatório usa.
+- **Treino sem pontos, medalhas nem dias seguidos.** O que se mostra é quanto tempo depois ainda se acerta, e o que se troca pelo quê.
+- **Frequência não é competência.** Anotar muito uma família não quer dizer acertá-la.
+- **A dúvida só vira treino depois de revelar.** Antes disso, seria mostrar a ficha de um provador a outro.
+
+**Pensado e recusado:** corrigir a marca do Artisan no próprio arquivo; tirar a média dos dois jeitos de marcar; nota de 0 a 100 para o treino; sugerir ajuste de gás a partir do repique (uma comparação não faz regra).
+
+### Maturidade
+
+As 23 notas são as da v2.33. O Treino saiu da leitura, mas ninguém o fez ainda com copos de verdade, e a Intuitividade continua 7, a mais baixa.
+
+### Testes
+
+**A bateria inteira** (76 roteiros, com a v2.33, que está no ar, como base de `comparar` e `atualizar`) rodou duas vezes, numa cópia. Na primeira, em 7 min, cinco acusações, de três defeitos de encaixe desta rodada: a tabela da torra rolando para o lado e, no celular deitado mais baixo, o botão "Para agora" e a terceira resposta do Treino cortados. Corrigidos, a segunda, em 8 min, passou com 0 falhas. O arquivo final só difere do testado num comentário do código.
+
+**Sem navegador, no arquivo final:** `desenho.js` sem desvio; `regua.js` 63 de 63; `treino.js` 57 de 57; `tracos.js` 29 de 29; `variacao.js` 51 de 51; `descricao.js` 48 de 48; `pares.js` 182 de 182; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.33.
+
+- **`regua.js`** (novo) refaz à parte, nos 33 arquivos reais e nos registros do painel, a passagem pela temperatura, o RoR, a queda e a volta, o calor e a junção dos dois arquivos. O registro de outra torra, ou a mesma curva em outro dia, é recusado.
+- **`treino.js`** (novo) confere quando cada exercício volta, quanto se acerta sem provar, de onde saem as perguntas e o que um backup estragado pode trazer.
+- **`painel`** e **`treino`** (roteiros novos) usam as telas: quatro arquivos de uma vez, o registro que chega depois, a escolha errada; a rodada, a recarga no meio, o toque dobrado, o backup.
+- **64 defeitos plantados** nos quatro. Um passou na primeira vez, o do gás, porque o `.alog` já trazia um valor inicial; agora acusa.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `comparar` | contra versões até a v2.33, a curva, a linha do RoR, o repique, o calor no DROP e a origem "automático" saem antes de comparar; no Histórico, os blocos entre sessões se comparam pelos rótulos | é o que entrou; o que essas partes dizem, `regua.js` e `painel` conferem |
+| as telas | 55, no lugar de 48; 128 estados raros, no lugar de 115 | as sete telas do Treino, e os estados do treino, do registro e da restauração |
+
+### Limites e pendências
+
+- **Ninguém provou a 371 nem a 372 ainda.** As notas das fotos e dos testes são simuladas; os dados de torra são os dos arquivos.
+- **A marca de ouvido depende de quem ouve.** Com as duas de ouvido, a régua é o ouvido da mesma pessoa, e não um instrumento.
+- **O repique é lido numa janela de 30 s.** Um pico mais curto que isso não aparece. O corte de 1 °C/min saiu dos 33 arquivos de um torrador só.
+- **As referências do Treino são sugestões de cozinha,** não calibradas. Limão e vinagre de casa não são os de um painel.
+- Importação feita até a v2.33 não tem a curva: o relatório pede para trazer o `.alog` de novo.
+- Escolher vários arquivos de uma vez foi testado no navegador do computador, e não num Android ou iPhone de verdade.
+- Continuam da v2.33: nenhuma bancada usou os pares; tudo medido no Edge; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. A 371 × 372 em pares, a partir de 01/01/2027, com o mesmo descanso: "Qual é a mais doce?" e, em outra série, "Qual é a mais limpa?". É a primeira prova com o gás e o repique das duas na mesma tela.
+2. A hipótese da próxima torra escrita antes e conferida depois: sustentada, em parte, contrariada, inconclusiva ou a repetir.
+3. Duas perguntas sobre o mesmo par de xícaras, sem servir tudo de novo.
+4. A posição no dia, lida da hora dos arquivos: em 12 de 13 pares de torras seguidas no mesmo dia, a segunda recebeu mais calor.
+5. Alguém que nunca viu o app fazer um exercício do Treino, sem explicação.
+
+---
+
 ## v2.33 · 25/12/2026
 
 **Em uma frase:** quem percebe "uma fruta" responde a duas ou três perguntas sobre ela e chega a um ou dois nomes; quem prova em pares passa a saber o quanto as próprias notas variam; e o retrogosto que começa bem e termina mal finalmente aparece.

@@ -89,7 +89,7 @@ if (/const AJUDA = \{/.test(js)) {
   const trecho = (de, ate) => { const i = js.indexOf(de), j = js.indexOf(ate, i); return i < 0 || j < 0 ? '' : js.slice(i, j); }, todas = (x, re) => [...x.matchAll(re)].map(m => m[1]);
   const tem = new Set([...trecho('const AJUDA = {', '\n  };').matchAll(/^ {4}(?:'([\w.]+)'|(\w+)): \[/gm)].map(m => m[1] || m[2]));
   const fases = (de, ate) => todas(trecho(de, ate), /\be\.fase === '(\w+)'/g), passos = trecho('const PASSOS_FICHA = [', '];');
-  const telas = new Set([...todas(trecho('function draw() {', '\n  }'), /case '(\w+)':/g).filter(v => v !== 'tri' && v !== 'desc' && v !== 'dir'), ...fases('function vTri(s) {', '\n  const confirmar').map(f => 'tri.' + f), ...fases('function vDir(s) {', '\n  const fechaMesa').map(f => 'dir.' + f),
+  const telas = new Set([...todas(trecho('function draw() {', '\n  }'), /case '(\w+)':/g).filter(v => v !== 'tri' && v !== 'desc' && v !== 'dir'), ...fases('function vTri(s) {', '\n  const confirmar').map(f => 'tri.' + f), ...fases('function vDir(s) {', '\n  const fechaMesa').map(f => 'dir.' + f), ...fases('function vExercicio() {', '\n  const rotuloTreino').map(f => 'treino.' + f),
     ...fases('function vDesc(s) {', '\n  function ladoDoPar').filter(f => f !== 'ficha').map(f => 'desc.' + f), ...(passos.match(/\{[^}]*\}/g) || []).map(o => /eixos:/.test(o) ? 'desc.notas' : 'desc.' + (o.match(/curto: '([^']+)'/) || [])[1])]);
   if (telas.size < 20) erros.push('ajuda: só achei ' + telas.size + ' telas no código; a conferência ficou cega');
   [...telas].filter(k => !tem.has(k)).forEach(k => erros.push('tela sem ajuda: ' + k)); [...tem].filter(k => !telas.has(k)).forEach(k => erros.push('ajuda de uma tela que não existe: ' + k));

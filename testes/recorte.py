@@ -1,6 +1,6 @@
 """Recorte da câmera, cantos arredondados e a barra do sistema (env(safe-area-inset-*)): nenhum texto nem controle embaixo deles.
 
-recorte: as 48 telas com as áreas de um iPhone de recorte, em pé e deitado. O que fica preso na tela (barras, janela, aviso) respeita os quatro lados; o que rola, os dois lados e o fim da
+recorte: as 55 telas com as áreas de um iPhone de recorte, em pé e deitado. O que fica preso na tela (barras, janela, aviso) respeita os quatro lados; o que rola, os dois lados e o fim da
 página. As áreas são impostas ao navegador do teste (Emulation.setSafeAreaInsetsOverride); não é um iPhone. Até a v2.27, deitado, o aviso passageiro ficava sob o recorte da direita.
 """
 import asyncio

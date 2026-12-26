@@ -1,4 +1,4 @@
-"""As 48 telas em muitas larguras, sem recarregar a página: a auditoria de cada tela (aud.js) é refeita a cada largura. Aparelho não tem só 390 e 768:
+"""As 55 telas em muitas larguras, sem recarregar a página: a auditoria de cada tela (aud.js) é refeita a cada largura. Aparelho não tem só 390 e 768:
 um celular pequeno, uma janela dividida ao meio ou um tablet com letra ampliada caem entre as quebras do desenho, onde ninguém olhou."""
 import re
 from rodar import TELAS
