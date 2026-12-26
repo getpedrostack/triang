@@ -4,6 +4,39 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-25 · rodada 34 · v2.33 → v2.34 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.33 (md5 e103207f, no ar; arquivado como `versoes/index_v2-33_e103207f.html`) → `index.html` v2.34 (md5 1ae675be). Commit `329e8c0`, só neste computador; **não publicado**: no ar continua a v2.33. `sw.js` não mudou.
+
+**O problema.** A próxima prova planejada é a 371 × 372. Abertas na v2.33, o relatório dizia que a 372 tinha desenvolvido 56 s a mais, com DTR 6,8 pontos maior. Eram dois relógios diferentes: o 1º crack da 372 foi marcado pelo Artisan, quando a BT passou de 205 °C, e o da 371, por quem ouviu, 28 s depois disso. Contadas do mesmo ponto, são 28 s e 3,1 pontos. E "Gás não registrado", quando os ajustes estão no registro do painel de torra desde outubro. O Treino, enquanto isso, continuava sendo três trios para ler.
+
+**Mudança aplicada.** O 1º crack na mesma régua: automático com automático, ouvido com ouvido, e, misturados, as duas contadas da passagem pela mesma temperatura, com a frase que diz isso. O registro do painel (`.md`) entra junto do `.alog`, só se for da mesma torra, e traz gás, ar, rotação, peso verde e o 1º crack ouvido. "RoR em volta do 1º crack": as duas torras no mesmo desenho, com cada ajuste de gás e uma frase por torra. Treino com dez exercícios às cegas, seis perguntas de palavra, volta em 1, 3, 7, 21 e 60 dias e um "Para agora" com o motivo. Motivos, contas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.33 | v2.34 |
+|---|---|---|
+| 371 × 372, desenvolvimento · DTR | +56 s · +6,8 p.p. | +28 s · +3,1 p.p. do mesmo ponto; +38,9 s · +4,7 p.p. pelo 1º crack ouvido nas duas |
+| 370 × 371, desenvolvimento | −6 s | +22 s |
+| ajustes de gás da 371 e da 372 | nenhum | dez em cada uma |
+| trazer os arquivos das duas torras | duas escolhas e quatro toques | uma escolha e três toques |
+| treino | leitura | exercício a 2 toques do início, conferido na hora |
+| processador: abrir o app · Histórico com 48 sessões · relatório | 151 · 54 · 89 ms | 163 · 47 · 95 ms |
+
+**O número certo, da régua errada.** Os dois arquivos estavam certos, a subtração estava certa, e a diferença era falsa. Nenhum teste acusava, porque todos conferiam a conta. **Antes de subtrair dois valores, perguntar se foram medidos do mesmo jeito.** O app agora pergunta, e cada valor diz de onde vem.
+
+**O gás que já estava lá.** A conferência "o gás do painel entrou" passou com a leitura do registro desligada: o `.alog` tem um valor inicial de gás, e bastava existir um. Agora o roteiro compara os dez ajustes de cada registro, em ordem. **Conferir contra a fonte, não contra "tem algum".** O mesmo valeu para o texto: a decisão mandava repetir "os mesmos passos do .alog", e os passos estavam no registro. Cada frase diz agora de que arquivo se leu.
+
+**A linha que não fechava.** "sem repique" em A, "+2,2" em B e "+2,1" na diferença: três números certos, cada um por uma conta, e uma linha que ninguém entenderia. Só apareceu quando listei, uma a uma, as 139 diferenças contra a v2.33. **A lista do que mudou se lê inteira, também quando tudo era esperado.**
+
+**Defeitos plantados: 64.** Um passou na primeira vez (o do gás) e é acusado agora.
+
+**Evidência.** Bateria inteira, 76 roteiros, duas vezes, numa cópia, com a v2.33, que está no ar, como base: a primeira (7 min) acusou cinco vezes três defeitos de encaixe desta rodada; corrigidos, a segunda (8 min) passou com 0 falhas. O arquivo final só difere do testado num comentário do código. No arquivo final: `desenho.js` sem desvio; `regua.js` 63 de 63; `treino.js` 57 de 57; `tracos.js` 29 de 29; `variacao.js` 51 de 51; `descricao.js` 48 de 48; `pares.js` 182 de 182; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.33. As telas novas olhadas em foto no celular em pé e deitado, no tablet, com a letra a 200 % e no papel.
+
+**Limites.** Ninguém provou a 371 nem a 372: as notas dos testes e das fotos são simuladas; os dados de torra são os dos arquivos. Tudo no Edge, com toque emulado. O corte de 1 °C/min no repique saiu dos 33 arquivos de um torrador só. As referências do Treino são sugestões de cozinha, não calibradas.
+
+**Próxima oportunidade.** A 371 × 372 em pares, com o mesmo descanso, a partir de 01/01/2027. No app, a hipótese da próxima torra escrita antes e conferida depois: sustentada, em parte, contrariada, inconclusiva ou a repetir.
+
+---
+
 ## 2026-12-25 · rodada 33 · v2.32 → v2.33 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.32 (md5 8aa7cdd7, no ar; arquivado como `versoes/index_v2-32_8aa7cdd7.html`) → `index.html` v2.33 (md5 e103207f). Commit `f371576`. **Publicado em 25/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. Três sessões feitas na v2.32, no mesmo endereço, chegam iguais: a A/B revelada e a demonstração abrem com a mesma conclusão, e uma série em pares pela metade continua na v2.33, agora com notas, até o relatório. Um aparelho que guardava a cópia da v2.32 recebe a nova na primeira abertura com rede. Os roteiros `pares` e `guia` passam inteiros na própria página publicada. `sw.js` não mudou.
