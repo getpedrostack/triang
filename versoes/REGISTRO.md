@@ -4,6 +4,43 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-27 · rodada 36 · v2.35 → v2.36 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.35 (md5 d3e9480b, no ar; arquivado como `versoes/index_v2-35_d3e9480b.html`) → `index.html` v2.36 (md5 7bee594d). Commit `03f429f`. **Não publicada:** a que está no ar continua sendo a v2.35. `sw.js` não mudou.
+
+**O problema.** O app sabia comparar duas torras e não sabia acompanhar uma ideia. A previsão era conferida só na própria sessão: três provas da mesma mudança eram três respostas soltas. Quem quisesse escrever a ideia antes de torrar não tinha onde, porque travar pede os dois códigos e marcar pede o dia. E, do relatório à próxima torra, a ideia se perdia.
+
+**Mudança aplicada.** "Sua hipótese": oito atributos que se podem esperar de B, com o porquê, escrita antes da torra e escondida durante a prova. Depois de revelar, o veredito (sustentada, em parte, contradita, inconclusiva ou necessita de repetição) com o porquê e o que falta, somando todas as provas da mesma ideia. "Guardar até a torra": a configuração espera na tela inicial, sem dia e sem código. "Torrar B de novo": um toque guarda a próxima prova. "Suas hipóteses", no Histórico, junta o que já se aprendeu. Motivos, contas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.35 | v2.36 |
+|---|---|---|
+| do veredito à próxima prova guardada | não havia onde guardar sem o código de B e sem o dia | 1 toque |
+| o que se pode esperar de B | 6 atributos | 8, com o porquê |
+| provas somadas para responder | 1 | todas as da mesma ideia |
+| "sustentada" quando não há efeito nenhum (simulado, até 8 provas) | não se aplica | 5 a 9 % |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | igual |
+| processador: abrir o app · Histórico com 48 e com 200 sessões | 107 · 35 · 49 ms | 115 · 41 · 60 ms |
+
+**Cada tela certa, o caminho quebrado.** O veredito dizia "torre B de novo" e o botão ao lado abria uma prova sem a mudança e sem a hipótese. Os testes de cada tela passavam. Só apareceu quando percorri o ciclo inteiro, da ideia à segunda batelada, tocando só no que a tela oferece. **Função que atravessa telas se testa pelo caminho, não pelas telas.** A mesma coisa voltou na bateria: do relatório de uma prova para o de outra, a volta levava ao início, e não ao Histórico de onde se saiu.
+
+**Uma prova quase nunca diz.** Pela simulação, a sorte sozinha muda uma nota em 1 ponto ou mais em 62 a 82 % das provas. A primeira versão das regras chamava de "parcialmente sustentada" o que vinha uma vez, e derrubava um "igual" com uma prova. **Regra de veredito se simula com efeito nenhum antes de se escrever a frase.**
+
+**O verificador que dizia sim.** Um nome de função repetido deixou o app inteiro em branco, e `desenho.js` passou, porque lia o texto do script e nunca o interpretava. Agora interpreta. **Verificação que não abre o que verifica dá certeza falsa.**
+
+**A foto viu, a auditoria não.** Com a letra a 200 %, a tabela "o que se esperava × o que apareceu" virou uma pilha de valores sem rótulo. Nada passava da borda, e a auditoria dizia "ok". Ensinei a ela o caso antes de corrigir. **Foto que mostra um defeito que a auditoria não vê vale uma regra nova.**
+
+**A bateria não vê o que só cresce com os anos.** Com 48 sessões geradas, a lista de hipóteses abria depressa; com 300, só a conta levava 600 ms no computador, porque cada hipótese relia todas as sessões. Hoje, com 200, o Histórico inteiro abre em 60 ms de processador. Só apareceu perguntando "e daqui a cinco anos?". **Função que percorre todas as sessões se mede com 300.**
+
+**Defeitos plantados: 62, e 7 passaram da primeira vez.** O mais instrutivo: pus o que se espera dentro do plano lido em frases, e o teste disse "ok". Ele só olhava quem prova sozinho, e a frase é montada de três jeitos, um para cada modo. **O que a tela monta de três jeitos se testa nos três.** Hoje os 62 são acusados.
+
+**Evidência.** Bateria inteira duas vezes (84 roteiros): 20 acusações de seis causas na primeira, todas corrigidas; uma na segunda, do teste. Depois dela, quatro correções pequenas, com respostas iguais em 248 sessões e os dez roteiros que elas tocam repetidos no arquivo final; a bateria inteira não foi repetida nele. Sem navegador, no arquivo final: 586 conferências, 0 falhas. `decide_cmp`, 4.000 sessões: mesma decisão e mesma confiança da v2.35. Sessão da v2.35 aberta na v2.36, e o backup de volta à v2.35: nada se perde.
+
+**Limites.** O ciclo só foi percorrido com sessões simuladas, com data e nota inventadas para o teste, fora do aparelho. As regras do veredito são do app, não de uma norma. Tudo no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+**Próxima oportunidade.** Duas perguntas sobre o mesmo par de xícaras, na prova em pares: servir uma vez e responder a duas dúvidas, dentro dos 30 minutos. Na bancada, a primeira hipótese de verdade: a 371 × 372, a partir de 01/01/2027.
+
+---
+
 ## 2026-12-26 · rodada 35 · v2.34 → v2.35 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.34 (md5 1ae675be, no ar; arquivado como `versoes/index_v2-34_1ae675be.html`) → `index.html` v2.35 (md5 d3e9480b). Commit `0b28be0`. **Publicado em 26/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. Três sessões feitas na v2.34, no mesmo endereço, chegam iguais, e a tela abre como antes, escura. A 371 × 372, com os arquivos da torra e notas simuladas, abre com a mesma decisão e a mesma confiança; a demonstração decide o mesmo; uma série em pares pela metade continua na v2.35 até o relatório. Marcada na página publicada para 01/01/2027, com o relógio do teste nesse dia, a 371 × 372 vira a ação principal do início e trava com 7 dias de descanso. `sw.js` não mudou.
