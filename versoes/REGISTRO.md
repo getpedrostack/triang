@@ -4,6 +4,41 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-26 · rodada 35 · v2.34 → v2.35 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.34 (md5 1ae675be, no ar; arquivado como `versoes/index_v2-34_1ae675be.html`) → `index.html` v2.35 (md5 d3e9480b). Commit `0b28be0`. **Não publicado:** espera pedido. `sw.js` não mudou.
+
+**O problema.** O app só conhecia o agora. A próxima prova de verdade é a 371 × 372 com sete dias de descanso, no dia 1º de janeiro, e o que se preenchesse hoje se perderia ao sair da tela; o descanso desigual de duas torras só aparecia no relatório, quando já não havia o que fazer. No computador, os detalhes do relatório eram uma pilha de dobras da largura da tela, sem índice. E havia uma cor, uma letra e um jeito de o relógio chamar.
+
+**Mudança aplicada.** "Marcar para outro dia": duas semanas à vista, cada dia com o descanso que as torras terão, e no dia a prova é a ação principal do início. "Confira o plano": o que vai ser travado, lido de volta em frases. Relatório com a lista dos detalhes à esquerda e a parte escolhida ao lado; Treino em duas colunas. Preferências: tema claro, letra maior, como o relógio chama. Arquivos soltos em cima da página. Motivos, contas e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.34 | v2.35 |
+|---|---|---|
+| ler uma parte do relatório no computador | achar a dobra numa página de 2.051 a 13.315 px | um clique na lista, sempre à vista |
+| Treino no computador | 2.222 px, linhas de 1.152 px | 1.274 px, linhas de 544 px |
+| prova preparada para outro dia | perdia-se ao sair | guardada; no dia, 6 toques e nenhum campo até a mesa |
+| cor da tela · letra · aviso do relógio | uma de cada | três de cada, com o padrão de antes |
+| caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| processador: abrir o app · Histórico com 48 sessões · relatório | 170 · 58 · 103 ms | 176 · 58 · 106 ms |
+
+**O que se controla só pelo dia.** O descanso não é campo de formulário: é a escolha de quando provar. O app dizia "pode ter sido o descanso" depois da prova; agora mostra os dias antes, na hora de escolher. **Uma ressalva que sempre aparece no relatório talvez seja uma decisão que faltou oferecer antes.**
+
+**A regra que eu mesma quebrei.** O rodapé ganhou um botão e passou da borda com a letra ampliada, de 600 a 932 px. Decidia pela largura do aparelho, e a regra do projeto é medir o espaço em letras. A foto a 768 estava perfeita, e só a bateria com a letra a 200 % acusou. **Peça que recebe um filho novo volta a ser medida, também quando parece igual.**
+
+**A marca que some.** Virar o tablet no relatório perdia o lugar em 3 de 17 pontos, porque o título da dobra não existe na tela larga e era ele a marca do lugar. O teste media o título escondido e chamava de zero. Ampliado para começar também deitado, acusou 9 de 18: a marca escolhida era a lista ao lado, e não a parte que se lia. **Tela que muda de forma precisa de teste nos dois sentidos.**
+
+**A queda que era o relógio.** Três vezes o teste disse "Target crashed", e pareceu que o app derrubava o navegador. Aconteceu sempre no segundo em que o meu limite de tempo vencia: ele mata o navegador antes do programa que o dirige. Uma página em branco, só esperando, dá o mesmo erro. **Antes de procurar o defeito, olhar que horas eram.** No mesmo roteiro, dei mais toques a uma sequência que respondia poucos pares; não adiantou, porque a causa era outra: sobrava um provador da sessão anterior, e "Travar" recusava com razão. Desfeito o palpite, corrigida a causa.
+
+**Defeitos plantados: 36.** Dois passaram na primeira vez, e um terceiro só parecia acusado: a falha vinha de uma frase do rodapé que às vezes chegava depois da medida. Reforçados os testes, os três são acusados pela verificação certa. **Acusar não basta: conferir qual verificação acusou.** No mesmo reforço, um critério novo apontou um "defeito" do app, e eu o corrigi antes de medir. Medido, o teste olhava a coluna errada; a correção saiu, e ficou no lugar o arquivo que a bateria inteira tinha visto.
+
+**Evidência.** Bateria inteira, 83 roteiros, duas vezes, numa cópia, com a v2.34, que está no ar, como base. A primeira (18 min) fez 79 acusações, de sete causas, cinco desta rodada. Corrigidas, a segunda, no arquivo final (26 min, com o computador dividido com outra sessão), deixou duas: a janela de arquivos não abriu em 20 s em `configurar390` e `configurar768`. Sozinhos, passaram quatro de quatro, e com o processador 15 vezes mais lento a janela abre em até 4,7 s nas duas versões. No arquivo final: `desenho.js` sem desvio, nos dois temas; `regua.js` 63 de 63; `treino.js` 57 de 57; `tracos.js` 29 de 29; `variacao.js` 51 de 51; `descricao.js` 48 de 48; `pares.js` 182 de 182; `conclusao.js` 55 de 55; `decide_cmp` com 4.000 sessões, igual à v2.34. Depois da bateria só mudaram dois testes, `agenda` e `preferencias`, e os dois passam no arquivo final.
+
+**Limites.** Ninguém usou a prova marcada numa bancada: o primeiro dia de verdade é 01/01/2027. O tema claro foi medido, não vivido à luz do dia. Tudo no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+**Próxima oportunidade.** A hipótese da próxima torra, escrita antes e conferida depois da prova: sustentada, em parte, contrariada, inconclusiva ou a repetir. A prova marcada já guarda a configuração até o dia: a hipótese pode ir junto, escondida durante a prova. Na bancada, a 371 × 372 em pares, marcada para 01/01/2027.
+
+---
+
 ## 2026-12-25 · rodada 34 · v2.33 → v2.34 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.33 (md5 e103207f, no ar; arquivado como `versoes/index_v2-33_e103207f.html`) → `index.html` v2.34 (md5 1ae675be). Commit `329e8c0`. **Publicado em 25/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. Três sessões feitas na v2.33, no mesmo endereço, chegam iguais. A 371 × 372, com os `.alog` importados na v2.33 e notas simuladas, abre com a mesma decisão e a mesma confiança, sem os 56 s, e pede para importar de novo; importada com os registros do painel, mostra 38,9 s e o desenho do RoR. A demonstração decide o mesmo, e uma série em pares pela metade continua na v2.34 até o relatório. Um aparelho que guardava a cópia da v2.33 recebe a nova na primeira abertura com rede. Os roteiros `treino` e `painel` passam inteiros na própria página publicada, com os arquivos de torra lidos do disco. `sw.js` não mudou.
