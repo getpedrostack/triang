@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-26 · rodada 35 · v2.34 → v2.35 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.34 (md5 1ae675be, no ar; arquivado como `versoes/index_v2-34_1ae675be.html`) → `index.html` v2.35 (md5 d3e9480b). Commit `0b28be0`. **Não publicado:** espera pedido. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.34 (md5 1ae675be, no ar; arquivado como `versoes/index_v2-34_1ae675be.html`) → `index.html` v2.35 (md5 d3e9480b). Commit `0b28be0`. **Publicado em 26/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. Três sessões feitas na v2.34, no mesmo endereço, chegam iguais, e a tela abre como antes, escura. A 371 × 372, com os arquivos da torra e notas simuladas, abre com a mesma decisão e a mesma confiança; a demonstração decide o mesmo; uma série em pares pela metade continua na v2.35 até o relatório. Marcada na página publicada para 01/01/2027, com o relógio do teste nesse dia, a 371 × 372 vira a ação principal do início e trava com 7 dias de descanso. `sw.js` não mudou.
 
 **O problema.** O app só conhecia o agora. A próxima prova de verdade é a 371 × 372 com sete dias de descanso, no dia 1º de janeiro, e o que se preenchesse hoje se perderia ao sair da tela; o descanso desigual de duas torras só aparecia no relatório, quando já não havia o que fazer. No computador, os detalhes do relatório eram uma pilha de dobras da largura da tela, sem índice. E havia uma cor, uma letra e um jeito de o relógio chamar.
 
