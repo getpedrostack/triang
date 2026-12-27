@@ -23,7 +23,7 @@ const TROCA = foraDaMedia(velho) && !foraDaMedia(novo), comNota = s => { s.desc.
    crosta vai para ela escrita como aroma, que ela sempre contou: a linha tem de ser a mesma, letra por letra. E nada do que o guia grava (termos, certeza, retrogosto…) muda decisão ou confiança */
 const antesDoGuia = (([x, y]) => x < 2 || (x === 2 && y < 31))(versao(velho)), comoAroma = s => { if (antesDoGuia) s.desc.fichas.forEach(f => f.descritores.forEach(d => { if (d.fase === 'quebra da crosta') d.fase = 'aroma (molhado)'; })); return s; };
 const relacoes = (O, s) => O.relacoesXicara(s).filter(x => !antesDoGuia || !/^(?:Descritores|Retrogosto)$/.test(x.atributo));
-const ramos = {}, j = JSON.stringify, c = x => JSON.parse(j(x)), lv = [], ln = []; let dDec = 0, dOutros = 0, dConf = 0, dPartes = 0, prevMov = 0, adotou = 0, comZero = 0, dNotas = 0, dRumo = 0, reobs = 0, prev = 0, dGuia = 0, comGuia = 0, naCrosta = 0;
+const ramos = {}, j = JSON.stringify, c = x => JSON.parse(j(x)), lv = [], ln = []; let dDec = 0, dOutros = 0, dConf = 0, dPartes = 0, prevMov = 0, adotou = 0, comZero = 0, dNotas = 0, dRumo = 0, reobs = 0, prev = 0, dGuia = 0, comGuia = 0, naCrosta = 0, dHip = 0, comHip = 0;
 for (let i = 0; i < N_SESS; i++) {
   const s = G.sessao(), zero = i % 3 === 0 && G.zeros(s), sv = TROCA && zero ? comNota(c(s)) : s; if (zero) comZero++;
   if (i % 2) [s, sv].forEach(x => x.desc.fichas.forEach(f => f.descritores.forEach(y => { if (/^aroma/.test(y.fase)) y.fase = 'quebra da crosta'; })));   // o sorteio daqui não tem nenhum termo na crosta
@@ -34,6 +34,8 @@ for (let i = 0; i < N_SESS; i++) {
   if (sv !== s) { const o = V.OCRAN.decide(c(s)), rumo = (O, D) => j([D.chave, D.proximo.controle, D.proximo.variante, D.proximo.mod, D.proximo.n, O.confianca(c(s))]); if (rumo(V.OCRAN, o) !== rumo(N.OCRAN, b) && dRumo++ < 3) console.log('RUMO DIFERENTE\n  velha: ' + o.decisao + '\n  nova:  ' + b.decisao);
     if (o.proximo.criterio !== b.proximo.criterio) reobs++; if (j(V.OCRAN.previsao(c(s)).map(x => [x.d, x.st])) !== j(N.OCRAN.previsao(c(s)).map(x => [x.d, x.st]))) prev++; }
   if (s.torra.A.importado && s.desc.fichas.some(f => f.descritores.some(d => d.fase === 'quebra da crosta'))) naCrosta++;
+  /* v2.36: a hipótese não muda decisão nem confiança, tenha o veredito que tiver */
+  const h = GN.hip(c(s)); if (h.par.hipotese) { comHip++; if ((j(N.OCRAN.decide(c(h))) !== j(b) || j(N.OCRAN.confianca(c(h))) !== j(N.OCRAN.confianca(c(s)))) && dHip++ < 3) console.log('A HIPÓTESE MUDOU A DECISÃO\n  sem: ' + b.decisao + '\n  com: ' + N.OCRAN.decide(c(h)).decisao); }
   const g = c(s); GN.guia(g); if (j(g) !== j(s)) { comGuia++; if ((j(N.OCRAN.decide(c(g))) !== j(b) || j(N.OCRAN.confianca(c(g))) !== j(N.OCRAN.confianca(c(s)))) && dGuia++ < 3) console.log('O GUIA MUDOU A DECISÃO\n  sem: ' + b.decisao + '\n  com: ' + N.OCRAN.decide(c(g)).decisao); }
   const r = (b.chave || a.chave || a.decisao.slice(0, 40)).split(' · ')[0]; ramos[r] = (ramos[r] || 0) + 1;
   if (a.decisao !== b.decisao && dDec++ < 3) console.log('DECISÃO DIFERENTE\n  velha: ' + a.decisao + '\n  nova:  ' + b.decisao);
@@ -53,4 +55,5 @@ console.log('médias, Δ, previsão e torra × xícara: ' + (dNotas ? dNotas + '
 console.log('com tudo o que o guia grava, em ' + comGuia + ' sessões: ' + (dGuia ? dGuia + ' decisões ou confianças DIFERENTES' : 'mesma decisão e mesma confiança'));
 if (TROCA) console.log('com o "não percebido" valendo 0 (esperado), nessas ' + comZero + ': "Reobservar" muda em ' + reobs + ' e a previsão em ' + prev + ' · ramo, controle, próxima prova e confiança: ' + (dRumo ? dRumo + ' DIFERENTES' : 'iguais'));
 console.log('divisão na tela: ' + (dPartes ? dPartes + ' DIFERENTES' : 'igual') + ' · previsão que saiu da ação para o complemento (esperado): ' + prevMov);
-process.exit(dDec || dOutros || dConf || dPartes || dNotas || dApr || dRumo || dGuia || !comGuia || !naCrosta || !comZero || (TROCA && !(reobs && prev)) ? 1 : 0);
+console.log('com hipótese, em ' + comHip + ' sessões: ' + (dHip ? dHip + ' decisões ou confianças DIFERENTES' : 'mesma decisão e mesma confiança'));
+process.exit(dHip || !comHip || dDec || dOutros || dConf || dPartes || dNotas || dApr || dRumo || dGuia || !comGuia || !naCrosta || !comZero || (TROCA && !(reobs && prev)) ? 1 : 0);

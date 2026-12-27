@@ -41,8 +41,8 @@ async def historico(nav, url, Tela, muitas):
             t.ok('com o teclado, Enter fecha e abre o mês, e o foco fica nele', L == [[False, 0, True], [True, a['n'], True]], [a, L])
             # no papel não há o que tocar: vai a lista inteira, e a tela volta a ser o que era, inclusive na próxima vez. Contado na mesma hora: o navegador monta a folha assim que o
             # beforeprint volta, sem esperar mais nada
-            CONTA = "()=>[...document.querySelectorAll('.hist-item')].filter(e=>e.checkVisibility()).length"; await t.pg.keyboard.press('Enter'); await t.js('w(80)'); era = await t.js(CONTA); papel = await t.js("()=>{ dispatchEvent(new Event('beforeprint')); return (" + CONTA + ")(); }"); await t.js("async()=>{ await w(120); dispatchEvent(new Event('afterprint')); await w(120); }"); volta = await t.js(CONTA)
-            await t.js("tap('[data-act=\"home\"]')"); await t.js(ENTRA); t.ok('impresso, o histórico sai inteiro, e a tela volta aos meses como estavam', papel == len(todas) and era == volta == await t.js(CONTA) < papel, [era, papel, volta, await t.js(CONTA)])
+            CONTA = "()=>[...document.querySelectorAll('.hist-item')].filter(e=>e.checkVisibility()).length"; await t.pg.keyboard.press('Enter'); await t.js('w(80)'); era = await t.js(CONTA); papel, hip = await t.js("()=>{ dispatchEvent(new Event('beforeprint')); const v=e=>e.checkVisibility(); return [[...document.querySelectorAll('.mes .hist-item')].filter(v).length, [...document.querySelectorAll('[data-key=\"hist-hip\"] .hist-item')].filter(v).length]; }"); await t.js("async()=>{ await w(120); dispatchEvent(new Event('afterprint')); await w(120); }"); volta = await t.js(CONTA)
+            await t.js("tap('[data-act=\"home\"]')"); await t.js(ENTRA); t.ok('impresso, o histórico sai inteiro, e a tela volta aos meses como estavam', papel == len(todas) and hip > 0 and era == volta == await t.js(CONTA) < papel, [era, papel, hip, volta, await t.js(CONTA)])
             t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
     async def busca():

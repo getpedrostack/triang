@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.35">
+<meta name="ocr-build" content="v2.36">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -282,7 +282,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-n
 .chips:empty{display:none}
 .chip{display:inline-flex;align-items:center;max-width:100%;min-height:var(--toque);padding-left:var(--e4);overflow-wrap:anywhere;border-radius:var(--r3);background:var(--s2);font:var(--t-apoio-f)}
 .chip > span{padding-block:var(--e2)} .chip small{color:var(--ink-3);margin-left:var(--e1)}
-.chip-n{flex:1 1 auto;min-height:var(--toque);padding:var(--e2) 0 var(--e2) var(--e4);border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer} .chip:has(> .chip-n){padding-left:0}
+.chip-n{flex:1 1 auto;min-width:var(--toque);min-height:var(--toque);padding:var(--e2) 0 var(--e2) var(--e4);border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer} .chip:has(> .chip-n){padding-left:0}
 .chip button:not(.chip-n){display:grid;place-items:center;width:var(--toque);height:var(--toque);flex:none;border:0;background:none;color:var(--ink-3);cursor:pointer}
 @media (hover:hover){.chip button:hover{color:var(--ink)} .chip-n:hover{text-decoration:underline;text-underline-offset:var(--e1)}}
 .bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));column-gap:var(--calha);clip-path:inset(var(--traco) calc(-1*var(--e2)) calc(-1*var(--e2)))} /* a linha de cima da primeira fileira fica fora */
@@ -321,7 +321,7 @@ body > .note{--larg:min(100vw - 2*var(--margem),var(--larga));width:var(--larg);
 :is(.faixa,.volta) .ico{margin-right:calc(var(--ico-g) - var(--ico))} .relatorio > .faixa{gap:var(--e2)}
 @media (min-width:600px){.faixa{margin-top:calc(-1*var(--e8))}}
 @media (min-width:1248px){.faixa{margin-top:calc(-1*var(--e12))}}
-.tiny .ico,.small .ico,.prev-linha .ico{display:inline-block;width:var(--ico-p);height:var(--ico-p);vertical-align:text-bottom}
+:is(.tiny,.small,.prev-linha,.hip) .ico{display:inline-block;width:var(--ico-p);height:var(--ico-p);vertical-align:text-bottom}
 .vazio{display:grid;justify-items:start;gap:var(--e2);color:var(--ink-2)}
 .vazio .ico{width:var(--e8);height:var(--e8);color:var(--ink-3)}
 
@@ -547,12 +547,12 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 .lab{font:var(--t-apoio-f);letter-spacing:0;color:var(--ink-3)}
 .xic{display:grid;gap:var(--e3)} .xic :is(li,.pref){display:grid;gap:var(--e1)} .xic b{font:var(--t-apoio);color:var(--ink-3)}
 .xic .forte{font:var(--t-sub)} .xic .forte small{display:inline-block;color:var(--ink-3);font-weight:400}
-.xic .am-txt{font:var(--t-apoio);color:var(--ink)} .am-txt .rg{color:var(--ink-2)} .xic .am-txt > :last-child{padding-top:var(--traco-f)} .prev-linha{max-width:var(--medida);font:var(--t-apoio);color:var(--ink-2)}
+.xic .am-txt{font:var(--t-apoio);color:var(--ink)} .am-txt .rg{color:var(--ink-2)} .xic .am-txt > :last-child{padding-top:var(--traco-f)} .prev-linha{max-width:var(--medida);font:var(--t-apoio);color:var(--ink-2)} .prev-linha strong{font:var(--t-apoio-f);color:var(--ink)} .hip-ap{display:grid;grid-template-columns:var(--ico-p) minmax(0,1fr);gap:var(--e1)} .hip-ap .ico{margin-top:var(--traco-f);color:var(--ink-3)} .hip-ap .ico.veio{color:var(--acao)}
 .placar{display:flex;flex-wrap:wrap;gap:0 var(--e8)}
 .placar > span{display:flex;align-items:center;gap:var(--e2);font:var(--t-apoio);color:var(--ink-2)} .placar strong{font:var(--t-sub);color:var(--ink);font-variant-numeric:tabular-nums}
 .conf{display:grid;grid-template-columns:var(--ico-g) minmax(0,1fr);column-gap:var(--e2);font:var(--t-apoio);color:var(--ink-2)}
 .conf > .ico{margin-top:var(--traco-f);color:var(--ink-3)} .conf > :not(.ico){grid-column:2} .conf > span{max-width:var(--medida)}
-.conf > b{font:var(--t-corpo-f);color:var(--ink)}
+.conf > b{font:var(--t-corpo-f);color:var(--ink)} .conf.arejada > span + span{margin-top:var(--e2)} .hip-provas small{max-width:var(--medida)}
 .conf .conf-mais > summary{position:absolute;top:calc(-1*var(--e1));right:0} .verdict > div:has(.conf-mais) > .lab{padding-right:5.5rem} /* na linha do título: abre sem ocupar altura */
 .conf.sustentada > .ico{color:var(--acao)} .conf.indicativa > .ico,.conf.limitada > .ico{color:var(--atencao)}
 /* o que decide: a única superfície cheia da tela */
@@ -606,12 +606,17 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 .pl i{position:absolute;top:var(--e1);left:var(--x);width:var(--e4);height:var(--e4);margin-left:calc(-1*var(--e2));border-radius:var(--rx);background:var(--a);box-shadow:0 0 0 var(--traco-f) var(--bg)} .pl i.B{background:var(--b)} .pl i.jA{top:calc(-1*var(--traco-f))} .pl i.jB{top:calc(var(--e3) - var(--traco-f))} /* notas quase iguais: um em cima do outro, cada um na sua nota */
 .pl u{position:absolute;top:10px;left:var(--x);width:var(--w);height:var(--e1);background:var(--contorno)} .pl b{position:absolute;inset:var(--e2) auto;left:var(--x);width:var(--traco-f);margin-left:calc(-1*var(--traco));background:var(--contorno)}
 
+@container pagina (width < 19rem){
+  table.t.hip thead{display:none} table.t.hip :is(tbody,tr,th){display:block} table.t.hip td{display:grid;grid-template-columns:7rem minmax(0,1fr)} table.t.hip tr{padding-block:var(--e3);border-bottom:var(--traco) solid var(--linha)}
+  table.t.hip :is(th,td){padding:0;border:0} table.t.hip th{font:var(--t-corpo-f);color:var(--ink)} table.t.hip td::before{content:attr(data-label);font:var(--t-legenda);line-height:inherit;color:var(--ink-3)}
+}
 /* menos de 16 letras de largura (letra a 200 % no celular): uma coisa por linha, o rótulo em cima do valor. A hora abre a frase da fase, e na
    ficha saem os enfeites que o texto já diz (o cadeado da faixa, os pontos do passo, a régua do tempo), para a primeira régua de nota caber na tela */
 @container pagina (width < 16rem){
   .tela:not(.momento) .clock{grid-template-columns:minmax(0,1fr);align-items:baseline} .tela:not(.momento) :is(.clock-t,.clock-l){grid-area:1/1} .tela:not(.momento) .clock-l > p{text-indent:calc(var(--hora) + var(--e3))} .clock-l span{text-indent:0}
   .faixa .ico,.ficha .clock-bar{display:none} .ficha{gap:var(--e3)} .conf .conf-mais > summary{position:static} .verdict > div:has(.conf-mais) > .lab{padding-right:0} .xic .pref,table.t.empilha td[data-label]{grid-template-columns:minmax(0,1fr)}
   table.t:not(.empilha,.planos,.perfil,.contagem,.previa,.rodadas) :is(tr,th,td){display:block;text-align:left} table.t:not(.empilha,.planos,.perfil,.contagem,.previa,.rodadas) th:has(+ td){padding-bottom:0;border-bottom:0}
+  table.t.hip td{grid-template-columns:minmax(0,1fr)}
   .anchors{text-align:left} .kv{grid-template-columns:minmax(0,1fr);gap:var(--e1)} .kv dt:not(:first-child){margin-top:var(--e2)} .prox > div{grid-template-columns:minmax(0,1fr)}
   table.t.previa,table.t.previa :is(tbody,tr,th,td){display:block;width:auto} table.t.previa thead{display:none} table.t.previa :is(th,td){padding:0;border:0}
   table.t.previa tr{padding-block:var(--e3);border-bottom:var(--traco) solid var(--linha)}
@@ -621,7 +626,7 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 /* menos de 13: a régua ganha a linha inteira, senão não há dedo que acerte a nota */
 @container pagina (width < 13rem){h1.display,.prova .cab h1{font:var(--t-titulo)} .ap{grid-template-columns:minmax(0,1fr) var(--toque)} .ap .val{justify-self:end}}
 /* menos de 10 e meia: o título desce um corpo, para a palavra comprida caber inteira na linha, e ao lado da hora não cabe nem uma: a frase vai para baixo */
-@container pagina (width < 10.5rem){.mapa:not(.duas) small{font-size:min(.875rem,max(14px,6.5vw))} .tela:not(.momento,.ficha) .clock-l{grid-area:2/1} .tela:not(.momento,.ficha) .clock-l > p{text-indent:0} h1,h1.display,.prova .cab h1{font:var(--t-secao)} ::placeholder{font:var(--t-apoio)} .opcoes button{gap:var(--e2);padding-inline:var(--e2)} .duas .disc{font:var(--t-apoio-f)}
+@container pagina (width < 10.5rem){.hyp h4{flex-wrap:wrap} .mapa:not(.duas) small{font-size:min(.875rem,max(14px,6.5vw))} .tela:not(.momento,.ficha) .clock-l{grid-area:2/1} .tela:not(.momento,.ficha) .clock-l > p{text-indent:0} h1,h1.display,.prova .cab h1{font:var(--t-secao)} ::placeholder{font:var(--t-apoio)} .opcoes button{gap:var(--e2);padding-inline:var(--e2)} .duas .disc{font:var(--t-apoio-f)}
   h2{font:var(--t-sub)} .seg:has(> :nth-child(4):last-child) button{flex-basis:40%}}
 @container pagina (width < 9.5rem){.xic .forte,.opcoes button{font:var(--t-apoio-f)} details.x > summary{gap:var(--e2);font:var(--t-corpo-f)}}
 
@@ -630,11 +635,12 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 .mes > h2{padding-block:var(--e4) var(--e2)} .mes > :is(h2,summary){border-bottom:var(--traco) solid var(--linha)} .mes h2{font:var(--t-apoio-f);color:var(--ink-3)} .principal > section.mes:first-child > h2{padding-top:0}
 details.x.mes{border-top:0} details.x.mes > summary{grid-template-columns:minmax(0,1fr) auto var(--ico);min-height:var(--toque);padding-block:var(--e2)} .mes .n{font:var(--t-apoio);color:var(--ink-3)} details.x.mes h2{color:var(--ink-2)} details.x.mes > .in{display:block;padding:0}
 @container pagina (width < 16rem){details.x.mes > summary{grid-template-columns:minmax(0,1fr) var(--ico);row-gap:0} .mes .n{grid-area:2/1}}
-#histAlto{max-width:var(--foco);margin-top:var(--e4)} :is(#histAlto,#histPe):empty{display:none} #histBuscaN{margin-top:var(--e2)} #histBuscaN:empty{display:none}
+#histAlto{max-width:var(--foco);margin-top:var(--e4)} :is(#histAlto,#histPe):empty{display:none} #histBuscaN{margin-top:var(--e2)} :is(#histBuscaN,#hipLida):empty{display:none}
 .hist-item{border-bottom:var(--traco) solid var(--linha)} .lista > .hist-item{border-top:0}
 .hist-item[hidden],.mes[hidden]{display:none!important}
 .hist-item .item{grid-template-columns:2.5rem minmax(0,1fr) var(--ico);align-items:start} .hist-item .item > .ico:last-child{margin-top:var(--e1)}
 @container pagina (width < 10.5rem){.hist-item .item{grid-template-columns:minmax(0,1fr) var(--ico)} .hist-item .item > .dia{grid-area:1/1;display:flex;align-items:baseline;gap:var(--e2)} .hist-item .item > .i-t{grid-area:2/1/auto/-1} .hist-item .item > .ico:last-child{grid-area:1/2}}
+@container pagina (width < 13rem){.hip-provas .item{grid-template-columns:minmax(0,1fr) var(--ico)} .hip-provas .item > .dia{grid-area:1/1;display:flex;align-items:baseline;gap:var(--e2)} .hip-provas .item > .i-t{grid-area:2/1/auto/-1} .hip-provas .item > .ico:last-child{grid-area:1/2}}
 .dia{display:grid;font:var(--t-secao);font-variant-numeric:tabular-nums;line-height:1.5rem} .dia small{color:var(--ink-3)}
 .aprend{display:grid;gap:var(--e3);padding-top:var(--e4);border-top:var(--traco) solid var(--linha)}
 /* contagem de sessões: linhas baixas, B abaixo à esquerda e acima à direita; em destaque só o que mudou */
@@ -737,7 +743,7 @@ html:not(.tem-copia) .com-copia{display:none}
   #app,.secoes,.secao,.rel-topo,.verdict,.dobras,.so-cheio,details.x > .in,details.x > summary{display:block}
   .secoes > * + *,.rel-topo > * + *{margin-top:var(--e6)} .secao > * + *,.verdict > * + *,.so-cheio > * + *,details.x > .in > * + *{margin-top:var(--e3)} :is(.in,.so-cheio) > * + h3,.in > .so-cheio{margin-top:var(--e5)}
   details.x > summary{min-height:0;padding:var(--e4) 0 var(--e2)} details.x > .in{padding-bottom:var(--e5)}
-  h2,h3,h4,.rot,summary{break-after:avoid} .verdict > div,.quick li,.hyp,.campo,.grid2,tr,li{break-inside:avoid}
+  h2,h3,h4,.rot,summary{break-after:avoid} summary,.verdict > div,.quick li,.hyp,.campo,.grid2,tr,li{break-inside:avoid}
   :is(input[type=text],select,textarea){min-height:0;padding:0 0 var(--e1);border:0;border-bottom:var(--traco) solid var(--linha);border-radius:0;background:none;resize:none} ::placeholder,select:has([value=""]:checked){color:transparent}
   .so-papel{display:flex;justify-content:space-between;align-items:center} #app{padding:0} .verdict > .decide{border:var(--traco) solid var(--linha)} .faixa{box-shadow:none;clip-path:none;border:var(--traco-f) solid var(--ink);background:none;color:var(--ink);padding-inline:var(--e3);margin:0 0 var(--e4)}
   .cv .cv-A{stroke:var(--ink)} .cv .cv-A:not(.cv-p){stroke-dasharray:var(--e2) var(--e1)} .curva{display:block} .curva > * + *{margin-top:var(--e3)}
@@ -1008,6 +1014,10 @@ html:not(.tem-copia) .com-copia{display:none}
     return null;
   }
 
+  /* o que se pode esperar de B antes da prova (desde a v2.36): os seis eixos da ficha, mais amargor e secura, que não têm régua e se leem nos sinais, no retrogosto e nas palavras
+     anotadas. Cada um em mais · igual · menos, sempre B em relação a A e sempre intensidade */
+  const ESPERA = Object.freeze(AXES.map(a => ({ k: a.k, nome: a.name })).concat(['amargor', 'secura'].map(k => ({ k, nome: k[0].toUpperCase() + k.slice(1) }))));
+  const limpaEspera = o => { const out = {}; if (o && typeof o === 'object') ESPERA.forEach(x => { if (['mais', 'igual', 'menos'].includes(o[x.k])) out[x.k] = o[x.k]; }); return Object.keys(out).length ? out : null; };
   const usoDe = t => { const e = /\be[sx]presso/i.test(t || ''), c = /\b(?:coad[oa]|filtrad[oa])/i.test(t || ''); return e === c ? 'geral' : e ? 'espresso' : 'coado'; };
   /** o objetivo que pede a preferência ("qual prefiro para espresso"), e não um atributo */
   const lerPrefere = t => /\bpref(?:er|ir)/i.test(t || '') ? limpaAlvo({ eixo: 'outro', prefere: usoDe(t) }) : null;
@@ -1300,7 +1310,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
 
   const api = { STORE_KEY, LEGACY_ACTIVE, LEGACY_ARCH, GRIND_KEY, P0, AXES, ORDERS, REGRAS, CAMPOS_TORRA,
-    tailP, critical, power, pdBounds, pdBand, nForSmallPd, nSmallPd, kAvaliadores, NMAX, simRule, nForSim, nForPoder, criticalPar, powerPar, nForPar, planosPar, parBounds, ALVOS, GOSTO, prefere, alfaPar, alvoOk, limpaAlvo, alvoNome, notaNome, alvoDe, perguntaPar, lerAlvo, usoDe, lerPrefere, montaMesas, repoeMesa, ladoDe, diaDe, dirOk, dirStats, tCrit, limpaNotas, notasPar, notasDe, porChave, constanciaDe, variacao, limiteDif, limiteDe, lerNotas, binTail, cryptoRng, shuffle, uid, buildPlan, appendReplacement, oddOf, triStats,
+    tailP, critical, power, pdBounds, pdBand, nForSmallPd, nSmallPd, kAvaliadores, NMAX, simRule, nForSim, nForPoder, criticalPar, powerPar, nForPar, planosPar, parBounds, ALVOS, GOSTO, ESPERA, limpaEspera, prefere, alfaPar, alvoOk, limpaAlvo, alvoNome, notaNome, alvoDe, perguntaPar, lerAlvo, usoDe, lerPrefere, montaMesas, repoeMesa, ladoDe, diaDe, dirOk, dirStats, tCrit, limpaNotas, notasPar, notasDe, porChave, constanciaDe, variacao, limiteDif, limiteDe, lerNotas, binTail, cryptoRng, shuffle, uid, buildPlan, appendReplacement, oddOf, triStats,
     newSession, emptyRoast, migrateLegacy, syncLegacy, loadStore, saveStore, parseJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCR = api;
 })(this);
@@ -1975,6 +1985,8 @@ html:not(.tem-copia) .com-copia{display:none}
   /* sem acento, com um espaço só entre as palavras: "noz mosc" acha "Noz-moscada" */
   const palavras = s => fold(s).replace(/[^a-z0-9]+/g, ' ').trim(), chave = s => palavras(s) || fold(s).trim(), alfa = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
   const PORCHAVE = new Map(TERMS.map(t => [chave(t.nome), t])), termo = nome => PORCHAVE.get(chave(nome)) || null;
+  /** o termo pelo nome ou por um sinônimo dele. O índice se faz uma vez: o Histórico lê as palavras de todas as sessões */
+  const PORNOME = new Map(), nomeado = w => PORNOME.get(chave(w)) || null; TERMS.forEach(t => [t.nome].concat(t.sinonimos).forEach(x => { const k = chave(x); if (!PORNOME.has(k)) PORNOME.set(k, t); }));
   const comeca = (textos, f) => textos.some(x => (' ' + palavras(x)).includes(' ' + f));
   /** o que observar neste termo: as características dele, uma por pergunta da família */
   const tracos = nome => { const t = termo(nome); return t ? perguntas(t.familia).map(p => emPalavras(p, cabeEm(p, t))).filter(Boolean) : []; };
@@ -2103,7 +2115,7 @@ html:not(.tem-copia) .com-copia{display:none}
   function juntaTreino(a, b) { const m = new Map(); a.concat(b).forEach(r => { const k = r.t + '|' + r.id, x = m.get(k); if (!x || (r.r && x.r && r.r.length > x.r.length)) m.set(k, r); }); return [...m.values()].sort((x, y) => x.t - y.t); }
   const treino = { MISSOES, missao, idPar, andamento, palavras: palavrasTreino, perguntas: rodada, proxima, limpa: limpaTreino, junta: juntaTreino, diaN };
 
-  const api = { TERMS, FAMILIAS, RODA, treino, CONFUSOES, LINKS, ATRIBUICAO, FONTE, GRAUS, PARES, MOMENTOS, LEMBRA, PISTAS, familia, termo, vizinhos, perguntas, investiga, tracos, separa, exercicio, soCheiro, searchLex, parecidos, chave, subsOf, fold };
+  const api = { TERMS, FAMILIAS, RODA, treino, CONFUSOES, LINKS, ATRIBUICAO, FONTE, GRAUS, PARES, MOMENTOS, LEMBRA, PISTAS, familia, termo, nomeado, vizinhos, perguntas, investiga, tracos, separa, exercicio, soCheiro, searchLex, parecidos, chave, subsOf, fold };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRLEX = api;
 })(this);
 
@@ -2218,7 +2230,7 @@ html:not(.tem-copia) .com-copia{display:none}
    * procura num café (VENDE) ou que alguém disse que agrada; a "provável", só quando se repete, noutra ficha ou noutra sessão da mesma torra. O que não entra sai em "fora", com o motivo.
    */
   const VENDE = ['Frutado', 'Floral', 'Castanhas', 'Chocolate e cacau', 'Doce e caramelo', 'Especiarias'], comE = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l.join('');
-  const sua = x => !ORIGEM[x.origem] && x.certeza !== 'dúvida' && x.agrado !== 'incomoda', minusc = x => x[0].toLowerCase() + x.slice(1);
+  const sua = x => !ORIGEM[x.origem] && x.certeza !== 'dúvida' && x.agrado !== 'incomoda', minusc = x => x[0].toLowerCase() + x.slice(1), cap = x => x[0].toUpperCase() + x.slice(1);
   /* em quantas outras sessões reais e reveladas da mesma torra alguém disse a mesma palavra sozinho e sem dúvida: palavra → sessões */
   function repetem(s, L, sessoes) {
     const m = new Map(), ocr = s.par[L].ocr;
@@ -2540,6 +2552,122 @@ html:not(.tem-copia) .com-copia{display:none}
     });
   }
   /*
+   * A hipótese de quem torra (desde a v2.36): o que se espera que a mudança faça em B, escrito antes da prova e, de preferência, antes da torra. Nunca aparece enquanto se prova.
+   * s.par.hipotese = { id, em, txt, espera: { docura: 'mais', amargor: 'menos', … } }. O id passa de uma prova para a seguinte só enquanto a expectativa é a mesma: mudou o que se espera, é
+   * outra hipótese, porque a prova que sugeriu a mudança não pode contar a favor dela. Sessão sem o campo (de antes da v2.36): vale a previsão ou, nos pares, a pergunta; o nome é o da sessão.
+   *
+   * O veredito soma as provas reveladas da mesma hipótese. Em cada uma, a direção de B em relação a A sai da média das fichas, com o corte de sempre (1 ponto); amargor e secura, que não têm
+   * régua, de quantas fichas os trazem mais fortes em B ou em A; e a prova em pares, que pergunta uma coisa só, vale no lugar das fichas da mesma batelada de B.
+   * firme = nenhuma prova ao contrário e mais provas a favor do que a sorte costuma dar. A sorte acerta a direção em cerca de 1 em 3 (simulado com erro de nota de 0,7 a 1,5 ponto), o mesmo
+   * 1 em 3 do triângulo: daí a mesma tabela, C.critical. Sem efeito nenhum, a hipótese chega a "sustentada" em menos de 1 em 10 vezes, olhando depois de cada prova (testes/hipotese.js).
+   * É uma leitura à parte: decide e confianca não a leem, e ela não entra na conclusão gravada, porque acompanha cada prova nova.
+   */
+  const VEREDITO = { sustentada: 'Sustentada', parcial: 'Parcialmente sustentada', contradita: 'Contradita', inconclusiva: 'Inconclusiva', repetir: 'Necessita de repetição' };
+  const NOME_ESP = Object.fromEntries(C.ESPERA.map(x => [x.k, x.nome.toLowerCase()]));
+  const limpaHipotese = h => { const o = h && typeof h === 'object' && !Array.isArray(h) ? h : {}, espera = C.limpaEspera(o.espera);
+    return espera && typeof o.id === 'string' && o.id && typeof o.em === 'number' && !isNaN(new Date(o.em)) ? { id: o.id, em: o.em, txt: typeof o.txt === 'string' ? o.txt.slice(0, 600) : '', espera } : null; };
+  function hipoteseDe(s) {
+    const p = (s && s.par) || {}, h = limpaHipotese(p.hipotese); if (h) return h;
+    const espera = C.limpaEspera(s && s.modulos && s.modulos.dir ? (C.alvoOk(p.alvo) ? { [p.alvo.eixo]: p.alvo.dir } : null) : p.previsto);
+    return espera ? { id: String(s.id), em: s.criadaEm, txt: '', espera } : null;
+  }
+  /** "mais doçura e finalização, menos amargor e corpo igual" */
+  function esperaTxt(e) {
+    const de = d => C.ESPERA.filter(x => e[x.k] === d).map(x => NOME_ESP[x.k]), m = de('mais'), n = de('menos'), i = de('igual');
+    const l = [m.length && 'mais ' + comE(m), n.length && 'menos ' + comE(n), i.length && comE(i) + (i.length > 1 ? ' iguais' : ' igual')].filter(Boolean);
+    return l.length === 2 && Math.max(m.length, n.length, i.length) > 1 ? l.join(', ') : comE(l);
+  }
+  /* amargor e secura numa xícara de uma ficha, de 0 a 3, ou null se não se olhou: o mais forte entre o sinal marcado, a palavra anotada que não está em dúvida e o que ficou no retrogosto.
+     Chocolate amargo e ameixa seca são sabores: a palavra que é um termo da biblioteca vale pelo termo */
+  const NA_BOCA = { amargor: { termos: ['Amargo'], re: /^(?!.*(?:chocolate|cacau)).*\bamarg/ }, secura: { termos: ['Secura no final', 'Adstringência'], re: /\bsecura\b|^(?:muito |bem |meio )?sec[oa]$|\b(?:boca|fim|final) (?:muito |bem |meio )?sec[oa]\b|seca(?:ndo)? a (?:boca|lingua)|resseca|adstring|travos|tanic/ } };
+  const FORCA = { leve: 1, 'em parte das provas': 1, 'média': 2, forte: 3 };
+  function naBoca(f, p, k) {
+    const LX = root.OCRLEX, diz = t => { const x = LX.nomeado(t); return x ? NA_BOCA[k].termos.includes(x.nome) : NA_BOCA[k].re.test(LX.fold(t).trim()); };
+    const sg = (f.sinais && f.sinais[p]) || {}, fica = ((f.retrogosto && f.retrogosto[p]) || {}).fica || [], forca = x => FORCA[x.intensidade] || 2;
+    const v = (sg.estado === 'registrado' ? sg.itens || [] : []).filter(x => x.sinal && diz(x.sinal)).concat((f.descritores || []).filter(d => d.pos === p && d.termo && d.certeza !== 'dúvida' && diz(d.termo))).map(forca).concat(fica.includes(k) ? 2 : []);
+    return v.length ? Math.max(...v) : sg.estado === 'registrado' || sg.estado === 'nenhum' || fica.length ? 0 : null;
+  }
+  /* o que uma prova mostrou de um atributo: dir = B em relação a A ('igual' é "não mudou o bastante", nunca "são iguais"), ou null sem dado */
+  function visto(s, k) {
+    if (s.dir) { const al = s.par.alvo, d = C.dirStats(s); if (!al || al.eixo !== k) return { dir: null, txt: 'não perguntado' };
+      const dir = d.sig ? al.dir : d.contraria ? (al.dir === 'mais' ? 'menos' : 'mais') : 'igual'; return { dir, pares: true, txt: dir === 'igual' ? 'não confirmado, ' + d.hits + ' de ' + d.n + ' pares' : dir + ' em ' + (d.sig ? d.hits : d.contra) + ' de ' + d.n + ' pares' }; }
+    if (!NA_BOCA[k]) { const d = profile(s).delta[k], dir = R.direcao(d); return { dir, txt: dir == null ? 'sem as duas notas' : (dir === 'igual' ? 'sem mudança' : dir) + (d ? ' (' + fmtSg(d) + ')' : '') }; }
+    const l = fichas(s).map(f => { const al = alocOf(s, f); return ['A', 'B'].map(L => naBoca(f, al.indexOf(L), k)); }).filter(x => x[0] != null && x[1] != null), b = l.filter(x => x[1] > x[0]).length, a = l.filter(x => x[1] < x[0]).length;
+    if (!l.length) return { dir: null, txt: 'não avaliado nas duas' }; if (!l.some(x => x[0] || x[1])) return { dir: 'igual', nenhuma: true, txt: 'em nenhuma das duas' };
+    const dir = b > a ? 'mais' : a > b ? 'menos' : 'igual', so = l.length === 1 && l[0];
+    return { dir, txt: so ? (dir === 'igual' ? 'parecido nas duas' : (so[0] && so[1] ? 'mais forte em ' : 'só em ') + (dir === 'mais' ? 'B' : 'A')) : dir === 'igual' ? (a ? 'as fichas se dividem' : 'parecido nas duas') : dir + ' em B, em ' + (dir === 'mais' ? b : a) + ' de ' + l.length + ' fichas' };
+  }
+  /* a batelada de cada prova: o código e, quando o .alog a traz, a data da torra. Sem a data, a última torrada com aquele código antes da prova */
+  function bateladas(l, L) {
+    const cod = s => String(s.par[L].ocr || '').toLowerCase().replace(/\s+/g, ' ').trim(), em = s => dataTorra(s.torra && s.torra[L] && s.torra[L].importado), datas = {};
+    l.forEach(s => { const t = em(s), c = cod(s); datas[c] = datas[c] || []; if (t != null && !datas[c].includes(t)) datas[c].push(t); });
+    return l.map(s => { const d = datas[cod(s)].sort((a, b) => a - b), t = em(s); return cod(s) + '|' + (t != null ? t : d.filter(x => x <= s.criadaEm).pop() || d[0] || ''); });
+  }
+  const NAO_CONTA = s => s.preparo && s.preparo.destoou ? 'o preparo destoou' : s.dir ? (C.dirStats(s).complete ? '' : 'a série de pares não chegou ao fim') : fichas(s).length ? '' : 'não há ficha com o lado definido';
+  const nProvas = n => n + (n === 1 ? ' prova' : ' provas');
+  /** o veredito da hipótese de uma sessão revelada, com todas as provas dela que houver em sessoes. null sem hipótese. A demonstração só lê a si mesma */
+  function hipotese(s, sessoes) {
+    const H = hipoteseDe(s); if (!H || !['revelada', 'interrompida'].includes(s.status)) return null;
+    const diz = esperaTxt(H.espera), mesma = o => { const h = hipoteseDe(o); return h && h.id === H.id && esperaTxt(h.espera) === diz; };
+    const L = (s.demo ? [] : reveladas(sessoes || []).filter(o => o.id !== s.id && mesma(o))).concat(s).sort((a, b) => a.criadaEm - b.criadaEm || (String(a.id) < String(b.id) ? -1 : 1));
+    const chaves = C.ESPERA.map(x => x.k).filter(k => H.espera[k]), lB = bateladas(L, 'B'), lA = bateladas(L, 'A');
+    const provas = L.map((o, i) => ({ id: o.id, em: o.criadaEm, rotulo: o.par.A.ocr + ' × ' + o.par.B.ocr, pares: !!o.dir, fora: NAO_CONTA(o), lote: lB[i], itens: Object.fromEntries(chaves.map(k => { const v = visto(o, k), q = H.espera[k];
+      return [k, Object.assign({ st: v.dir == null || (v.nenhuma && q === 'menos') ? 'sem' : q === 'igual' ? (v.dir === q ? 'manteve' : 'mudou') : v.dir === q ? 'favor' : v.dir === 'igual' ? 'nada' : 'contra' }, v)]; })) }));
+    const dentro = provas.filter(p => !p.fora), n = dentro.length, lotes = new Set(dentro.map(p => p.lote)).size, lotesA = new Set(lA.filter((_, i) => !provas[i].fora)).size;
+    const itens = chaves.map(k => { const quer = H.espera[k], com = dentro.filter(p => p.itens[k].st !== 'sem'), emPares = com.filter(p => p.pares).map(p => p.lote), l = com.filter(p => p.pares || !emPares.includes(p.lote)).map(p => p.itens[k]), m = l.length;
+      const vai = d => l.filter(x => x.dir === d).length, f = l.filter(x => x.st === 'favor').length, c = l.filter(x => x.st === 'contra').length, para = Math.max(vai('mais'), vai('menos')), pares = l.some(x => x.pares && x.st === 'favor'), so = dentro.map(p => p.itens[k]);
+      const st = !m ? 'sem' : quer === 'igual' ? (para >= C.critical(m, 0.05) && !(vai('mais') && vai('menos')) ? 'mudou' : 2 * para > m ? 'oscila' : 'manteve') : f > c ? (!c && (pares || f >= C.critical(m, 0.05)) ? 'firme' : 'favor') : c > f ? 'contra' : 'nada';
+      const txt = m > 1 ? [['mais', 'mais'], ['menos', 'menos'], ['igual', 'sem mudança']].map(([d, r]) => [vai(d), r]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).map(([x, r], i) => r + ' em ' + x + (i ? '' : ' de ' + nProvas(m))).join(', ') : ((m ? l : so)[0] || { txt: 'sem prova que conte' }).txt;
+      return { k, nome: NOME_ESP[k], quer, st, f, c, n: m, para, pares, txt, nenhuma: !m && so.some(x => x.nenhuma) }; });
+    /* o efeito só se atribui à mudança quando ela é uma só, está escrita e os arquivos da torra não mostram outra decisão diferente */
+    const conta = L.filter((_, i) => !provas[i].fora), escritas = o => (o.par.mudancas || []).filter(Boolean), mud = [...new Map(L.flatMap(escritas).map(x => [root.OCRLEX.chave(x), x])).values()], varias = conta.map(escritas).find(x => x.length > 1);
+    const outra = conta.flatMap(o => entradasDif(o.torra, o.par.mudancas).filter(d => !d.declarada))[0];
+    const junto = varias ? 'mudaram ' + varias.length + ' coisas ao mesmo tempo (' + comE(varias) + '): não se sabe de qual delas o efeito veio' : outra ? 'os ' + osArquivos(L[0].torra) + ' mostram outra diferença, que não está em "O que mudou": ' + outra.txt : conta.some(o => !escritas(o).length) ? 'a mudança não foi escrita em "O que mudou"' : '';
+    /* sustentar, inteira ou em parte, pede repetição: o que veio tem de estar firme, e em mais de uma batelada de B. "Igual" só cai quando muda sempre para o mesmo lado, porque a sorte
+       sozinha mexe 1 ponto ou mais na maior parte das provas; e só a semelhança demonstrada no triângulo o sustenta */
+    const de = (...st) => itens.filter(i => st.includes(i.st)), dirs = itens.filter(i => i.quer !== 'igual'), veio = de('firme', 'favor'), contra = de('contra'), nada = de('nada'), sem = dirs.filter(i => i.st === 'sem'), mudou = de('mudou'), oscila = de('oscila');
+    const iguais = conta.some(o => { const t = o.modulos.tri ? C.triStats(o) : null; return t && t.complete && t.sim && t.sim.similar; }), repetiu = veio.length > 0 && veio.every(i => i.st === 'firme') && lotes > 1, resta = contra.length + nada.length + mudou.length + sem.length > 0;
+    const v = !n ? 'inconclusiva' : !dirs.length ? (mudou.length ? 'contradita' : iguais ? 'sustentada' : oscila.length ? 'repetir' : 'inconclusiva') : !veio.length ? (contra.length ? 'contradita' : 'inconclusiva') : !repetiu ? 'repetir' : resta || junto ? 'parcial' : 'sustentada';
+    /* em palavras: por quê (P), o próximo passo (F) e o cuidado (K) */
+    const nomes = l => comE(l.map(i => i.nome)), em = l => esperaTxt(Object.fromEntries(l.map(i => [i.k, i.quer]))), avesso = l => esperaTxt(Object.fromEntries(l.map(i => [i.k, i.quer === 'mais' ? 'menos' : 'mais']))), P = [], F = [], K = []; let torrar = false;
+    const vezes = (i, x) => i.n > 1 ? ', em ' + x + ' de ' + nProvas(i.n) : '', maior = l => l.reduce((x, y) => y.n > x.n ? y : x), brigam = nada.filter(i => i.f), sumiu = nada.filter(i => !i.f), vazio = sem.filter(i => i.nenhuma), faltou = sem.filter(i => !i.nenhuma), avalie = 'valie ' + nomes(faltou) + ' nas duas xícaras.';
+    const resto = () => { if (brigam.length) P.push('As provas discordam em ' + nomes(brigam) + '.'); if (sumiu.length) P.push('Não apareceu diferença em ' + nomes(sumiu) + '.'); if (mudou.length) P.push('Mudou o que devia ficar igual: ' + nomes(mudou) + '.');
+      if (vazio.length) P.push('Nenhuma das duas xícaras teve ' + nomes(vazio) + ': não havia o que diminuir.'); if (faltou.length) P.push('Faltou avaliar ' + nomes(faltou) + ' nas duas xícaras.'); };
+    const OUTRA = 'Escreva outra hipótese, a partir do que a xícara mostrou.', DE_NOVO = 'Torre B de novo com a mesma mudança e prove às cegas.';
+    if (!n) { P.push('Nenhuma prova entra na conta: ' + comE([...new Set(provas.map(p => p.fora))]) + '.'); F.push(provas.some(p => p.fora === 'o preparo destoou') ? 'Repita com a mesma receita nas duas xícaras.' : 'Prove de novo às cegas, até o fim.'); }
+    else if (!dirs.length) {
+      const x = maior(v === 'contradita' ? mudou : v === 'repetir' ? oscila : itens);
+      if (v === 'sustentada') { P.push(cap(nomes(itens)) + ' sem mudança que se repita, e o triângulo demonstrou semelhança entre as duas torras.'); F.push('Vale para estas duas bateladas: outra pode responder diferente.'); }
+      else if (v === 'inconclusiva') { P.push(cap(nomes(itens)) + ' sem mudança de ' + R.CORTE_TXT + ' ou mais, e notas parecidas não provam igualdade.'); F.push('Para sustentar que ficou igual, faça o triângulo com a pergunta de semelhança.'); }
+      else { P.push('Mudou o que devia ficar igual: ' + nomes(v === 'repetir' ? oscila : mudou) + vezes(x, x.para) + '.'); if (v === 'repetir') P.push(x.n === 1 ? 'Numa prova só, a sorte faz isso na maior parte das vezes.' : 'Ainda pode ser sorte.'); F.push(v === 'repetir' ? 'Prove de novo às cegas.' : OUTRA); }
+    } else if (!veio.length) {
+      if (contra.length) { const x = maior(contra), uma = x.n === 1 && !provas.some(p => p.pares && !p.fora); P.push('Saiu o contrário' + vezes(x, x.c) + ': ' + avesso(contra) + '.'); resto(); if (uma) P.push('Numa prova só, a sorte também dá o contrário, em cerca de 1 em cada 3 vezes.'); F.push(uma ? 'Antes de abandonar a ideia, prove de novo às cegas.' : OUTRA); }
+      else { resto(); F.push(brigam.length ? 'Desempate com a prova em pares, que pergunta uma coisa só.' : sumiu.length ? (dentro.some(p => p.pares) ? 'Os pares não confirmaram: faça uma mudança maior ou escreva outra hipótese.' : 'Uma ficha não enxerga diferença pequena: prove em pares ou faça uma mudança maior.') : faltou.length ? 'Na próxima, a' + avalie : 'Só dá para conferir com um controle que tenha ' + nomes(vazio) + '.'); }
+    } else {
+      const pior = veio.reduce((x, y) => y.st === 'favor' && (x.st !== 'favor' || y.c > x.c || (y.c === x.c && y.f < x.f)) ? y : x), par = veio.some(i => i.pares);
+      P.push((veio.length === dirs.length ? 'Veio o que você esperava: ' : 'Veio ') + em(veio) + (v === 'repetir' ? vezes(pior, pior.f) : (par ? ', confirmado em pares' : vezes(pior, pior.f)) + (par ? ' e visto em ' : ', com ') + lotes + ' bateladas de B') + '.');
+      if (contra.length) P.push('Saiu o contrário em ' + nomes(contra) + '.'); resto();
+      if (v === 'sustentada') { P.push('Sem efeito nenhum, a sorte chega até aqui em menos de 1 em cada 10 vezes.', 'Vale para quem provou, não para um painel.'); F.push('Use como ponto de partida, não como regra: outro café ou outro lote pode responder diferente.'); }
+      else if (v === 'parcial') { if (junto) P.push('Mas ' + junto + '.'); F.push(junto ? 'Torre B de novo mudando uma coisa só, e prove às cegas.' : contra.length + nada.length + mudou.length ? 'Fique com o que se repetiu e escreva outra hipótese para o resto.' : faltou.length ? 'Na próxima, a' + avalie : 'Só dá para conferir ' + nomes(vazio) + ' com um controle que tenha isso.'); }
+      else if (pior.c) { P.push('Mas ' + (pior.c === 1 ? 'uma prova foi' : pior.c + ' provas foram') + ' ao contrário em ' + pior.nome + '.'); F.push('Confirme em pares: a prova em pares vale no lugar das fichas da mesma batelada.'); }
+      else if (pior.st === 'firme') { P.push('Foi sempre a mesma batelada de B: o efeito pode ser dela, e não da mudança.'); F.push(DE_NOVO); torrar = true; if (faltou.length) F.push('A' + avalie); }
+      else { let mais = 1; while (pior.f + mais < C.critical(pior.n + mais, 0.05)) mais++; torrar = lotes < 2;
+        P.push(pior.n === 1 ? 'Numa prova só, a sorte acerta a direção de um atributo em cerca de 1 em cada 3 vezes.' : 'Com ' + nProvas(pior.n) + ', a sorte ainda explica.');
+        F.push((mais === 1 ? 'Falta 1 prova a favor' : 'Faltam ' + mais + ' provas a favor') + (!torrar ? '' : mais === 1 ? ', com B torrada de novo' : ', uma delas com B torrada de novo') + '. A prova em pares encurta o caminho.'); if (faltou.length) F.push('A' + avalie); }
+    }
+    if (junto && !P.some(x => x.includes(junto))) K.push(cap(junto) + '.'); else if (!varias && mud.length > 1) K.push('As provas não têm a mesma mudança escrita (' + mud.join(' · ') + '): confira se é a mesma hipótese.');
+    if (dirs.length && oscila.length) { const x = maior(oscila); K.push(cap(nomes(oscila)) + (oscila.length > 1 ? ' deviam ficar iguais e mudaram' : ' devia ficar igual e mudou') + (x.n > 1 ? ' em ' + x.para + ' de ' + nProvas(x.n) + ': ainda pode ser sorte.' : '. Numa prova só, a sorte faz isso na maior parte das vezes.')); }
+    if (dirs.length > 3 && v !== 'contradita' && v !== 'inconclusiva') K.push('Com ' + dirs.length + ' coisas esperadas, é mais fácil uma delas vir por sorte.');
+    if (lotes > 1 && lotesA === 1) K.push('A foi sempre a mesma batelada: se ela saiu fora do normal, o efeito pode ser dela.');
+    const tB = dataTorra(L[0].torra && L[0].torra.B && L[0].torra.B.importado);
+    return { id: H.id, em: H.em, txt: H.txt, espera: H.espera, diz, antes: tB != null && H.em < tB ? 'torra' : 'prova', v, titulo: VEREDITO[v], porque: P.join(' '), proximo: F.join(' '), torrar, cuidado: K.join(' '), isolada: !junto, mud, n, lotes, itens, provas };
+  }
+  /** todas as hipóteses com prova revelada, a da prova mais nova primeiro: é o que se aprendeu sobre a torra, com o que falta em cada uma */
+  function hipoteses(sessoes) {
+    const por = new Map(); reveladas(sessoes || []).forEach(s => { const h = hipoteseDe(s), k = h && h.id + ' ' + esperaTxt(h.espera); if (h) por.set(k, (por.get(k) || []).concat(s)); });
+    return [...por.values()].map(l => Object.assign(hipotese(l[0], l), { ultima: l[0].criadaEm }));
+  }
+  /*
    * O atributo que o objetivo pede (s.par.alvo, desde a v2.32). oAlvo confere a direção com a média das fichas, no mesmo corte da previsão: descreve, não decide.
    * paraPares diz o que vale confirmar com a prova em pares: o atributo do plano; sem ele, o que o objetivo diz por escrito; sem os dois, o que mais mudou na ficha, se B foi a escolhida.
    * null quando a ficha já mostrou o contrário, quando A serviu melhor ou quando antes é preciso corrigir o preparo ou isolar a mudança.
@@ -2598,6 +2726,8 @@ html:not(.tem-copia) .com-copia{display:none}
     if (semConfirmar(s)) return null;
     const T = prefTally(s), P = profile(s), lido = C.lerAlvo(s.par.objetivo), al = C.limpaAlvo(s.par.alvo) || C.limpaAlvo(lido); if (T.A > T.B) return null;
     if (al) return C.alvoDe(al).ficha && R.direcao(P.delta[al.eixo]) === (al.dir === 'mais' ? 'menos' : 'mais') ? null : al;
+    /* o que se esperava e veio vem antes do que mais mudou (v2.36): entre seis eixos, o que mais mudou pode ser só o que mais variou */
+    const e = (hipoteseDe(s) || { espera: {} }).espera, h = C.ESPERA.find(y => /^(?:mais|menos)$/.test(e[y.k]) && visto(s, y.k).dir === e[y.k]); if (h) return T.B > T.A ? { eixo: h.k, dir: e[h.k] } : null;
     const x = C.AXES.map(a => ({ eixo: a.k, d: P.delta[a.k] })).filter(y => R.mudou(y.d)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
     return x && T.B > T.A ? { eixo: x.eixo, dir: R.direcao(x.d) } : null;
   }
@@ -2907,7 +3037,7 @@ html:not(.tem-copia) .com-copia{display:none}
       mudanca: confirmarB ? 'repetir ' + B + ' (confirmação)' : '',
       manter: [loteTxt(s.lote || '(informar)'), 'preparo: ' + (pr.metodo || '') + ', moagem ' + (pr.moagem || '') + ' (' + (pr.moedor || '') + '), ' + (pr.dose || '') + ' / ' + (pr.agua || '') + ', ' + (pr.temp || ''),
         ...(ramo === 'dir-B' ? ['mesma posição de ' + B + ' no dia de torra'] : []), 'mesma idade pós-torra nas duas' + (pr.idadeA || pr.idadeB ? ' (nesta sessão: A ' + (pr.idadeA || '—') + ' · B ' + (pr.idadeB || '—') + ')' : '')].concat(nd.map(x => x.manter[controleProx === B && B !== A ? 'B' : 'A']), ['demais decisões de torra iguais ao controle']),
-      criterio: proxPar ? 'Na prova em pares: ' + frase(al) + ' na variante, com o limiar do plano.' : (obj ? 'Na ficha cega: ' + obj + '. Preferência pelo objetivo registrada.' : 'Definir o objetivo sensorial antes da prova.') + observar,
+      criterio: proxPar ? 'Na prova em pares: ' + frase(al) + ' na variante, com o limiar do plano.' : (obj ? 'Na ficha cega: ' + obj.replace(/[.\s]+$/, '') + '. Preferência pelo objetivo registrada.' : 'Definir o objetivo sensorial antes da prova.') + observar,
       prova: (filtro ? 'Sessão em filtro, preparo registrado; depois ' : '') + (proxPar ? 'prova em pares (' + dr.nPlanejado + ' pares) com o mesmo preparo' + (ramo === 'dir-B' ? ' e a batelada nova de ' + B : '') + '.' : dr ? 'comparação cega A/B com o mesmo preparo (2 xícaras), para escolher a próxima mudança.' : st && !proxAB ? 'triângulo cego n = ' + nSugerido(st, nPlan, k) + ' com o mesmo preparo + ficha descritiva e preferência.' :
         st && st.sig ? 'comparação cega A/B com o mesmo par e o mesmo preparo (2 xícaras), para registrar descrição e preferência; o triângulo já detectou a diferença.' :
         'comparação cega A/B com o mesmo preparo (2 xícaras), em outro dia ou com outra pessoa; ' + (alC ? 'prova em pares só se precisar confirmar ' + frase(alC) + '.' : 'triângulo de ' + faixaTri + ' tríades só se precisar confirmar a diferença.'))
@@ -3088,7 +3218,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return { titulo, detalhe: motivo[0].toUpperCase() + motivo.slice(1) + '.' + (manteve ? '' : ' ' + (o.motivo === 'abertura' ? 'Antes' : 'Na revelação') + ', em ' + dia(o.em) + ', com a ' + o.versao + ': ' + o.partes.acao + ' Confiança: ' + confiancaTxt(o.confianca) + '.') };
   }
 
-  const api = { osArquivos, regua, repique, pontoCrack, dizRor, duvidas, repertorio, SINAIS, FASES, RETRO, EVOLUCAO, CERTEZA, AGRADO, ORIGEM, DE_CHEIRO, mediana, notas, principais, tracosDe, dizNota, retro, dizRetro, ondas, pioram, repetem, outrasTxt, descricao, limpaFicha, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, oAlvo, paraPares, paraPreferir, vence, frase, dirTxt, foraEditados, aprendizado, constancia, medidaDe, chaveAlvo, contraVariacao,
+  const api = { osArquivos, regua, repique, pontoCrack, dizRor, duvidas, repertorio, SINAIS, FASES, RETRO, EVOLUCAO, CERTEZA, AGRADO, ORIGEM, DE_CHEIRO, mediana, notas, principais, tracosDe, dizNota, retro, dizRetro, ondas, pioram, repetem, outrasTxt, descricao, limpaFicha, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, oAlvo, paraPares, paraPreferir, vence, frase, dirTxt, foraEditados, aprendizado, hipoteseDe, limpaHipotese, hipotese, hipoteses, esperaTxt, VEREDITO, constancia, medidaDe, chaveAlvo, contraVariacao,
     gravarConclusao, reverConclusao, usarRegraAtual, conclusaoVigente, confiancaVigente, confiancaTxt, historiaConclusao, conclusaoOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
@@ -3100,7 +3230,7 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.35';
+  const VERSAO = 'v2.36';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   /* preferências (v2.35): valem só neste aparelho, à parte das sessões e do backup. O primeiro valor de cada uma é o que o app sempre fez.
      Onde não há vibração (iPhone, computador), "só vibração" seria nenhum aviso: vira "só na tela" */
@@ -3172,6 +3302,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) { if (!SOLTO.test(n.data) || /^\s*OCR \S+\s*$/.test(n.data) || /^(?:TEXTAREA|OPTION)$/.test(n.parentNode.tagName)) continue; const t = aspas(cola(n.data)); if (t !== n.data) n.data = t; }
   }
+  const poeHtml = (e, html) => { e.innerHTML = html; junta(e); };   /* um pedaço reescrito com a tela no ar */
   const plural = txt => String(txt || '').replace(/(\d+)([^.;:·\d]*\(s\))/g, (m, n, r) => n + r.replace(/\(s\)/g, n === '1' ? '' : 's'));
   /* moldura única das telas da prova: modo, cabeçalho, instrumento (relógio), conteúdo, ação principal e, depois dela, as
      saídas (depois). No celular e no tablet a ação fica fixa no rodapé, ao alcance do polegar, e as saídas acima dela */
@@ -3424,9 +3555,9 @@ html:not(.tem-copia) .com-copia{display:none}
     if ($('#toastRoot').firstChild) piso();
   }
   function go(view) {
-    const lido = view === 'historico' && UI.view === 'relatorio' && UI.doHistorico && UI.cur;   /* do relatório, volta-se à mesma sessão da lista; pelo início, ao topo */
-    if (view === 'relatorio') UI.doHistorico = UI.view === 'historico'; if (view === 'historico' && !lido) UI.histQ = ''; UI.view = view; draw();
-    const e = lido && $$('[data-act="abrir"]').find(x => x.dataset.id === lido); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); }
+    const lido = view === 'historico' && UI.view === 'relatorio' && UI.doHistorico && UI.cur;   /* do relatório, volta-se à mesma sessão, na lista ou na hipótese em que se tocou; pelo início, ao topo */
+    if (view === 'relatorio' && UI.view !== 'relatorio') UI.doHistorico = UI.view === 'historico'; if (view === 'historico' && !lido) UI.histQ = ''; UI.view = view; draw();
+    const e = lido && $$((UI.naHip ? '[data-key="hist-hip"][open]' : '.mes') + ' [data-act="abrir"]').find(x => x.dataset.id === lido); if (e) { if (UI.naHip) e.closest('details').open = true; e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); }
   }
 
   /* ---------------- relógio de cupping ----------------
@@ -3639,8 +3770,10 @@ html:not(.tem-copia) .com-copia{display:none}
   /* ================= PROVAS MARCADAS (v2.35) =================
      Uma configuração guardada para um dia: ST.planos = [{ id, em, atualizadaEm, dia: 'AAAA-MM-DD', d }], com d como o rascunho (newDraft), menos o lembrete de bancada, que se confere no dia.
      Enquanto ela está aberta (UI.draft.plano), o que se muda vale para ela (guardaPlano, a cada gravação). Ao travar, sai da lista, e a sessão guarda de onde veio (s.marcada): um backup antigo não a traz de volta.
-     O app não diz quantos dias de descanso são bons: mostra os que as torras terão e, se houver, os da última prova */
-  const planos = () => Array.isArray(ST.planos) ? ST.planos : [], planoDe = d => (d && d.plano && planos().find(p => p.id === d.plano)) || null, poePlanos = l => { if (l.length) ST.planos = l; else delete ST.planos; };
+     O app não diz quantos dias de descanso são bons: mostra os que as torras terão e, se houver, os da última prova.
+     Sem dia (dia: '', desde a v2.36), ela espera pela torra: é onde a hipótese se escreve antes de torrar. Fica em ST.semDia, e não em ST.planos, porque a v2.35 leria a falta do dia como a prova mais atrasada de todas */
+  const planos = () => [ST.planos, ST.semDia].flatMap(l => Array.isArray(l) ? l : []), planoDe = d => (d && d.plano && planos().find(p => p.id === d.plano)) || null, semTorra = d => !d.A.trim() || !d.B.trim(),
+    poePlanos = l => [['planos', l.filter(p => p.dia)], ['semDia', l.filter(p => !p.dia)]].forEach(([k, x]) => { if (x.length) ST[k] = x; else delete ST[k]; });
   const soDados = d => { const r = JSON.parse(JSON.stringify(d)); ['bench', 'err', 'plano'].forEach(k => delete r[k]); return r; };
   function guardaPlano() { const p = UI.view === 'setup' && planoDe(UI.draft), d = p && soDados(UI.draft); if (p && JSON.stringify(d) !== JSON.stringify(p.d)) { p.d = d; p.atualizadaEm = Date.now(); } }
   const abrePlano = id => { const p = planos().find(x => x.id === id); if (!p) return go('home'); UI.draft = Object.assign(newDraft(), JSON.parse(JSON.stringify(p.d)), { plano: p.id }); go('setup'); };
@@ -3659,11 +3792,11 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function abreDias() {
     if (READONLY) return toast('Modo só leitura: nada foi marcado. Veja o aviso no topo.', 5000);
-    const d = UI.draft, p = planoDe(d), h = hoje(), ult = diaComoUltima(d), v = p ? (diasAte(p.dia) < 0 ? '' : p.dia) : ult, perto = v && diasAte(v) < 14; UI.dia = { v, ult };
+    const d = UI.draft, p = planoDe(d), h = hoje(), ult = diaComoUltima(d), v = p && p.dia ? (diasAte(p.dia) < 0 ? '' : p.dia) : ult, perto = v && diasAte(v) < 14; UI.dia = { v, ult };
     const botao = (_, i) => { const x = maisDias(h, i), n = (descanso(d, x) || {}).dias, t = new Date(diaMs(x)), r = descansoCurto(d, x);
       return '<button type="button" data-dia="' + x + '" aria-pressed="false"><span class="sr-only">' + diaCurto(x) + (r ? ', ' + r : '') + '</span><span aria-hidden="true"><small>' + (i ? DIAS[t.getDay()] : 'hoje') + '</small><b>' + (t.getDate() === 1 ? diaMes(x) : t.getDate()) + '</b>' + (!n ? '' : n[0] === n[1] ? '<small>' + nDias(n[0]) + '</small>' : '<small>A ' + n[0] + '</small><small>B ' + n[1] + '</small>') + '</span></button>'; };
     openModal('<h2 id="mTitle">Quando você vai provar?</h2><p class="small">A configuração espera pronta. O app não avisa no dia: a prova fica na tela inicial.</p><div class="dias" role="group" aria-label="Dia da prova">' + Array.from({ length: 14 }, botao).join('') + '</div>' +
-      campo('fDia', 'Outra data', '<input type="date" id="fDia" min="' + h + '" value="' + (v && !perto ? v : '') + '">') + '<p class="small" id="diaLido" aria-live="polite"></p>' +
+      campo('fDia', 'Outra data', '<input type="date" id="fDia" min="' + h + '" value="' + (v && !perto ? v : '') + '">') + '<p class="small" id="diaLido" aria-live="polite"></p>' + (p && !p.dia ? '' : '<div class="menores"><button class="btn quiet" type="button" data-act="sem-dia">' + (p ? 'Deixar sem dia' : 'Guardar sem dia') + '</button></div>') +
       '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Cancelar</button><button class="btn primary" id="btnMarcar" type="button" data-act="marcar-ok"></button></div>', perto ? '[data-dia="' + v + '"]' : '[data-dia]');
     pintaDias();
   }
@@ -3673,20 +3806,23 @@ html:not(.tem-copia) .com-copia{display:none}
     l.textContent = !v ? '' : !ok ? 'Escolha de hoje em diante.' : cap(diaCurto(v)) + (q ? ', ' + emDias(v) : ', hoje') + '.' + (!n ? '' : ' ' + cap(descansoFrase(n, q)) + (v === ult ? ', como na última prova' : '') + '.' + (n[0] === n[1] ? '' : ' Uma diferença na xícara pode ser do descanso, e não da torra.')); junta(l);
     b.disabled = !ok; b.textContent = ok ? 'Marcar para ' + diaCurto(v) : 'Escolha o dia'; junta(b);
   }
-  function marcaDia() {
-    const d = UI.draft, v = UI.dia && UI.dia.v; if (!d || diaMs(v) == null || diasAte(v) < 0) return; closeModal();
-    if (READONLY || outraAbaGravou()) return toast('Nada foi marcado: veja o aviso no topo.', 5000);
-    const p = planoDe(d), t = Date.now(), era = p && p.dia; if (p) { p.dia = v; p.atualizadaEm = t; } else poePlanos(planos().concat({ id: 'p' + C.uid(), em: t, atualizadaEm: t, dia: v, d: soDados(d) }));
-    if (!save()) { if (p) p.dia = era; else poePlanos(planos().slice(0, -1)); return; }   /* o motivo está no aviso do topo, e a configuração continua na tela */
-    if (p) { const y = window.scrollY; vSetup(); window.scrollTo(0, y); $('#planoLido [data-act="marcar"]').focus({ preventScroll: true }); } else { UI.draft = null; go('home'); }
-    toast('Marcada para ' + diaCurto(v), 4000);
+  function marcaDia() { const v = UI.dia && UI.dia.v; if (diaMs(v) != null && diasAte(v) >= 0) guardaPara(v); }
+  /* guarda a configuração para um dia ou, com '', até a torra existir */
+  function guardaPara(v) {
+    const d = UI.draft; if (!d) return; closeModal();
+    if (READONLY || outraAbaGravou()) return toast('Nada foi ' + (v ? 'marcado' : 'guardado') + ': veja o aviso no topo.', 5000);
+    const p = planoDe(d), t = Date.now(), era = planos(), dia = p && p.dia; if (p) { p.dia = v; p.atualizadaEm = t; } poePlanos(p ? era : era.concat({ id: 'p' + C.uid(), em: t, atualizadaEm: t, dia: v, d: soDados(d) }));
+    if (!save()) { if (p) p.dia = dia; poePlanos(era); return; }   /* o motivo está no aviso do topo, e a configuração continua na tela */
+    if (p) { const y = window.scrollY; vSetup(); window.scrollTo(0, y); $('#planoLido .btn').focus({ preventScroll: true }); } else { UI.draft = null; go('home'); }
+    toast(v ? 'Marcada para ' + diaCurto(v) : p ? 'Guardada sem dia' : 'Guardada: ela espera aqui, em “À espera”', 4000);
   }
   function desmarca() {
     const p = planoDe(UI.draft); if (!p) return; if (READONLY || outraAbaGravou()) return toast('Nada foi desmarcado: veja o aviso no topo.', 5000);
     guardaPlano(); poePlanos(planos().filter(x => x !== p)); UI.draft = null; go('home');
-    toastDesfazer('Desmarcada: ' + planoTxt(p), () => { poePlanos(planos().concat(p)); save(); draw(); }, '[data-act="plano"][data-id="' + p.id + '"]', '', 10000);
+    toastDesfazer((p.dia ? 'Desmarcada: ' : 'Descartada: ') + planoTxt(p), () => { poePlanos(planos().concat(p)); save(); draw(); }, '[data-act="plano"][data-id="' + p.id + '"]', '', 10000);
   }
-  const planoTxt = p => p.d.A.trim() + ' × ' + p.d.B.trim(), comoTxt = d => ({ desc: 'comparação cega A/B', dir: 'prova em pares', 'tri+desc': 'A/B e triângulo', tri: 'triângulo' })[d.mod];
+  const faltaEm = d => semTorra(d) ? 'falta a torra' : 'falta marcar o dia';
+  const planoTxt = p => { const a = p.d.A.trim(), b = p.d.B.trim(); return a || b ? (a || 'próxima torra') + ' × ' + (b || 'próxima torra') : 'Próximas torras'; }, comoTxt = d => ({ desc: 'comparação cega A/B', dir: 'prova em pares', 'tri+desc': 'A/B e triângulo', tri: 'triângulo' })[d.mod];
   /* da torra (a mais antiga das duas) ao dia da prova, com hoje no ponto. O texto da linha diz o mesmo */
   function esperaHtml(p) {
     const n = (descanso(p.d, p.dia) || {}).dias, tudo = n && Math.max(...n), falta = diasAte(p.dia), em = x => Math.round(x / tudo * 100) + '%'; if (!tudo || falta < 0) return '';
@@ -3699,7 +3835,7 @@ html:not(.tem-copia) .com-copia{display:none}
     UI.cur = null; UI.hoje = hoje();
     const open = openSessions(), nR = reais();
     /* a vez de uma prova marcada: a de hoje; sem ela, a que está esperando há mais tempo */
-    const marcadas = planos().slice().sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.em - b.em), vez = open.length ? null : marcadas.find(p => p.dia === UI.hoje) || marcadas.find(p => p.dia < UI.hoje), depois = marcadas.filter(p => p !== vez);
+    const espera = planos().filter(p => !p.dia).sort((a, b) => b.em - a.em), marcadas = planos().filter(p => p.dia).sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.em - b.em), vez = open.length ? null : marcadas.find(p => p.dia === UI.hoje) || marcadas.find(p => p.dia < UI.hoje), depois = marcadas.filter(p => p !== vez);
     const onde = s => (s.status === 'legado-aberta' ? 'aberta na v1' : s.status === 'descritiva' ? 'ficha descritiva' : fichaPendente(s) ? 'ficha descritiva depois de revelar' :
       s.status === 'pares' ? (proxMesa(s) < 0 ? 'mesas concluídas · falta revelar' : 'mesa ' + (feitasDir(s) + 1) + ' de ' + s.dir.nPares / R.MESA + (m => !m.resp.length && provouHoje(s, m.quem) ? ' · a de hoje já foi' : '')(s.dir.mesas[proxMesa(s)])) :
       nextPlanIdx(s) == null ? 'rodadas concluídas · falta revelar' : 'rodada ' + (s.tri.rodadas.filter(r => r.status !== 'invalidada').length + 1) + ' de ' + s.tri.nPlanejado) + ' · ' + quandoTxt(s.atualizadaEm);
@@ -3714,6 +3850,8 @@ html:not(.tem-copia) .com-copia{display:none}
         vez ? '<button class="btn dupla primary" id="btnPlano" type="button" data-act="plano" data-id="' + esc(vez.id) + '"><span>' + (vez.dia === UI.hoje ? 'Provar hoje: ' : 'Provar ') + esc(planoTxt(vez)) + '<small>' + [cap(comoTxt(vez.d)), vez.dia === UI.hoje ? descansoCurto(vez.d, vez.dia) : emDias(vez.dia)].filter(Boolean).join(' · ') + '</small></span>' + ico('seta') + '</button>' + nova('ghost') : nova('primary') + (nR ? '' : '<div class="menores"><button class="btn quiet" id="btnExemplo" type="button" data-act="demo">Ver relatório de demonstração</button></div>')) + '</div></div>' + avisoDados() +
       (open.length > 1 ? secao('Outras em andamento', '<ul class="lista">' + open.slice(1).map(s => item('retomar', ' data-id="' + esc(s.id) + '"', 'historico', esc(sessLabel(s)), onde(s))).join('') + '</ul>') : '') +
       (depois.length ? secao('Provas marcadas', '<ul class="lista">' + depois.map(itemPlano).join('') + '</ul>') : '') +
+      /* sem dia: o que falta em cada uma e o que vai mudar na torra. O que se espera dela fica de fora: esta tela, qualquer um vê */
+      (espera.length ? secao('À espera', '<ul class="lista">' + espera.map(p => item('plano', ' data-id="' + esc(p.id) + '"', 'historico', esc(planoTxt(p)), [faltaEm(p.d), lista(p.d.mudancas.split('\n').map(x => x.trim()).filter(Boolean)) || p.d.objetivo.trim()].filter(Boolean).join(' · '))).join('') + '</ul>') : '') +
       (ult ? secao('Última comparação', '<ul class="lista"><li class="hist-item"><button class="item" id="btnUltima" type="button" data-act="abrir" data-id="' + esc(ult.id) + '">' + diaCol(ult.criadaEm) + '<span class="i-t">' + esc(sessLabel(ult)) + '<small>' + esc(naTela(manchete(ult).forte)) + '</small></span>' + ico('dir') + '</button></li></ul>') : '') +
       secao('Consultar', '<ul class="lista tres">' +
         item('historico', ' id="btnHistorico"', 'historico', 'Histórico', nR ? nR + (nR === 1 ? ' sessão neste aparelho' : ' sessões neste aparelho') : 'Suas sessões ficam aqui') +
@@ -3730,8 +3868,9 @@ html:not(.tem-copia) .com-copia{display:none}
       planoEscolhido: false,
       /* o atributo que importa (v2.32): alvo é o marcado à mão, e só vale com alvoMao; sem isso, vale o que o objetivo já diz (alvoDo). pares: o plano da prova em pares, 0 enquanto ninguém escolhe */
       alvo: null, alvoMao: false, pares: 0,
-      /* previsão antes da prova (opcional, v2.18): eixo → mais · igual · menos; previstoDe diz de onde veio, quando veio preenchida */
-      previsto: {}, previstoDe: '',
+      /* a hipótese (v2.36; até ali, só a previsão dos seis eixos, da v2.18). previsto: o que se espera em B, atributo → mais · igual · menos; hipTxt: por quê; hipEm: a hora em que isso mudou pela última vez; previstoDe: de
+         onde veio, quando veio preenchido; hipDe: a hipótese que esta prova continua; hipViu: { espera, de }, o que a ficha dela mostrou, para quem quiser começar outra */
+      previsto: {}, previstoDe: '', hipTxt: '', hipEm: 0, hipDe: null, hipViu: null,
       /* "Adotar B e criar próximo A/B": id da sessão de origem; a adoção é gravada nela só quando este plano trava */
       adotarDe: '',
       preparo: { metodo: 'Cupping SCA (imersão)', moedor: 'Mahlkönig EK43', moagem: grindDefault(), dose: '8,25 g', agua: '150 ml', temp: '93 °C', infusao: '4 min', idadeA: '', idadeB: '', obs: '' },
@@ -3740,6 +3879,42 @@ html:not(.tem-copia) .com-copia{display:none}
     UI.open['setup-quem'] = false; UI.open['setup-comparar'] = null;
     return Object.assign(d, base || {});
   }
+  /* a próxima comparação, a partir de um relatório. A parte que vale é a da conclusão gravada, se só a regra mudou: a mesma que a tela mostra.
+     adotar: B vira controle, só por escolha explícita (botão "Adotar B…"), nunca como efeito do resultado. A adoção é gravada quando o próximo A/B travar: desistir da configuração desiste dela
+     repetir: o mesmo par, as mesmas mudanças e as duas torras, para outro dia ou outra pessoa
+     pares: também o mesmo par, com o atributo que a ficha deixou para confirmar. O atributo segue nas outras; se o objetivo já o diz, continua lido dele
+     torrar: outra batelada de B, com a mesma mudança, porque a hipótese precisa dela */
+  function proximaDe(s, o) {
+    const DV = AN.conclusaoVigente(s).D, p = s.proximo || DV.proximo, pares = o.pares ? confirmarEmPares(s) : null, repetir = !!pares || (!!o.repetir && !s.adocao), adotar = !repetir && !!o.adotar;
+    const ctrl = repetir || o.torrar ? s.par.A.ocr : adotar ? s.par.B.ocr : (p.controle || s.par.A.ocr), vNow = DV.proximo.variante, Pf = AN.profile(s), T = AN.prefTally(s), obsPrev = {};
+    const nova = p.mudanca && !/^repetir/.test(p.mudanca) ? p.mudanca + (p.fase ? ' (fase: ' + p.fase + ')' : '') : p.fase && !p.mudanca ? 'mudança na fase: ' + p.fase : '';
+    /* a hipótese que pede outra batelada de B leva o botão principal ao mesmo lugar, a não ser que A tenha servido melhor ou que se tenha escrito outra mudança. O código de B fica em branco: a batelada nova tem outro */
+    const deNovo = !!o.torrar || (!repetir && ctrl === s.par.A.ocr && !nova && T.A <= T.B && !!(AN.hipotese(s, ST.sessoes) || {}).torrar);
+    const mod = pares || ((repetir || deNovo) && s.dir) ? 'dir' : DV.proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc');
+    const alvo = pares || C.limpaAlvo(s.par.alvo), alvoMao = !!alvo && JSON.stringify(alvo) !== JSON.stringify(C.limpaAlvo(C.lerAlvo(s.par.objetivo)));
+    /* repetir o par, confirmar em pares ou torrar B de novo com a mesma mudança: a hipótese continua, escrita como estava, e as provas se somam. Sem hipótese, ela nasce do que a ficha mostrou (Δ ≥ 1), para conferir se
+       volta a aparecer. Mudança nova, ou B adotada, começa sem nenhuma */
+    if (mod !== 'dir' && (repetir || vNow || deNovo)) C.AXES.forEach(a => { const dir = R.direcao(Pf.delta[a.k]); if (dir === 'mais' || dir === 'menos') obsPrev[a.k] = dir; });
+    const viu = Object.keys(obsPrev).length ? { espera: obsPrev, de: 'Preenchido com o que a ficha mostrou em ' + s.par.A.ocr + ' × ' + s.par.B.ocr + ' (' + fmtDate(s.criadaEm) + '), para conferir se volta a aparecer. Mude ou desmarque à vontade.' } : null;
+    const hip = ctrl === s.par.A.ocr && (repetir || deNovo || (vNow && !nova)) ? AN.hipoteseDe(s) : null;
+    const d = newDraft({ A: ctrl, B: repetir ? s.par.B.ocr : deNovo ? '' : vNow || '', objetivo: s.par.objetivo, lote: s.lote, avaliadores: semProvisorio(s.avaliadores), modo: s.modo, preparador: s.preparador,
+      mod, alvo: alvoMao ? alvo : null, alvoMao, n: p.n || s.tri.nPlanejado,
+      desenho: s.tri.desenho || 'diferenca', pdMax: s.tri.pdMax || 0.3,
+      mudancas: repetir || deNovo ? (s.par.mudancas || []).join('\n') : nova || (vNow ? (s.par.mudancas || []).join('\n') : ''),
+      repete: { de: 'de ' + s.par.A.ocr + ' × ' + s.par.B.ocr, em: s.criadaEm },
+      preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, adotarDe: adotar ? s.id : '',
+      previsto: hip ? Object.assign({}, hip.espera) : obsPrev, previstoDe: !hip && viu ? viu.de : '', hipDe: hip, hipTxt: hip ? hip.txt : '', hipEm: viu ? Date.now() : 0, hipViu: hip ? viu : null });
+    /* idades pós-torra são do dia da prova: nunca repetidas (nem o checklist de bancada, que newDraft já zera) */
+    Object.assign(d.preparo, { destoou: false, idadeA: '', idadeB: '' });
+    d.torra.A = JSON.parse(JSON.stringify(ctrl === s.par.B.ocr ? s.torra.B : s.torra.A)); if (repetir) d.torra.B = JSON.parse(JSON.stringify(s.torra.B));
+    return d;
+  }
+  /* "Torrar B de novo": a próxima prova da hipótese já fica guardada, à espera da torra, e abre para quem quiser completar */
+  function torrarDeNovo(id) {
+    const s = ST.sessoes.find(x => x.id === id), t = Date.now(), era = planos(); if (!s) return; if (READONLY || outraAbaGravou()) return toast('Nada foi guardado: veja o aviso no topo.', 5000);
+    const p = { id: 'p' + C.uid(), em: t, atualizadaEm: t, dia: '', d: soDados(proximaDe(s, { torrar: true })) }; poePlanos(era.concat(p)); if (!save()) return poePlanos(era);   /* o motivo está no aviso do topo */
+    abrePlano(p.id); toast('Guardada: espera a torra na tela inicial', 4000);
+  }
   /* "Nova comparação": o que se repete da última sessão já vem; o resto, em branco */
   function comecaNova() { UI.draft = newDraft(); const u = ultimaConfig(); if (u) Object.assign(UI.draft, u, { preparo: Object.assign(UI.draft.preparo, u.preparo) }); go('setup'); }
   /* rascunho com algo digitado ou importado: sair da configuração pede confirmação (o que veio repetido da última sessão não conta) */
@@ -3747,7 +3922,7 @@ html:not(.tem-copia) .com-copia{display:none}
     if (!d) return false;
     const t = d.torra || {};
     const pr = d.preparo || {}, temTorra = ['A', 'B'].some(L => t[L] && (RFIELDS.some(([k]) => t[L][k] && String(t[L][k].v || '').trim()) || String(t[L].obs || '').trim()));
-    return ['A', 'B', 'objetivo', 'pergunta', 'lote', 'mudancas', 'aval'].some(k => String(d[k] == null ? '' : d[k]).trim() !== '') || !!((t.A && t.A.importado) || (t.B && t.B.importado)) ||
+    return ['A', 'B', 'objetivo', 'pergunta', 'lote', 'mudancas', 'aval', 'hipTxt'].some(k => String(d[k] == null ? '' : d[k]).trim() !== '') || !!((t.A && t.A.importado) || (t.B && t.B.importado)) ||
       temTorra || !!(d.alvoMao && d.alvo) || !!(String(pr.idadeA || '').trim() || String(pr.idadeB || '').trim()) || Object.keys(d.previsto || {}).length > 0;
   }
   /* quatro itens, sempre nos mesmos índices (d.bench e s.bancada não mudam de forma); o texto é o que a pessoa de fato faz neste modo */
@@ -4204,7 +4379,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return (emPares(d) ? seg('pergunta', gosto ? 'gosto' : 'atributo', [['atributo', 'Um atributo'], ['gosto', 'A preferência']], 'O que perguntar em cada par') : '') + (gosto ? lido + campo('', 'Para que uso?', seg('uso', a.prefere, [['geral', 'qualquer um'], ['coado', 'coado'], ['espresso', 'espresso']], 'Para que uso?', 'tres')) + '<p class="small" id="alvoPergunta">' + alvoPergunta(d) + '</p>' :
       '<div class="sig" role="group" aria-label="Atributo">' + C.ALVOS.map(y => { const on = y === x; return '<button type="button" data-atributo="' + y.k + '" aria-pressed="' + on + '">' + (on ? ico('ok') : '') + y.nome + '</button>'; }).join('') + '</div>' + (!x ? '' : lido +
       (x.k === 'outro' ? campo('fAlvoTermo', 'Qual atributo?', '<input type="text" id="fAlvoTermo" data-bind="draft.alvo.termo" maxlength="40" value="' + esc(a.termo || '') + '" placeholder="sabor de cacau" autocomplete="off" enterkeyhint="next">') : '') +
-      campo('', 'Em B, você quer', seg('alvodir', a.dir, [['mais', 'mais ' + alvoNome(a)], ['menos', 'menos ' + alvoNome(a)]], 'Em B, você quer')) + '<p class="small" id="alvoPergunta">' + alvoPergunta(d) + '</p>'));
+      campo('', 'Em B, você quer', seg('alvodir', a.dir, [['mais', 'mais ' + alvoNome(a)], ['menos', 'menos ' + alvoNome(a)]], 'Em B, você quer')) + '<p class="small" id="alvoPergunta">' + alvoPergunta(d) + '</p>' + (emPares(d) && hipDoPlano(d) ? '<p class="small" id="hipPares">Continua a sua hipótese de ' + diaTxt(d.hipDe.em) + ', e soma com as provas dela.</p>' : '')));
   }
   const alvoBox = d => '<div class="pilha" id="alvoBox" data-a="' + esc(JSON.stringify(alvoDo(d))) + '">' + alvoCampos(d) + '</div>';
   /* tempo de uma comparação A/B: a mediana do que foi medido com o mesmo número de fichas; sem medida, a estimativa, dita como tal */
@@ -4244,21 +4419,60 @@ html:not(.tem-copia) .com-copia{display:none}
     const r = {}; C.AXES.forEach(a => { if (o[a.k] === 'mais' || o[a.k] === 'igual' || o[a.k] === 'menos') r[a.k] = o[a.k]; });
     return Object.keys(r).length ? r : null;
   }
-  /* o que se espera em B, por eixo, registrado antes da prova; travado com o plano e nunca mostrado nas telas de prova */
-  function prevSetup(d) {
-    const pv = d.previsto || {}, marcados = C.AXES.filter(a => AN.PREV_SETA[pv[a.k]]);
-    const aberto = UI.open['setup-prev'] != null ? UI.open['setup-prev'] : marcados.length > 0;
-    return '<details class="x prev" data-key="setup-prev"' + (aberto ? ' open' : '') + '><summary><span>O que você espera em B?<small' + (marcados.length ? ' class="prev-resumo" id="prevResumo">' + esc(marcados.map(a => pv[a.k] === 'igual' ? a.name.toLowerCase() + ' igual' : pv[a.k] + ' ' + a.name.toLowerCase()).join(' · ')) : '>opcional · antes da prova') + '</small></span></summary><div class="in">' +
-      (d.previstoDe ? '<p class="tiny">' + esc(d.previstoDe) + '</p>' : '') +
-      '<div class="prev-grid">' + C.AXES.map(a => '<div class="prev-row"><span class="pn" id="prevN_' + a.k + '">' + a.name + '</span><div class="seg prev-seg" role="group" aria-labelledby="prevN_' + a.k + '">' +
+  /* a hipótese (v2.36): o que a mudança deve fazer em B e por quê, escrito antes da torra ou, no mais tardar, antes da prova. Trava com o plano. Nenhuma tela de prova, nem o início, nem o plano
+     lido em frases a mostram: quem vai provar pode estar olhando */
+  const espDe = d => C.limpaEspera(d.previsto) || {}, mesmaEspera = (a, b) => AN.esperaTxt(a) === AN.esperaTxt(b);
+  /* a hora dela é a da última mudança no que se espera, e é o que diz se foi escrita antes da torra. Toque desfeito em seguida (10 min) não conta: volta a valer a de antes */
+  let hipBase = null;
+  function mudaEspera(d, k, v) {
+    const pv = d.previsto || (d.previsto = {}), t = Date.now(); if (!hipBase || hipBase.d !== d || t - hipBase.t > 6e5) hipBase = { d, era: espDe(d), em: d.hipEm };
+    if (pv[k] === v) delete pv[k]; else pv[k] = v; hipBase.t = t; d.hipEm = mesmaEspera(hipBase.era, espDe(d)) ? hipBase.em : t;
+  }
+  /* o que derruba a hipótese, dito antes da prova */
+  function hipLida(d) {
+    const e = espDe(d), dirs = C.ESPERA.filter(x => e[x.k] && e[x.k] !== 'igual'), iguais = C.ESPERA.filter(x => e[x.k] === 'igual').map(x => x.nome.toLowerCase()), avesso = AN.esperaTxt(Object.fromEntries(dirs.map(x => [x.k, e[x.k] === 'mais' ? 'menos' : 'mais'])));
+    if (!dirs.length && !iguais.length) return d.hipTxt.trim() ? 'Marque o que deve mudar em B: é isso que o relatório confere.' : '';
+    return (dirs.length ? (dirs.length > 1 ? 'Contam contra: ' : 'Conta contra: ') + avesso : 'Conta contra: ' + lista(iguais).replace(/ e ([^ ]+)$/, ' ou $1') + ' mudar ' + R.CORTE_TXT + ' ou mais, sempre para o mesmo lado') + '.' + (dirs.length > 3 ? ' Com ' + dirs.length + ' coisas esperadas, é mais fácil uma delas vir por sorte.' : '');
+  }
+  const hipResumo = d => AN.esperaTxt(espDe(d)) || (d.hipTxt.trim() ? 'falta marcar o que deve mudar' : 'opcional · antes da torra ou da prova');
+  /* a hipótese que vem de outra prova: quando foi escrita e quantas já houve. Mudou o que se espera, é outra, porque a prova que sugeriu a mudança não pode contar a favor dela */
+  function hipCont(d) {
+    const de = AN.limpaHipotese(d.hipDe); if (!de) return ''; const n = (AN.hipoteses(ST.sessoes).find(h => h.id === de.id && mesmaEspera(h.espera, de.espera)) || {}).n, mesma = mesmaEspera(de.espera, espDe(d));
+    return '<p class="small" id="hipCont">' + (mesma ? 'Continua a hipótese de ' + diaTxt(de.em) + (n ? ', com ' + n + (n === 1 ? ' prova' : ' provas') : '') + '. As provas se somam enquanto você esperar o mesmo.' : 'Você mudou o que espera: é outra hipótese, e a conta começa nesta prova.') + '</p>' +
+      (mesma ? '<div class="menores"><button class="btn quiet" type="button" data-act="hip-outra">Começar outra</button></div>' : '');
+  }
+  function hipSetup(d) {
+    const pv = espDe(d), tem = Object.keys(pv).length > 0, aberto = UI.open['setup-prev'] != null ? UI.open['setup-prev'] : tem || !!d.hipTxt.trim(), outros = quemProva(d).length > 1 || d.modo === 'dedicado';
+    return '<details class="x prev" data-key="setup-prev"' + (aberto ? ' open' : '') + '><summary><span>Sua hipótese<small' + (tem ? ' class="prev-resumo"' : '') + ' id="prevResumo">' + hipResumo(d) + '</small></span></summary><div class="in">' +
+      '<p class="small">O que a mudança deve fazer em B, comparado com A? Isto fica escondido durante a prova e volta no relatório, com um veredito.' + (outros ? ' Marque sem quem vai provar ver.' : '') + '</p>' + hipCont(d) + (d.previstoDe ? '<p class="tiny">' + esc(d.previstoDe) + '</p>' : '') +
+      '<div class="prev-grid">' + C.ESPERA.map(a => '<div class="prev-row"><span class="pn" id="prevN_' + a.k + '">' + a.nome + '</span><div class="seg prev-seg" role="group" aria-labelledby="prevN_' + a.k + '">' +
         [['menos', 'menos'], ['igual', 'igual'], ['mais', 'mais']].map(([v, l]) => '<button type="button" data-prev="' + a.k + '" data-dir="' + v + '" aria-pressed="' + (pv[a.k] === v) + '">' + l + '</button>').join('') + '</div></div>').join('') + '</div>' +
-      '<p class="tiny">B em relação a A, em intensidade: mais não é melhor. Toque de novo para desmarcar.</p>' +
-      dica('Como a previsão é usada', '<p>Fica travada com o plano. Depois da revelação, o relatório confere a direção na ficha cega (diferença de pelo menos ' + R.CORTE_TXT + '), ao lado da preferência. Não aparece nas telas de prova; se outra pessoa vai provar, marque sem ela ver.</p>') + '</div></details>';
+      '<p class="tiny">Em intensidade: mais não é melhor. Toque de novo para desmarcar.</p><p class="small" id="hipLida" aria-live="polite">' + hipLida(d) + '</p>' +
+      campo('hipTxt', 'Por que você espera isso?', '<textarea id="hipTxt" data-bind="draft.hipTxt" maxlength="600" placeholder="menos calor depois do 1C deixa o fim mais limpo">' + esc(d.hipTxt) + '</textarea>', 'Opcional. Escreva também o que vai fazer se der certo e se não der.') +
+      dica('Como ela é conferida', '<p>Depois da revelação, o relatório compara o que você esperava com o que a ficha cega mostrou. Conta como mudança uma diferença de ' + R.CORTE_TXT + ' ou mais na média. Amargor e secura não têm régua: saem dos sinais e das palavras que você anotar.</p><p>Uma prova só não sustenta nada: a sorte acerta a direção de um atributo em cerca de 1 em cada 3 vezes. Por isso as provas da mesma hipótese se somam, e sustentar pede B torrada mais de uma vez.</p><p>Espere pouca coisa e mude uma coisa só na torra: é o que deixa claro de onde veio o efeito.</p>') + '</div></details>';
+  }
+  /* o que se escreve no porquê muda a linha da dobra e o aviso de que falta marcar, sem redesenhar a tela */
+  function pintaHip() { const d = UI.draft; [['#hipLida', hipLida], ['#prevResumo', hipResumo]].forEach(([q, f]) => { const e = $(q); if (e && e.lido !== f(d)) { e.textContent = e.lido = f(d); junta(e); } }); }
+  /* "Começar outra": parte do que a ficha mostrou, que ainda não foi testado */
+  function outraHipotese() {
+    const d = UI.draft, era = {}, viu = d.hipViu; ['previsto', 'previstoDe', 'hipTxt', 'hipEm', 'hipDe', 'hipViu'].forEach(k => { era[k] = d[k]; }); const desenha = q => { const y = window.scrollY; saveLater(); vSetup(); window.scrollTo(0, y); const e = $(q); if (e) e.focus({ preventScroll: true }); };
+    Object.assign(d, { previsto: Object.assign({}, viu && viu.espera), previstoDe: viu ? viu.de : '', hipTxt: '', hipEm: Date.now(), hipDe: null, hipViu: null }); desenha('[data-key="setup-prev"] > summary');
+    toastDesfazer('Hipótese nova: a conta começa nesta prova', () => { Object.assign(d, era); desenha('[data-act="hip-outra"]'); }, '', '', 10000);
+  }
+  /* a hipótese que trava com o plano. Continua a de antes, com o nome e a hora dela, só se o que se espera é o mesmo; nos pares, se a pergunta é por uma das coisas esperadas, na mesma direção.
+     Sem uma de antes, a dos pares é a própria pergunta (AN.hipoteseDe) */
+  function hipDoPlano(d, s) {
+    const de = AN.limpaHipotese(d.hipDe), txt = d.hipTxt.trim(), a = emPares(d) && alvoDo(d), espera = C.limpaEspera(d.previsto);
+    if (emPares(d)) return de && C.alvoOk(a) && de.espera[a.eixo] === a.dir ? Object.assign({}, de, { txt }) : null;
+    return d.mod === 'tri' || !espera ? null : de && mesmaEspera(de.espera, espera) ? Object.assign({}, de, { txt }) : { id: s.id, em: d.hipEm || Date.now(), txt, espera };
   }
   /* "Confira o plano": o que vai ser travado, lido de volta em frases, com as palavras de quem preencheu. A previsão fica de fora: quem vai provar pode estar olhando */
   function planoLido(d) {
-    const a = d.A.trim(), b = d.B.trim(); if (!a || !b) return '';
-    const av = quemProva(d), quem = pes(lista(av)), prep = String(d.preparador || '').trim(), n = Math.max(6, parseInt(d.n, 10) || 12), k = kAval(d), dose = doseG(d), f = Math.max(1, av.length), p = planoDe(d), alvo = alvoDo(d);
+    const a = d.A.trim(), b = d.B.trim(), p = planoDe(d), fora = '<button class="btn quiet apaga" type="button" data-act="desmarcar">' + (p && p.dia ? 'Desmarcar' : 'Descartar') + '</button>';
+    /* ainda não há o que provar: a configuração pode esperar a torra, com a hipótese já escrita */
+    if (semTorra(d)) return READONLY ? '' : p ? '<h2>Falta a torra</h2><p class="small">Depois dela, importe o .alog ou escreva o código. O plano aparece aqui, lido em frases.</p><div class="menores">' + fora + '</div>' :
+      !rascunhoComConteudo(d) ? '' : '<h2>Ainda vai torrar?</h2><p class="small">A configuração pode esperar na tela inicial, com o que você já escreveu. Depois da torra, é só completar.</p><div class="menores"><button class="btn quiet" type="button" data-act="sem-dia">Guardar até a torra</button></div>';
+    const av = quemProva(d), quem = pes(lista(av)), prep = String(d.preparador || '').trim(), n = Math.max(6, parseInt(d.n, 10) || 12), k = kAval(d), dose = doseG(d), f = Math.max(1, av.length), alvo = alvoDo(d);
     const tri = d.planoEscolhido ? 'em ' + n + ' tríades' : 'em tríades (falta escolher quantas)', np = emPares(d) ? paresDo(d) : 0, c = np && custoPares(np, k, dose), AB = custoAB(f, d.modo === 'revezamento', dose), med = medidaAB(f);
     const como = emPares(d) ? (np ? 'em ' + np + ' pares, três ' + (k > 1 ? 'por pessoa a cada dia' : 'por dia') : 'em pares (falta escolher quantos)') : d.mod === 'tri' ? tri : (temTri(d) ? tri + ' e, depois, ' : 'em ') + 'duas xícaras às cegas';
     const provam = av.length > 1 ? quem + ' provam' : av.length ? quem + ' prova' : 'Falta dizer quem prova';
@@ -4271,10 +4485,17 @@ html:not(.tem-copia) .com-copia{display:none}
     return '<h2>Confira o plano</h2><p><b>' + esc(a) + '</b> (controle) × <b>' + esc(b) + '</b> (variante), ' + como + '.</p><p class="small">' + mesa + '.' + (tempo ? ' ' + tempo : '') + '</p>' +
       (emPares(d) && C.alvoOk(alvo) ? '<p class="small">Em cada par: “' + esc(C.perguntaPar(alvo)) + '”</p>' : '') + (d.objetivo.trim() ? '<p class="small">Objetivo: “' + escBarra(d.objetivo.trim()) + '”.</p>' : '') + (mud.length ? '<p class="small">Mudou: ' + escBarra(mud.length > 4 ? mud.slice(0, 3).join(', ') + ' e mais ' + (mud.length - 3) : lista(mud)) + '.</p>' : '') +
       (!desc ? '' : dif || velha ? '<div class="note warn">' + desc + '</div>' : '<p class="small">' + desc + '</p>') +
-      (READONLY ? '' : '<div class="menores">' + (p ? '<button class="btn quiet" type="button" data-act="marcar">Mudar o dia</button><button class="btn quiet apaga" type="button" data-act="desmarcar">Desmarcar</button>' : '<button class="btn quiet" type="button" data-act="marcar">Marcar para outro dia</button>') + '</div>');
+      (READONLY ? '' : '<div class="menores">' + '<button class="btn quiet" type="button" data-act="marcar">' + (!p ? 'Marcar para outro dia' : p.dia ? 'Mudar o dia' : 'Marcar o dia') + '</button>' + (p ? fora : '') + '</div>');
+  }
+  /* o título e a frase do alto. Sem dia, eles mudam quando se completa o código, e por isso acompanham o que se escreve (pintaPlano) */
+  function cabSetup(d) {
+    const P = planoDe(d), falta = P && P.dia && diasAte(P.dia);
+    return !P ? ['Nova comparação', 'Depois de travar, o plano ' + (d.mod === 'desc' ? 'não muda' : 'e a regra de análise não mudam') + '.'] :
+      !P.dia ? (semTorra(d) ? ['À espera da torra', 'O que você mudar aqui fica guardado.'] : ['À espera de um dia', 'Ainda sem dia marcado. Marque um, ou confira o plano e trave para começar agora.']) :
+      ['Prova marcada', falta > 0 ? cap(diaCurto(P.dia)) + ', ' + emDias(P.dia) + '. O que você mudar aqui fica guardado.' : (falta ? cap(emDias(P.dia)) : 'É hoje') + '. Confira o plano e o lembrete, e trave para começar.'];
   }
   /* acompanha o que se escreve, sem trocar o que não mudou */
-  function pintaPlano() { const e = $('#planoLido'), h = e && UI.draft ? planoLido(UI.draft) : ''; if (!e || e.lido === h) return; e.lido = h; e.innerHTML = h; e.classList.toggle('hide', !h); junta(e); }
+  function pintaPlano() { const e = $('#planoLido'), h = e && UI.draft ? planoLido(UI.draft) : ''; if (!e || e.lido === h) return; cabSetup(UI.draft).forEach((x, i) => { const c = $(['.setup .cab h1', '.setup .cab .lead'][i]); if (c && planoDe(UI.draft)) { c.textContent = x; junta(c); } }); e.lido = h; e.innerHTML = h; e.classList.toggle('hide', !h); junta(e); }
   const alvoSetup = d => '<details class="x prev" data-key="setup-alvo"' + ((UI.open['setup-alvo'] != null ? UI.open['setup-alvo'] : d.alvoMao && d.alvo) ? ' open' : '') + '><summary><span>Qual atributo importa mais?<small>' + alvoResumo(d) + '</small></span></summary><div class="in">' + alvoBox(d) + '</div></details>';
   /* toques que só mudam a própria configuração: redesenha sem pular para o topo; o controle tocado fica no mesmo lugar da tela, com o foco */
   function vSetupKeep(el, focoSel) {
@@ -4317,15 +4538,14 @@ html:not(.tem-copia) .com-copia{display:none}
         ['tri', 'Só triângulo', modTri, 'Só o teste de que a diferença se percebe, sem ficha nem escolha.']], 'Como comparar') + tri + tabelaPlanos(d, n);
     /* o que veio repetido chega recolhido, com o que vale escrito na linha. O plano do triângulo é escolha de cada sessão: sem ela, a dobra chega aberta */
     if (UI.open['setup-comparar'] == null) UI.open['setup-comparar'] = d.mod !== 'desc' && !feito;
-    const rep = d.repete, P = planoDe(d), falta = P && diasAte(P.dia);
+    const rep = d.repete, P = planoDe(d), marcada = !!P && !!P.dia, cabe = cabSetup(d);
     /* na prova marcada quase tudo já está escrito: o plano e o lembrete vêm antes dos campos */
     const lado = '<div class="lado"><div class="secoes"><section class="secao hide" id="planoLido"></section>' + secao('Lembrete de bancada', '<div class="bench">' + benchItens(d).map((t, i) => '<label><input type="checkbox" data-bench="' + i + '"' + (d.bench[i] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>') + '</div></div>';
-    render('<div class="tela setup' + (P ? ' marcada' : '') + '"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>' + (P ? 'Prova marcada' : 'Nova comparação') + '</h1><p class="lead">' +
-      (!P ? 'Depois de travar, o plano ' + (d.mod === 'desc' ? 'não muda' : 'e a regra de análise não mudam') + '.' : falta > 0 ? cap(diaCurto(P.dia)) + ', ' + emDias(P.dia) + '. O que você mudar aqui fica guardado.' : (falta ? cap(emDias(P.dia)) : 'É hoje') + '. Confira o plano e o lembrete, e trave para começar.') + '</p></header>' +
-      (P ? lado : '') + '<div class="corpo"><div class="secoes">' +
+    render('<div class="tela setup' + (marcada ? ' marcada' : '') + '"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>' + cabe[0] + '</h1><p class="lead">' + cabe[1] + '</p></header>' +
+      (marcada ? lado : '') + '<div class="corpo"><div class="secoes">' +
       secao('As duas torras', (reais() ? '' : '<p class="small">Controle é a torra que você já usa. Variante é a que mudou.</p>') + '<div class="grid2 amostras">' + amostraC('A', 'Controle', 'OCR_369') + amostraC('B', 'Variante', 'OCR_370') + '</div><p class="tiny">O .alog é opcional: sugere o código e lê os dados da torra neste aparelho. Com ele, o registro do painel (.md) traz o gás e o 1º crack que você marcou. Dá para escolher os das duas torras de uma vez.</p>' + campo('fLote', 'Lote do café verde', txt('fLote', 'lote', d.lote, 'ex.: Arara P17'))) +
       secao('O que você quer descobrir', campo('fObjetivo', 'Objetivo da comparação', txt('fObjetivo', 'objetivo', d.objetivo, 'coado menos seco')) +
-        campo('fMudancas', 'O que mudou na torra entre A e B', '<textarea id="fMudancas" data-bind="draft.mudancas" placeholder="gás depois do 1C">' + esc(d.mudancas) + '</textarea>', 'Uma mudança por linha.') + avisoEntradas(d) + (d.mod === 'desc' || d.mod === 'tri+desc' ? '<div class="dobras">' + alvoSetup(d) + prevSetup(d) + '</div>' : '')) +
+        campo('fMudancas', 'O que mudou na torra entre A e B', '<textarea id="fMudancas" data-bind="draft.mudancas" placeholder="gás depois do 1C">' + esc(d.mudancas) + '</textarea>', 'Uma mudança por linha.') + avisoEntradas(d) + (d.mod === 'desc' || d.mod === 'tri+desc' ? '<div class="dobras">' + alvoSetup(d) + hipSetup(d) + '</div>' : '')) +
       (rep ? secao('Repetido ' + esc(rep.de), '<p class="tiny">' + diaTxt(rep.em) + '. Abra uma linha para mudar.</p><div class="dobras">' + dobra('quem', 'Quem prova', quem) + dobra('comparar', 'Como comparar', comparar) + '</div>') :
         secao('Quem prova', quem) + secao('Como comparar', comparar)) +
       secao('Para o registro', '<div class="dobras">' +
@@ -4333,7 +4553,7 @@ html:not(.tem-copia) .com-copia{display:none}
           .map(([k, l]) => { const c = campo('p_' + k, l, txt('p_' + k, 'preparo.' + k, d.preparo[k])); return k === 'metodo' ? c.replace('class="campo"', 'class="campo inteira"') : c; }).join('') + '</div><p class="tiny">Ponto de partida no EK43: 7,5. Calibre até 70–75 % passar na peneira 20 (padrão SCA de cupping). Moer na hora, purgar entre torras, servir e provar tudo junto.</p>') +
         dobra('torra', 'Dados da torra (Atilla 5 kg · Artisan)', torraCampos('d', d.torra, 'controle', 'variante')) +
         (d.mod === 'desc' ? '' : dobra('avancado', 'Regra de análise e poder', emPares(d) ? '<div class="pilha" id="parRegra">' + regraParesHtml(d) + '</div>' : regraHtml(d, n))) + '</div>') +
-      '</div></div>' + (P ? '' : lado) +
+      '</div></div>' + (marcada ? '' : lado) +
       /* a ação, o que falta para ela e a recusa ficam juntos na barra, sempre à vista */
       '<div class="actions acts-fixas">' + (er ? '<div class="err" id="setupErr" role="alert" tabindex="-1"><p>' + esc(er.txt) + (er.alvo ? ' <button class="ir" type="button" data-act="ir-falta">Ir para ' + er.rot + '</button>' : '') + '</p></div>' : '<div id="setupErr" class="hide"></div>') +
       '<button class="btn primary big" id="btnTravar" type="button" data-act="travar"><span>Travar plano e começar</span><span class="falta" id="setupFalta">' + esc(faltaSetup(d)) + '</span></button></div></div>', 'preparar', 'h1'); pintaPlano();
@@ -4390,12 +4610,12 @@ html:not(.tem-copia) .com-copia{display:none}
   function faltaSetup(d) { const n = faltas(d).map(x => x.nome); return !n.length ? '' : 'Falta: ' + (n.length > 3 ? n.slice(0, 2).join(', ') + ' e mais ' + (n.length - 2) : lista(n)); }
   /* a configuração mudou: a linha do botão e as das dobras acompanham, e a recusa some, porque o que ela dizia pode já estar resolvido */
   function limpaFalta() {
-    pintaPlano();
-    const fl = $('#setupFalta'); if (fl && UI.draft) { fl.textContent = faltaSetup(UI.draft); Object.entries(resumosSetup(UI.draft)).forEach(([k, v]) => { const e = $('[data-key="setup-' + k + '"] > summary small'); if (e && e.innerHTML !== v) e.innerHTML = v; });
+    pintaPlano(); if (UI.draft) pintaHip();
+    const fl = $('#setupFalta'); if (fl && UI.draft) { fl.textContent = faltaSetup(UI.draft); Object.entries(resumosSetup(UI.draft)).forEach(([k, v]) => { const e = $('[data-key="setup-' + k + '"] > summary small'); if (e && e.lido !== v) { e.lido = v; poeHtml(e, v); } });
       /* o objetivo mudou, e com ele o atributo que se lê dele. Marcado à mão, a caixa fica como está e só a pergunta acompanha o que se escreve */
-      const bx = $('#alvoBox'), a = JSON.stringify(alvoDo(UI.draft)), q = $('#alvoPergunta'); if (bx && !UI.draft.alvoMao && bx.dataset.a !== a) { const era = C.prefere(JSON.parse(bx.dataset.a)); bx.dataset.a = a; bx.innerHTML = alvoCampos(UI.draft);
+      const bx = $('#alvoBox'), a = JSON.stringify(alvoDo(UI.draft)), q = $('#alvoPergunta'); if (bx && !UI.draft.alvoMao && bx.dataset.a !== a) { const era = C.prefere(JSON.parse(bx.dataset.a)); bx.dataset.a = a; poeHtml(bx, alvoCampos(UI.draft));
         /* do atributo para a preferência, ou de volta, a conta é outra: planos, limiares e regra também */
-        if (era !== C.prefere(alvoDo(UI.draft)) && $('#parPlanos')) { $('#parPlanos').innerHTML = planosPares(UI.draft); $('#parRegra').innerHTML = regraParesHtml(UI.draft); } } else if (q) q.innerHTML = alvoPergunta(UI.draft); }
+        if (era !== C.prefere(alvoDo(UI.draft)) && $('#parPlanos')) { poeHtml($('#parPlanos'), planosPares(UI.draft)); poeHtml($('#parRegra'), regraParesHtml(UI.draft)); } } else if (q) poeHtml(q, alvoPergunta(UI.draft)); }
     if (!UI.draft || !UI.draft.err) return;
     UI.draft.err = null; const e = $('#setupErr'); if (e) { e.className = 'hide'; e.innerHTML = ''; }
     $$('#app [aria-invalid]').forEach(x => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
@@ -4417,6 +4637,7 @@ html:not(.tem-copia) .com-copia{display:none}
     if (d.adotarDe) { const o = ST.sessoes.find(x => x.id === d.adotarDe); if (o && !o.adocao) { o.adocao = { controle: o.par.B.ocr, em: Date.now() }; touch(o); } }
     /* previsão antes da prova (opcional): travada com o plano; só com a ficha (o triângulo não mede atributos) */
     const pv = s.modulos.desc ? limparPrevisto(d.previsto) : null; if (pv) s.par.previsto = pv;
+    const hip = hipDoPlano(d, s); if (hip) s.par.hipotese = hip;
     s.bancada = benchItens(d); const P = planoDe(d); if (P) { s.marcada = { id: P.id, dia: P.dia }; poePlanos(planos().filter(x => x !== P)); }
     if (d.origemProximo) s.origemProximo = d.origemProximo;
     if (s.dir) { s.dir.mesas = C.montaMesas({ n: s.dir.nPares, mode: d.modo, tasters: d.avaliadores, preparer: d.preparador.trim() }); s.dir.travadoEm = Date.now(); s.dir.etapa = { mesa: 0, fase: 'mesa' }; s.status = 'pares'; }
@@ -4993,6 +5214,24 @@ html:not(.tem-copia) .com-copia{display:none}
   function abreParte(k) { partesRel().forEach(d => { d.open = d.dataset.key === k; }); marcaPartes(); }
   const listaVista = () => { const n = $('#relLista'); return n && getComputedStyle(n).display !== 'none' ? n : null; };
   function arrumaPartes() { const n = listaVista(); if (!n) return; if (partesRel().some(d => d.open)) marcaPartes(); else abreParte(n.dataset.primeira); }
+  /* a hipótese (v2.36), no relatório e no Histórico: o veredito com o porquê, o que fazer e o cuidado, tal como AN.hipotese os escreve; o que se esperava contra o que apareceu; e as provas que somam */
+  const HIP_ICO = { sustentada: 'certo', parcial: 'certo', repetir: 'repetir', inconclusiva: 'ajuda', contradita: 'x' }, HIP_COR = { sustentada: 'sustentada', parcial: 'indicativa', repetir: 'indicativa' };
+  const hipConf = (h, l) => '<div class="conf arejada ' + (HIP_COR[h.v] || 'neutra') + '">' + ico(HIP_ICO[h.v]) + '<b>' + h.titulo + '</b>' + l.filter(Boolean).map(x => '<span>' + escBarra(cola(x)) + '</span>').join('') + '</div>';
+  const ITEM_HIP = { firme: ['ok', 'veio'], favor: ['ok', 'veio'], manteve: ['ok', 'ficou igual'], nada: ['menos', 'não apareceu'], oscila: ['menos', 'mudou, mas pode ser sorte'], contra: ['x', 'saiu o contrário'], mudou: ['x', 'mudou'], sem: ['ajuda', 'sem dado'] };
+  const hipTabela = h => '<table class="t hip"><thead><tr><th>Em B</th><th>Você esperava</th><th>Apareceu</th></tr></thead>' + h.itens.map(i => { const [n, diz] = ITEM_HIP[i.st];
+    return '<tr><th scope="row">' + cap(i.nome) + '</th><td data-label="Você esperava">' + i.quer + '</td><td data-label="Apareceu"><span class="hip-ap">' + ico(n).replace('class="ico"', 'class="ico' + (n === 'ok' ? ' veio' : '') + '"') + '<span><span class="sr-only">' + diz + ': </span>' + esc(cola(i.txt)) + '</span></span></td></tr>'; }).join('') + '</table>';
+  const hipProvas = (h, aqui) => '<ul class="lista hip-provas">' + h.provas.slice().reverse().map(p => { const v = p.fora ? 'fora da conta: ' + p.fora : h.itens.filter(i => p.itens[i.k].txt !== 'não perguntado').map(i => i.nome + ': ' + p.itens[i.k].txt).join(' · '), eu = p.id === aqui;
+    const dentro = diaCol(p.em) + '<span class="i-t"><span class="i-n">' + esc(p.rotulo) + (eu ? ' <em class="tag">esta prova</em>' : '') + '</span><small>' + esc(cola(v)) + '</small></span>'; return '<li class="hist-item">' + (eu ? '<div class="item fixo">' + dentro + '</div>' : '<button class="item" type="button" data-act="abrir" data-id="' + esc(p.id) + '">' + dentro + ico('dir') + '</button>') + '</li>'; }).join('') + '</ul>';
+  /* o próximo passo, quando é torrar B de novo: um toque guarda a próxima prova, com o controle, a mudança e a hipótese já escritos, à espera da torra. Se já houver uma à espera ou marcada, o botão a abre */
+  function hipPasso(h) {
+    const ss = h.provas.map(p => ST.sessoes.find(x => x.id === p.id)).filter(Boolean), p = planos().find(x => { const de = AN.limpaHipotese(x.d.hipDe); return de && de.id === h.id && mesmaEspera(de.espera, espDe(x.d)); });
+    const botao = (at, t, sub) => '<div class="actions no-print"><button class="btn dupla ghost" type="button" ' + at + '><span>' + t + '<small>' + sub + '</small></span>' + ico('dir') + '</button></div>';
+    if (p) return botao('data-act="plano" data-hip-plano data-id="' + esc(p.id) + '"', esc(planoTxt(p)), p.dia ? 'marcada para ' + diaCurto(p.dia) : 'à espera: ' + faltaEm(p.d));
+    return !h.torrar || READONLY || !ss.length || ss.some(x => x.demo || x.adocao) || openSessions().some(x => (AN.hipoteseDe(x) || {}).id === h.id) ? '' : botao('data-act="torrar-b" data-id="' + esc(ss[ss.length - 1].id) + '"', 'Torrar B de novo', 'guarda a próxima prova, com a mesma mudança');
+  }
+  const hipQuando = h => diaTxt(h.em) + (h.antes === 'torra' ? ', antes da torra de B' : ', antes da prova');
+  const hipHtml = (h, s) => '<div class="pilha" id="rHipDet">' + hipConf(h, [h.porque, h.proximo, h.cuidado]) + hipPasso(h) + hipTabela(h) + '<dl class="kv">' + (h.txt ? '<dt>Por quê</dt><dd>' + escBarra(h.txt) + '</dd>' : '') + '<dt>Escrita em</dt><dd>' + hipQuando(h) + '</dd>' + (h.mud.length ? '<dt>O que mudou na torra</dt><dd>' + escBarra(cola(h.mud.join(' · '))) + '</dd>' : '') + '</dl>' +
+    (h.provas.length > 1 ? '<h3>As provas que somam</h3>' + hipProvas(h, s.id) : '') + '</div>';
   const alvoEmB = al => C.prefere(al) ? C.alvoNome(al) : AN.frase(al) + ' em B';
   /* o que a ficha diz do atributo que o objetivo pede: na tela e nas exportações */
   const alvoNaFicha = o => ({ confirma: ': apareceu em B', contraria: ': em B saiu o contrário', 'nao-apareceu': ': a ficha não mostrou mudança', 'sem-dado': ': faltou a nota de uma das xícaras', 'nao-mede': ', que a ficha não mede' })[o.st] + (o.d == null ? '' : '\u00a0(' + fmtSigned(o.d) + ')');
@@ -5115,8 +5354,12 @@ html:not(.tem-copia) .com-copia{display:none}
     const prevOk = PVr.filter(x => x.st === 'confirma').length, nomes = f => lista(PVr.filter(f).map(x => x.nome.toLowerCase())), FEZ_N = { mais: 'subiram', menos: 'caíram', igual: 'não mudaram' };
     const prevFora = ['mais', 'menos', 'igual'].map(d => [d, x => x.st !== 'confirma' && x.st !== 'sem-dado' && R.direcao(x.d) === d]).filter(g => PVr.some(g[1])).map(([d, f]) => nomes(f) + ' (' + (PVr.filter(f).length > 1 ? FEZ_N : FEZ)[d] + ')');
     const semDado = nomes(x => x.st === 'sem-dado');
-    const prevLine = [prevOk ? 'Como previsto: ' + nomes(x => x.st === 'confirma') + '.' : '', prevFora.length ? 'Fora do previsto: ' + prevFora.join(', ') + '.' : '',
-      semDado ? 'Previsto, sem as duas notas para conferir: ' + semDado + '.' : ''].filter(Boolean).join(' ');
+    /* o veredito da hipótese soma as provas dela; a linha ao lado diz o que veio nesta. Amargor e secura saem dos sinais, sem nota */
+    const HP = AN.hipotese(s, ST.sessoes), aqui = HP && HP.provas.find(x => x.id === s.id), boca = !fichas.length || !aqui ? [] : ['amargor', 'secura'].filter(k => aqui.itens[k]).map(k => Object.assign({ nome: k }, aqui.itens[k])), veioB = boca.filter(x => /^(?:favor|manteve)$/.test(x.st)), foraB = boca.filter(x => /^(?:nada|contra|mudou)$/.test(x.st));
+    const comoPrev = PVr.filter(x => x.st === 'confirma').map(x => x.nome.toLowerCase()).concat(veioB.map(x => x.nome)), vazioB = boca.filter(x => x.st === 'sem');
+    const prevLine = [comoPrev.length ? 'Como previsto: ' + lista(comoPrev) + '.' : '', prevFora.length || foraB.length ? 'Fora do previsto: ' + prevFora.concat(foraB.map(x => x.nome + ' (' + FEZ[x.dir] + ')')).join(', ') + '.' : '',
+      semDado ? 'Previsto, sem as duas notas para conferir: ' + semDado + '.' : ''].concat(vazioB.map(x => x.nenhuma ? 'Nenhuma das duas teve ' + x.nome + '.' : 'Não avaliado nas duas: ' + x.nome + '.')).filter(Boolean).join(' ');
+    const hipLinha = HP ? '<span id="rHip">Sua hipótese: <strong>' + HP.titulo.toLowerCase() + '</strong>.</span> ' : '';
     /* preferência como placar: A e B com a letra da amostra; sem preferência e sem resposta só quando houve */
     const placar = T.total ? placarHtml(T, L => s.par[L].ocr) : '<span>' + esc(prefLine) + '</span>';
     /* o atributo que o objetivo pede (v2.32), conferido com a ficha: descreve, não decide */
@@ -5125,12 +5368,12 @@ html:not(.tem-copia) .com-copia{display:none}
     const CV = fichas.length ? AN.contraVariacao(s, AN.constancia(ST.sessoes)) : [], cvTxt = l => l.map(x => x.nome + ' ' + fmtSigned(x.d) + ' (até ' + pontos(x.lim) + ')').join('; '), cabem = CV.filter(x => x.cabe && R.mudou(x.d));
     /* a prova em pares: em quantos venceu, dia a dia, e o que ela não perguntou */
     const NP = dr ? C.lerNotas(s) : null, paresLi = dr ? '<li id="rPares"><span class="forte">' + (dr.complete ? escBarra(cola(AN.dirTxt(s, dr))) + ' <small>' + (dr.dois ? 'se desse no mesmo' : 'no palpite') + ', cerca de metade</small>' : 'Série incompleta: ' + dr.n + ' de ' + dr.nPlanejado + ' pares') + '</span>' +
-      (dr.complete && dr.dias.length > 1 ? '<span class="prev-linha">Dia a dia: ' + porDia(dr) + '</span>' : '') + (NP && NP.n ? '<span class="prev-linha" id="rNotas">Nota média de ' + escBarra(C.notaNome(s.par.alvo)) + ': ' + notasTxt(NP) + '.</span>' : '') + '<span class="prev-linha">' + (dr.dois ? 'Os pares dizem qual foi a preferida, não por quê.' : 'Só se perguntou por ' + escBarra(C.alvoNome(s.par.alvo)) + ': o resto da xícara não entrou nesta prova.') + '</span></li>' : '';
+      (dr.complete && dr.dias.length > 1 ? '<span class="prev-linha">Dia a dia: ' + porDia(dr) + '</span>' : '') + (NP && NP.n ? '<span class="prev-linha" id="rNotas">Nota média de ' + escBarra(C.notaNome(s.par.alvo)) + ': ' + notasTxt(NP) + '.</span>' : '') + '<span class="prev-linha">' + (dr.dois ? 'Os pares dizem qual foi a preferida, não por quê.' : 'Só se perguntou por ' + escBarra(C.alvoNome(s.par.alvo)) + ': o resto da xícara não entrou nesta prova.') + '</span>' + (hipLinha ? '<span class="prev-linha">' + hipLinha + '</span>' : '') + '</li>' : '';
     const xicara = '<ul class="xic" id="rSintese">' + paresLi + (NT.length || RT ? '<li id="rXicaras">' + ['A', 'B'].map(L => amTxt(L, topXic(L))).join('') + '</li>' : '') +
       (st ? '<li><span class="forte">' + (st.complete ? st.hits + ' de ' + st.valid + (st.hits === 1 ? ' provas acertou' : ' provas acertaram') + ' a xícara diferente <small>por acaso, cerca de ' + Math.round(st.valid / 3) + '</small>' : 'Série incompleta: ' + st.valid + ' de ' + st.nPlanejado + ' rodadas') + '</span></li>' : '') +
-      (dr && !fichas.length ? '' : '<li>' + (fichas.length ? '<span class="forte">' + esc(bigDeltas.length ? cola(descTxt) : descTxt[0].toUpperCase() + descTxt.slice(1)) + ' <small>' + esc(fichasTxt(fichas)) + '</small></span>' + (cabem.length ? '<span class="prev-linha" id="rCabe">Cabe na variação de quem prova: ' + cvTxt(cabem) + '.</span>' : '') + (alvoLine ? '<span class="prev-linha" id="rAlvo">' + alvoLine + '</span>' : '') + (prevLine ? '<span class="prev-linha" id="rPrevisao">' + prevLine + '</span>' : '') +
+      (dr && !fichas.length ? '' : '<li>' + (fichas.length ? '<span class="forte">' + esc(bigDeltas.length ? cola(descTxt) : descTxt[0].toUpperCase() + descTxt.slice(1)) + ' <small>' + esc(fichasTxt(fichas)) + '</small></span>' + (cabem.length ? '<span class="prev-linha" id="rCabe">Cabe na variação de quem prova: ' + cvTxt(cabem) + '.</span>' : '') + (alvoLine ? '<span class="prev-linha" id="rAlvo">' + alvoLine + '</span>' : '') + (prevLine || hipLinha ? '<span class="prev-linha">' + (dr ? '' : hipLinha) + (prevLine ? '<span id="rPrevisao">' + prevLine + '</span>' : '') + '</span>' : '') +
         (st && st.complete && st.sig === false ? '<span class="prev-linha">O triângulo não detectou diferença: a descrição vale como observação desta sessão.</span>' : '') :
-        '<span>' + (nSemLado ? 'Nenhuma ficha entra na análise: ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' sem lado (o fundo à esquerda não foi informado)' : 'Sem ficha descritiva nesta sessão.') + '</span>') + '</li>') +
+        '<span>' + (nSemLado ? 'Nenhuma ficha entra na análise: ' + nSemLado + (nSemLado === 1 ? ' ficha ficou' : ' fichas ficaram') + ' sem lado (o fundo à esquerda não foi informado)' : 'Sem ficha descritiva nesta sessão.') + '</span>' + (hipLinha ? '<span class="prev-linha">' + hipLinha + '</span>' : '')) + '</li>') +
       (fichas.length ? '<li' + (T.total ? ' class="pref"' : '') + '><b>Preferência<span class="so-larga"> para o objetivo</span></b>' + placar + '</li>' : '') + '</ul>';
     const tb = tempoBancada(s), linhaQ = (rot, html) => '<li><b>' + rot + '</b>' + html + '</li>';
     const quick = '<ul class="quick">' +
@@ -5262,7 +5505,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const paraP = s.demo || s.adocao || dr || (st && st.sim) ? null : confirmarEmPares(s);
     /* confiança, só na tela: o título diz o tipo do resultado e quanto ele vale; o ícone é do tipo, a cor é do nível. O conselho do
        nível abre os limites. As exportações continuam com nível, título e porquê, como sempre */
-    const partes = [['rel-exp', 'Experimento', exp], triBody && [dr ? 'rel-pares' : 'rel-tri', dr ? 'Prova em pares' : 'Triangulação', triBody], ...(dr && !fichas.length ? [] : [['rel-senso', 'Na xícara, lado a lado', senso], ['rel-pref', 'Preferência para o objetivo', pref]]),
+    const partes = [HP && ['rel-hip', 'Sua hipótese', hipHtml(HP, s)], ['rel-exp', 'Experimento', exp], triBody && [dr ? 'rel-pares' : 'rel-tri', dr ? 'Prova em pares' : 'Triangulação', triBody], ...(dr && !fichas.length ? [] : [['rel-senso', 'Na xícara, lado a lado', senso], ['rel-pref', 'Preferência para o objetivo', pref]]),
       ['rel-diag', 'Diagnóstico de trabalho', assoc + altHtml + (dr && !fichas.length ? '' : '<h3>Observado nas fichas</h3>' + obsSig + '<h3>Hipóteses</h3>' + hyps) + leg + inv], ['rel-torra', 'Torra · Atilla 5 kg e Artisan', torra], ['rel-prox', 'Próxima batelada', nxt],
       fichas.length && ['rel-descr', 'Descrição para o cliente', descrHtml(s)], ['rel-como', 'Como cheguei à decisão', como]].filter(Boolean);
     const semObs = CF.nivel === 'observacao' && !fichas.length, nulo = CF.tipo === 'Inconclusivo' && CF.nivel !== 'sem-conclusao';
@@ -5314,6 +5557,11 @@ html:not(.tem-copia) .com-copia{display:none}
           '<div class="campo"><p class="rot">Escolha pelo objetivo, em sessões</p>' + placarHtml(g.pref, L => L === 'A' ? 'controle' : 'variante') + '</div>' +
           dica(n === 1 ? 'Ver a sessão' : 'Ver as ' + n + ' sessões', '<p>Valores de B − A' + (junto ? ', na ordem do título' : '') + '.</p>' + g.sessoes.map(x => '<p>' + diaTxt(x.em) + ', ' + esc(cola(x.rotulo + ': ' + x.difs.join(', '))) + '</p>').join('')) + '</div>'; }).join('');
   }
+  /* o que se esperou das mudanças de torra e o que a xícara mostrou, somando as provas de cada hipótese (v2.36) */
+  function hipotesesHtml(l) {
+    return '<p class="tiny">O que você esperou de cada mudança e o que a xícara mostrou, somando as provas. Vale para o seu torrador, estes cafés e quem provou: é ponto de partida para a próxima torra, não regra.</p>' +
+      l.map(h => '<div class="aprend"><h3>' + cap(h.diz) + '</h3>' + (h.mud.length ? '<p class="tiny">Mudança na torra: ' + escBarra(cola(h.mud.join(' · '))) + '.</p>' : '') + hipConf(h, [h.porque, h.v === 'sustentada' ? '' : h.proximo]) + hipPasso(h) + dica(h.provas.length === 1 ? 'Ver a prova' : 'Ver as ' + h.provas.length + ' provas', [h.cuidado, h.txt && 'Por que você esperava isso: ' + h.txt].filter(Boolean).map(x => '<p>' + escBarra(cola(x)) + '</p>').join('') + hipProvas(h)) + '</div>').join('');
+  }
   /* cafés em que o fim do retrogosto agradou menos que o começo (desde a v2.33) */
   function pioramHtml(P) {
     const quem = new Set(P.cafes.flatMap(c => c.l.map(x => x.quem))).size > 1, x1 = P.n === 1 ? ' xícara com começo e fim anotados' : ' xícaras com começo e fim anotados';
@@ -5329,25 +5577,25 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   /* as 8 sessões mais recentes à vista (fixo); as outras por mês, numa linha cada, com quantas são. O que caberia em 4 linhas não se recolhe. As sessões de um mês recolhido só são
      escritas quando ele abre: todas de uma vez, 200 levavam 0,7 s num aparelho lento, e o backup ficava 30 telas abaixo */
-  let HIST = [];
+  let HIST = [], HIPS = [];
   function mesesHist(all) {
     const mes = all.map(mesDe), H = []; let n = Math.min(8, all.length), k = n; while (k < all.length && mes[k] === mes[n - 1]) k++;
     if (k - n <= 4) n = k; if (all.length - n <= 4) n = all.length;
     all.forEach((s, i) => { const u = H[H.length - 1], igual = u && u.nome === mes[i], fixo = i < n; if (igual && u.fixo === fixo) u.l.push(s); else H.push({ nome: mes[i], fixo, mais: igual ? 'mais\u00a0' : '', key: 'hist-' + mes[i], l: [s] }); });
     return H;
   }
-  function escreveMes(d) { const c = d.querySelector('.in'); if (c.firstChild) return; c.innerHTML = HIST[d.dataset.mes].l.map(itemHist).join(''); junta(c); }
+  function escreveDobra(d) { const c = d.querySelector('.in'); if (c.firstChild) return; c.innerHTML = d.dataset.mes ? HIST[d.dataset.mes].l.map(itemHist).join('') : hipotesesHtml(HIPS); junta(c); }   /* um mês, ou as hipóteses */
   /* os três descritores mais fortes de uma xícara e quantos mais há: na primeira tela do relatório e na linha do Histórico */
   const tresDe = (ns, L, diz) => { const l = AN.principais(ns, L), n = l.length - 3; return l.slice(0, 3).map(diz || (x => x.nome)).join(', ') + (n > 0 ? ' e mais ' + n : ''); };
-  const buscaHist = s => LX.fold([sessLabel(s), s.par.objetivo, s.par.pergunta, (s.par.mudancas || []).join(' '), s.lote, fmtDate(s.criadaEm), diaTxt(s.criadaEm), mesDe(s), 'ocr', s.dir ? 'prova em pares' : '', C.alvoOk(s.par.alvo) ? AN.frase(s.par.alvo) : '', s.desc && s.desc.revelada ? AN.notas(s).map(n => n.nome).join(' ') + (rt => rt ? ' retrogosto ' + ['A', 'B'].flatMap(L => (rt[L] && rt[L].fica) || []).join(' ') : '')(AN.retro(s)) : ''].filter(Boolean).join(' '));
+  const buscaHist = s => LX.fold([sessLabel(s), s.par.objetivo, s.par.pergunta, (s.par.mudancas || []).join(' '), s.lote, fmtDate(s.criadaEm), diaTxt(s.criadaEm), mesDe(s), 'ocr', s.dir ? 'prova em pares' : '', C.alvoOk(s.par.alvo) ? AN.frase(s.par.alvo) : '', (h => h ? AN.esperaTxt(h.espera) + ' ' + h.txt : '')(s.status === 'revelada' || s.status === 'interrompida' ? AN.hipoteseDe(s) : null), s.desc && s.desc.revelada ? AN.notas(s).map(n => n.nome).join(' ') + (rt => rt ? ' retrogosto ' + ['A', 'B'].flatMap(L => (rt[L] && rt[L].fica) || []).join(' ') : '')(AN.retro(s)) : ''].filter(Boolean).join(' '));
   const mesDe = s => { const d = new Date(s.criadaEm); return MESES[d.getMonth()] + ' de ' + d.getFullYear(); };
   /* a busca olha o que a linha mostra, como ela mostra, em todos os meses. Cada palavra tem de estar na sessão, em qualquer ordem; número curto no meio da frase é dia ou mês
      inteiro: "2 nov 2026" não traz o dia 12 nem todo o ano de 2026 */
   function filtraHist() {
     const p = LX.fold(UI.histQ).trim().split(/\s+/).filter(Boolean), acha = b => p.every((w, i) => i < p.length - 1 && /^\d{1,2}$/.test(w) ? (' ' + b + ' ').includes(' ' + w + ' ') : b.includes(w)); let n = 0;
     $$('.mes').forEach(d => { const g = HIST[d.dataset.mes], tem = p.length ? (g.busca = g.busca || g.l.map(buscaHist)).map(acha) : g.l.map(() => true), k = tem.filter(Boolean).length, abre = p.length ? k > 0 : g.fixo || !!UI.open[g.key];
-      n += k; d.hidden = !k; if (abre) escreveMes(d); if (!g.fixo) { d.open = abre; d.querySelector('.n').textContent = (p.length ? '' : g.mais) + nSess(k); } d.querySelectorAll('.hist-item').forEach((e, j) => { e.hidden = !tem[j]; }); });
-    const c = $('#histBuscaN'); if (c) c.textContent = p.length ? (n ? nSess(n) : 'Nenhuma sessão com esse texto. A busca olha código OCR, objetivo, mudança, descritor, lote e data.') : '';
+      n += k; d.hidden = !k; if (abre) escreveDobra(d); if (!g.fixo) { d.open = abre; d.querySelector('.n').textContent = (p.length ? '' : g.mais) + nSess(k); } d.querySelectorAll('.hist-item').forEach((e, j) => { e.hidden = !tem[j]; }); });
+    const c = $('#histBuscaN'); if (c) c.textContent = p.length ? (n ? nSess(n) : 'Nenhuma sessão com esse texto. A busca olha código OCR, objetivo, mudança, hipótese, descritor, lote e data.') : '';
   }
   function itemHist(s) {
     const st = s.modulos.tri && (s.tri.revelado || s.status === 'interrompida') ? C.triStats(s) : null, aberta = OPEN.includes(s.status) || fichaPendente(s);
@@ -5355,7 +5603,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const fim = s.status === 'revelada' || s.status === 'interrompida', res = fim ? manchete(s).forte : 'Resultado oculto até revelar';
     const dr = s.dir && fim ? C.dirStats(s) : null;
     const meta = [s.dir ? (dr && dr.n ? esc(dr.dois ? AN.dirTxt(s, dr) : AN.frase(s.par.alvo, dr.contraria) + ' em ' + (dr.contraria ? dr.contra : dr.hits) + ' de ' + dr.n + ' pares') : 'prova em pares') : '', st && fim ? st.hits + ' de ' + st.valid + ' acertos' : '', fim ? esc((n => (/^(sustentada|indicativa|limitada)$/.test(n) ? 'conclusão ' : '') + (CONF_CURTA[n] || n))(AN.confiancaVigente(s).nivel)) : '',
-      s.desc && s.desc.revelada && prevResumo(s) ? 'previsão: ' + esc(prevResumo(s).replace(' na direção prevista', '')) : '', (tb => tb && tb.valida ? fmtMin(tb.total) + (tb.mesas ? ' por mesa' : ' de bancada') : '')(tempoBancada(s))].filter(Boolean).map(x => '<span>' + x + '</span>').join(' ');
+      s.desc && s.desc.revelada && veioDe(s) ? 'previsão: ' + veioDe(s) : '', (tb => tb && tb.valida ? fmtMin(tb.total) + (tb.mesas ? ' por mesa' : ' de bancada') : '')(tempoBancada(s))].filter(Boolean).map(x => '<span>' + x + '</span>').join(' ');
     const nt = s.desc && s.desc.revelada ? AN.notas(s) : [], sab = L => tresDe(nt, L);   /* o sabor é o que faz lembrar da xícara */
     return '<div class="hist-item"><button class="item" type="button" data-act="abrir" data-id="' + esc(s.id) + '">' + diaCol(s.criadaEm) +
       '<span class="i-t"><span class="i-n">' + esc(parTxt(s)) + (aberta ? ' <em class="tag viva">em andamento</em>' : '') + (s.origem !== 'v3' ? ' <em class="tag">legado v1</em>' : '') + (s.demo ? ' <em class="tag">demonstração</em>' : '') + '</span>' +
@@ -5375,7 +5623,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function vHistorico() {
     UI.cur = null;
-    const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm), KV = AN.constancia(ST.sessoes), PF = AN.pioram(ST.sessoes); HIST = mesesHist(all);
+    const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm), KV = AN.constancia(ST.sessoes), PF = AN.pioram(ST.sessoes), HS = AN.hipoteses(ST.sessoes), quantas = Object.entries(AN.VEREDITO).map(([k, t]) => [HS.filter(h => h.v === k).length, t.toLowerCase()]).filter(x => x[0]).map(([n, t]) => n + ' ' + (n > 1 ? t.replace(/a$/, 'as').replace(/^necessita/, 'necessitam') : t)).join(' · '); HIST = mesesHist(all); HIPS = HS;
     const lista = HIST.map((g, i) => { const h = '<h2>' + g.nome[0].toUpperCase() + g.nome.slice(1) + '</h2>', a = g.fixo || UI.open[g.key], corpo = '<div class="in">' + (a ? g.l.map(itemHist).join('') : '') + '</div>';
       return g.fixo ? '<section class="mes" data-mes="' + i + '">' + h + corpo + '</section>' : '<details class="x mes" data-mes="' + i + '" data-key="' + g.key + '"' + (a ? ' open' : '') + '><summary>' + h + '<span class="n">' + g.mais + nSess(g.l.length) + '</span></summary>' + corpo + '</details>'; }).join('');
     const bk = backupHtml(), nR = reais(), tem = nR || planos().length;   /* sem sessão de verdade nem prova marcada não há o que baixar nem exportar: com dados de uma versão mais nova, o backup daqui sairia vazio, e quem os guarda é o botão do aviso */
@@ -5384,7 +5632,7 @@ html:not(.tem-copia) .com-copia{display:none}
       /* com muitas sessões, a busca filtra na hora por código OCR, objetivo, mudança, lote ou data (sem acento) */
       (all.length > 4 ? campo('histBusca', 'Buscar por OCR, objetivo, sabor, lote ou data', '<input type="search" id="histBusca" autocomplete="off" value="' + esc(UI.histQ || '') + '">') + '<p class="tiny" id="histBuscaN" aria-live="polite"></p>' : '') +
       (all.length ? lista : READONLY ? '<div class="vazio">' + ico('historico') + '<p><b>As sessões continuam guardadas.</b></p><p>Esta janela não pode mostrá-las: veja o aviso no topo.</p></div>' : '<div class="vazio">' + ico('historico') + '<p><b>Nenhuma sessão ainda.</b></p><p>As comparações que você fizer ficam aqui, por data.</p><button class="btn primary" type="button" data-act="nova">Nova comparação</button></div>') + '</section>' +
-      '<div class="apoio secoes">' + (all.length ? secao('Entre sessões', '<div class="dobras">' + det('hist-aprend', 'O que a torra fez na xícara', aprendHtml()) + (KV.length ? det('hist-varia', 'Quanto as notas variam', variaHtml(KV)) : '') + (PF.n ? det('hist-fim', 'Retrogosto que piora no fim', pioramHtml(PF)) : '') + '</div>') : '') +
+      '<div class="apoio secoes">' + (all.length ? secao('Entre sessões', '<div class="dobras">' + (HS.length ? det('hist-hip', '<span>Suas hipóteses<small>' + quantas + '</small></span>', UI.open['hist-hip'] ? hipotesesHtml(HS) : '') : '') + det('hist-aprend', 'O que a torra fez na xícara', aprendHtml()) + (KV.length ? det('hist-varia', 'Quanto as notas variam', variaHtml(KV)) : '') + (PF.n ? det('hist-fim', 'Retrogosto que piora no fim', pioramHtml(PF)) : '') + '</div>') : '') +
       secao('Backup deste aparelho', '<p class="small">As sessões ficam só neste navegador. ' + (tem ? 'Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.' : !READONLY ? 'Se você já tem um backup, restaure o arquivo aqui.' : UI.raw != null ? 'Para guardar uma cópia, use “Baixar os dados como estão”, no aviso do topo.' : 'Veja o aviso no topo.') + (tem && FOLHA ? ' Para guardar no ' + MACA + ', escolha "Salvar em Arquivos".' : '') + '</p><div id="histPe">' + (tem ? bk[1] : '') + '</div>' +
         '<div class="actions">' + (tem ? '<button class="btn ghost" id="btnBackup" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup (JSON)</button>' : '') + '<button class="btn ghost" id="btnRestaurar" type="button" data-act="restaurar"' + (READONLY ? ' disabled aria-disabled="true"' : '') + '>' + ico('subir') + 'Restaurar backup</button></div>' +
         '<input type="file" id="fileRestaurar" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true"><p class="tiny">Restaurar só acrescenta: sessões novas entram e as que já existem ficam com a versão mais recente. Nada é apagado.</p>') +
@@ -5782,11 +6030,17 @@ html:not(.tem-copia) .com-copia{display:none}
     if (!f || !navigator.canShare({ files: [f] })) return baixa();
     navigator.share({ files: [f] }).then(() => { if (feito) feito(); toast('Arquivo compartilhado'); }, e => { if (!/^(?:Abort|InvalidState)Error$/.test(e.name)) baixa(); });   /* desistiu, ou a folha já estava aberta */
   }
-  function analysis(s) { const VG = AN.conclusaoVigente(s);
+  /* a hipótese nas exportações (v2.36), só depois de revelar. O veredito soma as provas dela que estão neste aparelho: por isso cada parte diz quantas são */
+  const corrido = t => String(t).trim().replace(/\s+/g, ' '), hipSai = s => AN.hipotese(s, ST.sessoes), hipSoma = h => h.n === 1 ? '1 prova na conta' : h.n + ' provas na conta';
+  const hipJson = h => ({ veredito: h.v, titulo: h.titulo, esperado: h.diz, motivo: h.txt, escritaEm: new Date(h.em).toISOString(), antesDa: h.antes, porque: h.porque, proximo: h.proximo, cuidado: h.cuidado, umaMudancaSo: h.isolada, provasNaConta: h.n,
+    itens: h.itens.map(i => ({ atributo: i.k, esperado: i.quer, apareceu: i.txt, resultado: i.st, aFavor: i.f, contra: i.c, provas: i.n })), provas: h.provas.map(p => ({ sessao: p.id, quando: new Date(p.em).toISOString(), torras: p.rotulo, foraDaConta: p.fora })) });
+  function analysis(s) { const VG = AN.conclusaoVigente(s), HP = hipSai(s);
     return Object.assign({ decisao: VG.D, confianca: VG.CF, perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s), relacoesTorraXicara: AN.relacoesXicara(s), alternativas: AN.alternativas(s), previsao: AN.previsao(s), notas: AN.notas(s), retrogosto: AN.retro(s) }, fichasNaAnalise(s) ? { descricao: Object.fromEntries(['A', 'B'].map(L => { const d = descrDe(s, L); return [L, { texto: d.final, editada: d.editada }]; })) } : {},
-      s.dir ? { pares: Object.assign(C.dirStats(s), C.lerNotas(s) ? { notas: C.lerNotas(s) } : {}) } : {}, AN.oAlvo(s) ? { objetivo: AN.oAlvo(s) } : {}, AN.difsTorra(s) ? { torra: AN.difsTorra(s) } : {},
+      s.dir ? { pares: Object.assign(C.dirStats(s), C.lerNotas(s) ? { notas: C.lerNotas(s) } : {}) } : {}, AN.oAlvo(s) ? { objetivo: AN.oAlvo(s) } : {}, HP ? { hipotese: hipJson(HP) } : {}, AN.difsTorra(s) ? { torra: AN.difsTorra(s) } : {},
       VG.outra ? { conclusaoDestaVersao: { decisao: VG.outra.D.decisao, sintese: VG.outra.D.sintese, confianca: VG.outra.CF } } : {}); }
   /* previsão conferida em uma linha curta (Caderno e nota .md); só depois da revelação */
+  /* quanto do que se esperava veio nesta sessão, com o amargor e a secura, que não têm nota */
+  function veioDe(s) { const h = AN.hipotese(s, []), l = h ? Object.values(h.provas[0].itens).filter(x => x.st !== 'sem') : []; return l.length ? l.filter(x => x.st === 'favor' || x.st === 'manteve').length + ' de ' + l.length : ''; }
   function prevResumo(s) { const PV = AN.previsao(s).filter(x => x.st !== 'sem-dado'); return PV.length ? PV.filter(x => x.st === 'confirma').length + ' de ' + PV.length + ' na direção prevista' : ''; }
   /* "Quanto os dados sustentam" na primeira tela do celular: o dado que sustenta (1ª frase) e "Vale para…" à vista;
      as demais ressalvas num toque ("Limites desta leitura"), abertas na impressão. O texto completo segue no resumo e nas exportações. */
@@ -5803,12 +6057,12 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   /* o que se percebeu, em palavras (desde a v2.31): os descritores de cada xícara, o que se procurou e não se achou, o retrogosto e o que cada pessoa escreveu */
   function palavrasDe(s, a, fichas) {
-    const L = [], nao = X => a.notas.filter(x => !x[X].length && x.naoAchou[X]).map(x => x.nome).join(', '), RT = a.retrogosto, reto = t => String(t).trim().replace(/\s+/g, ' ');
+    const L = [], nao = X => a.notas.filter(x => !x[X].length && x.naoAchou[X]).map(x => x.nome).join(', '), RT = a.retrogosto;
     ['A', 'B'].forEach(X => { const l = AN.principais(a.notas, X); if (l.length) L.push('Descritores em ' + X + ' (' + s.par[X].ocr + '): ' + l.map(x => { const q = AN.dizNota(x, X, fichas.length).join(', '); return x.nome + (q ? ' (' + q + ')' : ''); }).join(' · ')); });
     if (nao('A') || nao('B')) L.push('Procurados e não achados: ' + ['A', 'B'].filter(nao).map(X => 'em ' + X + ': ' + nao(X)).join(' · '));
     if (RT) L.push('Retrogosto: ' + ['A', 'B'].filter(X => RT[X]).map(X => X + ' ' + AN.dizRetro(RT[X]).join(', ')).join(' · ') + (RT.d == null ? '' : ' · B − A ' + fmtSigned(RT.d) + ' s' + (RT.muda ? '' : ' (até ' + R.RUIDO_SEG + ' s, dentro do ruído suposto)')));
-    fichas.forEach(f => [['livre', 'Impressão livre'], ['esfriar', 'Ao esfriar']].forEach(([k, rot]) => { const l = ['A', 'B'].map(X => [X, reto((f[k] || {})[f.alocacao.indexOf(X)] || '')]).filter(x => x[1]); if (l.length) L.push(rot + ' (' + f.avaliador + '): ' + l.map(([X, t]) => X + ' "' + t + '"').join(' · ')); }));
-    a.preferencia.justificativas.forEach(j => L.push('Por que ' + (j.escolha === 'nenhuma' ? 'não escolheu nenhuma' : 'escolheu ' + j.escolha) + ' (' + j.avaliador + '): "' + reto(j.texto) + '"'));
+    fichas.forEach(f => [['livre', 'Impressão livre'], ['esfriar', 'Ao esfriar']].forEach(([k, rot]) => { const l = ['A', 'B'].map(X => [X, corrido((f[k] || {})[f.alocacao.indexOf(X)] || '')]).filter(x => x[1]); if (l.length) L.push(rot + ' (' + f.avaliador + '): ' + l.map(([X, t]) => X + ' "' + t + '"').join(' · ')); }));
+    a.preferencia.justificativas.forEach(j => L.push('Por que ' + (j.escolha === 'nenhuma' ? 'não escolheu nenhuma' : 'escolheu ' + j.escolha) + ' (' + j.avaliador + '): "' + corrido(j.texto) + '"'));
     return L;
   }
   function resumoText(s) {
@@ -5842,6 +6096,8 @@ html:not(.tem-copia) .com-copia{display:none}
     L.push(...palavrasDe(s, a, fichas));
     const PVx = fichas.length ? AN.previsao(s) : [];
     if (PVx.length) L.push('Previsão (registrada antes da prova, B em relação a A): ' + PVx.map(x => x.txt).join(' · '));
+    const HP = hipSai(s); if (HP) L.push('Hipótese de quem torra (escrita em ' + fmtDate(HP.em) + ', antes da ' + (HP.antes === 'torra' ? 'torra de B' : 'prova') + '): em B, ' + HP.diz + (HP.txt ? ' · por quê: "' + corrido(HP.txt) + '"' : ''),
+      'Veredito da hipótese (' + hipSoma(HP) + '): ' + HP.titulo + '. ' + [HP.porque, HP.proximo, HP.cuidado].filter(Boolean).join(' ') + ' O que apareceu em B: ' + HP.itens.map(i => i.nome + ': ' + i.txt).join(' · '));
     if (!dr || fichas.length) L.push('Preferência para o objetivo: ' + A + ' (A) ' + a.preferencia.A + ' · ' + B + ' (B) ' + a.preferencia.B + ' · sem preferência ' + a.preferencia.nenhuma + ' · sem resposta ' + a.preferencia.semResposta);
     a.hipoteses.forEach(h => L.push('Hipótese (não confirmada) em ' + h.amostra + ': ' + h.titulo + ' — ' + h.observado + ' Próximo dado: ' + h.proximo));
     a.relacoesTorraXicara.forEach(r => L.push('Torra × xícara: ' + r.txt));
@@ -5889,6 +6145,9 @@ html:not(.tem-copia) .com-copia{display:none}
         .concat(Object.keys((f.conferidas || {})[p] || {}).filter(k => meus.some(d => d.pos !== p && LX.chave(d.termo) === k)).map(k => { const n = nt.find(x => x.k === k); return [f.avaliador, L, s.par[L].ocr, n.nome, n.familia, n.nivel || 'termo', 'nao', '', '', '', '', '', '', '', '']; })); })));
     parte('retrogosto', ['avaliador', 'amostra', 'ocr', 'segundos', 'goles', 'limpeza_0_3', 'fica', 'agrado', 'no_comeco', 'no_fim', 'quando_s'], val.filter(f => f.retrogosto).flatMap(f => os2(f).filter(([p]) => f.retrogosto[p]).map(([p, L]) => { const r = f.retrogosto[p]; return [f.avaliador, L, s.par[L].ocr, r.tempos ? AN.mediana(r.tempos) : '', (r.tempos || []).join(' '), r.limpeza == null ? '' : r.limpeza, (r.fica || []).join(', '), r.agrado || '', r.comeco || '', r.fim || '', AN.ondas(r).filter(o => o.s != null).map(o => o.x + ' ' + o.s).join('; ')]; })));
     parte('texto', ['avaliador', 'amostra', 'ocr', 'quando', 'texto'], val.flatMap(f => os2(f).flatMap(([p, L]) => [['livre', 'impressão livre'], ['esfriar', 'ao esfriar']].filter(([k]) => String((f[k] || {})[p] || '').trim()).map(([k, r]) => [f.avaliador, L, s.par[L].ocr, r, f[k][p]]))).concat(AN.prefTally(s).justificativas.map(j => j.escolha === 'nenhuma' ? [j.avaliador, '', '', 'por que não escolheu nenhuma', j.texto] : [j.avaliador, j.escolha, s.par[j.escolha].ocr, 'por que escolheu', j.texto])));
+    const HP = hipSai(s);   /* desde a v2.36: o esperado contra o que apareceu, e o veredito */
+    if (HP) { parte('hipotese', ['atributo', 'esperado_em_B', 'apareceu', 'resultado', 'a_favor', 'contra', 'provas'], HP.itens.map(i => [cap(i.nome), i.quer, i.txt, i.st, i.f, i.c, i.n]));
+      parte('hipotese_veredito', ['veredito', 'esperado', 'motivo', 'escrita_em', 'antes_da', 'provas_na_conta', 'porque', 'proximo', 'cuidado'], [[HP.titulo, HP.diz, HP.txt, quando(HP.em), HP.antes, HP.n, HP.porque, HP.proximo, HP.cuidado]]); }
     if (s.demo) rows.unshift(['DEMONSTRAÇÃO — dados fictícios']);
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
   }
@@ -5897,14 +6156,14 @@ html:not(.tem-copia) .com-copia{display:none}
   const fichasNaAnalise = s => s.desc.fichas.some(R.fichaValida);
   const descrMd = s => { const l = fichasNaAnalise(s) ? ['A', 'B'].map(L => [s.par[L].ocr, descrDe(s, L).final]).filter(x => x[1]) : []; return l.length ? ['**Descrição para o cliente:**', '', ...l.map(x => '- ' + x[0] + ': ' + x[1].replace(/\s*\n\s*/g, ' ')), ''] : []; };
   function mdText(s) {
-    const NP = s.dir && C.lerNotas(s), VG = AN.conclusaoVigente(s), D = VG.D, dr = s.dir ? D.stats : null, st = dr || D.stats, CF = VG.CF;   /* os mesmos nomes nos dois testes; desenho diz qual é */
-    return ['---', 'tipo: triangulo-ocr', 'versao: ' + VERSAO, 'sessao: ' + s.id, 'confianca: ' + CF.nivel + (prevResumo(s) ? '\nprevisao: "' + prevResumo(s) + '"' : ''), 'data: ' + C.diaDe(s.criadaEm), 'amostra_A: "' + s.par.A.ocr + '"', 'amostra_B: "' + s.par.B.ocr + '"',
+    const NP = s.dir && C.lerNotas(s), VG = AN.conclusaoVigente(s), D = VG.D, dr = s.dir ? D.stats : null, st = dr || D.stats, CF = VG.CF, HP = hipSai(s);   /* os mesmos nomes nos dois testes; desenho diz qual é */
+    return ['---', 'tipo: triangulo-ocr', 'versao: ' + VERSAO, 'sessao: ' + s.id, 'confianca: ' + CF.nivel + (prevResumo(s) ? '\nprevisao: "' + prevResumo(s) + '"' : '') + (HP ? '\nhipotese: "' + HP.diz + '"\nhipotese_veredito: "' + HP.titulo.toLowerCase() + '"' : ''), 'data: ' + C.diaDe(s.criadaEm), 'amostra_A: "' + s.par.A.ocr + '"', 'amostra_B: "' + s.par.B.ocr + '"',
       'objetivo: "' + String(s.par.objetivo || '').replace(/"/g, "'") + '"', ...(C.alvoOk(s.par.alvo) ? ['atributo: "' + (C.prefere(s.par.alvo) ? C.alvoNome(s.par.alvo) : AN.frase(s.par.alvo)).replace(/"/g, "'") + '"'] : []), st ? 'desenho: ' + (dr ? 'pares' : st.desenho) + '\nacertos: ' + st.hits + '\nvalidas: ' + (dr ? dr.n : st.valid) + '\nlimiar: ' + st.crit + '\np: ' + (st.p == null ? 'null' : st.p.toFixed(4)) +
         (st.sim ? '\npd_max: ' + st.sim.pdMax + '\nmax_acertos_semelhanca: ' + st.sim.kmax + '\nsemelhante: ' + (st.complete ? (st.sim.similar ? 'sim' : 'nao') : 'null') : '') : 'triangulo: nao', ...(NP && NP.n ? ['nota_A: ' + casa1(NP.A), 'nota_B: ' + casa1(NP.B)] : []), ...percebido(s).filter(x => x[1]).map(([k, v]) => k + ': ' + (Array.isArray(v) ? JSON.stringify(v) : v)), s.demo ? 'demonstracao: true' : 'demonstracao: false', '---', '',
-      '# ' + s.par.A.ocr + ' × ' + s.par.B.ocr, '', '**Síntese:** ' + D.sintese, '', '**Confiança:** ' + CF.titulo + ' — ' + CF.porque, '', '**Decisão:** ' + D.decisao, '', ...descrMd(s), '```', resumoText(s), '```'].join('\n');
+      '# ' + s.par.A.ocr + ' × ' + s.par.B.ocr, '', '**Síntese:** ' + D.sintese, '', '**Confiança:** ' + CF.titulo + ' — ' + CF.porque, '', '**Decisão:** ' + D.decisao, '', ...(HP ? ['**Hipótese:** ' + cap(HP.diz) + '. ' + HP.titulo + ': ' + [HP.porque, HP.proximo].join(' '), ''] : []), ...descrMd(s), '```', resumoText(s), '```'].join('\n');
   }
   function cadernoCsv() {
-    const rows = [['data', 'origem', 'demonstracao', 'A', 'B', 'objetivo', 'status', 'validas', 'acertos', 'limiar', 'p', 'resultado', 'fichas', 'min_bancada', 'confianca', 'previsao', 'descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s', 'prova', 'atributo', 'dif_notas', 'retrogosto_A_comeco', 'retrogosto_B_comeco', 'retrogosto_A_fim', 'retrogosto_B_fim']];
+    const rows = [['data', 'origem', 'demonstracao', 'A', 'B', 'objetivo', 'status', 'validas', 'acertos', 'limiar', 'p', 'resultado', 'fichas', 'min_bancada', 'confianca', 'previsao', 'descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s', 'prova', 'atributo', 'dif_notas', 'retrogosto_A_comeco', 'retrogosto_B_comeco', 'retrogosto_A_fim', 'retrogosto_B_fim', 'hipotese', 'hipotese_veredito']];
     ST.sessoes.forEach(s => {
       const rev = s.modulos.tri && (s.tri.revelado || s.status === 'interrompida');
       const fimP = s.dir && (s.dir.revelado || s.status === 'interrompida'), dr = fimP ? C.dirStats(s) : null, st = rev ? C.triStats(s) : dr && Object.assign({ valid: dr.n }, dr);
@@ -5912,7 +6171,7 @@ html:not(.tem-copia) .com-copia{display:none}
       rows.push([fmtDate(s.criadaEm), s.origem, s.demo ? 'sim' : 'nao', s.par.A.ocr, s.par.B.ocr, s.par.objetivo || s.par.pergunta || '', s.status,
         st ? st.valid : '', st ? st.hits : '', st ? st.crit : '', st && st.p != null ? st.p.toFixed(4) : '', !s.modulos.tri && !s.dir ? 'comparação A/B (observação)' : !st ? 'oculto (em andamento)' : !st.complete ? 'incompleta' : dr ? (dr.sig ? 'direção confirmada · ' : dr.contraria ? 'direção contrária · ' : 'direção não confirmada · ') + dr.hits + '/' + dr.n : resultadoCurto(st),
         s.desc.revelada ? s.desc.fichas.filter(R.fichaValida).length : '', (tb => tb && tb.valida ? Math.round(tb.total) : '')(tempoBancada(s)),
-        s.status === 'revelada' || s.status === 'interrompida' ? AN.confiancaVigente(s).nivel : '', s.desc.revelada ? prevResumo(s) : ''].concat(PC.slice(0, 4), s.dir ? 'pares' : s.modulos.tri ? (s.modulos.desc ? 'A/B e triângulo' : 'triângulo') : 'A/B', C.alvoOk(s.par.alvo) ? (C.prefere(s.par.alvo) ? C.alvoNome(s.par.alvo) : AN.frase(s.par.alvo)) : '', (N => N && N.n ? casa1(N.d) : '')(fimP && C.lerNotas(s)), PC.slice(4)));
+        s.status === 'revelada' || s.status === 'interrompida' ? AN.confiancaVigente(s).nivel : '', s.desc.revelada ? prevResumo(s) : ''].concat(PC.slice(0, 4), s.dir ? 'pares' : s.modulos.tri ? (s.modulos.desc ? 'A/B e triângulo' : 'triângulo') : 'A/B', C.alvoOk(s.par.alvo) ? (C.prefere(s.par.alvo) ? C.alvoNome(s.par.alvo) : AN.frase(s.par.alvo)) : '', (N => N && N.n ? casa1(N.d) : '')(fimP && C.lerNotas(s)), PC.slice(4), (h => h ? [h.diz, h.titulo.toLowerCase()] : ['', ''])(hipSai(s))));
     });
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
   }
@@ -5930,19 +6189,20 @@ html:not(.tem-copia) .com-copia{display:none}
       Array.isArray(I.eventos) && I.eventos.every(ehObj) && Array.isArray(I.avisos) && Array.isArray(I.conflitos) && (I.descartados == null || Array.isArray(I.descartados)) && ALOG.curvaOk(I);
     if (!coerente) delete tr.importado; return !coerente;
   }
-  /* prova marcada vinda de um arquivo: sem dia ou sem configuração não há o que marcar; no resto, o que não se lê fica como numa configuração nova */
-  function limpaPlano(p) {
-    if (!ehObj(p) || typeof p.id !== 'string' || !ehObj(p.d) || typeof p.dia !== 'string' || diaMs(p.dia) == null) return null;
+  /* prova marcada ou à espera (sem: true) vinda de um arquivo: sem dia ou sem configuração não há o que marcar; no resto, o que não se lê fica como numa configuração nova */
+  function limpaPlano(p, sem) {
+    if (!ehObj(p) || typeof p.id !== 'string' || !ehObj(p.d) || !sem && (typeof p.dia !== 'string' || diaMs(p.dia) == null)) return null;
     const o = p.d, d = newDraft(), um = (k, l) => { if (!l.includes(d[k])) d[k] = l[0]; }, num = x => typeof x === 'number' && isFinite(x) ? x : 0, n = parseInt(o.n, 10), t = ehObj(o.torra) ? o.torra : {}, pr = ehObj(o.preparo) ? o.preparo : {};
     Object.keys(d).forEach(k => { if (typeof d[k] === 'string' && typeof o[k] === 'string') d[k] = o[k]; });
     um('modo', ['revezamento', 'dedicado', 'solo']); um('mod', ['desc', 'dir', 'tri', 'tri+desc']); um('desenho', ['diferenca', 'semelhanca']);
     d.avaliadores = Array.isArray(o.avaliadores) ? o.avaliadores.filter(x => typeof x === 'string' && x.trim()) : []; if (n >= 6 && n <= NMAX) { d.n = n; d.planoEscolhido = o.planoEscolhido === true; }
     if ([0.2, 0.25, 0.3, 0.35].includes(o.pdMax)) d.pdMax = o.pdMax; if (Number.isInteger(o.pares)) d.pares = o.pares;
-    d.alvo = o.alvoMao === true ? C.limpaAlvo(o.alvo) : null; d.alvoMao = !!d.alvo; d.previsto = limparPrevisto(o.previsto) || {};
+    d.alvo = o.alvoMao === true ? C.limpaAlvo(o.alvo) : null; d.alvoMao = !!d.alvo; d.previsto = C.limpaEspera(o.previsto) || {};
+    d.hipTxt = d.hipTxt.slice(0, 600); d.hipEm = num(o.hipEm); d.hipDe = AN.limpaHipotese(o.hipDe); const viu = ehObj(o.hipViu) && C.limpaEspera(o.hipViu.espera); d.hipViu = viu ? { espera: viu, de: typeof o.hipViu.de === 'string' ? o.hipViu.de : '' } : null;
     Object.keys(d.preparo).forEach(k => { if (typeof pr[k] === 'string') d.preparo[k] = pr[k]; }); ['A', 'B'].forEach(L => { if (ehObj(t[L])) { d.torra[L] = t[L]; limpaTorra(t[L]); } });
     if (ehObj(o.repete) && typeof o.repete.de === 'string' && typeof o.repete.em === 'number') d.repete = { de: o.repete.de, em: o.repete.em };
     if (typeof o.origemProximo === 'string') d.origemProximo = o.origemProximo; if (typeof o.idadeEm === 'string' && diaMs(o.idadeEm) != null) d.idadeEm = o.idadeEm;
-    return { id: p.id, em: num(p.em), atualizadaEm: num(p.atualizadaEm), dia: p.dia.slice(0, 10), d: soDados(d) };
+    return { id: p.id, em: num(p.em), atualizadaEm: num(p.atualizadaEm), dia: sem ? '' : p.dia.slice(0, 10), d: soDados(d) };
   }
   function lerBackup(txt) {
     const o = C.parseJSON(txt);
@@ -5966,6 +6226,8 @@ html:not(.tem-copia) .com-copia{display:none}
     const alogRuim = new Map();
     /* previsão (v2.18): só eixos conhecidos e direções válidas; o resto sai sem afetar a sessão */
     ok.forEach(s => { if (s.par.previsto == null) return; const pv = limparPrevisto(s.par.previsto); if (pv) s.par.previsto = pv; else delete s.par.previsto; });
+    /* hipótese (v2.36): sem nome, sem hora ou sem o que se espera, sai, e vale a previsão */
+    ok.forEach(s => { if (s.par.hipotese === undefined) return; const h = AN.limpaHipotese(s.par.hipotese); if (h) s.par.hipotese = h; else delete s.par.hipotese; });
     /* conclusão gravada (v2.23): malformada sai e volta a ser gravada na primeira abertura do relatório */
     ok.forEach(s => { if (s.conclusao == null) return; if (!AN.conclusaoOk(s.conclusao)) delete s.conclusao; else if (s.conclusao.original != null && !AN.conclusaoOk(s.conclusao.original)) delete s.conclusao.original; });
     /* o que o guia grava na ficha (v2.31): o que não se lê sai, o resto da ficha entra e a prévia avisa */
@@ -5978,7 +6240,7 @@ html:not(.tem-copia) .com-copia{display:none}
     ok.forEach(x => { const cur = aqui.get(x.id); if (!cur) novas.push(x); else if ((x.atualizadaEm || 0) > (cur.atualizadaEm || 0)) maisNovas.push(x); else iguais++; });
     const alogRemovidos = novas.concat(maisNovas).reduce((t, x) => t + (alogRuim.get(x.id) || 0), 0);
     /* provas marcadas (v2.35): entram as que faltam aqui e as mudadas depois; a que já virou sessão, aqui ou no arquivo, não volta */
-    const marc = Array.isArray(o.planos) ? o.planos.map(limpaPlano) : [], lidos = marc.filter(Boolean), cur = id => planos().find(p => p.id === id), jaFoi = id => ST.sessoes.concat(ok).some(s => s.marcada && s.marcada.id === id);
+    const marc = [['planos', false], ['semDia', true]].flatMap(([k, sem]) => Array.isArray(o[k]) ? o[k].map(p => limpaPlano(p, sem)) : []), lidos = marc.filter(Boolean), cur = id => planos().find(p => p.id === id), jaFoi = id => ST.sessoes.concat(ok).some(s => s.marcada && s.marcada.id === id);
     const entram = lidos.filter((p, i) => !jaFoi(p.id) && lidos.findIndex(q => q.id === p.id) === i && (!cur(p.id) || p.atualizadaEm > (cur(p.id).atualizadaEm || 0)));
     /* o arquivo tem tudo o que há aqui, tão novo quanto: depois de restaurar, ele é o backup deste aparelho */
     const trA = regTreino(), trB = TR.limpa(o.treino), so = l => JSON.stringify(l), completo = ST.sessoes.every(s => s.demo || ok.some(x => x.id === s.id && (x.atualizadaEm || 0) >= (s.atualizadaEm || 0))) && so(TR.junta(trB, trA)) === so(TR.junta(trB, [])) && planos().every(p => lidos.some(q => q.id === p.id && q.atualizadaEm >= (p.atualizadaEm || 0)));
@@ -5993,7 +6255,7 @@ html:not(.tem-copia) .com-copia{display:none}
       '<tr><td>Sessões novas (entram)</td><td class="num">' + r.novas.length + '</td></tr>' +
       '<tr><td>Mais recentes que as deste aparelho (substituem)</td><td class="num">' + r.maisNovas.length + '</td></tr>' +
       '<tr><td>Iguais ou mais antigas (ficam como estão)</td><td class="num">' + r.iguais + '</td></tr>' +
-      (r.planos.length ? '<tr><td>Provas marcadas (entram)</td><td class="num">' + r.planos.length + '</td></tr>' : '') + treina + (r.ilegiveis ? '<tr><td>Ilegíveis (ignoradas)</td><td class="num">' + r.ilegiveis + '</td></tr>' : '') + '</table>' +
+      [['Provas marcadas', r.planos.filter(p => p.dia)], ['À espera da torra ou de um dia', r.planos.filter(p => !p.dia)]].map(([t, l]) => l.length ? '<tr><td>' + t + ' (entram)</td><td class="num">' + l.length + '</td></tr>' : '').join('') + treina + (r.ilegiveis ? '<tr><td>Ilegíveis (ignoradas)</td><td class="num">' + r.ilegiveis + '</td></tr>' : '') + '</table>' +
       (r.alogRemovidos ? '<p class="tiny">' + (r.alogRemovidos === 1 ? '1 importação .alog ilegível sai' : r.alogRemovidos + ' importações .alog ilegíveis saem') + ' das sessões restauradas. Os campos de torra digitados ficam.</p>' : '') +
       (r.provasRuins ? '<p class="tiny">Em ' + nSess(r.provasRuins) + ', parte do que se marcou nos descritores ou no retrogosto está ilegível e sai. O resto da ficha fica.</p>' : '') +
       (r.notasRuins ? '<p class="tiny">Em ' + nSess(r.notasRuins) + ', há notas ilegíveis nas xícaras dos pares, e elas saem. As respostas ficam.</p>' : '') +
@@ -6008,7 +6270,7 @@ html:not(.tem-copia) .com-copia{display:none}
     if (r.treinos) ST.treino = TR.junta(regTreino(), r.treino); if (r.planos.length) poePlanos(planos().filter(p => !r.planos.some(q => q.id === p.id)).concat(r.planos));
     ST.legadoIgnorado = [...new Set((ST.legadoIgnorado || []).concat(r.ignorar))]; if (r.completo) ST.ultimoBackupEm = Date.now();
     closeModal();
-    if (save()) { const n = r.novas.length + r.maisNovas.length, q = r.planos.length, l = [n ? nSess(n) : '', q ? q + (q === 1 ? ' prova marcada' : ' provas marcadas') : ''].filter(Boolean); toast(!l.length ? 'Treino restaurado' : l.join(' e ') + (n + q === 1 ? ' restaurada' : ' restauradas')); }
+    if (save()) { const n = r.novas.length + r.maisNovas.length, q = r.planos.filter(p => p.dia).length, w = r.planos.length - q, l = [n ? nSess(n) : '', q ? q + (q === 1 ? ' prova marcada' : ' provas marcadas') : '', w ? w + (w === 1 ? ' prova à espera' : ' provas à espera') : ''].filter(Boolean); toast(!l.length ? 'Treino restaurado' : lista(l) + (n + q + w === 1 ? ' restaurada' : ' restauradas')); }
     go('historico');
   }
   function leBackup(file) { const rd = new FileReader(); rd.onload = () => abrirRestauro(file.name, String(rd.result || '')); rd.onerror = () => toast('Não consegui ler o arquivo'); rd.readAsText(file); }
@@ -6024,13 +6286,15 @@ html:not(.tem-copia) .com-copia{display:none}
     if ($('#alogCod') && UI.alogPend) return UI.alogPend.L;
     let b = em; while (b && b !== document.body && !b.querySelector('[data-alogfile]')) b = b.parentElement; const ali = b ? b.querySelectorAll('[data-alogfile]') : []; if (ali.length === 1) return ali[0].dataset.alogfile;
     const lados = alvo === 'sessao' ? S().torra : UI.draft.torra, so = x => String(x || '').replace(/[\s_]/g, '').toUpperCase(), cod = L => so(alvo === 'sessao' ? S().par[L].ocr : UI.draft[L]), f = files.find(x => /\.alog$/i.test(x.name)), n = f && so(ALOG.identificar(f.name, {}).ocr);
-    return ['A', 'B'].find(L => n && cod(L) === n) || ['A', 'B'].find(L => !(lados[L] && lados[L].importado)) || 'A';
+    const vazio = L => !(lados[L] && lados[L].importado); return ['A', 'B'].find(L => n && cod(L) === n) || ['A', 'B'].find(L => vazio(L) && !cod(L)) || ['A', 'B'].find(vazio) || 'A';
   }
   function soltou(files, em, onde) {
     if (!files.length) return; const json = files.find(f => /\.json$/i.test(f.name));
     if (json) { if (onde === 'torra') return toast('O backup entra no Histórico, com o app fora da configuração e do relatório', 5000); if (UI.view !== 'historico') go('historico'); return leBackup(json); }
     if (onde === 'backup') return toast('O .alog entra na configuração ou no relatório', 5000);
-    if (UI.view === 'home') comecaNova();
+    /* no início, o .alog é da prova que espera por ele: a única em que cabe, pelo código ou pelo lado que falta. Na dúvida, uma comparação nova */
+    if (UI.view === 'home') { const so = x => String(x || '').replace(/[\s_]/g, '').toUpperCase(), cods = files.filter(f => /\.alog$/i.test(f.name)).map(f => so(ALOG.identificar(f.name, {}).ocr));
+      const cabem = planos().filter(p => { const l = ['A', 'B'].map(L => so(p.d[L])), novos = cods.filter(c => !l.includes(c)).length; return !p.dia && novos > 0 && novos <= l.filter(x => !x).length; }); if (cabem.length === 1) abrePlano(cabem[0].id); else comecaNova(); }
     const alvo = $('#alogCod') && UI.alogPend ? UI.alogPend.alvo : UI.view === 'relatorio' ? 'sessao' : 'draft'; lerArquivosTorra(files, ladoDoArquivo(files, alvo, em), alvo);
   }
   ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
@@ -6049,6 +6313,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const s = C.newSession({ A: 'DEMO_A', B: 'DEMO_B', objetivo: 'Melhor finalização para coado, com menos secura e sem perder doçura', lote: 'lote de demonstração',
       mudancas: ['gás depois do 1C'], avaliadores: ['Ana', 'Bruno'], modo: 'revezamento', n: 12, demo: true });
     s.par.previsto = { limpeza: 'mais', docura: 'igual', corpo: 'igual' };
+    s.par.hipotese = { id: s.id, em: s.criadaEm, txt: 'Menos calor depois do 1C deve deixar o fim mais limpo e menos seco. Se vier, torro de novo do mesmo jeito; se a doçura cair, volto metade.', espera: Object.assign({ secura: 'menos' }, s.par.previsto) };
     s.tri.plano = C.buildPlan({ n: 12, mode: 'revezamento', tasters: s.avaliadores });
     s.tri.travadoEm = Date.now();
     const hits = [1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1];
@@ -6159,7 +6424,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function vRelatorioKeep(focusId) { const y = window.scrollY; $$('details.x').forEach(d => UI.open[d.dataset.key] = d.open); vRelatorio(S()); window.scrollTo(0, y);
     const el = focusId && document.getElementById(focusId); if (el) el.focus({ preventScroll: true }); }
-  document.addEventListener('toggle', e => { const d = e.target, mes = d.matches && d.matches('.mes'); if (mes && d.open) escreveMes(d); if (d.dataset && d.dataset.key && !(mes && UI.histQ)) UI.open[d.dataset.key] = d.open; if (d.dataset && /^rel-/.test(d.dataset.key)) marcaPartes(); }, true);   /* mês aberto pela busca não é escolha da pessoa */
+  document.addEventListener('toggle', e => { const d = e.target, mes = d.matches && d.matches('.mes'); if (d.open && (mes || (d.dataset && d.dataset.key === 'hist-hip'))) escreveDobra(d); if (d.dataset && d.dataset.key && !(mes && UI.histQ)) UI.open[d.dataset.key] = d.open; if (d.dataset && /^rel-/.test(d.dataset.key)) marcaPartes(); }, true);   /* mês aberto pela busca não é escolha da pessoa */
 
   document.addEventListener('click', e => {
     const el = e.target.closest('button, [data-act], svg [role="button"]'); if (!el) return;
@@ -6191,9 +6456,8 @@ html:not(.tem-copia) .com-copia{display:none}
     if (el.dataset.alvodir) { const d = UI.draft; d.alvo = Object.assign({}, alvoDo(d), { dir: el.dataset.alvodir }); d.alvoMao = true; vSetupKeep(el); return; }
     if (el.dataset.pdmax) { UI.draft.pdMax = Number(el.dataset.pdmax); vSetupKeep(el); return; }
     if (el.dataset.mod) { mudaPlano('mod', el.dataset.mod); vSetupKeep(el); return; }
-    /* previsão antes da prova: tocar marca; tocar de novo desmarca */
-    if (el.dataset.prev) { const pv = UI.draft.previsto || (UI.draft.previsto = {}), k = el.dataset.prev, v = el.dataset.dir;
-      if (pv[k] === v) delete pv[k]; else pv[k] = v; vSetupKeep(el); return; }
+    /* o que se espera em B: tocar marca; tocar de novo desmarca */
+    if (el.dataset.prev) { mudaEspera(UI.draft, el.dataset.prev, el.dataset.dir); vSetupKeep(el); return; }
     if (el.dataset.lexfam != null) return abreFamilia(el.dataset.lexfam);
     if (el.dataset.livresug != null) { const f = curFicha(s); if (!f || f.travada) return; const p = Number(el.dataset.pos), w = el.dataset.livresug, t = termoLex(w), nome = t ? t.nome : w, i = achaTermo(f, p, nome);
       return i >= 0 ? tiraTermo(i, mesmo(el)) : poeTermo(p, t, nome, 'livre'); }
@@ -6228,7 +6492,8 @@ html:not(.tem-copia) .com-copia{display:none}
         if (UI.view === 'setup' && planoDe(UI.draft)) save();   /* o que mudou já é da prova marcada: não há o que perguntar */
         else if (UI.view === 'setup' && rascunhoComConteudo(UI.draft)) return openModal('<h2 id="mTitle">Descartar a configuração?</h2><p class="small">O que você preencheu' +
           (UI.draft.torra && ((UI.draft.torra.A || {}).importado || (UI.draft.torra.B || {}).importado) ? ', inclusive os .alog importados,' : '') + ' sai deste aparelho.</p>' +
-          (!READONLY && UI.draft.A.trim() && UI.draft.B.trim() ? '<p class="small">Se a prova é para outro dia, a configuração pode esperar pronta.</p><div class="actions"><button class="btn ghost" type="button" data-act="marcar">Marcar para outro dia</button></div>' : '') +
+          (READONLY ? '' : semTorra(UI.draft) ? '<p class="small">Se ainda vai torrar, a configuração pode esperar na tela inicial.</p><div class="actions"><button class="btn ghost" type="button" data-act="sem-dia">Guardar até a torra</button></div>' :
+            '<p class="small">Se a prova é para outro dia, a configuração pode esperar pronta.</p><div class="actions"><button class="btn ghost" type="button" data-act="marcar">Marcar para outro dia</button></div>') +
           '<div class="actions-2"><button class="btn ghost" id="homeCont" type="button" data-act="fechar">Continuar</button><button class="btn danger" id="homeDescartar" type="button" data-act="home-descartar">Descartar</button></div>', '#homeCont');
         UI.draft = null; return go('home');
       case 'home-descartar': closeModal(); UI.draft = null; return go('home');
@@ -6236,6 +6501,8 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'plano': return abrePlano(el.dataset.id);
       case 'marcar': return abreDias();
       case 'marcar-ok': return marcaDia();
+      case 'sem-dia': return guardaPara('');
+      case 'hip-outra': return outraHipotese();
       case 'desmarcar': return desmarca();
       case 'retomar': return resume(el.dataset.id);
       case 'historico': return go('historico');
@@ -6368,30 +6635,8 @@ html:not(.tem-copia) .com-copia{display:none}
       /* conclusão gravada × regras desta versão: trocar é escolha sua, registrada (a anterior fica em original) */
       case 'conclusao-atual': if (!s) return; AN.usarRegraAtual(s, VERSAO); touch(s); save(); vRelatorioKeep(); announce('Conclusão desta versão aplicada.'); return;
       /* parte da conclusão que vale (a gravada, se só a regra mudou), a mesma que a tela mostra */
-      case 'proximo-ab': { const DV = AN.conclusaoVigente(s).D, p = s.proximo || DV.proximo;
-        /* adotar B só por escolha explícita (botão "Adotar B…"), nunca como efeito do resultado */
-        /* "Repetir este A/B": o mesmo par, as mesmas mudanças e as duas torras, para outro dia ou outra pessoa; nunca adota B */
-        /* "Confirmar em pares": também o mesmo par, com o atributo que a ficha deixou para confirmar. O atributo segue nas outras; se o objetivo já o diz, continua lido dele */
-        const pares = el.dataset.pares === '1' ? confirmarEmPares(s) : null, repetir = !!pares || (el.dataset.repetir === '1' && !s.adocao);
-        const mod = pares || (repetir && s.dir) ? 'dir' : DV.proximo.mod || (s.modulos.tri && s.modulos.desc ? 'tri+desc' : s.modulos.tri ? 'tri' : 'desc');
-        const alvo = pares || C.limpaAlvo(s.par.alvo), alvoMao = !!alvo && JSON.stringify(alvo) !== JSON.stringify(C.limpaAlvo(C.lerAlvo(s.par.objetivo)));
-        const adotar = !repetir && el.dataset.controle === 'B', ctrl = repetir ? s.par.A.ocr : adotar ? s.par.B.ocr : (p.controle || s.par.A.ocr);
-        /* a adoção é gravada quando o próximo A/B travar (travar): cancelar ou descartar a configuração desiste dela */
-        /* repetir o par ou torrar B de novo: a mudança é a mesma, e a previsão parte do que a ficha mostrou (Δ ≥ 1), para conferir se se repete; mudança nova começa sem previsão */
-        const vNow = DV.proximo.variante, Pf = AN.profile(s), obsPrev = {};
-        if (mod !== 'dir' && (repetir || vNow)) C.AXES.forEach(a => { const dir = R.direcao(Pf.delta[a.k]); if (dir === 'mais' || dir === 'menos') obsPrev[a.k] = dir; });
-        UI.draft = newDraft({ A: ctrl, B: repetir ? s.par.B.ocr : vNow || '', objetivo: s.par.objetivo, lote: s.lote, avaliadores: semProvisorio(s.avaliadores), modo: s.modo, preparador: s.preparador,
-          mod, alvo: alvoMao ? alvo : null, alvoMao, n: p.n || s.tri.nPlanejado,
-          desenho: s.tri.desenho || 'diferenca', pdMax: s.tri.pdMax || 0.3,
-          mudancas: repetir ? (s.par.mudancas || []).join('\n') : p.mudanca && !/^repetir/.test(p.mudanca) ? p.mudanca + (p.fase ? ' (fase: ' + p.fase + ')' : '') : p.fase && !p.mudanca ? 'mudança na fase: ' + p.fase : vNow ? (s.par.mudancas || []).join('\n') : '',
-          repete: { de: 'de ' + s.par.A.ocr + ' × ' + s.par.B.ocr, em: s.criadaEm },
-          preparo: JSON.parse(JSON.stringify(s.preparo)), origemProximo: repetir ? '' : s.id, adotarDe: adotar ? s.id : '', previsto: obsPrev,
-          previstoDe: Object.keys(obsPrev).length ? 'Preenchido com o que a ficha mostrou em ' + s.par.A.ocr + ' × ' + s.par.B.ocr + ' (' + fmtDate(s.criadaEm) + '), para conferir se volta a aparecer. Mude ou desmarque à vontade.' : '' });
-        /* idades pós-torra são do dia da prova: nunca repetidas (nem o checklist de bancada, que newDraft já zera) */
-        Object.assign(UI.draft.preparo, { destoou: false, idadeA: '', idadeB: '' });
-        UI.draft.torra.A = JSON.parse(JSON.stringify(ctrl === s.par.B.ocr ? s.torra.B : s.torra.A));
-        if (repetir) UI.draft.torra.B = JSON.parse(JSON.stringify(s.torra.B));
-        return go('setup'); }
+      case 'proximo-ab': UI.draft = proximaDe(s, { pares: el.dataset.pares === '1', repetir: el.dataset.repetir === '1', adotar: el.dataset.controle === 'B' }); return go('setup');
+      case 'torrar-b': return torrarDeNovo(el.dataset.id);
       case 'imprimir': window.print(); return;
       case 'parte': { abreParte(el.dataset.k); const y = $('.rel-partes').getBoundingClientRect().top - topoVisto() - 16; if (y < 0) window.scrollBy(0, y); return; }   /* do meio de uma parte comprida, a outra começa do começo */
       case 'copiar-descr': return copyText($('#descr' + el.dataset.l).value, 'Descrição copiada');
@@ -6417,7 +6662,7 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'restaurar-ok': return aplicarRestauro();
       case 'demo': { let d = ST.sessoes.find(x => x.demo); if (!d) { d = makeDemo(); ST.sessoes.push(d); } UI.cur = d.id; return go('relatorio'); }
       /* sessão revelada abre no relatório, mesmo com ficha acrescentada em andamento (o relatório oferece continuar ou descartar) */
-      case 'abrir': { const x = ST.sessoes.find(y => y.id === el.dataset.id); if (!x) return; UI.cur = x.id; if (OPEN.includes(x.status)) return resume(x.id); return go('relatorio'); }
+      case 'abrir': { const x = ST.sessoes.find(y => y.id === el.dataset.id); if (!x) return; if (UI.view === 'historico') UI.naHip = !!el.closest('[data-key="hist-hip"]'); UI.cur = x.id; if (OPEN.includes(x.status)) return resume(x.id); return go('relatorio'); }
       case 'ficha-pend-continuar': return resume(s.id);
       case 'ficha-pend-descartar': { const f = curFicha(s); if (!f || f.travada) return go(s.status === 'revelada' || s.status === 'interrompida' ? 'relatorio' : 'desc');
         return openModal('<h2 id="mTitle">Descartar a ' + (f.avaliador === NOME_SOLO ? 'sua ficha' : 'ficha de ' + pes(f.avaliador || 'outro avaliador')) + '?</h2><p class="small">O que foi marcado nela se perde. As fichas travadas, a análise e o relatório não mudam.</p>' +
@@ -6464,7 +6709,7 @@ html:not(.tem-copia) .com-copia{display:none}
   window.addEventListener('storage', e => { if (e.key === C.STORE_KEY) outraAbaGravou(); else if (e.key === PREFS_KEY) { PREFS = lePrefs(); aplicaPrefs(); } });
   /* no papel vai tudo aberto, pelo botão ou pelo menu do navegador, menos o grupo de campos em branco; depois, cada dobra volta a ser como estava */
   window.addEventListener('beforeprint', () => {
-    soltaDesenho(); $$('details.mes').forEach(escreveMes);
+    soltaDesenho(); $$('details.mes, [data-key="hist-hip"]').forEach(escreveDobra);
     $$('details.x, details.conf-mais').forEach(d => { if (d.dataset.antes == null) d.dataset.antes = d.open ? '1' : ''; d.open = true; });
     $$('.so-cheio').forEach(b => b.toggleAttribute('data-vazio', ![...b.querySelectorAll('input,textarea')].some(i => i.value.trim())));
   });
@@ -6508,10 +6753,10 @@ html:not(.tem-copia) .com-copia{display:none}
      Tela, fase ou passo novo precisa da sua: testes/desenho.js confere */
   const RELOGIO_AJUDA = 'O relógio começa em “Água servida” e avisa no fim da infusão, aos 8 min, quando já dá para provar, e aos 14 min, o fim da janela de prova.';
   const AJUDA = {
-    home: ['<b>Preparar.</b> Diga quais são as duas torras e o que mudou. O app sorteia as posições das xícaras. Se a prova é para outro dia, a configuração espera em “Provas marcadas”.', '<b>Provar e registrar.</b> Descreva cada xícara e escolha a que serve melhor ao objetivo, sem saber qual é qual.',
+    home: ['<b>Preparar.</b> Diga quais são as duas torras e o que mudou. O app sorteia as posições das xícaras. Se a prova é para outro dia, ou se B ainda vai ser torrada, a configuração espera aqui.', '<b>Provar e registrar.</b> Descreva cada xícara e escolha a que serve melhor ao objetivo, sem saber qual é qual.',
       '<b>Interpretar.</b> No fim, o app mostra qual era qual, quanto os dados sustentam e o que fazer na próxima batelada.', 'As sessões ficam só neste aparelho: de vez em quando, baixe um backup no Histórico.'],
-    setup: ['<b>Controle (A)</b> é a torra que você já usa; <b>variante (B)</b>, a que mudou. Se houver os arquivos .alog, eles preenchem os dados da torra: dá para escolher de uma vez os das duas e os registros do painel (.md).', 'O <b>objetivo</b> decide a escolha no fim: escreva o que deveria melhorar na xícara.',
-      'A comparação cega A/B basta no dia a dia. Para confirmar, a prova em pares pergunta por um atributo ou pela sua preferência, e o triângulo, se dá para perceber alguma diferença.', 'Para provar sem mais ninguém, escolha “Embaralhar sem olhar”.'],
+    setup: ['<b>Controle (A)</b> é a torra que você já usa; <b>variante (B)</b>, a que mudou. Os .alog das duas e os registros do painel (.md), escolhidos juntos, preenchem os dados da torra.', 'O <b>objetivo</b> decide a escolha no fim. <b>Sua hipótese</b> é o que a mudança deve fazer: escreva antes de torrar B e guarde até lá.',
+      'No dia a dia, basta a comparação cega A/B. Para confirmar, a prova em pares pergunta por um atributo ou pela sua preferência, e o triângulo, se dá para perceber diferença.', 'Para provar sem mais ninguém, escolha “Embaralhar sem olhar”.'],
     'tri.rodada': ['Cada rodada é uma tríade: três xícaras, duas iguais e uma diferente.', ['Você monta, embaralha sem olhar e prova. O mapa serve só para marcar os fundos.', 'A tela diz quem prepara e quem prova. Entregue o aparelho a quem prepara: só essa pessoa vê o mapa.'],
       '“Algo saiu do protocolo?” registra um desvio, refaz a última rodada ou interrompe a série.'],
     'tri.mapa': [['O mapa diz qual torra vai na xícara de cada fundo. Depois de embaralhar, só a marca diz qual é qual.', 'Só quem prepara olha esta tela. O mapa diz qual torra vai em cada posição da mesa.'], 'Use a mesma receita nas três e sirva todas juntas, para chegarem à prova na mesma temperatura.', RELOGIO_AJUDA],
@@ -6538,9 +6783,9 @@ html:not(.tem-copia) .com-copia{display:none}
     'desc.lado': ['A ficha está travada: agora, sim, vire as xícaras e olhe os fundos.', 'Toque no número que estava na xícara da esquerda. É ele que diz qual torra era qual.', 'Se as xícaras saíram do lugar, use “Não sei qual estava à esquerda”: a ficha fica guardada, fora da análise.'],
     'desc.pref': ['Escolha a xícara que serve melhor ao objetivo, mesmo que a outra tenha notas mais altas.', '“Sem preferência” também é resposta. Não quer dizer que as torras são iguais.', 'Travar fecha a ficha, e ela não muda mais.'],
     'desc.travada': ['A ficha está guardada e não muda mais.', ['Outra ficha pede um par novo, porque as xícaras já foram viradas.', 'Outra pessoa pode fazer a ficha dela nas mesmas xícaras, se não viu o mapa.'], 'Espere todos terminarem para abrir o relatório: é ele que mostra qual torra era qual.'],
-    relatorio: ['Leia de cima para baixo: o que se percebeu na xícara, quanto os dados sustentam e o que fazer agora.', '“Criar próximo A/B” abre a próxima comparação já preenchida com a decisão.', 'Em “Detalhes” estão as notas e os descritores lado a lado, os dados das torras e a estatística. “Exportar” leva tudo para fora do app.'],
+    relatorio: ['Leia de cima para baixo: o que se percebeu na xícara, quanto os dados sustentam e o que fazer agora.', 'Se você escreveu uma hipótese, “Detalhes” traz o veredito e o que falta para confiar nele. Se for torrar B de novo, um botão ali já guarda a próxima prova.', '“Criar próximo A/B” abre a próxima comparação já preenchida com a decisão.', 'Em “Detalhes” estão as notas e os descritores lado a lado, os dados das torras e a estatística. “Exportar” leva tudo para fora do app.'],
     legado: ['Esta série começou na primeira versão do app, que não guardava o plano de cada pessoa.', '“Abrir a v1 e concluir” leva às rodadas que faltam, com os mesmos dados.', '“Encerrar aqui como incompleta” revela o que já foi feito, sem conclusão estatística.'],
-    historico: ['As sessões ficam aqui por data. Toque numa para abrir o relatório, ou para continuar de onde parou.', 'O backup guarda tudo num arquivo só. “Restaurar backup” acrescenta o que falta e não apaga nada.', 'Para apagar uma sessão, abra-a: o botão fica no fim do relatório.'],
+    historico: ['As sessões ficam aqui por data. Toque numa para abrir o relatório, ou para continuar de onde parou.', 'Em “Entre sessões” está o que se repete de uma prova para a outra, com as suas hipóteses e o que falta em cada uma.', 'O backup guarda tudo num arquivo só. “Restaurar backup” acrescenta o que falta e não apaga nada.', 'Para apagar uma sessão, abra-a: o botão fica no fim do relatório.'],
     biblioteca: ['Toque numa família na roda, ou busque pelo nome, por um sinônimo ou pelo que a nota lembra, como “doce escuro”.', '“Descobrir por características” faz as perguntas da prova, sem anotar nada: bom treino com qualquer café ou alimento.', 'Cada termo diz o que observar, como conferir em casa, com o que se confunde e um exercício curto.', 'A última linha diz se o nome tem correspondente no léxico da WCR ou se foi acrescentado pela OCR.'],
     treino: ['“Para agora” escolhe o exercício: o que saiu errado, o que está na hora de repetir, o que ficou em dúvida numa prova sua ou um novo.', 'Quem acerta depois de um intervalo recebe um intervalo maior: 1, 3, 7, 21 e 60 dias. Um erro traz de volta no dia seguinte.', '“Só palavras” treina o nome, sem material. O paladar se treina às cegas.', 'O treino fica fora das provas: não muda nenhuma análise.'],
     'treino.monta': ['Os olhos fechados são o que faz valer: a cor e o copo entregam antes da boca.', 'Você põe os copos na ordem combinada e só depois os vira. O nome escrito embaixo é a resposta.', 'Pode sair do app enquanto prepara: o exercício volta aqui.'],
@@ -6552,6 +6797,7 @@ html:not(.tem-copia) .com-copia{display:none}
   const PALAVRAS = [['Controle (A) e variante (B)', 'Controle é a torra que você já usa. Variante é a que mudou e está em prova.'],
     ['Travar', 'Fechar o plano ou a ficha. Depois disso não muda, para que o resultado não influencie a regra nem a resposta.'],
     ['Par novo', 'Duas xícaras servidas de novo, com as posições sorteadas outra vez. É preciso quando quem vai provar já viu o mapa, ou quando as xícaras já foram viradas.'],
+    ['Hipótese', 'O que você espera que uma mudança na torra faça na xícara, escrito antes de provar. O app confere às cegas e soma as provas da mesma hipótese.'],
     ['Descritor', 'Aroma, sabor ou sensação que você reconhece na xícara, como caramelo ou maçã vermelha.'],
     ['Com ajuda', 'Descritor que você escolheu numa lista ou no guia, em vez de escrever por conta própria. As sessões antigas não guardavam essa diferença.'],
     ['Retrogosto', 'O que fica depois de engolir: quanto dura, se termina limpo e que sabor permanece. Durar mais não é ser melhor.'],
@@ -6577,6 +6823,7 @@ html:not(.tem-copia) .com-copia{display:none}
     '<p><b>Abaixo do limiar</b> O resultado é "diferença não detectada nas condições desta prova". Isso não prova que são iguais. Pode ser que a mudança não chegue à xícara, que seja sutil para este n ou que o preparo tenha embaçado o sinal.</p>' +
     '<p><b>Diferença ou semelhança</b> Escolha antes de começar. Diferença responde "a mudança chega à xícara?" (para mudanças que deveriam melhorar). Semelhança responde "dá para mudar sem alterar a xícara?" (torra mais curta, menos gás, outro lote): conclui se os acertos ficarem abaixo de um máximo travado, com β\u00a0=\u00a00,05. Ela pede mais rodadas — a tela de configuração mostra o n exato para a margem e o número de avaliadores. Semelhança demonstrada não escolhe por você: adotar B é um botão à parte no relatório.</p>' +
     '<p><b>Da percepção à palavra</b> Dar nome a um aroma é difícil até para quem tem treino, e uma lista na frente puxa para as palavras dela. Por isso a impressão livre vem primeiro, “Não sei o nome” vai do geral ao específico e aceita parar na família, e o relatório separa o que veio com ajuda.</p>' +
+    '<p><b>Por que escrever a hipótese antes</b> Depois de provar, é fácil achar uma explicação que combine com o que se sentiu. Escrita antes, a ideia pode dar errado, e só por isso vale quando dá certo. A sorte acerta a direção de um atributo em cerca de 1 em cada 3 provas. Por isso o app só fala em hipótese sustentada depois de provas repetidas, com B torrada mais de uma vez, e volta atrás quando uma prova nova contraria.</p>' +
     '<p><b>Ficha e escolha</b> A ficha descreve (intensidade, escala OCR própria); a escolha julga pelo objetivo. São separadas, como o Coffee Value Assessment da SCA separa a avaliação descritiva da afetiva. Esta não é a ficha oficial da SCA.</p>' +
     '<p><b>Defeitos</b> O app registra sinais observáveis e só depois sugere hipóteses, com alternativas e o próximo dado a medir. Nada vira diagnóstico automático.</p>';
   /* a chave da ajuda: a tela; na prova, a fase; na ficha, o passo. Sem sessão ou sem fase, a mesma tela que draw() mostra nesse caso */

@@ -114,9 +114,9 @@ async def preferencias(nav, url, Tela, gerado):
             onde = "()=>Math.round(LIDO.getBoundingClientRect().top-document.querySelector('#topbar').getBoundingClientRect().bottom)"; f = []; lidos = 0
             await t.guarda(gerado); await t.abre(); await t.js(PREPARA); await t.js("async()=>{ await tap('[data-act=\"historico\"]'); document.querySelectorAll('details[data-mes]').forEach(m=>m.open=true); await w(200); document.querySelector('[data-act=\"abrir\"]').click(); await w(400); if(!document.querySelector('#relLista')?.checkVisibility()) document.querySelectorAll('.rel-detalhes details.x').forEach(d=>d.open=true); await w(200); }"); alto = await t.js('document.documentElement.scrollHeight-innerHeight')
             fim = [] if l < 1000 else await t.js("async([le,alto])=>{ const o=[], f=eval(le); for(let y=120;y<alto;y+=20){ scrollTo(0,y); const x=f(); if(x&&x[2]===2) o.push(y); } scrollTo(0,0); await w(100); return o; }", [LENDO, alto])   # onde a primeira coluna já acabou
-            for y0 in [round(alto * q) for q in (.2, .5, .8)] + fim[len(fim) // 2:][:1] + fim[-1:]:
+            for y0 in [round(alto * q) for q in (.2, .5, .8, .35, .65)] + fim[len(fim) // 2:][:1] + fim[-1:]:
                 await t.js('y=>scrollTo(0,y)', y0); await t.pg.wait_for_timeout(400); x = await t.js(LENDO)
-                if not x: continue   # caiu num gráfico
+                if not x or (l < 1000 and lidos == 3): continue   # caiu num gráfico, ou já bastam os lugares lidos
                 lidos += 1
                 for v in ('maior', 'normal'):
                     await t.pg.wait_for_timeout(760); await t.js("document.querySelector('#helpBtn').click()"); await t.js(ABRE); await toca(t, 'letra:' + v); await t.js("tap('.modal .actions .btn')"); await t.pg.wait_for_timeout(250); y = await t.js(onde)

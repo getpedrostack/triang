@@ -114,5 +114,7 @@ const texto = l => l.replace(/\\'/g, ''); js.split('\n').forEach((l, i) => { for
 
 /* ---------- o Safari anterior ao 16.4 não lê (?<= nem (?<!: uma só no script e o app inteiro abre em branco ---------- */
 for (const m of html.matchAll(/\(\?<[=!]/g)) erro(m.index, 'expressão regular que deixa o app em branco no Safari antigo', html.slice(m.index - 30, m.index + 30));
+/* ---------- um nome declarado duas vezes, ou uma chave a mais, e o app inteiro abre em branco: aqui se sabe na hora, com a linha ---------- */
+for (const m of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) try { new (require('vm').Script)(m[1], { filename: 'index.html', lineOffset: html.slice(0, m.index).split('\n').length - 1 }); } catch (e) { erros.push('script que não abre · ' + String(e.stack).split('\n').filter(l => l.trim()).slice(0, 1).concat(e.message).join(' · ')); }
 console.log(erros.length ? erros.join('\n') + '\n' + erros.length + ' DESVIO(S) DO SISTEMA VISUAL' : 'sistema visual ok: ' + Object.keys(T).length + ' tokens · ' + nomes.length + ' ícones · ' + classes.size + ' classes · 2 temas · ' + EXCECOES.length + ' exceções justificadas · ' + limites + ' limites de encaixe descritos · menor contraste de texto ' + menor.toFixed(1).replace('.', ','));
 process.exit(erros.length ? 1 : 0);

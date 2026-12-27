@@ -19,6 +19,136 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.36 · 27/12/2026
+
+**Em uma frase:** a ideia de torra passa a ter um lugar antes da torra, uma resposta depois da prova e um caminho até a próxima batelada: escreve-se o que a mudança deve fazer, prova-se às cegas, e o relatório diz se veio, se foi sorte possível e o que falta.
+
+O pedido era o ciclo inteiro: torra, prova, hipótese, mudança, nova torra, nova prova cega, confirmação ou revisão. O app já tinha as pontas. Faltava o que liga uma prova à outra.
+
+### Problemas encontrados na v2.35
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| **Cada prova começava do zero.** A previsão era conferida só na própria sessão: três provas da mesma ideia eram três respostas soltas, e nada dizia se já bastavam | relatório: "Previsto: 2 de 2", por sessão. Histórico: a mesma conta, uma linha por sessão | alta | toda ideia testada mais de uma vez | alto |
+| **A ideia não tinha onde ficar antes da torra.** Travar pede os dois códigos, e marcar para outro dia pede o dia. Sem B, sair jogava fora o que se escreveu | a tela: "Descartar a configuração?". Quem escrevia, escrevia depois de torrar | alta | toda batelada planejada | médio |
+| Amargor e secura não se podiam esperar: a previsão só tinha os seis eixos | a configuração. São os dois de que mais se fala quando a torra passa do ponto | alta | quase toda ideia sobre o fim da torra | médio |
+| Não havia lugar para o porquê, nem para "se der certo, faço isto; se não der, aquilo" | a configuração | média | toda ideia de torra | baixo |
+| **Do relatório à próxima torra, a ideia se perdia.** Sem preferência clara, "Criar próximo A/B" abria sem a mudança e sem a previsão | tocando no botão | alta | toda prova que pede repetição | médio |
+| A prova em pares não conversava com a ficha: a mesma pergunta, duas respostas em dois lugares | os dois relatórios | média | quem confirma em pares | médio |
+| Objetivo que termina em ponto saía com dois no critério da próxima prova | "sem amargor no fim.. Preferência" | baixa | objetivo escrito como frase | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **"Sua hipótese"**, no lugar da previsão: oito coisas que se podem esperar (os seis eixos, amargor e secura), menos, igual ou mais, e por quê. Embaixo, o que conta contra, dito antes da prova | só é teste se puder dar errado. Ler antes o que a derruba evita mudar de ideia depois |
+| **"Guardar até a torra"**: a configuração espera na tela inicial, sem dia e sem o código que falta. Os arquivos soltos depois entram no lado vazio | é antes de torrar que a ideia existe. O app sabe se ela foi escrita antes da torra de B ou só antes da prova, e diz |
+| **O veredito**, no alto do relatório e em "Sua hipótese": sustentada, em parte, contradita, inconclusiva ou necessita de repetição, com o porquê e o que fazer. Embaixo, o que se esperava contra o que apareceu | são os cinco nomes do pedido, tirados de regras escritas, nunca de uma nota |
+| **As provas da mesma hipótese se somam**, em qualquer ordem, também as em pares, que valem no lugar das fichas da mesma batelada de B | uma prova só acerta a direção por sorte em cerca de 1 em 3 vezes. É a soma que diz alguma coisa |
+| Mudou o que se espera? É outra hipótese, e a conta recomeça. A tela avisa e tem volta | a prova que sugeriu a mudança não pode contar a favor dela |
+| **"Torrar B de novo"**, ao lado do veredito que pede outra batelada: um toque guarda a próxima prova, com o controle, a mudança e a hipótese, à espera da torra. "Criar próximo A/B" leva ao mesmo lugar | era onde o ciclo se partia |
+| **"Suas hipóteses"**, no Histórico: uma por bloco, com a mudança de torra, o veredito, o que falta e as provas. A busca as encontra | é o caderno do que já se aprendeu sobre o torrador |
+| Resumo, nota .md, CSV, JSON e CSV do Histórico levam a hipótese e o veredito | o que se aprende tem de sair do aparelho |
+
+### A conta
+
+- **Uma prova** diz a direção de cada atributo: B − A, pela média das fichas, com o corte de 1 ponto de sempre. Amargor e secura saem dos sinais, das palavras anotadas e do retrogosto. "Chocolate amargo" é sabor, não amargor.
+- **Firme** é o atributo sem nenhuma prova contrária e com provas a favor em número que a sorte não explica: a tabela do triângulo (acaso de 1 em 3, α 0,05): 3 de 3, 4 de 5, 5 de 7. Uma série em pares confirmada já firma.
+- **Sustentada** pede tudo o que se esperava firme, mais de uma batelada de B e uma mudança só na torra. Com duas mudanças, ou com uma diferença que o `.alog` mostra e ninguém escreveu, é no máximo "em parte".
+- **A sorte, simulada com a própria função do app:** sem efeito nenhum e olhando depois de cada prova, até oito, a hipótese chega a "sustentada" em 5 a 9 % das vezes, conforme quem prova varie de 0,7 a 1,5 ponto. Com um efeito de 3 pontos, chega em 95 % das vezes em até cinco provas.
+- **"Igual" não cai com uma prova.** A sorte sozinha muda uma nota em 1 ponto ou mais em 62 a 82 % das provas (simulado). Só cai se mudar sempre para o mesmo lado.
+- **Uma prova ao contrário já se chama contradita; uma a favor não se chama sustentada.** Simulado: se a mudança valesse 3 pontos, uma prova sairia ao contrário em 0 a 5 % das vezes; a favor, sem efeito nenhum, sai em 31 a 41 %. Mas com um efeito de 1 ponto o contrário ainda sai em 8 a 25 %, e por isso o texto manda provar de novo antes de abandonar a ideia.
+- **Nada disso entra na decisão nem na confiança.** `decide_cmp` com 4.000 sessões: igual à v2.35.
+
+### Antes e depois
+
+| Medida | v2.35 | v2.36 |
+|---|---|---|
+| Do veredito à próxima prova guardada, com a mudança e o que se espera | não havia onde guardar sem o código de B e sem o dia; a mudança se escrevia de novo | 1 toque |
+| O que se pode esperar de B | 6 atributos | 8, com o porquê |
+| Provas que o app soma para responder | 1 | todas as da mesma ideia |
+| Ideia escrita antes da torra | perdia-se ao sair | espera na tela inicial, e o relatório diz que foi antes |
+| Caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | igual |
+| Processador: abrir o app · Histórico com 48 e com 200 sessões | 107 · 35 · 49 ms | 115 · 41 · 60 ms |
+| Processador: escolha na configuração · relatório | 18 · 61 ms | 20 · 65 ms, dentro da faixa entre voltas |
+| Tamanho da página · comprimida | 873 · 289 KB | 917 · 303 KB |
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| **o veredito pedia outra torra, e nenhum botão levava a ela** | desta rodada; achado percorrendo o ciclo inteiro como quem usa. Cada tela estava certa sozinha |
+| a tabela "o que se esperava × o que apareceu" virava uma pilha sem rótulos com a letra a 200 % | desta rodada; visto em foto. A auditoria não acusava, e agora acusa |
+| "Parcialmente sustentada" com uma prova só, que soa mais forte que "Necessita de repetição" | da primeira versão das regras. Sustentar, inteira ou em parte, passou a pedir repetição |
+| um "igual" derrubado por uma prova | da primeira versão das regras; a simulação mostrou que a sorte faz isso quase sempre |
+| o app inteiro em branco, por um nome de função repetido, e o verificador dizendo que estava tudo certo | desta rodada. `desenho.js` agora lê cada script como o navegador leria |
+| o selo "esta prova" esticado numa barra da largura da tela; a segunda linha de uma célula embaixo do ícone; os parágrafos do veredito colados; 96 letras numa linha no computador | desta rodada; vistos em foto |
+| a linha da sessão no Histórico contava só os seis eixos, e o relatório, também o amargor | desta rodada; achado comparando as duas telas |
+| sessão sem ficha com hipótese: o relatório não dizia nada | desta rodada; achado contando de novo 48 sessões geradas |
+| "(−0,5)" partido no meio da tabela, de 300 a 320 px e com a letra a 125 e a 150 % | desta rodada; bateria. Abaixo de 19rem, cada atributo virou um bloco |
+| do relatório de uma prova para o de outra, a volta levava ao início; e, saindo da hipótese, ao topo do Histórico | desta rodada; achado ao corrigir o seguinte |
+| todas as provas escritas com a dobra fechada: Histórico de 31 para 43 ms | desta rodada; bateria. Agora só quando abre, como os meses |
+| ajuda da configuração com cinco frases, 36 px além da janela | desta rodada; bateria |
+| a lista de hipóteses custava o quadrado das sessões: 600 ms com 300 no computador, e bem mais no celular | desta rodada; achado relendo o código. Agora é uma passada só, com um índice da biblioteca, e o teste conta leituras, não tempo |
+| uma data que não existe, num arquivo estragado, derrubava a exportação JSON da sessão | desta rodada; mesma releitura |
+| botão do termo de duas letras com 37 px de largura; aspas retas na linha da dobra enquanto se digita | de antes; achados pelos toques ao acaso |
+| o nome do diagnóstico passava 16 px da borda, a 320 px com a letra a 200 % | de antes: a v2.35 falhava nas mesmas 12 telas. Uma linha de estilo |
+
+### Decisões
+
+- **O veredito fica fora da decisão, da confiança e da conclusão gravada.** Ele acompanha cada prova nova; a conclusão é daquela sessão.
+- **O que se espera não aparece na prova, no início nem no plano lido.** Quem vai provar pode estar olhando.
+- **Batelada nova, código em branco.** Repetir o código antigo contaria como a mesma batelada. Para provar de novo a mesma, há "Repetir A/B".
+- **A configuração sem dia mora à parte das marcadas** (`semDia`), porque a v2.35 leria a falta do dia como a prova mais atrasada de todas.
+- **A previsão das sessões antigas vale como hipótese,** com o nome da própria sessão: nada se perde, e nada se soma sem que alguém tenha dito que é a mesma ideia.
+- **Os textos dizem para quem vale:** quem provou, este torrador, estes cafés.
+
+**Pensado e recusado:** uma chance em porcentagem ("73 % sustentada"), que ninguém saberia conferir; o app sugerir hipóteses a partir dos `.alog`, porque a ideia tem de ser de quem torra, e "Torra × xícara" já mostra as associações; mudar a decisão pelo veredito; pôr a hipótese na tela inicial.
+
+### Maturidade
+
+As 23 notas são as da v2.35. A hipótese liga caminhos que existiam e não muda os que se usam todo dia. A Intuitividade continua 7, a mais baixa: ninguém de fora escreveu uma hipótese aqui ainda.
+
+### Testes
+
+- **Bateria inteira, duas vezes** (84 roteiros). Na primeira, 20 acusações de seis causas, todas corrigidas. Na segunda, uma, que era do teste.
+- **Depois da segunda** vieram quatro correções pequenas: a lista de hipóteses numa passada só, o índice da biblioteca, a data que não existe e a conta que a configuração mostra. As respostas saíram iguais em 248 sessões e 387 palavras, e os dez roteiros que elas tocam rodaram no arquivo final. A bateria inteira não foi repetida nele.
+- **Sem navegador, no arquivo final:** conclusão 56, descrição 48, hipótese 100, pares 182, régua 63, características 29, treino 57, variação 51. `decide_cmp`, 4.000 sessões: mesma decisão e mesma confiança da v2.35, com e sem hipótese.
+
+- **Roteiro novo,** `hipotese`: escrever, guardar até a torra, prova cega (as telas com e sem hipótese, iguais letra por letra), veredito, ciclo, Histórico, contas refeitas à parte em sessões geradas, exportações, backup e ida e volta à v2.35. **Teste novo sem navegador,** `hipotese.js`, com 100 conferências.
+- **20 estados novos** nas fotos e na auditoria (165 ao todo), e uma verificação nova: cabeçalho de tabela desfeito.
+- **62 defeitos plantados,** 24 nas regras e 38 nas telas. Da primeira vez, 55 foram acusados. Os 7 que passaram mostraram onde o teste era fraco: um só olhava quem prova sozinho, outro não lia a linha inteira do CSV. Hoje os 62 são acusados. Ao reforçar um deles apareceu mais um defeito do app: duas hipóteses com o mesmo nome e expectativas diferentes viravam uma só na lista. Só um arquivo mexido à mão chega a isso.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `pares` | depois de confirmar B, a próxima abre com o código de B em branco | batelada nova, código novo |
+| `pares` | os toques dobrados têm a hora marcada | com o computador ocupado, o segundo chegava depois da trava e valia como toque de verdade |
+| `configurar390` `configurar768` | o teste preenche B antes de "Travar" | a próxima da demonstração agora pede a batelada nova |
+| `pares` | o limiar de cada plano, lido com o espaço que não quebra | o que se reescreve enquanto se digita passou a ter a tipografia do resto |
+| `agenda` | o aviso de 4 s é lido na hora do toque | com o computador ocupado, o teste chegava depois de ele sumir |
+| `ajuda390` `ajuda768` | 14 porquês, e não 13 | entrou "Por que escrever a hipótese antes" |
+| `historico` | no papel, as provas das hipóteses se contam à parte das sessões | a mesma prova aparece nas duas listas |
+| `preferencias` | mais pontos de leitura sorteados | dos três de antes, dois podiam cair numa parte fechada |
+| `comparar` | a linha "previsão: X de Y" do Histórico, só contra versões até a v2.35 | passou a contar amargor e secura |
+
+### Limites e pendências
+
+- **O ciclo só foi percorrido com sessões simuladas.** Falta a primeira hipótese de verdade, escrita antes de uma torra.
+- As regras do veredito são do app, não de uma norma. O corte de 1 ponto é o de sempre; quanto quem prova varia, só as notas dos pares medem.
+- Com muita coisa esperada, é mais fácil uma delas vir por sorte. O app avisa a partir de quatro, e não corrige a conta.
+- Continuam: ninguém provou a 371 nem a 372; tudo medido no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. A primeira hipótese de verdade: a 371 × 372, a partir de 01/01/2027.
+2. Duas perguntas sobre o mesmo par de xícaras, sem servir tudo de novo.
+3. O tempo por etapa da bancada, para saber onde vão os 30 minutos.
+4. Xícaras iguais escondidas no meio da prova, para medir quanto as notas variam sem depender dos pares.
+
+---
+
 ## v2.35 · 26/12/2026
 
 **Em uma frase:** o app passa a caber no dia e no olho de quem usa: a prova espera pronta até o dia certo, o plano é lido em frases antes de travar, o relatório e o Treino usam a largura do computador, e a cor, a letra e o aviso do relógio são de cada um.

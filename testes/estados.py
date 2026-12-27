@@ -62,7 +62,7 @@ def comprida(ss):
     if s.get('dir'): atributo(ss)
     else: par['previsto'] = {k: 'mais' for k in ('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza')}
     for f in s.get('desc', {}).get('fichas', []):
-        f['descritores'] = [{'pos': p, 'familia': None, 'termo': x, 'fase': 'fragrância (pó seco)', 'intensidade': 'média', 'livre': True} for p in (0, 1) for x in (frase, 'caramelo/rapadura/melado')]
+        f['descritores'] = [{'pos': p, 'familia': None, 'termo': x, 'fase': 'fragrância (pó seco)', 'intensidade': 'média', 'livre': True} for p in (0, 1) for x in (frase, 'caramelo/rapadura/melado', 'pó')]   # e o termo mais curto que alguém digitaria
         f['sinais'] = {str(p): {'estado': 'registrado', 'itens': [{'sinal': 'fim levemente medicinal que some quando a xícara esfria', 'fase': 'sensação na boca', 'intensidade': 'em parte das provas', 'livre': True}]} for p in (0, 1)}
         f['livre'] = {'0': frase, '1': 'caramelo/rapadura/melado'}; f['esfriar'] = {'0': frase, '1': frase}
         if f['preferencia'].get('escolha') is not None: f['preferencia']['justificativa'] = frase
@@ -147,8 +147,44 @@ def marcadas(*provas):
     return faz
 DIA = "await tap('[data-act=\"marcar\"]'); await w(100);"
 
-ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"
+# ---------- a hipótese (v2.36): escrita na configuração, guardada até a torra e conferida em uma ou mais provas ----------
+IDEIA = 'Menos calor depois do 1C deixa o fim mais limpo. Se vier, torro de novo do mesmo jeito; se não vier, volto 2 mbar.'
+def por_torrar(d): d['B'] = ''; d['torra']['B'].pop('importado', None)
+def ideia(d): d.update(previsto={'docura': 'mais', 'amargor': 'menos', 'corpo': 'igual'}, hipTxt=IDEIA, hipEm=agora() - 864e5)
+def continua(d): ideia(d); d.update(hipDe={'id': 'h1', 'em': agora() - 40 * 864e5, 'txt': IDEIA, 'espera': dict(d['previsto'])}, hipViu={'espera': {'acidez': 'menos'}, 'de': 'Preenchido com o que a ficha mostrou.'})
+def outra_ideia(d): continua(d); d['previsto']['acidez'] = 'menos'
+def ideia_enorme(d): d.update(previsto={k: ('mais', 'menos', 'igual')[i % 3] for i, k in enumerate(('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza', 'amargor', 'secura'))}, hipTxt=('caramelo/rapadura_queimada ' * 30)[:600])
+def esperando(*provas):
+    """configurações guardadas sem dia"""
+    def faz(b):
+        st = json.loads(marcadas(*[(0, *fs) for fs in provas])(b)[rodar.CHAVE]); st['semDia'] = [dict(p, dia='') for p in st.pop('planos')]; return {rodar.CHAVE: json.dumps(st)}
+    return faz
+def provas(*l, espera=None, txt=IDEIA, muda=None):
+    """as provas de uma hipótese: (quanto a doçura mudou em B, se o amargor ficou só em A, o código de B)"""
+    def faz(b):
+        m = next(s for s in json.loads(b['geradas'])['sessoes'] if s['modulos']['desc'] and not s['modulos']['tri'] and s['status'] == 'revelada' and len(s['desc']['fichas']) == 1 and not s.get('adocao')); ss = []
+        for i, (dif, so_a, cod) in enumerate(l):
+            s = json.loads(json.dumps(m)); t = agora() - (len(l) - i) * 3 * 864e5; f = s['desc']['fichas'][0]; ia = f['alocacao'].index('A'); [s.pop(k, None) for k in ('conclusao', 'proximo')]; s['preparo']['destoou'] = False; s.update(id='hp%d' % i, criadaEm=t, atualizadaEm=t); s['desc']['reveladaEm'] = t + 25 * 60000
+            s['par'].update(A={'ocr': 'OCR 801'}, B={'ocr': cod}, mudancas=['gás 2 mbar menor depois do 1º crack'], hipotese={'id': 'h1', 'em': agora() - 40 * 864e5, 'txt': txt, 'espera': espera or {'docura': 'mais', 'amargor': 'menos', 'corpo': 'igual'}}); s['par']['previsto'] = {k: v for k, v in s['par']['hipotese']['espera'].items() if k not in ('amargor', 'secura')}; s['torra'] = {L: {k: v for k, v in s['torra'][L].items() if k != 'importado'} for L in 'AB'}
+            for p, v in ((ia, 5), (1 - ia, 5 + dif)): f['eixos'][str(p)].update(docura={'estado': 'valor', 'v': v}, corpo={'estado': 'valor', 'v': 6})
+            f['descritores'] = []; f.pop('retrogosto', None); f['sinais'] = {str(ia): {'estado': 'registrado', 'itens': [{'sinal': 'amargor áspero', 'fase': '', 'intensidade': 'média'}]} if so_a else {'estado': 'nenhum', 'itens': []}, str(1 - ia): {'estado': 'nenhum', 'itens': []}}; ss.append(s)
+        if muda: muda(ss)
+        return {rodar.CHAVE: json.dumps({'schema': 3, 'sessoes': ss})}
+    return faz
+def alheias(ss):
+    """mais duas hipóteses, de uma prova cada, e uma sem hipótese"""
+    for i, e in enumerate(({'finalizacao': 'mais'}, {'acidez': 'menos', 'secura': 'menos', 'limpeza': 'igual'}, None)):
+        s = json.loads(json.dumps(ss[0])); s.update(id='alh%d' % i, criadaEm=ss[0]['criadaEm'] - (i + 1) * 864e5); s['par']['B'] = {'ocr': 'OCR 79%d' % i}; s['par']['mudancas'] = [['carga 5 °C menor'], ['ar em 80 % desde os 180 °C', 'DROP mais tarde'], []][i]; s['par'].pop('hipotese')
+        if e: s['par']['hipotese'] = {'id': 'x%d' % i, 'em': s['criadaEm'], 'txt': '', 'espera': e}
+        ss.append(s)
 HIST = "await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]');"
+def com_a_proxima(b):
+    """a prova revelada e a próxima da mesma hipótese, que já espera a torra: o botão do relatório leva a ela"""
+    st = json.loads(provas((3, True, 'OCR 802'))(b)[rodar.CHAVE]); p = json.loads(esperando((prolixa, ideia, por_torrar))(b)[rodar.CHAVE])['semDia'][0]; h = st['sessoes'][-1]['par']['hipotese']; p['d'].update(hipDe=h, previsto=dict(h['espera'])); return {rodar.CHAVE: json.dumps({**st, 'semDia': [p]})}
+ULTIMA = HIST + "await tap([...document.querySelectorAll('[data-act=\"abrir\"]')].find(b=>!b.closest('.aprend')));"
+TODAS_DE_NOVO = [(3, True, 'OCR 802'), (2, True, 'OCR 803'), (3, True, 'OCR 803')]
+
+ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"
 PRONTO = "const p=document.querySelector('#btnDescPronto')||btn(/, vou provar$/); if(p) await tap(p);"
 NOVA = "await tap('[data-act=\"nova\"]');"
 MAPA = "const v=document.querySelector('#btnPreparar'); if(v) await tap(v);"
@@ -261,6 +297,26 @@ ESTADOS = [
     ('configuração de uma prova marcada', marcadas((4, torradas(3, 3))), "await tap('[data-act=\"plano\"]');" + ABRE),
     ('configuração da prova de hoje', marcadas((0, torradas(9, 6))), "await tap('#btnPlano');"),
     ('configuração da prova de hoje, nomes compridos', marcadas((0, prolixa)), "await tap('#btnPlano');"),
+    ('início, à espera da torra', esperando((ideia, por_torrar), (semlog,)), ''),
+    ('início, à espera, com uma prova hoje e nomes compridos', lambda b: {rodar.CHAVE: json.dumps({**json.loads(esperando((prolixa,), (prolixa, por_torrar))(b)[rodar.CHAVE]), 'planos': json.loads(marcadas((0, torradas(7, 7)))(b)[rodar.CHAVE])['planos']})}, ''),
+    ('configuração à espera da torra', esperando((ideia, por_torrar)), "await tap('[data-act=\"plano\"]');" + ABRE),
+    ('configuração à espera de um dia', esperando((ideia, torradas(3, 1))), "await tap('[data-act=\"plano\"]');"),
+    ('configuração com hipótese', rascunho(torradas(7, 7), ideia), "document.querySelector('[data-key=\"setup-prev\"]').scrollIntoView();" ),
+    ('configuração que continua a hipótese', rascunho(torradas(7, 7), continua), "document.querySelector('[data-key=\"setup-prev\"]').scrollIntoView();"),
+    ('configuração que continua a hipótese em pares', rascunho(torradas(7, 7), continua, pares), "document.querySelector('#alvoPergunta').scrollIntoView({block:'center'});"),
+    ('configuração com a hipótese mudada', rascunho(torradas(7, 7), outra_ideia), "document.querySelector('[data-key=\"setup-prev\"]').scrollIntoView();"),
+    ('configuração com a hipótese inteira e texto comprido', rascunho(torradas(7, 7), ideia_enorme), "document.querySelector('[data-key=\"setup-prev\"]').scrollIntoView();"),
+    ('configuração, ainda vai torrar', vazio, NOVA + "setv('#fA','OCR 371'); setv('#fMudancas','segurar menos o fim'); document.querySelector('#planoLido').scrollIntoView({block:'center'}); await w(60);"),
+    ('janela do dia de quem está à espera', esperando((ideia, torradas(3, 1))), "await tap('[data-act=\"plano\"]');" + DIA),
+    ('janela guardar até a torra', vazio, NOVA + "setv('#fA','OCR 371'); await tap('.cab [data-act=\"home\"]'); await w(100);"),
+    ('aviso de configuração descartada', esperando((ideia, por_torrar), (semlog,)), "await tap('[data-act=\"plano\"]'); await tap('[data-act=\"desmarcar\"]'); await w(100);"),
+    ('relatório hipótese, uma prova', provas((3, True, 'OCR 802')), ULTIMA),
+    ('relatório hipótese, com a próxima à espera e nomes compridos', com_a_proxima, ULTIMA),
+    ('relatório hipótese sustentada', provas(*TODAS_DE_NOVO), ULTIMA),
+    ('relatório hipótese contradita', provas((-3, False, 'OCR 802')), ULTIMA),
+    ('relatório hipótese inconclusiva', provas((0, False, 'OCR 802')), ULTIMA),
+    ('relatório hipótese inteira e texto comprido', provas((3, True, 'OCR 802 Bourbon amarelo com gás depois do 1C'), (-2, True, 'OCR 803'), espera={k: ('mais', 'menos', 'igual')[i % 3] for i, k in enumerate(('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza', 'amargor', 'secura'))}, txt=('caramelo/rapadura_queimada ' * 30)[:600]), ULTIMA),
+    ('histórico com hipóteses', provas(*TODAS_DE_NOVO, muda=alheias), HIST + ABRE),
     ('configuração, plano em pares', rascunho(torradas(7, 7), pares), ''),
     ('configuração, plano com triângulo', rascunho(torradas(7, 7), triade), ''),
     ('janela do dia da prova', rascunho(torradas(1, 1)), DIA + "await tap(document.querySelectorAll('[data-dia]')[6]);"),

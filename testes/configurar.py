@@ -83,7 +83,7 @@ async def preencher(nav, url, l, a, alto):
 
         # a opção que a recusa recomenda aparece junto do campo, fora da barra; e a linha da dobra acompanha o nome de quem prepara
         r = await t.js("()=>{ const e=document.querySelector('[data-modo=solo]').getBoundingClientRect(), b=document.querySelector('.acts-fixas').getBoundingClientRect(); return [Math.round(e.top), Math.round(e.bottom), Math.round(b.top)]; }"); t.ok('"Ir para" mostra também a opção que a recusa recomenda', r[0] >= 0 and r[1] <= r[2] + 1, r)
-        await t.js("async()=>{ await tap(btn(/^Preparador dedicado/)); setv('#fPreparador','Carla'); await w(); }"); v = await ve(); t.ok('a linha da dobra diz quem prepara enquanto se digita', v['quem']['resumo'].endswith('Carla prepara'), v['quem']); await t.js("async()=>{ setv('#fPreparador',''); await tap(btn(/^Revezamento/)); }")
+        await t.js("async()=>{ await tap(btn(/^Preparador dedicado/)); setv('#fPreparador','Carla'); await w(); }"); v = await ve(); t.ok('a linha da dobra diz quem prepara enquanto se digita', v['quem']['resumo'].endswith('Carla prepara'), v['quem']); await t.js("async()=>{ setv('#fPreparador','Carla \"Cá\"'); await w(); }"); v = await ve(); t.ok('com as aspas da tela, como no resto', v['quem']['resumo'].endswith('Carla “Cá” prepara'), v['quem']); await t.js("async()=>{ setv('#fPreparador','Carla'); await w(); }"); await t.js("async()=>{ setv('#fPreparador',''); await tap(btn(/^Revezamento/)); }")
 
         # com triângulo, o plano é escolha de cada sessão: a dobra dele já chega aberta e não se fecha ao escolher
         await t.js("""async()=>{ for(const n of ['Ana','Bruno']){ setv('#fAval',n); await tap('#btnAddAval'); } await tap(btn(/^Só triângulo/)); await tap(document.querySelector('[data-nset]')); }"""); await t.js(CONFERE); await t.js("tap('#btnTravar')")
@@ -102,7 +102,7 @@ async def preencher(nav, url, l, a, alto):
         t.ok('o próximo A/B recolhe o que repete e diz de qual comparação', v['h1'] == 'Nova comparação' and v['quem'] and not v['quem']['aberta'] and ' × ' in de[:120], [v['quem'], de[:120]])
         # o mesmo nome escrito com outra caixa, ou sem o acento, não vira outra pessoa: quem monta não prova, e a conta de pessoas divide as rodadas
         r = await t.js("""async()=>{ await dobras(); while(document.querySelector('[data-act="rm-aval"]')) await tap('[data-act="rm-aval"]'); for(const n of ['Zoé','zoe ','ZOÉ','Bruno']){ setv('#fAval',n); await tap('#btnAddAval'); } const nomes=[...document.querySelectorAll('#app .chip')].map(e=>e.firstChild.textContent.trim());
-          await tap(btn(/^Preparador dedicado/)); setv('#fPreparador','bruno'); await tap('#btnTravar'); const e=document.querySelector('#setupErr'); return { nomes, recusa:e?e.textContent:'', tela:document.querySelector('#app h1').textContent }; }""")
+          await tap(btn(/^Preparador dedicado/)); setv('#fPreparador','bruno'); setv('#fB','OCR 990'); await tap('#btnTravar'); const e=document.querySelector('#setupErr'); return { nomes, recusa:e?e.textContent:'', tela:document.querySelector('#app h1').textContent }; }""")
         t.ok('o mesmo nome com outra caixa ou sem acento é a mesma pessoa', r['nomes'] == ['Zoé', 'Bruno'], r); t.ok('e quem prova não entra como quem prepara por causa da caixa', r['tela'] == 'Nova comparação' and 'não pode estar entre' in r['recusa'], r)
         t.ok('console sem erros', not t.erros, t.erros)
     async with rodar.Tela(nav, url, l, a) as p:

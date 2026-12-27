@@ -18,7 +18,7 @@
     const mudou = tudo('p.rot').find(e => limpo(e) === 'O que mudou na xícara'), lista = mudou && mudou.nextElementSibling; if (lista && (lista.matches('p') || !lista.children.length)) tira(lista);   /* sem eixo mudado: a frase é a mesma da primeira tela */
     return p;
   };
-  await hist(); const ids = [...document.querySelectorAll('[data-act="abrir"]')].map(b => b.dataset.id), cortadas = [], out = { sess: {}, cortadas };
+  await hist(); const linhas = () => [...app().querySelectorAll('[data-act="abrir"]')].filter(b => !b.closest('.aprend')), ids = linhas().map(b => b.dataset.id), cortadas = [], out = { sess: {}, cortadas };
   for (const id of ids) {
     await hist(); await tap('[data-act="abrir"][data-id="' + id + '"]');
     const o = { resumo: await exporta('exp-resumo'), csv: await exporta('exp-csv'), md: await exporta('exp-md'), json: await exporta('exp-json') };
@@ -26,7 +26,7 @@
     o.decisao = JSON.parse(o.json).analise.decisao.decisao; ['rDecisao', 'rDecMais', 'rAtencao'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
     abre(); o.palavras = separa(); o.tela = app().innerText; cortadas.push(...semComeco(app()).map(x => id + ' ' + x)); o.campos = [...app().querySelectorAll('input[data-bind],textarea[data-bind],select[data-bind]')].map(e => e.dataset.bind + '=' + e.value).join('\n'); out.sess[id] = o;
   }
-  await hist(); out.csvHistorico = await exporta('exp-caderno'); abre(); app().querySelectorAll('.i-d').forEach(e => e.remove()); out.historico = app().innerText; out.linhasHist = [...app().querySelectorAll('[data-act="abrir"]')].map(b => b.dataset.id + ' ' + b.innerText);
+  await hist(); out.csvHistorico = await exporta('exp-caderno'); abre(); app().querySelectorAll('.i-d').forEach(e => e.remove()); out.historico = app().innerText; out.linhasHist = linhas().map(b => b.dataset.id + ' ' + b.innerText);
   out.conclusoes = (JSON.parse(localStorage.getItem('triangulo_ocr_v3')) || { sessoes: [] }).sessoes.filter(s => s.conclusao).length;
   return out;
 })()

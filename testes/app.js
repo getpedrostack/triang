@@ -104,18 +104,26 @@ function gerador(app, logs, semente) {
   let sem10 = 1; const r10 = () => (sem10 = (sem10 * 1103515245 + 12345) % 2147483648) / 2147483648;
   function gosto(s) { if (!s.dir || r10() < 3 / 4) return s; s.par.alvo = C.limpaAlvo({ eixo: 'outro', prefere: ['geral', 'coado', 'espresso'][Math.floor(r10() * 3)] });
     s.dir.regra = C.newSession({ A: 'OCR 801', B: 'OCR 802', objetivo: '', mudancas: [], avaliadores: s.avaliadores, modo: s.modo, preparador: s.preparador, pares: s.dir.nPares, alvo: s.par.alvo }).dir.regra; return s; }
-  return { sessao, ficha, alog, copia, zeros, guia, tracos, fins, pares, notas, gosto };
+  /* a hipótese (desde a v2.36): em duas de cada três sessões com previsão, as mesmas direções e, em parte delas, amargor ou secura (semBoca as deixa de fora), o porquê e a hora; nos pares, quando se perguntou por algo que
+     ela pode esperar. As que esperam o mesmo costumam ser uma só, com o mesmo nome e a mesma hora, e as provas se somam. Outro sorteio à parte: o resto da sessão continua igual */
+  let sem11 = 606; const r11 = () => (sem11 = (sem11 * 1103515245 + 12345) % 2147483648) / 2147483648, ESP = C.ESPERA ? C.ESPERA.map(x => x.k) : [];
+  function hip(s, semBoca) { const [a, b, c, d, e] = [r11(), r11(), r11(), r11(), r11()], al = s.dir && ESP.includes(s.par.alvo.eixo) ? { [s.par.alvo.eixo]: s.par.alvo.dir } : null, base = s.dir ? al : s.par.previsto; if (!base || a < 1 / 3) return s;
+    const mais = b < 0.1 ? { amargor: 'igual' } : base.docura === 'mais' ? { amargor: 'menos' } : base.finalizacao ? { secura: 'menos' } : {}, espera = Object.assign({}, base, semBoca ? {} : Object.fromEntries(Object.entries(mais).filter(x => !base[x[0]]))), nome = 'hip ' + ESP.filter(k => espera[k]).map(k => k + '=' + espera[k]).join(' ');
+    s.par.hipotese = { id: c < 0.75 ? nome : nome + ' ' + Math.floor(d * 1e6), em: Date.UTC(2026, 9, 20, 12), txt: ['', 'menos calor no fim "limpa" o retrogosto', 'se vier, repito;\nse não, volto <b>2 mbar</b> & espero'][Math.floor(e * 3)], espera }; return s; }
+  return { sessao, ficha, alog, copia, zeros, guia, tracos, fins, pares, notas, gosto, hip };
 }
 module.exports = { carrega, trecho, gerador };
-/* node testes/app.js <index.html> <pasta dos .alog> <n> [pares] [sem-zeros] [sem-guia] [sem-tracos] [sem-notas] [sem-gosto]: um store com n sessões reveladas, para abrir no navegador; com pares, só provas em pares, duas em cada três com nota nas xícaras (sem-notas tira) e uma em cada quatro perguntando a preferência (sem-gosto tira).
+/* node testes/app.js <index.html> <pasta dos .alog> <n> [pares] [sem-zeros] [sem-guia] [sem-tracos] [sem-notas] [sem-gosto] [sem-boca]: um store com n sessões reveladas, para abrir no navegador; com pares, só provas em pares, duas em cada três com nota nas xícaras (sem-notas tira) e uma em cada quatro perguntando a preferência (sem-gosto tira).
    Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.29, em que ele ficava fora da média e do Δ; sem-guia, até a v2.30, que não
-   conhecia o que o guia sensorial grava; sem-tracos, até a v2.32, que não conhecia as características nem o começo e o fim do retrogosto */
+   conhecia o que o guia sensorial grava; sem-tracos, até a v2.32, que não conhecia as características nem o começo e o fim do retrogosto; sem-boca, até a v2.35, em que não se
+   esperava nada de amargor nem de secura */
 if (require.main === module) {
   const [, , arq, logs, n, ...sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
-  if (sem.includes('pares')) { process.stdout.write(JSON.stringify({ schema: 3, sessoes: Array.from({ length: Number(n) }, (_, i) => Object.assign((s => { if (!sem.includes('sem-notas')) G.notas(s); return sem.includes('sem-gosto') ? s : G.gosto(s); })(G.pares()), { id: 'par' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 })) })); process.exit(0); }
+  if (sem.includes('pares')) { process.stdout.write(JSON.stringify({ schema: 3, sessoes: Array.from({ length: Number(n) }, (_, i) => Object.assign((s => { if (!sem.includes('sem-notas')) G.notas(s); return G.hip(sem.includes('sem-gosto') ? s : G.gosto(s), sem.includes('sem-boca')); })(G.pares()), { id: 'par' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 })) })); process.exit(0); }
   const sessoes = Array.from({ length: Number(n) }, (_, i) => Object.assign(G.sessao(), { id: 'ger' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 }));
   if (!sem.includes('sem-guia')) sessoes.forEach(s => G.guia(s));
   if (!sem.includes('sem-guia') && !sem.includes('sem-tracos')) sessoes.forEach(s => { G.tracos(s); G.fins(s); });
+  sessoes.forEach(s => G.hip(s, sem.includes('sem-boca')));
   if (!sem.includes('sem-zeros')) sessoes.forEach((s, i) => { if (i % 3 === 0) G.zeros(s); });
   sessoes.forEach((s, i) => { const fim = s.criadaEm + (12 + i * 7 % 45) * 6e4; if (s.modulos.tri) s.tri.reveladoEm = fim; s.desc.reveladaEm = fim; });   /* o tempo de bancada, que o relatório e o Histórico mostram */
   process.stdout.write(JSON.stringify({ schema: 3, sessoes }));

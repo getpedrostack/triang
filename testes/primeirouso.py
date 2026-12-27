@@ -46,7 +46,7 @@ async def ajuda(nav, url, Tela, l, a):
         t.ok('o teclado chega às duas dobras e não sai da janela', L == ['Palavras do app', 'Por que este método', 'Preferências', 'Entendi', 'Preferências', 'Por que este método', 'Palavras do app'], L)
         p = await t.js("""async()=>{ document.querySelectorAll('.modal details').forEach(d=>d.open=true); const t=e=>e.textContent.replace(/\\s+/g,' ').trim(); return { dt:[...document.querySelectorAll('.modal dt')].map(t), dd:[...document.querySelectorAll('.modal dd')].map(e=>t(e).length), porque:document.querySelectorAll('.modal .prosa > p').length, audit:await audit('ajuda aberta') }; }""")
         falta = [x for x in ('Controle', 'Variante', 'Travar', 'Tríade', 'Limiar', 'pd', 'Semelhança', 'Sustentada', 'Sinal', 'Descritor') if not any(x.lower() in d.lower() for d in p['dt'])]
-        t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 13, p['porque'])
+        t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 14, p['porque'])
         t.ok('com tudo aberto, nada passa da borda', p['audit'].endswith(': ok'), p['audit']); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 VISTO = "s=>{ const e=document.querySelector(s); return !!e&&e.checkVisibility(); }"

@@ -2,21 +2,22 @@
 computador não entra na conta, e por isso as voltas dão quase o mesmo número mesmo com outra sessão rodando testes.
 
 uso: python testes/tempo.py <pasta dos .alog> <página de antes> <página de agora> [voltas, normalmente 3]
-Mede abrir o app, o Histórico e um relatório, com 48 sessões; cada escolha na configuração; a janela de termos e cada letra; e o que o app faz a cada quadro de rolagem.
+Mede abrir o app, o Histórico e um relatório, com 48 sessões (SESSOES=200 para ver o que cresce com os anos); cada escolha na configuração; a janela de termos e cada letra; e o que o app faz a cada quadro de rolagem.
 Diferença menor que a faixa entre voltas, que sai entre parênteses, não é diferença. Serve para comparar versões, não para dizer quanto a pessoa espera num celular.
 """
-import asyncio, functools, statistics, sys, threading
+import asyncio, functools, os, statistics, sys, threading
 import rodar, termos
 from toques import PREPARA
 from playwright.async_api import async_playwright
 
 ROLA = "([n,avisa])=>{ for(let k=0;k<n;k++){ scrollTo(0,scrollY+(k%2?-1:1)); document.body.offsetHeight; if(avisa) dispatchEvent(new Event('scroll')); } }"
+QUANTAS = int(os.environ.get('SESSOES') or 48)
 CLICA = "s=>{ document.querySelector(s).click(); document.body.offsetHeight; }"
 LETRA = "q=>{ const c=document.querySelector('#lexBusca'); c.value=q; c.dispatchEvent(new Event('input',{bubbles:true})); document.body.offsetHeight; }"
 
 async def main(logs, paginas, voltas):
     rodar.Servidor.logs = logs; srv = rodar.Fila(('127.0.0.1', 0), functools.partial(rodar.Servidor, directory=str(rodar.RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = 'http://127.0.0.1:%d' % srv.server_address[1]; muitas = rodar.gerar_sessoes(logs, 48); r = [{}, {}]
+    url = 'http://127.0.0.1:%d' % srv.server_address[1]; muitas = rodar.gerar_sessoes(logs, QUANTAS); r = [{}, {}]
     async with async_playwright() as p:
         nav = await p.chromium.launch(channel='msedge')
         async def volta(i, v, parte):
@@ -28,7 +29,7 @@ async def main(logs, paginas, voltas):
                 async def mede(nome, js, arg, espera):
                     a = await total(); await t.js(js, arg) if js else await t.abre(pag); await t.pg.wait_for_timeout(espera); soma(nome, await total() - a)
                 if parte == 'telas':
-                    await t.guarda(muitas); await mede('abrir o app', None, None, 700); await mede('Histórico, 48 sessões', CLICA, '[data-act="historico"]', 700); await mede('um relatório', CLICA, '[data-act="abrir"]', 700)
+                    await t.guarda(muitas); await mede('abrir o app', None, None, 700); await mede('Histórico, %d sessões' % QUANTAS, CLICA, '[data-act="historico"]', 700); await mede('um relatório', CLICA, '[data-act="abrir"]', 700)
                     for k in range(1, 9):
                         await t.js("k=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*k/9)", k); await t.pg.wait_for_timeout(60)
                         a = await total(); await t.js(ROLA, [40, False]); b = await total(); await t.js(ROLA, [40, True]); soma('cada quadro de rolagem', (await total() - b - (b - a)) / 40)

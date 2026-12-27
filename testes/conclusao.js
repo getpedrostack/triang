@@ -78,6 +78,8 @@ const vale = (a, s) => a.conclusaoVigente(s), historia = (a, s) => { const h = a
     if (JSON.stringify(W.D.partes) !== g || W.D.chave !== D.chave || JSON.stringify(W.CF) !== JSON.stringify(AN.confianca(s)) || (W.outra ? W.D.decisao === D.decisao : semDelta(W.D.decisao) !== semDelta(D.decisao)) || (W.outra && !z)) { dif++; ex = ex || W.D.decisao + ' × ' + D.decisao; } }
   ok('500 sessões: vale a gravada, com o mesmo ramo, controle, próxima prova e confiança; o aviso aparece só se a decisão desta versão diz outra coisa', !dif && avisos > 0, dif + ' diferentes · ' + ex);
   console.log('gravadas com o "não percebido" fora da média: ' + zeros + ' com zeros, ' + avisos + ' com aviso; sem zeros, nenhuma'); }
+{ /* o objetivo que já termina em ponto não ganha outro no critério */
+  const crit = o => { const s = nova(); s.par.objetivo = o; return AN.decide(s).proximo.criterio; }; ok('o critério repete o objetivo com um ponto só', ['coado doce, sem amargor no fim.', 'coado doce, sem amargor no fim. ', 'coado doce, sem amargor no fim'].every(o => crit(o).startsWith('Na ficha cega: coado doce, sem amargor no fim. Preferência pelo objetivo registrada.')), crit('coado doce, sem amargor no fim.')); }
 { /* todos os ramos: gravar, passar pelo JSON e reabrir dá exatamente o que se calcula */
   const ramos = new Set(); let dif = 0, maior = 0;
   for (let i = 0; i < 1500; i++) { const s = G.sessao(), D = AN.decide(s), CF = AN.confianca(s); AN.gravarConclusao(s, 'v2.23', 'revelacao'); maior = Math.max(maior, JSON.stringify(s.conclusao).length); const l = c(s), foto = JSON.stringify(l); AN.reverConclusao(l, 'v9.9');
