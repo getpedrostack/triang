@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-27 · rodada 36 · v2.35 → v2.36 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.35 (md5 d3e9480b, no ar; arquivado como `versoes/index_v2-35_d3e9480b.html`) → `index.html` v2.36 (md5 7bee594d). Commit `03f429f`. **Não publicada:** a que está no ar continua sendo a v2.35. `sw.js` não mudou.
+**Origem → entrega.** `index.html` v2.35 (md5 d3e9480b, no ar; arquivado como `versoes/index_v2-35_d3e9480b.html`) → `index.html` v2.36 (md5 7bee594d). Commit `03f429f`. **Publicado em 27/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. O que foi feito na v2.35, no mesmo endereço, chega igual: três sessões, uma prova marcada e a tela clara. A 371 × 372, com os arquivos da torra e notas simuladas, abre com a mesma decisão e a mesma confiança, e a previsão que já tinha vira hipótese; a demonstração decide o mesmo; uma série em pares pela metade continua na v2.36 até o relatório. O ciclo inteiro foi percorrido na página publicada, com relógio e notas simulados: a hipótese escrita antes da torra não aparece em nenhuma das 13 telas da prova, o veredito vem depois de revelar, e um toque guarda a próxima batelada. `sw.js` não mudou.
 
 **O problema.** O app sabia comparar duas torras e não sabia acompanhar uma ideia. A previsão era conferida só na própria sessão: três provas da mesma mudança eram três respostas soltas. Quem quisesse escrever a ideia antes de torrar não tinha onde, porque travar pede os dois códigos e marcar pede o dia. E, do relatório à próxima torra, a ideia se perdia.
 
