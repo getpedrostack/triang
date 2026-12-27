@@ -19,6 +19,140 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.35 · 26/12/2026
+
+**Em uma frase:** o app passa a caber no dia e no olho de quem usa: a prova espera pronta até o dia certo, o plano é lido em frases antes de travar, o relatório e o Treino usam a largura do computador, e a cor, a letra e o aviso do relógio são de cada um.
+
+O pedido falava de computador, personalização e tempo. Eram as três coisas menos trabalhadas até aqui: 34 rodadas mediram o celular e o tablet, a tela só existia escura, e o app não sabia o que era amanhã.
+
+### Problemas encontrados na v2.34
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| **Prova para outro dia não tinha onde esperar.** Só existia um rascunho, e sair da configuração jogava fora o que se preencheu | a tela: "Descartar a configuração?". A próxima prova de verdade é a 371 × 372, com sete dias de descanso, em 01/01/2027 | alta | toda prova que respeita o descanso | médio |
+| O descanso diferente das duas torras só aparecia depois de provar, em "Outras explicações" | o relatório | alta | toda A/B de lotes de dias diferentes | baixo |
+| Nada lia de volta o que ia ser travado: o que se escreveu ficava espalhado por uma página de 2.700 a 6.600 px, e o plano não muda depois | a configuração a 1366×768, com os dois `.alog` | média | toda prova | médio |
+| **No computador, o relatório era uma pilha de dobras da largura da tela.** Para comparar duas partes, abrir uma, rolar, fechar, voltar | 1366×768: 2.051 px com tudo fechado e 13.315 px com tudo aberto, sem índice | alta | todo relatório no computador | médio |
+| No Treino, linhas e um botão de 1.152 px de largura | a 1366×768 | média | todo treino no computador | baixo |
+| Só havia a tela escura, uma letra e um jeito de o relógio chamar | a tela. Numa mesa clara, à luz do dia, a tela escura reflete; numa casa com gente dormindo, o bipe incomoda | média | todo uso | médio |
+| Arquivo arrastado para cima da página abria como texto em outra aba, e o app não fazia nada | tentando; é o gesto natural de quem está no computador com a pasta dos `.alog` aberta | média | trazer arquivos no computador | baixo |
+| Em "Quanto os dados sustentam", a frase podia começar por dois-pontos | o relatório: o começo já dito no alto era cortado antes da pontuação | baixa | alguns relatórios | baixo |
+| O anel de foco era cortado pelo botão seguinte, onde os botões quase se tocam | fotografando com o teclado; a verificação nova acusou seis paradas ou mais | média | quem usa teclado | baixo |
+| "18 xícaras" e "165 g" a 5 px um do outro na tabela de planos; "5 de / 24 acertos" partido em duas linhas | a 320 px: 5 estados e, na conta partida, 5 telas de 55 e 31 estados de 145 | baixa | celular pequeno, letra grande | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **Provas marcadas.** "Marcar para outro dia", em "Confira o plano": duas semanas à vista, cada dia com o descanso que as torras terão. A configuração espera inteira na tela inicial e, no dia, é ela a ação principal: "Provar hoje: OCR 371 × OCR 372" | o descanso é a variável que se controla só escolhendo o dia. Escolher vendo o número evita a conta de cabeça |
+| O dia que dá **o mesmo descanso da última prova** já vem marcado, quando há um | é a referência que a pessoa já tem. O app não diz quantos dias são bons: isso ninguém aqui mediu |
+| Se as duas torras terão descansos diferentes, a tela diz isso antes, na escolha do dia e no plano | depois da prova já não há o que fazer |
+| **"Confira o plano":** o que vai ser travado, lido de volta em frases, com as palavras de quem preencheu: quem prova, como, quanto leva, o objetivo, o que mudou e o descanso. No computador fica ao lado, à vista; no celular, antes do botão | conferir uma frase é mais fácil que conferir trinta campos. É a parte de conversa da interface: o app repete o que entendeu antes de começar |
+| O início em pares diz "a de hoje já foi" | uma mesa por dia é a regra, e era preciso lembrar |
+| **Relatório em duas colunas** onde cabe: a lista dos detalhes à esquerda, sempre à vista, e a parte escolhida ao lado, já aberta na que mais diz | a lista mostra tudo o que existe, e trocar de parte é um clique, sem rolar |
+| Treino em duas colunas, na mesma ordem do celular | uma linha de 1.152 px não se lê |
+| **Tema claro:** o papel da ficha. A passa a ser o café e B, o cobre escuro, porque as cores claras da marca sumiriam no papel | mesa clara, luz do dia |
+| **Preferências:** cor (escura, clara, igual ao aparelho), letra (até 25 % maior que a do aparelho) e como o relógio chama (som, vibração, só na tela) | o padrão é o de sempre: ninguém precisa escolher nada |
+| Ficam à parte das sessões e do backup | são do aparelho e do lugar, não da prova: o backup do celular não muda a tela do computador |
+| Soltar os `.alog`, o registro do painel ou o backup em cima da página, onde eles cabem. No meio da prova, nunca | é o caminho do computador. Cada arquivo acha o seu lado, como já fazia pelo botão |
+| Conta ("5 de 24"), dia e mês ("23 dez") não se partem entre linhas; anel de foco inteiro; colunas de custo com folga | a leitura corre |
+
+### A conta
+
+- **Descanso:** dias de calendário entre a data do `.alog` e a da prova, não de 24 em 24 horas. A idade que alguém digitou vale mais que a conta, e aparece como foi escrita.
+- **O dia que já vem marcado:** só quando as duas torras da última prova tinham o mesmo descanso, e as duas de agora também têm.
+- **Nada disso entra na decisão nem na confiança.** `decide_cmp` com 4.000 sessões: igual à v2.34.
+
+### Antes e depois
+
+| Medida | v2.34 | v2.35 |
+|---|---|---|
+| Relatório no computador (1366×768), para ler uma parte | achar a dobra numa página de 2.051 px, que vai a 13.315 px com tudo aberto | um clique na lista, sempre à vista; com uma parte por vez, a página fica entre 2.010 e 5.166 px |
+| Treino no computador | 2.222 px de altura, linhas de 1.152 px | 1.274 px, linhas de 544 px |
+| Deixar pronta a prova de outro dia | perdia-se ao sair da configuração | espera na tela inicial; no dia, do início à mesa, 6 toques e nenhum campo |
+| Saber o descanso de cada torra no dia da prova | conta de cabeça | escrito em cada um dos 14 dias |
+| Caminho mais curto até a decisão, sozinho, A/B | 19 toques, 5 campos, 12 telas | o mesmo |
+| Celular (390×844), altura do início · da configuração com A e B | 998 · 1.989 px | 1.110 · 2.281 px: é o custo do botão "Preferências" e do plano lido antes de travar |
+| Menor contraste de texto | 4,5:1 | 4,5:1, nos dois temas |
+| Processador: abrir o app · escolha na configuração · Histórico com 48 sessões · relatório | 170 · 28 · 58 · 103 ms | 176 · 30 · 58 · 106 ms |
+| Tamanho da página · comprimida | 836 · 276 KB | 873 · 289 KB |
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| no computador, o fim do lembrete de bancada ficava abaixo da janela: o plano novo, em cima dele, fez a coluna mais alta que a tela | desta rodada; visto na foto de 1366×768. A coluna agora sobe com a página até o fim dela aparecer |
+| o rodapé da tela inicial passava da borda com a letra ampliada, de 600 a 932 px | desta rodada, ao receber "Preferências"; achado pela bateria. Decidia pela largura do aparelho, e a regra do projeto é o espaço medido em letras |
+| virar o tablet no relatório perdia o lugar: 3 de 17 pontos saindo de em pé, 9 de 18 saindo de deitado | desta rodada; achado pela bateria. O título da dobra não existe na tela larga, e era ele a marca do lugar; deitado, a marca escolhida era a lista ao lado, e não a parte que se lia |
+| "5 de 24 acertos", tudo colado, não cabia na linha do Histórico com a letra a 200 % | desta rodada; achado pela bateria. A conta fica junta, e o nome dela pode descer |
+| a ajuda da configuração passou de quatro frases e ficou 24 px mais alta que a janela do celular | desta rodada, que pôs nela uma frase sobre marcar outro dia; achado pela bateria. A frase saiu: a ajuda do início já diz |
+| no mapa do triângulo, "controle" e "variante" a 2 px um do outro, a 344 e 360 px com a letra a 200 % | já existia; achado pela verificação nova de texto encostado no do bloco ao lado |
+| "por dia, em 1 dia" no plano em pares de um dia só | desta rodada; visto na releitura do código |
+| no mesmo rodapé, depois de corrigido, o texto em quatro linhas estreitas de 560 a 616 px | da correção; visto medindo largura por largura. Passou a uma linha só a partir de 40rem |
+
+### Decisões
+
+- **O padrão não muda.** Quem não abrir as preferências vê o app de sempre.
+- **O app não recomenda descanso.** Mostra os dias que as torras terão e os da última prova. Quantos dias são bons é pergunta para as suas provas responderem.
+- **O app não avisa no dia,** e a janela diz isso: não há servidor, e uma promessa de aviso que falha é pior que nenhuma.
+- **Prova marcada é configuração, não sessão.** Nada é sorteado antes do dia. Ao travar, ela sai da lista, e um backup antigo não a traz de volta.
+- **A previsão fica fora de "Confira o plano":** quem vai provar pode estar olhando.
+- **A lista do relatório é só de tela larga.** No celular, no papel e com a letra a 150 % no tablet, são dobras como antes.
+
+**Pensado e recusado:** atalhos de teclado (o Tab já faz tudo, e atalho escondido ninguém descobre); centralizar as telas de uma tarefa só no computador; linha do tempo das torras; engrenagem na barra do topo (a barra é da prova); arquivo de calendário (`.ics`), que fica como ideia. E uma correção: no alto do relatório largo, onde a primeira coluna já acabou, trocar a letra desloca o que se lê em até 62 px, com a volta exata. Dava para zerar, mexendo na função que segura o lugar em todas as telas; duas linhas não pagam esse risco.
+
+### Maturidade
+
+Pelo critério do topo, cinco notas 8 da v2.34 estavam altas: os defeitos desta rodada já existiam lá. "Antes" é a nota corrigida.
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Prevenção de erros | 6 | 8 | a configuração de outro dia não se perde, e o descanso desigual aparece antes da prova; falta viver um dia marcado |
+| Arquitetura da informação | 7 | 8 | no computador, o relatório tem índice e uma parte por vez |
+| Responsividade | 7 | 8 | relatório e Treino usam a largura do computador, em vez de esticar |
+| Acessibilidade | 7 | 8 | anel de foco inteiro, tema claro medido, letra maior sem mexer no aparelho; falta leitor de tela de verdade |
+| Espaçamento | 7 | 8 | colunas de custo com folga, conta que não se parte |
+| Intuitividade | 7 | 7 | ninguém de fora usou o app ainda, e é isso que esta nota mede |
+| As outras 17 | 8 | 8 | sem mudança que as altere |
+
+### Testes
+
+**A bateria inteira** (83 roteiros, com a v2.34, que está no ar, como base de `comparar` e `atualizar`) rodou duas vezes, numa cópia. Na primeira, em 18 min, 79 acusações, de sete causas: cinco desta rodada (rodapé com a letra ampliada, lugar perdido ao virar o tablet no relatório, "5 de 24 acertos" colado demais, ajuda da configuração mais comprida que a janela, a ordem do Tab na ajuda, que ganhou "Preferências") e duas do próprio teste. Corrigidas, a segunda, em 26 min com o computador dividido com outra sessão, deixou duas: a janela de arquivos não abriu em 20 s em `configurar390` e `configurar768`. Repetidos sozinhos, passaram quatro de quatro, em 21 s contra 176 s; com o processador 15 vezes mais lento, a janela abre em 0,6 a 4,7 s nas duas versões. Era o computador sem fôlego, não o app.
+
+**Sem navegador, no arquivo final:** `desenho.js` sem desvio, agora nos dois temas; `regua.js` 63 de 63; `treino.js` 57 de 57; `tracos.js` 29 de 29; `variacao.js` 51 de 51; `descricao.js` 48 de 48; `pares.js` 182 de 182; `conclusao.js` 55 de 55; `decide_cmp.js` com 4.000 sessões, com a mesma decisão, a mesma confiança e as mesmas contas da v2.34.
+
+- **Roteiros novos:** `agenda`, `preferencias`, `lista` e `soltar`, mais o tema claro no celular, no computador e nos estados raros (`claro390`, `claro1366`, `estadosclaro`).
+- **Verificações novas na auditoria,** que valem para as 55 telas e os 145 estados: contraste medido no fundo em que o texto de fato aparece, anel de foco cortado pelo vizinho, texto encostado no do bloco ao lado, conta partida entre duas linhas.
+- **30 defeitos plantados, um de cada vez, e cada um tem de ser acusado pelo roteiro que diz vigiá-lo.** Dois passaram na primeira vez, e um terceiro só parecia acusado; nos três, o furo era do teste. O plano mostrando o descanso de hoje em vez do dia marcado: ninguém reabria a prova antes do dia para ler a frase. O relógio tocando depois de se pedir silêncio: o teste ia do silêncio para o som, nunca de volta. Trocar a letra levando a página ao topo: a tela do teste só rolava 9 px, e a falha que aparecia vinha de "Funciona sem internet", que às vezes entra no rodapé depois da medida. Os três são acusados agora, pela verificação certa. Mais seis tons fracos plantados no tema claro, todos acusados.
+- **"Target crashed" não era queda.** O limite de tempo do shell derruba o navegador antes do Python, e a falha sai com esse nome. Confirmado com uma página em branco que só esperava.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `ajuda390` `ajuda768` | uma parada a mais no Tab | o botão "Preferências" |
+| `girar` | o relatório também a partir do tablet deitado, e a marca é a parte, não o título da dobra | na tela larga o título não aparece |
+| `historico` | a data se lê com qualquer espaço | dia e mês agora vão presos |
+| `macaco` e os dos pares | `monta` tira quem veio repetido da última sessão | sobrando gente, "Travar" recusa, e com razão |
+| os estados | 145, no lugar de 128 | os da prova marcada, das preferências e do descanso diferente |
+
+### Limites e pendências
+
+- **Ninguém usou a prova marcada numa bancada ainda.** O primeiro dia de verdade é 01/01/2027.
+- **O tema claro foi medido, não vivido.** O contraste passa na conta em todas as telas; ler à luz do dia, na mesa de cupping, falta conferir.
+- As preferências valem por aparelho: escolher de novo no computador e no celular é o esperado.
+- Soltar arquivos foi testado com arquivos do disco, no navegador do computador; no tablet, com dois aplicativos lado a lado, não.
+- Continuam da v2.34: ninguém provou a 371 nem a 372; tudo medido no Edge; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. **A hipótese da próxima torra,** escrita antes e conferida depois da prova: sustentada, em parte, contrariada, inconclusiva ou a repetir. A prova marcada já guarda a configuração até o dia; a hipótese iria junto, escondida durante a prova.
+2. A 371 × 372 em pares, marcada para 01/01/2027: é o primeiro uso da agenda.
+3. Duas perguntas sobre o mesmo par de xícaras, sem servir tudo de novo.
+4. O tempo por etapa da bancada, para saber onde vão os 30 minutos.
+
+---
+
 ## v2.34 · 25/12/2026
 
 **Em uma frase:** as duas torras passam a ser medidas do mesmo ponto, o gás que o `.alog` já não traz vem do registro do painel, a queda e a volta do RoR aparecem desenhadas, e o Treino deixa de ser uma página para ler: pergunta, confere na hora e volta no que a pessoa troca.

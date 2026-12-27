@@ -1,6 +1,6 @@
 """Fotografa e mede as telas do roteiro walk.js numa versão do app, em várias resoluções ao mesmo tempo.
 
-uso: python testes/fotos.py <pasta dos .alog> <página, ex. index.html ou versoes/index_vX.html> <pasta de saída> 390x844 768x1024 ... [--fonte 24] [--nitidez 2] [--contra <outra pasta de saída>]
+uso: python testes/fotos.py <pasta dos .alog> <página, ex. index.html ou versoes/index_vX.html> <pasta de saída> 390x844 768x1024 ... [--fonte 24] [--nitidez 2] [--tema claro] [--letra maior] [--contra <outra pasta de saída>]
 Cada tela vira <tamanho>/<nº>_<nome>.png (o que se vê) e _inteira.png (a página toda); as medidas vão para <tamanho>/medidas.json.
 Sorteio e relógio são fixos: duas rodadas só diferem no que o código mudou (e no serrilhado de um ou outro círculo), e duas versões mostram a mesma sessão.
 --contra lista as telas que mudaram desde aquela rodada: é o jeito de achar mudança que não se queria.
@@ -54,6 +54,8 @@ async def principal(logs, pagina, saida, tams, contra=None):
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); t0 = time.time(); a = sys.argv[1:]; contra = None
     if '--contra' in a: i = a.index('--contra'); contra = a[i + 1]; del a[i:i + 2]
+    for op in ('tema', 'letra'):   # preferências do aparelho: --tema claro, --letra maior
+        if '--' + op in a: i = a.index('--' + op); rodar.Tela.prefs = {**(rodar.Tela.prefs or {}), op: a[i + 1]}; del a[i:i + 2]
     for op in ('fonte', 'nitidez'):
         if '--' + op in a: i = a.index('--' + op); setattr(rodar.Tela, op, int(a[i + 1])); del a[i:i + 2]
     asyncio.run(principal(a[0], a[1], a[2], a[3:], contra))

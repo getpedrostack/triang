@@ -12,7 +12,7 @@ from toques import PREPARA
 
 # as sementes dos pares começam com uma série travada, e outra quando ela acaba: ao acaso, quase nunca se chega lá
 SERIE = """async modo=>{ const t=localStorage.getItem('triangulo_ocr_v3'); if((t?JSON.parse(t).sessoes:[]).some(s=>s.status==='pares')) return; const h=document.querySelector('.cab [data-act="home"]'); if(!document.querySelector('[data-act="nova"]')&&h){ await tap(h); const d=btn(/^Descartar/); if(d) await tap(d); }
-  await monta(new RegExp('^'+modo), modo==='Embaralhar'?[]:['Ana','Bruno'], 6, 'mais doçura'); await tap('#btnTravar'); }"""
+  await monta(new RegExp('^'+modo), modo==='Embaralhar'?['Ana']:['Ana','Bruno'], 6, 'mais doçura'); await tap('#btnTravar'); }"""
 
 SORTE = """(()=>{ let a=%d; const r=()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
   crypto.getRandomValues=v=>{ for(let i=0;i<v.length;i++) v[i]=Math.floor(r()*4294967296); return v; }; window.sorte=r; window.print=()=>{}; URL.createObjectURL=()=>'#'; })()"""

@@ -1,10 +1,10 @@
 """Telas que o roteiro walk.js não alcança: vazias, com erro, com aviso, relógio em cada fase, janelas raras e cada tipo de conclusão.
 
-uso: python testes/estados.py <pasta dos .alog> <pasta de saída> 390x844 768x1024 ... [--pagina index.html] [--so nome|nome] [--fonte 24]
+uso: python testes/estados.py <pasta dos .alog> <pasta de saída> 390x844 768x1024 ... [--pagina index.html] [--so nome|nome] [--fonte 24] [--tema claro] [--letra maior]
 Cada estado parte de um armazenamento pronto e de alguns toques, passa pela auditoria de aud.js e é fotografado. Em rodar.py (estados768,
 estados320) roda sem fotos. Estado novo no app: acrescentar uma linha em ESTADOS.
 """
-import asyncio, functools, json, pathlib, re, sys, threading, time
+import asyncio, datetime, functools, json, pathlib, re, sys, threading, time
 import rodar
 from playwright.async_api import async_playwright
 
@@ -118,6 +118,35 @@ def treinado(*rodadas, sessoes=0):
 FIM, TRES, LONGO = ['Secura', 'Amargor', 'Acidez'], ['Papel', 'Madeira', 'Cereal cru'], ['Papel / papelão', 'Medicinal / fenólico']
 VIVIDO = treinado((40, 'fim', FIM, None), (33, 'fim', FIM, None), (20, 'fim', FIM, None), (9, 'secos', TRES, ['Madeira', 'Cereal cru', 'Papel']), (3, 'par:' + '|'.join(LONGO), LONGO, LONGO[::-1]), (2, 'palavras', [['Mel', 'Caramelo', 1], ['Jasmim', 'Rosa', 0]], None), (1, 'cacau', ['Cacau', 'Chocolate amargo', 'Chocolate ao leite'], None), sessoes=12)
 
+# ---------- provas marcadas (v2.35): a configuração com os .alog, guardada para outro dia ----------
+def torradas(a, b):
+    """as duas torras feitas há tantos dias"""
+    def f(d):
+        for L, n in (('A', a), ('B', b)): d['torra'][L]['importado']['data'] = (datetime.date.today() - datetime.timedelta(days=n)).isoformat() + ' 15:00'
+    return f
+def semlog(d):
+    for L in 'AB': d['torra'][L].pop('importado', None)
+def prolixa(d):
+    d.update(A='OCR 372 Bourbon amarelo, lote de validação do cliente de sexta', B='OCR 373 Bourbon amarelo com gás depois do 1C', modo='dedicado', preparador='Maria Fernanda Albuquerque de Vasconcelos', avaliadores=['Bartolomeu Cavalcanti-Montenegro', 'Maria Eduarda de Albuquerque', 'João'],
+             objetivo='frutas vermelhas maduras com fim de chocolate amargo e um toque de caramelo, para coado de V60 e de Kalita', mudancas='gás 2 mbar menor no 1º crack\nar em 80 % desde os 180 °C\ncarga 5 °C menor'); torradas(12, 1)(d)
+def pares(d): d.update(mod='dir', modo='solo', avaliadores=[], pares=9, alvo={'eixo': 'docura', 'dir': 'mais'}, alvoMao=True)
+def triade(d): d.update(mod='tri+desc', modo='revezamento', avaliadores=['Ana', 'Bruno'], n=12, planoEscolhido=True)
+def rascunho(*fs):
+    """a configuração em andamento, como se o app tivesse sido fechado no meio dela"""
+    def faz(b):
+        ls = dict(b['cenas']['setup com .alog']); u = json.loads(ls[UI]); [f(u['draft']) for f in fs]; ls[UI] = json.dumps(u); return ls
+    return faz
+def marcadas(*provas):
+    """(daqui a tantos dias, o que muda na configuração…)"""
+    def faz(b):
+        planos = []
+        for i, (dias, *fs) in enumerate(provas):
+            d = json.loads(b['cenas']['setup com .alog'][UI])['draft']; [f(d) for f in fs]; [d.pop(k, None) for k in ('bench', 'err', 'plano')]
+            planos.append({'id': 'pl%d' % i, 'em': agora(), 'atualizadaEm': agora(), 'dia': (datetime.date.today() + datetime.timedelta(days=dias)).isoformat(), 'd': d})
+        return {rodar.CHAVE: json.dumps({'schema': 3, 'sessoes': [], 'planos': planos})}
+    return faz
+DIA = "await tap('[data-act=\"marcar\"]'); await w(100);"
+
 ABRE = "document.querySelectorAll('#app details').forEach(d=>d.open=true); await w(260);"
 HIST = "await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]');"
 PRONTO = "const p=document.querySelector('#btnDescPronto')||btn(/, vou provar$/); if(p) await tap(p);"
@@ -226,6 +255,23 @@ ESTADOS = [
     ('treino, chocolates na mesa', vazio, "await tap('#btnTreino'); await tap('[data-id=\"cacau\"]'); await tap('#btnTreinoVirar');"),
     ('treino só para cheirar', vazio, "await tap('#btnTreino'); await tap('[data-id=\"queima\"]');"),
     ('treino só leitura', lambda b: {rodar.CHAVE: json.dumps({'schema': 9, 'sessoes': []})}, "await tap('#btnTreino'); await tap('#btnTreinar'); await tap('#btnTreinoVirar'); await tap('[data-trlugar=\"0:2\"]'); await tap('#btnTreinoOk');"),
+    ('início, prova para hoje', marcadas((0, torradas(7, 7)), (6, torradas(1, 1)), (10, semlog, pares)), ''),
+    ('início, prova que passou do dia', marcadas((-3, torradas(10, 9)), (1, torradas(0, 0), triade)), ''),
+    ('início, provas com nomes compridos', marcadas((0, prolixa), (5, prolixa), (200, prolixa)), ''),
+    ('configuração de uma prova marcada', marcadas((4, torradas(3, 3))), "await tap('[data-act=\"plano\"]');" + ABRE),
+    ('configuração da prova de hoje', marcadas((0, torradas(9, 6))), "await tap('#btnPlano');"),
+    ('configuração da prova de hoje, nomes compridos', marcadas((0, prolixa)), "await tap('#btnPlano');"),
+    ('configuração, plano em pares', rascunho(torradas(7, 7), pares), ''),
+    ('configuração, plano com triângulo', rascunho(torradas(7, 7), triade), ''),
+    ('janela do dia da prova', rascunho(torradas(1, 1)), DIA + "await tap(document.querySelectorAll('[data-dia]')[6]);"),
+    ('janela do dia, descansos diferentes', rascunho(torradas(12, 1)), DIA + "await tap(document.querySelectorAll('[data-dia]')[12]);"),
+    ('janela do dia sem data de torra', rascunho(semlog), DIA),
+    ('janela do dia, data que já passou', rascunho(torradas(1, 1)), DIA + "setv('#fDia','2020-01-01'); await w(60);"),
+    ('janela descartar ou marcar', rascunho(torradas(1, 1)), "await tap('.cab [data-act=\"home\"]'); await w(100);"),
+    ('aviso de prova desmarcada', marcadas((4, torradas(3, 3)), (9, semlog)), "await tap('[data-act=\"plano\"]'); await tap('[data-act=\"desmarcar\"]'); await w(100);"),
+    ('histórico só com provas marcadas', marcadas((2, torradas(3, 3))), HIST),
+    ('janela restaurar com prova marcada', marcadas((2, torradas(3, 3))), "const s=JSON.parse(localStorage.getItem('triangulo_ocr_v3')); s.planos[0].id='outra'; await tap('[data-act=\"historico\"]'); const i=document.querySelector('#fileRestaurar'), d=new DataTransfer(); d.items.add(new File([JSON.stringify(s)],'b.json')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"),
+    ('janela de preferências', vazio, "await tap('[data-act=\"preferencias\"]'); await w(100);"),
     ('início com treino para hoje', VIVIDO, "await tap('[data-act=\"home\"]');"),
     ('janela restaurar só o treino', vazio, "await tap('[data-act=\"historico\"]'); const i=document.querySelector('#fileRestaurar'), d=new DataTransfer(); d.items.add(new File([JSON.stringify({schema:3,sessoes:[],treino:[{t:Date.now(),id:'fim',quis:['Secura','Amargor','Acidez'],era:['Secura','Amargor','Acidez']}]})],'b.json')); i.files=d.files; i.dispatchEvent(new Event('change',{bubbles:true})); await w(300);"),
     ('configuração com os registros do painel', vazio, NOVA + "await put(['OCR 372.alog','registros_painel/OCR_371_25-12-2026-1.md','OCR 371.alog','registros_painel/OCR_372_25-12-2026-1.md'],'A'); await tap('#alogAplicar'); await w(200); await tap('#alogAplicar'); await w(200);" + ABRE),
@@ -249,7 +295,7 @@ async def preparar(nav, url, logs, pagina='/index.html', gerar=None):
     c, tipos, pares = await asyncio.gather(cenas(nav, url, pagina), tipos_de_conclusao(nav, url, g, pagina), tipos_de_conclusao(nav, url, gerar(30, 'pares'), pagina))
     return {'cenas': c, 'geradas': g, 'tipos': {**tipos, **pares}}
 
-async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=None, so=None, abas=4, fonte=None):
+async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=None, so=None, abas=4, fonte=None, prefs=None):
     """Audita (e, com foto, fotografa) cada estado numa largura. Devolve as linhas de resultado, na ordem da lista.
     As abas são reaproveitadas: cada estado limpa o armazenamento e reabre o app, o que custa bem menos do que abrir um contexto por estado."""
     sem = sem or asyncio.Semaphore(abas); lista = list(ESTADOS)
@@ -270,7 +316,7 @@ async def estados(nav, url, l, a, base, pagina='/index.html', foto=None, sem=Non
         return r + (' · console: ' + str(t.erros[:2]) if t.erros else '')
     async def aba():
         async with sem:
-            async with rodar.Tela(nav, url, l, a) as t:
+            async with (rodar.com_prefs(prefs) if prefs else rodar.Tela)(nav, url, l, a) as t:
                 t.fonte = fonte or t.fonte
                 while fila: i, x = fila.pop(0); fora[i] = await um(t, i, *x)
     await asyncio.gather(*[aba() for _ in range(abas)]); return [fora[i] for i in sorted(fora)]
@@ -291,6 +337,8 @@ async def principal(logs, saida, tams, pagina, so):
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; pagina = '/index.html'; so = None
     if '--pagina' in a: i = a.index('--pagina'); pagina = '/' + a[i + 1]; del a[i:i + 2]
+    for op in ('tema', 'letra'):
+        if '--' + op in a: i = a.index('--' + op); rodar.Tela.prefs = {**(rodar.Tela.prefs or {}), op: a[i + 1]}; del a[i:i + 2]
     if '--fonte' in a: i = a.index('--fonte'); rodar.Tela.fonte = int(a[i + 1]); del a[i:i + 2]
     if '--so' in a: i = a.index('--so'); so = a[i + 1].split('|'); del a[i:i + 2]
     asyncio.run(principal(a[0], a[1], a[2:], pagina, so))

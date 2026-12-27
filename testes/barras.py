@@ -46,9 +46,9 @@ async def tamanho(t, l, a):
     await t.pg.set_viewport_size({'width': l, 'height': a}); await t.js("a=>new Promise(r=>{ let n=0; const f=()=>innerHeight===a||++n>300?requestAnimationFrame(()=>requestAnimationFrame(r)):requestAnimationFrame(f); f(); })", a)
 
 QUADRO = "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
-PONTOS = "()=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); window.pontos=[...document.querySelectorAll('#app :is(h2,h3,summary,label.f,p.small,li)')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().height>0); return pontos.length; }"
+PONTOS = "()=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); window.pontos=[...document.querySelectorAll('#app :is(h2,h3,summary,.rel-tit,label.f,p.small,li)')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().height>0); return pontos.length; }"
 NO_ALTO = "i=>{ const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topo'))||0; scrollTo(0,scrollY+pontos[i].getBoundingClientRect().top-t-16); }"
-ONDE = "i=>{ const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topo'))||0; return [Math.round(pontos[i].getBoundingClientRect().top-t), document.documentElement.scrollHeight-innerHeight-Math.round(scrollY), pontos[i].getBoundingClientRect().left>innerWidth/2]; }"
+ONDE = "i=>{ const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topo'))||0; const e=pontos[i].checkVisibility()?pontos[i]:pontos[i].closest('details')||pontos[i], r=e.getBoundingClientRect(); return [Math.round(r.top-t), document.documentElement.scrollHeight-innerHeight-Math.round(scrollY), r.left>innerWidth/2]; }"
 EM_USO = """()=>{ const e=document.activeElement; if(!e||!e.closest('#app')) return null; const r=e.getBoundingClientRect(), s=getComputedStyle(document.documentElement), t=parseFloat(s.getPropertyValue('--topo'))||0, p=parseFloat(s.getPropertyValue('--pe'))||0;
   return {y:Math.round(r.top-t), livre:r.top>=t-1&&r.bottom<=innerHeight-p+1, quem:e.id||e.textContent.trim().slice(0,30)}; }"""
 
@@ -99,7 +99,7 @@ async def girar(nav, url, Tela):
     relatorio, nova = lambda t: t.roda('cenario_ab_prev.js'), lambda t: t.js("(async()=>{ await tap('[data-act=\"nova\"]'); await w(300); })()")
     async def suja(t): await nova(t); await t.js("()=>setv('#fObjetivo','Mais doçura')")
     C, T = [(390, 844), (844, 390), (390, 844)], [(768, 1024), (1024, 768), (768, 1024)]
-    return sum(await asyncio.gather(meio(), vira('celular, relatório', relatorio, C, 4), vira('celular, configuração', nova, C, 2), vira('celular deitado, relatório', relatorio, C[1:] + C[1:2], 4), vira('tablet, relatório', relatorio, T, 4), vira('celular, configuração com uma janela aberta', suja, C, 6, "document.querySelector('#topbar [data-act=\"home\"]').click()", "document.querySelector('.modal').click()"),
+    return sum(await asyncio.gather(meio(), vira('celular, relatório', relatorio, C, 4), vira('celular, configuração', nova, C, 2), vira('celular deitado, relatório', relatorio, C[1:] + C[1:2], 4), vira('tablet, relatório', relatorio, T, 4), vira('tablet deitado, relatório', relatorio, T[1:] + T[1:2], 4), vira('celular, configuração com uma janela aberta', suja, C, 6, "document.querySelector('#topbar [data-act=\"home\"]').click()", "document.querySelector('.modal').click()"),
         usa('celular, escolha tocada na configuração', '#app [aria-pressed="false"]', "i=>{ const e=alvos()[i]; e&&e.click(); }", 200, 2), usa('celular, campo em uso na configuração', '#app :is(input[type=text],input:not([type]),textarea)', "i=>{ const e=alvos()[i]; e&&e.focus({preventScroll:true}); }", 420, 2), escrever(None), escrever(24)), [])
 
 AVISO = """()=>{ const q=s=>{ const e=[...document.querySelectorAll(s)].find(e=>e.checkVisibility()); return e?e.getBoundingClientRect():null; }, t=q('.toast'); if(!t) return {}; const toca=r=>!!r&&r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top, b=q('.acts-fixas'), presa=b&&getComputedStyle(document.querySelector('#app .acts-fixas')).position==='sticky';

@@ -10,11 +10,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.34">
+<meta name="ocr-build" content="v2.35">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Triângulo OCR · Original Coffee Roaster</title>
+<script data-cedo>
+/* preferências deste aparelho (v2.35): a cor e a letra entram antes de a página aparecer, para nada piscar. A janela delas chama a mesma função.
+   No app instalado no iPhone as horas são sempre brancas: data-ios pinta de petróleo a faixa atrás delas quando a tela é clara */
+window.aparencia = p => {
+  if (!p) try { p = JSON.parse(localStorage.getItem('triangulo_ocr_prefs_v1')); } catch (e) { /* sem acesso ou ilegível: o padrão */ }
+  const r = document.documentElement, claro = !!p && (p.tema === 'claro' || p.tema === 'aparelho' && matchMedia('(prefers-color-scheme:light)').matches);
+  r.dataset.tema = claro ? 'claro' : 'escuro'; r.dataset.letra = p && p.letra || 'normal'; r.toggleAttribute('data-ios', !!navigator.standalone);
+  document.querySelector('meta[name=theme-color]').content = claro ? '#faf7f2' : '#0a1c20';
+};
+aparencia();
+</script>
 <style>
 /* ============================================================
    SISTEMA VISUAL · "a mesa vista de cima" (desde a v2.24). Regras e motivos em DESIGN_SYSTEM.md.
@@ -36,9 +47,11 @@
   /* ação e seleção */
   --acao:#66c2c6; --acao-cursor:#8bd6d9; --acao-toque:#4fa9ad; --sobre-acao:#04191c; --selecao:#143a40;
   /* amostras: A é a referência (clara, neutra); B é a variante (cobre). Sempre com a letra */
-  --a:#f4dec6; --b:#db8752; --sobre-amostra:#26140a; --cafe:#1a120d;
+  --a:#f4dec6; --b:#db8752; --sobre-amostra:#26140a; --cafe:#1a120d; --sobre-cafe:#f6efe6;
   /* estados: sempre com ícone ou palavra */
-  --atencao:#eac565; --sobre-atencao:#241a02; --erro:#fa8ca4; --sobre-erro:#2b0612;
+  --atencao:#eac565; --erro:#fa8ca4; --sobre-erro:#2b0612; --faixa:#eac565; --sobre-faixa:#241a02; --acao-aviso:#104a53;
+  /* assinatura e símbolo: as cores da marca que se leem neste fundo */
+  --assina:var(--brand-pessego); --assina-2:var(--brand-caramelo); --simbolo:var(--brand-pessego); --simbolo-2:var(--brand-caramelo);
   /* letra: Inter, três pesos, linha em múltiplos de 4 */
   --fonte:"Inter",Roboto,"Segoe UI",system-ui,sans-serif;
   --t-legenda:500 .75rem/1rem var(--fonte);
@@ -47,7 +60,7 @@
   --t-sub:600 1.125rem/1.5rem var(--fonte); --t-secao:600 1.375rem/1.75rem var(--fonte);
   --t-titulo:600 1.75rem/2rem var(--fonte); --t-display:600 2.25rem/2.5rem var(--fonte);
   --t-num:600 2rem/2rem var(--fonte); --t-num-g:600 3.5rem/3.5rem var(--fonte);
-  --aperto:-.02em;
+  --aperto:-.02em; --letra:1; /* o aumento escolhido nas preferências */
   /* espaço: passo de 4 */
   --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:20px; --e6:24px; --e8:32px; --e10:40px; --e12:48px; --e16:64px;
   /* raio: detalhe e parte interna · controle · superfície · janela · xícara */
@@ -64,10 +77,24 @@
 }
 @media (min-width:600px){:root{--margem:32px;--calha:24px;--h-barra:64px;--t-titulo:600 2rem/2.25rem var(--fonte);--t-display:600 2.75rem/3rem var(--fonte)}}
 @media (min-width:1248px){:root{--margem:48px;--calha:32px}}
+/* tema claro (v2.35), para mesa clara ou luz do dia: o papel da ficha. Só os valores mudam. As cores claras da marca sumiriam no papel: A passa a ser o café e B, o cobre escuro */
+:root[data-tema=claro]{
+  color-scheme:light;
+  --bg:#faf7f2; --s1:#f1ebe2; --s2:#e6ddd0; --s3:#dccfbe; --cortina:rgba(18,38,42,.5);
+  --linha:#dbd1c4; --contorno:#6b7f82;
+  --ink:#12262a; --ink-2:#33474b; --ink-3:#495b5e;
+  --acao:#0b5a66; --acao-cursor:#17717f; --acao-toque:#083f48; --sobre-acao:#ffffff; --selecao:#cfe2e1;
+  --a:#5d3007; --b:#b1592a; --sobre-amostra:#ffffff; --cafe:#2a1a10; --sobre-cafe:#faf7f2;
+  --atencao:#6f4e00; --erro:#9c1c3a; --sobre-erro:#ffffff; --faixa:#f2d58a; --sobre-faixa:#241a02; --acao-aviso:#8bd6d9;
+  --assina:var(--brand-petroleo); --assina-2:var(--brand-cafe); --simbolo:var(--brand-petroleo); --simbolo-2:var(--brand-cobre);
+  --sombra-2:0 8px 24px rgba(18,38,42,.16); --sombra-3:0 16px 48px rgba(18,38,42,.24);
+}
+[data-letra=grande]{--letra:1.125} [data-letra=maior]{--letra:1.25}
 
 /* ---------- base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 *{-webkit-tap-highlight-color:transparent}
+html{font-size:min(calc(100%*var(--letra)),max(100%,32px))} /* parte da letra do aparelho, até o dobro da normal */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);scroll-padding:calc(var(--topo,var(--h-barra)) + var(--e4)) 0 var(--pe,0px)}
 /* --topo e --pe, postos por medir(): o que as barras cobrem em cima e embaixo. O campo com foco para entre elas; o botão que está na barra já se vê e não rola nada */
 .acts-fixas *,.box > :is(.actions,.actions-2):last-child *{scroll-margin-bottom:calc(-1*var(--pe,0px))}
@@ -80,13 +107,13 @@ h1.display{font:var(--t-display);letter-spacing:var(--aperto)}
 h2{font:var(--t-secao);letter-spacing:-.01em;text-wrap:balance}
 h3{font:var(--t-sub)}
 h4{font:var(--t-corpo-f)}
-p{max-width:var(--medida);text-wrap:pretty} .opcoes small,.ajuda,.prosa{text-wrap:pretty}
+p{max-width:var(--medida);text-wrap:pretty} .opcoes small,.btn small,.ajuda,.prosa{text-wrap:pretty}
 b,strong{font-weight:600}
 a{color:var(--acao);text-underline-offset:var(--e1)}
 small{font:var(--t-apoio)}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 /* o anel de foco é de quem usa teclado. Depois de um toque ele some até a próxima tecla: o Safari o poria em volta do que o dedo tocou. Campo de texto sempre mostra o seu */
-.dedo{--anel:none} :focus-visible{outline:var(--traco-f) var(--anel) var(--acao-cursor);outline-offset:var(--traco-f)}
+.dedo{--anel:none} :focus-visible{outline:var(--traco-f) var(--anel) var(--acao-cursor);outline-offset:var(--traco-f)} button:focus-visible{z-index:1} /* onde os botões quase se tocam, o seguinte desenhava por cima do anel */
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 .hide{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -102,7 +129,8 @@ ul.small::marker,ul.small li::marker{color:var(--ink-3)}
 
 /* ---------- barra do app: marca, etapas e ajuda; a linha de baixo é o próprio andamento ---------- */
 #topbar{position:sticky;top:0;z-index:var(--z-barra);container:barra/inline-size;background:var(--bg);border-bottom:var(--traco) solid var(--linha);
-  padding:env(safe-area-inset-top) max(var(--margem),env(safe-area-inset-right),calc((100% - var(--larga))/2)) 0 max(var(--margem),env(safe-area-inset-left),calc((100% - var(--larga))/2))}
+  border-top:env(safe-area-inset-top,0px) solid var(--bg);padding:0 max(var(--margem),env(safe-area-inset-right),calc((100% - var(--larga))/2)) 0 max(var(--margem),env(safe-area-inset-left),calc((100% - var(--larga))/2))}
+[data-ios][data-tema=claro] #topbar{border-top-color:var(--brand-petroleo)}
 .tb{display:grid;grid-template-columns:1fr auto auto;align-items:center}
 .brand{display:flex;align-items:center;justify-self:start;gap:var(--e3);min-height:var(--toque);padding:0;border:0;background:none;font:var(--t-corpo-f);text-align:left;cursor:pointer}
 .brand svg{display:block;width:var(--ico-g);height:var(--ico-g)}
@@ -132,7 +160,7 @@ ul.small::marker,ul.small li::marker{color:var(--ink-3)}
 .wrap{width:100%;max-width:calc(var(--larga) + 2*var(--margem));margin-inline:auto;padding-inline:max(var(--margem),env(safe-area-inset-left),env(safe-area-inset-right))}
 #app{flex:1;display:flex;flex-direction:column;padding-top:var(--e6);outline:none}
 /* o que depende de caber mede a coluna na letra em uso (pagina), não a tela: com a letra a 200 %, o tablet se comporta como celular */
-#app,.box{container:pagina/inline-size}
+#app,.box{container:pagina/inline-size} #app{container-name:pagina folha}
 .tela{flex:1;display:flex;flex-direction:column;gap:var(--e6);padding-bottom:var(--e10)}
 .tela:has(> .acts-fixas){padding-bottom:0}
 .cab{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2)}
@@ -160,7 +188,8 @@ ul.small::marker,ul.small li::marker{color:var(--ink-3)}
   #app{padding-top:var(--e12)}
   /* conteúdo à esquerda na largura de leitura; instrumento à direita, sempre à vista */
   .tela{position:relative;padding:0 calc(var(--lado) + var(--e16)) var(--e10) 0} .tela:has(> .acts-fixas){padding-bottom:var(--e10)}
-  .tela > .lado{position:absolute;inset:0 0 0 auto;width:var(--lado)} .tela > .lado > *{position:sticky;top:calc(var(--topo,var(--h-barra)) + var(--e12))}
+  .tela > .lado{position:absolute;inset:0 0 0 auto;width:var(--lado)} /* mais alto que a janela, ele sobe com a página até o fim dele aparecer, e ali fica (--h-lado, medido) */
+  .tela > .lado > *{position:sticky;top:min(calc(var(--topo,var(--h-barra)) + var(--e12)),calc(100*var(--vh,1vh) - var(--h-lado,0px) - var(--e6)))}
   .tela > .faixa ~ .lado{top:var(--e4)} .setup > .lado{margin-top:calc(var(--e5) + var(--e4))} /* a linha de base do título de 22 na do título de 32 */
   /* a ação fica logo abaixo do conteúdo e gruda no rodapé quando ele é longo */
   .tela{reading-flow:flex-visual} .tela > .depois{order:1}
@@ -201,7 +230,7 @@ ul.small::marker,ul.small li::marker{color:var(--ink-3)}
 .campo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2);align-content:start}
 label.f,.rot{display:flex;align-items:center;gap:var(--e2);margin:var(--e4) 0 var(--e2);font:var(--t-apoio-f);color:var(--ink-2)}
 .campo > label.f,.campo > .rot{margin:0;min-height:var(--e6)}
-input[type=text],input[type=number],input[type=search],textarea,select{width:100%;min-height:var(--toque);padding:var(--e3) var(--e4);border:var(--traco) solid var(--contorno);border-radius:var(--r3);background:var(--s1);color:var(--ink);font:var(--t-corpo);transition:border-color var(--d1) var(--curva)}
+input[type=text],input[type=number],input[type=search],input[type=date],textarea,select{width:100%;min-height:var(--toque);padding:var(--e3) var(--e4);border:var(--traco) solid var(--contorno);border-radius:var(--r3);background:var(--s1);color:var(--ink);font:var(--t-corpo);transition:border-color var(--d1) var(--curva)}
 textarea{display:block;min-height:96px;resize:none;field-sizing:content} @media (min-width:600px){textarea.alto{min-height:clamp(160px,24vh,240px)}} @media (pointer:fine){textarea{resize:vertical}}
 select{appearance:none;-webkit-appearance:none;padding-right:calc(var(--e5) + var(--ico));background-image:var(--i-seletor);background-repeat:no-repeat;background-position:right var(--e3) center;background-size:var(--ico);text-overflow:ellipsis}
 ::placeholder{color:var(--ink-3);opacity:1}
@@ -234,8 +263,9 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-n
 .opcoes button:first-child{border-top-left-radius:var(--r3);border-top-right-radius:var(--r3)} .opcoes button:last-child{border-bottom-left-radius:var(--r3);border-bottom-right-radius:var(--r3)}
 .opcoes small{display:block;max-width:var(--medida);margin-top:var(--e1);color:var(--ink-2)}
 .opcoes button:has(small){align-items:start}
-/* custo do plano em colunas iguais: dá para comparar um plano com o outro de cima para baixo */
-.custo{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));max-width:25rem;gap:0 var(--e1);margin-top:var(--e1);font:var(--t-apoio);font-variant-numeric:tabular-nums}
+/* custo do plano em colunas iguais: dá para comparar um plano com o outro de cima para baixo. Número grande alarga a própria coluna, nunca encosta na seguinte */
+.custo{display:flex;flex-wrap:wrap;max-width:25rem;gap:0 var(--e2);margin-top:var(--e1);font:var(--t-apoio);font-variant-numeric:tabular-nums}
+.custo > span{flex:1 1 4.25rem}
 .chance{display:grid;grid-template-columns:minmax(0,1fr) 7rem;align-items:center;gap:var(--e3);max-width:25rem;margin-top:var(--e2);font:var(--t-apoio-f);font-variant-numeric:tabular-nums} @container pagina (width < 20rem){.chance{grid-template-columns:minmax(0,1fr);gap:var(--e1)}}
 .pc{position:relative;display:block;height:var(--e2);border-radius:var(--r1);background:var(--s3)} .pc u{position:absolute;inset:0 auto 0 var(--x);width:var(--w);border-radius:var(--r1);background:var(--ink-2)} .pc b{position:absolute;inset:calc(-1*var(--e1)) auto;left:var(--x);width:var(--traco-f);margin-left:calc(-1*var(--traco));background:var(--ink-3)}
 .pc b::after{content:attr(data-n);position:absolute;top:100%;left:0;color:var(--ink-3);font:var(--t-apoio);font-variant-numeric:tabular-nums} .pc b.fim::after{left:auto;right:0}
@@ -247,8 +277,8 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-n
 .sig,.chips{display:flex;flex-wrap:wrap;gap:var(--e2)}
 .sig button{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere;gap:var(--e2);padding:var(--e2) var(--e4);border-radius:var(--r3);text-align:left}
 .sig button .ico{width:var(--ico-p);height:var(--ico-p);color:var(--acao)} .sig button small{color:var(--ink-3)}
-@media (hover:hover){.seg button:hover,.opcoes button:hover,.sig button:hover{background:var(--s3)}}
-.seg button[aria-pressed=true],.opcoes button[aria-pressed=true],.sig button[aria-pressed=true]{background:var(--selecao);box-shadow:inset 0 0 0 var(--traco-f) var(--acao);color:var(--ink);font-weight:600}
+@media (hover:hover){:is(.seg,.opcoes,.sig,.dias) button:hover{background:var(--s3)}}
+:is(.seg,.opcoes,.sig,.dias) button[aria-pressed=true]{background:var(--selecao);box-shadow:inset 0 0 0 var(--traco-f) var(--acao);color:var(--ink);font-weight:600}
 .chips:empty{display:none}
 .chip{display:inline-flex;align-items:center;max-width:100%;min-height:var(--toque);padding-left:var(--e4);overflow-wrap:anywhere;border-radius:var(--r3);background:var(--s2);font:var(--t-apoio-f)}
 .chip > span{padding-block:var(--e2)} .chip small{color:var(--ink-3);margin-left:var(--e1)}
@@ -285,7 +315,7 @@ input[type=checkbox][aria-invalid=true]{border-color:var(--erro)} input[type=che
 :is(.note,.err) > .row{margin-top:var(--e3)} :is(.note,.err) .btn.ghost{background:var(--s3)}
 body > .note{--larg:min(100vw - 2*var(--margem),var(--larga));width:var(--larg);max-width:var(--larga);margin:var(--e3) auto 0}
 /* faixa: um modo da tela inteira (só quem prepara · dados fictícios) */
-.faixa{display:flex;align-items:center;margin-top:calc(-1*var(--e6));min-height:var(--e10);color:var(--sobre-atencao);background:var(--atencao);box-shadow:0 0 0 100vmax var(--atencao);clip-path:inset(0 -100vmax);padding-block:var(--e2);font:var(--t-apoio-f)}
+.faixa{display:flex;align-items:center;margin-top:calc(-1*var(--e6));min-height:var(--e10);color:var(--sobre-faixa);background:var(--faixa);box-shadow:0 0 0 100vmax var(--faixa);clip-path:inset(0 -100vmax);padding-block:var(--e2);font:var(--t-apoio-f)}
 .faixa .ico{stroke-width:2}
 /* a coluna do ícone tem a largura do selo e cresce com a letra; depois dela, 0, 8 ou 16 px. Assim o texto cai na linha do que vem embaixo com a letra em qualquer tamanho: dos passos, no preparo; dos códigos A × B e da confiança, no relatório */
 :is(.faixa,.volta) .ico{margin-right:calc(var(--ico-g) - var(--ico))} .relatorio > .faixa{gap:var(--e2)}
@@ -355,7 +385,7 @@ details.x summary small{display:block;color:var(--ink-3)} details.x summary .pre
 @media (min-width:600px) and (max-width:1247px){.mapa,.cups,.troca{max-width:none}}
 .lugar{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:var(--e1);text-align:center;font:var(--t-corpo-f)}
 .lugar small{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--e1);color:var(--ink-3)}
-.disc{position:relative;display:grid;place-items:center;width:100%;max-width:max(176px,7rem);aspect-ratio:1;margin-bottom:var(--e1);border-radius:var(--rx);background:var(--s1);box-shadow:inset 0 0 0 var(--traco-f) var(--contorno);font:var(--t-display);font-variant-numeric:tabular-nums;transition:background-color var(--d2) var(--curva),box-shadow var(--d2) var(--curva)}
+.disc{position:relative;display:grid;place-items:center;width:100%;max-width:max(176px,7rem);aspect-ratio:1;margin-bottom:var(--e1);border-radius:var(--rx);background:var(--s1);box-shadow:inset 0 0 0 var(--traco-f) var(--contorno);color:var(--sobre-cafe);font:var(--t-display);font-variant-numeric:tabular-nums;transition:background-color var(--d2) var(--curva),box-shadow var(--d2) var(--curva)}
 .disc::before{content:"";position:absolute;inset:14%;border-radius:var(--rx);background:var(--cafe)}
 .disc > *{grid-area:1/1;position:relative} .disc > .sr-only,.disc > .marca{position:absolute}
 .duas .disc{font:var(--t-sub)} .mapa.duas .disc{font:var(--t-display)}
@@ -366,7 +396,6 @@ details.x summary small{display:block;color:var(--ink-3)} details.x summary .pre
 @container pagina (width < 19rem){.mapa.pares{grid-template-columns:repeat(2,minmax(0,1fr))} .pares b{grid-column:1/-1;margin-bottom:calc(-1*var(--e2))} .pares i:first-of-type{grid-column:1}}
 .lugar.A .disc{box-shadow:inset 0 0 0 var(--e1) var(--a)} .lugar.B .disc{box-shadow:inset 0 0 0 var(--e1) var(--b)}
 .xicara{display:grid;justify-items:center;gap:var(--e1);padding:0;border:0;background:none;color:var(--ink-2);font:var(--t-apoio-f);cursor:pointer}
-.xicara .disc{color:var(--ink)}
 .xicara .marca{position:absolute;right:4%;bottom:4%;display:grid;place-items:center;width:calc(2*var(--ico-p));height:calc(2*var(--ico-p));border-radius:var(--rx);background:var(--acao);color:var(--sobre-acao);box-shadow:0 0 0 var(--e1) var(--bg);opacity:0;transform:scale(.8);transition:opacity var(--d2) var(--curva),transform var(--d2) var(--curva)}
 .xicara .marca .ico{stroke-width:2.5}
 @media (hover:hover){.xicara:hover .disc{background:var(--s2)}}
@@ -452,6 +481,7 @@ input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-
   .anc-d{display:none} .mapa.pares{row-gap:var(--e2)} #parNotas{padding-bottom:max(var(--e2),env(safe-area-inset-bottom));scroll-margin-bottom:calc(-1*var(--pe,0px))} /* a barra é da outra coluna */ .prova > .corpo{align-content:center;padding:0} .tela .disc{max-width:min(176px,36*var(--vh,1vh))} textarea.alto{min-height:96px} .anel{width:48px;height:48px;margin-bottom:var(--e2)}
   /* na configuração, o lembrete continua no fim do que se preenche, e a recusa ocupa o lugar do apoio do título */
   .setup > .cab{grid-area:1/1} .setup > .corpo{grid-row:1/6} .setup > .lado{grid-area:6/2;margin-block:var(--e4) var(--e6)} .setup > .acts-fixas{grid-row:1/-1} .setup:has(> .acts-fixas > .err) > .cab > .lead{display:none}
+  .setup.marcada > .lado{grid-row:1/6;margin-top:0} .setup.marcada > .corpo{grid-row:6}
   /* telas de espera: o aviso à esquerda, no meio do que sobra acima da ação; o relógio e o resto à direita */
   .tela.momento{grid-template-rows:auto minmax(min-content,1fr) repeat(3,auto) minmax(min-content,1fr)} .tela.momento > .cab{grid-area:2/1/-1/2;align-self:start;align-content:center;min-height:calc(100svh - var(--h-tb) - var(--e3));padding:0 0 calc(var(--toque-g) + var(--e6))}
   .tela.momento > .lado{grid-area:3/2} .tela.momento > .corpo{grid-area:4/2;padding-bottom:var(--e4)} .tela.momento > .depois{grid-area:5/2;margin-bottom:0} .tela.momento > .acts-fixas{grid-row:1/-1;border:0}
@@ -538,8 +568,21 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 @media (min-width:1248px){
   .rel-topo{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--e16);align-items:start}
   .rel-topo .quick li{grid-template-columns:minmax(0,1fr);gap:var(--e1)}
-  .rel-detalhes details.x > .in{max-width:880px}
 }
+/* onde a lista dos detalhes cabe ao lado do conteúdo (computador, tablet deitado), ela fica à vista e cada nome abre a sua parte; no resto da tela e no papel, são dobras.
+   A dobra fechada perde só o título: o texto continua na página, para o navegador achá-lo quando se procura */
+.rel-lista,.rel-tit{display:none}
+@media screen{@container folha (width >= 56rem){
+  .rel-partes{display:grid;grid-template-columns:minmax(16rem,3fr) minmax(0,8fr);gap:var(--e16);align-items:start}
+  .rel-lista{position:sticky;top:calc(var(--topo,var(--h-barra)) + var(--e4));display:grid;margin-left:calc(-1*var(--e4))}
+  .rel-lista button{min-height:var(--toque);padding:var(--e2) var(--e4);border:0;border-radius:var(--r3);background:none;color:var(--ink-2);font:var(--t-controle);text-align:left;cursor:pointer;transition:background-color var(--d1) var(--curva)}
+  .rel-lista button[aria-expanded=true]{background:var(--selecao);color:var(--ink);font-weight:600}
+  .rel-partes > .dobras{container:pagina/inline-size;border:0} .rel-partes > .dobras > details.x{border:0} .rel-partes > .dobras > details.x > summary{display:none}
+  .rel-tit{display:block;margin-top:var(--e3);font:var(--t-secao)}
+  /* o treino em duas linhas: o que fazer agora e, embaixo, as duas listas lado a lado. A ordem no papel e no celular é a mesma */
+  .treino{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--e16);align-items:start} .treino > .secao{container:pagina/inline-size} .treino > :is(.cab,.dobras){grid-column:1/-1}
+}}
+@media (hover:hover){.rel-lista button:hover{background:var(--s1);color:var(--ink)}}
 /* no celular as três respostas e a ação cabem na primeira tela, mesmo com descritores, retrogosto e previsão */
 @media (max-width:599px){.relatorio > .cab{margin-bottom:calc(-1*var(--e6))} .verdict{gap:var(--e3)} .verdict > div:not(.decide){gap:var(--e1)} .verdict > .decide{padding-top:var(--e3)} .decide > .lab{margin-bottom:calc(-1*var(--e1))} .xic .pref{grid-template-columns:minmax(5rem,max-content) minmax(0,1fr);gap:0 var(--e2)} .xic .pref > b{line-height:var(--ico-g)} .placar{gap:0 var(--e4)}}
 .trinca{display:grid;grid-template-columns:repeat(3,auto);gap:var(--e2)} .trinca .btn{padding-inline:var(--e2)} .guardar{row-gap:var(--e10)} .guardar .secao{align-content:start}
@@ -578,9 +621,9 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 /* menos de 13: a régua ganha a linha inteira, senão não há dedo que acerte a nota */
 @container pagina (width < 13rem){h1.display,.prova .cab h1{font:var(--t-titulo)} .ap{grid-template-columns:minmax(0,1fr) var(--toque)} .ap .val{justify-self:end}}
 /* menos de 10 e meia: o título desce um corpo, para a palavra comprida caber inteira na linha, e ao lado da hora não cabe nem uma: a frase vai para baixo */
-@container pagina (width < 10.5rem){.tela:not(.momento,.ficha) .clock-l{grid-area:2/1} .tela:not(.momento,.ficha) .clock-l > p{text-indent:0} h1,h1.display,.prova .cab h1{font:var(--t-secao)} ::placeholder{font:var(--t-apoio)} .opcoes button{gap:var(--e2);padding-inline:var(--e2)} .duas .disc{font:var(--t-apoio-f)}
+@container pagina (width < 10.5rem){.mapa:not(.duas) small{font-size:min(.875rem,max(14px,6.5vw))} .tela:not(.momento,.ficha) .clock-l{grid-area:2/1} .tela:not(.momento,.ficha) .clock-l > p{text-indent:0} h1,h1.display,.prova .cab h1{font:var(--t-secao)} ::placeholder{font:var(--t-apoio)} .opcoes button{gap:var(--e2);padding-inline:var(--e2)} .duas .disc{font:var(--t-apoio-f)}
   h2{font:var(--t-sub)} .seg:has(> :nth-child(4):last-child) button{flex-basis:40%}}
-@container pagina (width < 9.5rem){.xic .forte,.opcoes button{font:var(--t-apoio-f)} details.x > summary{gap:var(--e2);font:var(--t-corpo-f)} .mapa:not(.duas) small{font-size:min(.875rem,max(14px,6.5vw))}}
+@container pagina (width < 9.5rem){.xic .forte,.opcoes button{font:var(--t-apoio-f)} details.x > summary{gap:var(--e2);font:var(--t-corpo-f)}}
 
 /* ---------- histórico: o dia numa coluna, a sessão na outra ---------- */
 /* um mês do Histórico; os antigos, numa linha só, com quantas sessões têm */
@@ -608,7 +651,7 @@ table.contagem,table.escolhas{table-layout:fixed} .escolhas .num{width:5rem} tab
 .trio{display:grid;gap:var(--e6) var(--calha)} .trio > div{display:grid;gap:var(--e2);align-content:start}
 @media (max-width:599px){.so-larga{display:none!important}}
 @container pagina (width >= 33rem){.trio{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.bib{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4)} .bib > .dobras{grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));column-gap:var(--e16);align-items:start} .bib .lex-cab{padding-top:0} .bib .orig{white-space:nowrap}
+.bib{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4)} :is(.bib,.treino) > .dobras{grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));column-gap:var(--e16);align-items:start} .bib .lex-cab{padding-top:0} .bib .orig{white-space:nowrap}
 .bib > .escolhe{display:grid;gap:var(--e2);width:100%;max-width:24rem;margin-inline:auto} .bib > .escolhe:has(> .lista){max-width:none}
 
 /* ---------- início ---------- */
@@ -620,10 +663,24 @@ table.contagem,table.escolhas{table-layout:fixed} .escolhas .num{width:5rem} tab
 }
 @media (min-width:1248px){.capa{grid-template-columns:minmax(0,var(--foco)) minmax(0,1fr);column-gap:var(--e16)} .capa .mesa{justify-self:end;width:360px}}
 .assina{display:flex;align-items:center;gap:var(--e2)} .assina .escudo svg{display:block;width:calc(var(--ico-g) + var(--e2));height:auto} /* o texto cai na linha do da lista, acima */
-.assina-t{display:grid;gap:var(--e1);font:600 1rem/1rem var(--fonte);letter-spacing:.08em;color:var(--brand-pessego)} .assina-t small{font:500 .75rem/.75rem var(--fonte);letter-spacing:.08em;color:var(--brand-caramelo)}
+.assina-t{display:grid;gap:var(--e1);font:600 1rem/1rem var(--fonte);letter-spacing:.08em;color:var(--assina)} .assina-t small{font:500 .75rem/.75rem var(--fonte);letter-spacing:.08em;color:var(--assina-2)}
 .rodape{display:grid;gap:var(--e4);margin-top:auto;padding-top:var(--e6);border-top:var(--traco) solid var(--linha)}
-@media (min-width:600px){.rodape{grid-template-columns:auto auto;justify-content:space-between;align-items:center}}
+.rodape > div{display:grid;justify-items:start} .rodape .btn{margin-left:calc(-1*var(--e3))}
+@container pagina (width >= 40rem){.rodape{grid-template-columns:max-content auto;column-gap:var(--e8);justify-content:space-between;align-items:center} .rodape > div{grid-auto-flow:column;align-items:center;gap:var(--e4);margin-right:calc(-1*var(--e3))} .rodape .btn{margin-left:0}}
 html:not(.tem-copia) .com-copia{display:none}
+
+/* ---------- provas marcadas ---------- */
+/* escolher o dia: duas semanas, sete por linha quando a letra deixa, com o descanso das torras embaixo de cada um */
+.dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(13%,2.75rem),1fr));gap:var(--traco-f)}
+.dias button{min-height:72px;padding:var(--e1) 0;border:0;border-radius:var(--r1);background:var(--s2);color:var(--ink-2);cursor:pointer;transition:background-color var(--d1) var(--curva),box-shadow var(--d1) var(--curva)}
+.dias button > span:last-child{display:grid;justify-items:center} .dias b{font:var(--t-corpo-f);font-variant-numeric:tabular-nums;color:var(--ink)} .dias small{font:var(--t-legenda);font-variant-numeric:tabular-nums}
+#diaLido{min-height:2lh}
+/* a espera até a prova: o que já passou desde a torra, hoje (o ponto) e o que falta */
+.espera{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e3);max-width:var(--lado);margin-top:var(--e1);font:var(--t-legenda);color:var(--ink-3)}
+.espera > i{position:relative;height:var(--e3)} .espera > i::before,.espera u{content:"";position:absolute;top:calc(50% - var(--traco));left:0;width:100%;height:var(--traco);background:var(--contorno)} .espera u{width:var(--p);height:var(--traco-f);background:var(--ink-3)}
+.espera s{position:absolute;inset-block:0;left:var(--q);width:var(--traco-f);background:var(--ink-3)} .espera b{position:absolute;top:calc(50% - var(--e1));left:var(--p);width:var(--e2);height:var(--e2);margin-left:calc(-1*var(--e1));border-radius:var(--rx);background:var(--ink)}
+@container pagina (width < 16rem){.espera{display:none}}
+#planoLido .note{font:var(--t-apoio)}
 
 /* ---------- janela: folha que sobe no celular, caixa no centro nas telas maiores ---------- */
 .modal{position:fixed;inset:0;z-index:var(--z-janela);display:flex;align-items:flex-end;justify-content:center;background:var(--cortina);animation:surge var(--d2) var(--curva)}
@@ -652,28 +709,29 @@ html:not(.tem-copia) .com-copia{display:none}
 .lista.fams{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));column-gap:var(--calha)} .comparar{--min:9rem} .comparar > div{display:grid;gap:var(--e1);align-content:start} .comparar .ref{font:var(--t-apoio);color:var(--ink-2)}
 .rv{display:grid;gap:var(--e2)} .rv + .rv{padding-top:var(--e4);border-top:var(--traco) solid var(--linha)} .rv .grid2{--min:8rem;gap:var(--e2)} .rv .campo{gap:var(--e1)}
 /* a roda: a xícara vista de cima, cortada em fatias iguais e da mesma cor, porque nenhuma família vale mais que outra. A letra é parte do desenho e cresce com ele */
-.roda{display:block;width:100%;max-width:24rem;margin-inline:auto} .roda g{outline:none;cursor:pointer} .roda :is(path,circle){fill:var(--s2);stroke:var(--s1);stroke-width:2} .roda circle{fill:var(--cafe)} .roda text{fill:var(--ink);font-weight:500;pointer-events:none}
-.roda g:focus-visible :is(path,circle){fill:var(--selecao);stroke:var(--acao);stroke-width:4} @media (hover:hover){.roda g:hover path{fill:var(--s3)}}
+.roda{display:block;width:100%;max-width:24rem;margin-inline:auto} .roda g{outline:none;cursor:pointer} .roda :is(path,circle){fill:var(--s2);stroke:var(--s1);stroke-width:2} .roda circle{fill:var(--cafe)} .roda text{fill:var(--ink);font-weight:500;pointer-events:none} .roda circle ~ text{fill:var(--sobre-cafe)}
+.roda g:focus-visible :is(path,circle){fill:var(--selecao);stroke:var(--acao);stroke-width:4} .roda g:focus-visible text{fill:var(--ink)} @media (hover:hover){.roda g:hover path{fill:var(--s3)}}
 @media (min-width:600px){.modal{align-items:center;padding:var(--e6)} .box{max-height:88vh;max-height:88dvh;padding-inline:var(--e8);border-radius:var(--r6)} .box:has(> .rolo){height:min(88vh,var(--foco));height:min(88dvh,var(--foco))} .box:has(> .guia-topo){height:min(88vh,48rem);height:min(88dvh,48rem)} /* a roda inteira, com o que vem embaixo dela */ .box:has(> .lex-topo + .rolo > .pilha){height:min(88vh,56rem);height:min(88dvh,56rem)} /* o retrogosto inteiro, no tablet em pé */ .box > .rolo{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8)} .box > :is(.actions,.actions-2):last-child{margin-inline:calc(-1*var(--e8));padding-inline:var(--e8);padding-bottom:var(--e6)}}
 @keyframes surge{from{opacity:0}} @keyframes sobe{from{transform:translateY(var(--e6))}}
 /* aviso passageiro: no pé da tela, acima da barra de ações quando ela está ali; no celular deitado, no pé da coluna da direita, longe do relógio e da ação */
 .toast{position:fixed;left:50%;bottom:calc(max(var(--piso,0px),var(--teclado,0px)) + max(var(--e6),env(safe-area-inset-bottom)));z-index:var(--z-aviso);display:flex;align-items:center;gap:var(--e4);max-width:calc(100vw - 2*var(--e4));padding:var(--e3) var(--e4);transform:translateX(-50%);border-radius:var(--r3);background:var(--ink);color:var(--bg);box-shadow:var(--sombra-2);font:var(--t-apoio-f);animation:surge var(--d2) var(--curva)}
-.toast-acao{flex-wrap:wrap;gap:0 var(--e4);padding-block:var(--e1);padding-right:var(--e1)} .toast-acao > span{flex:1 1 0;min-width:min-content} @media (max-width:599px){.toast{left:var(--margem);right:var(--margem);max-width:none;justify-content:space-between;transform:none}} .toast .btn{background:none;color:var(--brand-petroleo);font-weight:600;white-space:nowrap} .toast .btn:focus-visible{outline-color:var(--brand-petroleo);outline-offset:calc(-1*var(--e1))}
+#solta{position:fixed;inset:0;z-index:var(--z-aviso);display:grid;place-items:center;border:var(--traco-f) dashed var(--acao);background:var(--cortina);pointer-events:none} #solta p{padding:var(--e4) var(--e6);border-radius:var(--r4);background:var(--s2);font:var(--t-sub)} /* arquivo arrastado por cima da página */
+.toast-acao{flex-wrap:wrap;gap:0 var(--e4);padding-block:var(--e1);padding-right:var(--e1)} .toast-acao > span{flex:1 1 0;min-width:min-content} @media (max-width:599px){.toast{left:var(--margem);right:var(--margem);max-width:none;justify-content:space-between;transform:none}} .toast .btn{background:none;color:var(--acao-aviso);font-weight:600;white-space:nowrap} .toast .btn:focus-visible{outline-color:var(--acao-aviso);outline-offset:calc(-1*var(--e1))}
 @media (max-height:540px) and (min-width:600px) and (max-width:1247px) and (min-height:17em){.toast{left:auto;right:max(var(--margem),env(safe-area-inset-right));max-width:calc(60vw - 2*var(--margem));transform:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* alto contraste do sistema: os tokens passam a ser as cores dele, e o que é desenho (régua, xícara, ponto, sinal) continua desenhado */
 @media (forced-colors:active){
-  :root{--bg:Canvas;--s1:Canvas;--s2:ButtonFace;--s3:GrayText;--linha:GrayText;--contorno:CanvasText;--ink:CanvasText;--ink-2:CanvasText;--ink-3:CanvasText;--acao:Highlight;--acao-cursor:Highlight;--acao-toque:Highlight;--sobre-acao:HighlightText;--selecao:Canvas;--a:CanvasText;--b:Highlight;--sobre-amostra:Canvas;--cafe:Canvas;--atencao:CanvasText;--sobre-atencao:Canvas;--erro:CanvasText;--sobre-erro:Canvas}
-  .btn:not(.quiet,.icone),.seg button,.opcoes button,.sig button,.lex-ir button,.chip,.box,.note,.decide,.tag{border:var(--traco) solid} .btn:disabled{color:GrayText;border-color:GrayText}
-  :is(.seg,.opcoes,.sig) button[aria-pressed=true],.btn.marcado{border:var(--e1) solid Highlight} .toast .btn{color:var(--bg)}
+  :root,:root[data-tema]{--bg:Canvas;--s1:Canvas;--s2:ButtonFace;--s3:GrayText;--linha:GrayText;--contorno:CanvasText;--ink:CanvasText;--ink-2:CanvasText;--ink-3:CanvasText;--acao:Highlight;--acao-cursor:Highlight;--acao-toque:Highlight;--sobre-acao:HighlightText;--selecao:Canvas;--a:CanvasText;--b:Highlight;--sobre-amostra:Canvas;--cafe:Canvas;--sobre-cafe:CanvasText;--atencao:CanvasText;--faixa:CanvasText;--sobre-faixa:Canvas;--erro:CanvasText;--sobre-erro:Canvas;--assina:CanvasText;--assina-2:CanvasText;--simbolo:CanvasText;--simbolo-2:CanvasText}
+  .btn:not(.quiet,.icone),.seg button,.opcoes button,.sig button,.dias button,.lex-ir button,.chip,.box,.note,.decide,.tag{border:var(--traco) solid} .btn:disabled{color:GrayText;border-color:GrayText}
+  :is(.seg,.opcoes,.sig,.dias) button[aria-pressed=true],.rel-lista button[aria-expanded=true],.btn.marcado{border:var(--e1) solid Highlight} .toast .btn{color:var(--bg)}
   .pc{background:var(--s2)} .roda :is(path,circle){stroke:var(--contorno)} .cv .cv-A:not(.cv-p){stroke-dasharray:var(--e2) var(--e1)}
   .btn.primary,.btn.danger,.toast,.toast *,.faixa,.am,input[type=range],input[type=checkbox],.regua,.disc,.trilha,.clock-bar,.pl,.pc,.stages li::after,.note::before,.err::before,summary::after{forced-color-adjust:none}
 }
 /* papel: os mesmos componentes com os tokens claros. As grades viram blocos, que o navegador sabe partir entre páginas; campo vira linha */
 .so-papel{display:none} .so-cheio{display:contents} /* grupo de campos que só vai ao papel se algum estiver preenchido */
 @media print{
-  :root{color-scheme:light;--bg:#fff;--s1:#fff;--s2:#fff;--s3:#eee;--linha:#bbb;--contorno:#777;--ink:#111;--ink-2:#333;--ink-3:#555;--acao:#111;--sobre-acao:#fff;--selecao:#eee;--a:#ddd;--b:#777;--sobre-amostra:#000;--atencao:#111;--erro:#111}
+  :root,:root[data-tema]{color-scheme:light;--letra:1;--bg:#fff;--s1:#fff;--s2:#fff;--s3:#eee;--linha:#bbb;--contorno:#777;--ink:#111;--ink-2:#333;--ink-3:#555;--acao:#111;--sobre-acao:#fff;--selecao:#eee;--a:#ddd;--b:#777;--sobre-amostra:#000;--cafe:#1a120d;--sobre-cafe:#fff;--atencao:#111;--erro:#111}
   @page{margin:14mm} #app{container-type:normal}
   #topbar,.no-print,.btn,.toast,.modal,.acts-fixas,.conf .conf-mais > summary,.so-cheio[data-vazio],.bench label:not(:has(:checked)){display:none!important}
   #app,.secoes,.secao,.rel-topo,.verdict,.dobras,.so-cheio,details.x > .in,details.x > summary{display:block}
@@ -3042,8 +3100,14 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.34';
+  const VERSAO = 'v2.35';
   const UI_KEY = 'triangulo_ocr_v3_ui';
+  /* preferências (v2.35): valem só neste aparelho, à parte das sessões e do backup. O primeiro valor de cada uma é o que o app sempre fez.
+     Onde não há vibração (iPhone, computador), "só vibração" seria nenhum aviso: vira "só na tela" */
+  const PREFS_KEY = 'triangulo_ocr_prefs_v1', VIBRA = !!navigator.vibrate, AJUSTES = { tema: ['escuro', 'claro', 'aparelho'], letra: ['normal', 'grande', 'maior'], aviso: ['som'].concat(VIBRA ? 'vibra' : [], 'tela') };
+  function lePrefs() { let p = null; try { p = JSON.parse(localStorage.getItem(PREFS_KEY)); } catch (e) { /* ilegível: o padrão */ } p = p || {};
+    return { tema: AJUSTES.tema.includes(p.tema) ? p.tema : 'escuro', letra: AJUSTES.letra.includes(p.letra) ? p.letra : 'normal', aviso: AJUSTES.aviso.includes(p.aviso) ? p.aviso : p.aviso === 'vibra' ? 'tela' : 'som' }; }
+  let PREFS = lePrefs();
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3068,8 +3132,10 @@ html:not(.tem-copia) .com-copia{display:none}
     copiar: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2', baixar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
     subir: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12', lixo: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pessoa: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0' };
   const ico = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICO[n] + '"/></svg>';
-  (() => { const m = (n, cor) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICO[n] + '"/></svg>') + '")', r = document.documentElement.style;
-    ['ok', 'info', 'alerta', 'baixo', 'x'].forEach(n => r.setProperty('--i-' + n, m(n, 'black'))); r.setProperty('--i-seletor', m('baixo', matchMedia('(forced-colors:active)').matches ? 'GrayText' : getComputedStyle(document.documentElement).getPropertyValue('--ink-3').trim())); })();
+  const mascara = (n, cor) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICO[n] + '"/></svg>') + '")';
+  ['ok', 'info', 'alerta', 'baixo', 'x'].forEach(n => document.documentElement.style.setProperty('--i-' + n, mascara(n, 'black')));
+  /* a seta das listas leva a cor dentro do desenho: refeita quando a cor da tela muda */
+  const pintaSeletor = () => document.documentElement.style.setProperty('--i-seletor', mascara('baixo', matchMedia('(forced-colors:active)').matches ? 'GrayText' : getComputedStyle(document.documentElement).getPropertyValue('--ink-3').trim())); pintaSeletor();
   /* amostra: o círculo com a letra acompanha a cor em todo lugar */
   const am = L => '<span class="am ' + L + '">' + L + '</span>', amTxt = (L, html) => '<p class="am-txt">' + am(L) + '<span>' + html + '</span></p>';
   const campo = (id, rot, controle, nota) => '<div class="campo">' + (id ? '<label class="f" for="' + id + '">' + rot + '</label>' : '<p class="rot">' + rot + '</p>') + controle + (nota ? '<p class="tiny">' + nota + '</p>' : '') + '</div>';
@@ -3097,7 +3163,7 @@ html:not(.tem-copia) .com-copia{display:none}
   const naTela = txt => cola(plural(txt).replace(/p = < /g, 'p < ').replace(/\b(\d\d)\/(\d\d)\/(\d{4})\b/g, (m, d, me, a) => diaTxt(new Date(+a, me - 1, +d))));
   /* o que não se parte entre linhas: o código ("OCR 349"), o número com o que ele mede ("doçura (−1,5)") ou com a unidade ("39 s"), e "p = 0,02".
      Com palavra comprida ("complexidade (−1,2)") o trecho não caberia numa linha com a letra a 200 %, e a sobra se partiria em qualquer ponto */
-  const cola = txt => String(txt || '').replace(/\bOCR (?=\d)/g, 'OCR\u00a0').replace(/(\S+) \((?=[+−-]?\d[\d.,–-]*\))/g, (m, p) => p + (p.length > 8 ? ' (' : '\u00a0(')).replace(/(\d) (?=(?:°C|°F|%|p\.p\.|mbar|kg|g|ml|min|s|h|tríades?|rodadas?|fichas?|dias?|acertos?|xícaras?|preparos?)(?![\wÀ-ú]))/g, '$1\u00a0').replace(/\b([np]) ([=<]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([≥≤<>]) (?=\d)/g, '$1\u00a0').replace(/\bB − A (?=[+−]?\d)/g, 'B\u00a0−\u00a0A\u00a0');
+  const cola = txt => String(txt || '').replace(/\bOCR (?=\d)/g, 'OCR\u00a0').replace(/(\S+) \((?=[+−-]?\d[\d.,–-]*\))/g, (m, p) => p + (p.length > 8 ? ' (' : '\u00a0(')).replace(/(\d) (?=(?:°C|°F|%|p\.p\.|mbar|kg|g|ml|min|s|h|tríades?|rodadas?|fichas?|dias?|acertos?|xícaras?|preparos?|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)(?![\wÀ-ú]))/g, '$1\u00a0').replace(/(\d)[ \u00a0]de[ \u00a0](\d+)(\u00a0(?=[a-zà-ú]{4}))?/g, (m, a, b, u) => a + '\u00a0de\u00a0' + b + (u ? ' ' : '')).replace(/\b([np]) ([=<]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([≥≤<>]) (?=\d)/g, '$1\u00a0').replace(/\bB − A (?=[+−]?\d)/g, 'B\u00a0−\u00a0A\u00a0');
   /* a mesma cola na tela inteira, depois de desenhar: vale para todo texto, sem depender de quem o escreveu. Ficam de fora campos e opções (o texto
      deles é dado) e o código sozinho no elemento: onde ele não couber numa linha, quebra no espaço e não no meio do número. As aspas retas do teclado
      viram as curvas: abrem antes de uma palavra, fecham no resto. O que está gravado e o que se exporta ficam como estão */
@@ -3125,6 +3191,12 @@ html:not(.tem-copia) .com-copia{display:none}
   const dataAlog = d => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/.exec(d || ''); return m ? diaTxt(new Date(+m[1], m[2] - 1, +m[3])) + (m[4] ? ', ' + m[4] : '') : String(d || ''); };
   const quandoTxt = t => { const h = new Date(), d = new Date(t), o = new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1); return d.toDateString() === h.toDateString() ? 'hoje, ' + horaTxt(t) : d.toDateString() === o.toDateString() ? 'ontem, ' + horaTxt(t) : diaTxt(t); };
 
+  /* dias do calendário, sem hora (AAAA-MM-DD): a prova marcada e o descanso se contam de data a data, não de 24 em 24 horas */
+  const diaMs = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''), t = m && new Date(+m[1], m[2] - 1, +m[3], 12).getTime(); return m && C.diaDe(t) === m[0] ? t : null; };
+  const hoje = () => C.diaDe(Date.now()), maisDias = (d, n) => { const t = new Date(diaMs(d)); t.setDate(t.getDate() + n); return C.diaDe(t); }, diasAte = (d, de) => Math.round((diaMs(d) - diaMs(de || hoje())) / 864e5), nDias = n => n + (n === 1 ? ' dia' : ' dias');
+  const diaMes = d => { const t = new Date(diaMs(d)); return t.getDate() + ' ' + MESES[t.getMonth()].slice(0, 3) + (Math.abs(diasAte(d)) > 180 ? ' ' + t.getFullYear() : ''); }, diaCurto = d => ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][new Date(diaMs(d)).getDay()] + ', ' + diaMes(d);
+  const emDias = d => { const n = diasAte(d); return n < 0 ? 'estava marcada para ' + diaMes(d) : !n ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + nDias(n); };
+
   let ST = null;               // store
   let UI = { cur: null, view: 'home', draft: null, lexFam: null, lexQ: '', open: {} };
 
@@ -3139,6 +3211,7 @@ html:not(.tem-copia) .com-copia{display:none}
   function save() {
     clearTimeout(timerGravar); timerGravar = 0;
     if (READONLY || outraAbaGravou()) return false;
+    guardaPlano();
     const r = C.saveStore(ST, null, ultimoTxt);
     if (!r.ok) showSaveError(r.error);
     else { ultimoTxt = r.txt; pendente = false; const b = $('#saveErr'); if (b) semPular(() => b.remove()); }
@@ -3168,7 +3241,8 @@ html:not(.tem-copia) .com-copia{display:none}
     if (UI.view === 'relatorio') $$('#app input[data-bind], #app textarea[data-bind]').forEach(el => { if (el.value !== el.defaultValue) aplicaCampoRel(el); });
     if (pendente) save();
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gravarJa(); });
+  /* de volta ao app noutro dia: o início diz de novo o que é para hoje */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gravarJa(); else if (UI.view === 'home' && UI.hoje !== hoje() && !$('#modalRoot .modal')) draw(); });
   window.addEventListener('pagehide', gravarJa);
   /* ponteiro de retomada; na configuração leva o rascunho junto (inclui .alog importados antes de travar) */
   function saveUI() {
@@ -3194,17 +3268,17 @@ html:not(.tem-copia) .com-copia{display:none}
   const emUso = () => { const f = document.activeElement; return f && f.matches('textarea,input:not([type=range],[type=checkbox])') ? f : null; };
   function campoLivre(ate) { const f = emUso(), r = f && f.getBoundingClientRect(); if (r && r.top < ate && r.bottom > 0) f.scrollIntoView({ block: 'nearest' }); }
   function medir() {
-    const r = document.documentElement.style, t = $('#topbar'), n = t.querySelector('.note'), b = $('#app .acts-fixas'), c = $('#app .corpo'), j = $('.box > :is(.actions,.actions-2):last-child');
+    const r = document.documentElement.style, t = $('#topbar'), n = t.querySelector('.note'), b = $('#app .acts-fixas'), c = $('#app .corpo'), j = $('.box > :is(.actions,.actions-2):last-child'), l = $('#app .lado > *');
     /* primeiro lê, depois escreve: escrever no meio das leituras obriga o navegador a refazer a página a cada uma */
     const linha = n ? n.offsetTop : t.offsetHeight, topo = t.offsetHeight - (parseFloat(getComputedStyle(t).top) ? linha : 0);
     const cobre = !!b && (!c || c.getBoundingClientRect().left < b.getBoundingClientRect().right - 1); if (b) b.classList.toggle('solta', cobre && (b.offsetHeight > innerHeight * .45 || innerHeight - b.offsetHeight < 160));   /* 160: um campo com o nome dele */
-    const pe = cobre && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0, peJ = j && j.offsetHeight;
-    r.setProperty('--h-tb', linha + 'px'); r.setProperty('--topo', topo + 'px'); r.setProperty('--pe', pe + 'px');
+    const pe = cobre && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0, peJ = j && j.offsetHeight, lado = l ? l.offsetHeight : 0;
+    r.setProperty('--h-tb', linha + 'px'); r.setProperty('--topo', topo + 'px'); r.setProperty('--pe', pe + 'px'); r.setProperty('--h-lado', lado + 'px');
     /* na janela de termos e no guia, com o celular deitado e o teclado aberto, os botões de baixo tomariam o lugar do que se procura: eles ficam no fim da lista */
     if (j) { const solta = !!$('.box > .rolo') && innerHeight - peJ < 160; j.classList.toggle('solta', solta); j.parentElement.style.setProperty('--pe', (solta ? 0 : peJ) + 'px'); }
-    if (pe > peEra) campoLivre(innerHeight); peEra = pe;
+    if (pe > peEra) campoLivre(innerHeight); peEra = pe; arrumaPartes();
   }
-  function observa() { presos.disconnect(); [$('#topbar'), $('#app .acts-fixas'), $('.box > :is(.actions,.actions-2):last-child')].forEach(e => { if (e) presos.observe(e); }); medir(); }
+  function observa() { presos.disconnect(); [$('#topbar'), $('#relLista'), $('#app .lado > *'), $('#app .acts-fixas'), $('.box > :is(.actions,.actions-2):last-child')].forEach(e => { if (e) presos.observe(e); }); medir(); }
   /* virar o aparelho muda a altura de cada texto, e o navegador segura o trecho errado: o que está atrás da barra. O lugar da pessoa (marco) é o campo em uso, se está
      à vista; senão, o primeiro bloco pequeno que começa abaixo da barra, na primeira coluna; sem nenhum, o menor que se vê, e quanto dele já tinha passado.
      O marco é o mesmo até alguém rolar: virar e desvirar devolve a página ao ponto de partida. Os dois quadros de espera são cautela: no celular o navegador também mexe na página */
@@ -3216,8 +3290,8 @@ html:not(.tem-copia) .com-copia{display:none}
     if (virando || $('.modal') || (!uso && marco && marco.e.isConnected && scrollY === parada)) return;
     const topo = topoVisto(), larg = larguraPagina(), ve = e => { const r = e.getBoundingClientRect(); return { e, larg, y: r.top - topo, h: r.height }; }, f = document.activeElement; marco = null; parada = -1;
     if (f.matches('#app :is(input,textarea,select)')) { const m = ve(f); if (m.y > -m.h && m.y < innerHeight - topo) { m.uso = true; marco = m; return; } }
-    if (!scrollY) return; const c = ($('#app .corpo') || $('#app')).getBoundingClientRect();
-    for (const d of [12, 36, 60, 84, 108]) { const e = document.elementFromPoint(c.left + c.width / 5, topo + d); if (!e || !e.closest('#app')) continue;
+    if (!scrollY) return; const c = ($('#app .corpo') || $('#app')).getBoundingClientRect(), p = listaVista() && $('.rel-partes > .dobras').getBoundingClientRect();   /* ao lado da lista dos detalhes, o que se lê é a parte */
+    for (const d of [12, 36, 60, 84, 108]) { const k = p && topo + d >= p.top ? p : c, e = document.elementFromPoint(k.left + k.width / 5, topo + d); if (!e || !e.closest('#app')) continue;
       const m = ve(e); if (m.y >= 0 && m.h < 160) { marco = m; return; } if (!marco || m.h < marco.h) marco = m; }
   }
   window.addEventListener('scroll', marca, { passive: true }); document.addEventListener('focusin', marca);
@@ -3229,9 +3303,13 @@ html:not(.tem-copia) .com-copia{display:none}
   /* com o teclado aberto a página fica baixa, e as regras que olham a altura tomariam o tablet deitado por um celular deitado, e o em pé por um deitado: a cada campo a página trocava
      de desenho. Em aparelho de toque, enquanto se escreve, as que iam mudar ficam como estavam (era). O navegador avisa do tamanho novo antes de refazer o estilo: nada pisca, e entrar
      num campo não custa nada. Soltam quando o teclado fecha ou o aparelho vira; ja: a espera depois de sair do campo acabou */
-  const porAltura = [...$('style').sheet.cssRules].filter(r => r.media && /height|orientation/.test(r.media.mediaText)).map(r => ({ m: r.media, t: r.media.mediaText, q: matchMedia(r.media.mediaText) })); let preso = null;
-  porAltura.forEach(x => { x.era = x.q.matches; });
-  const poeRegra = (x, t) => { if (x.m.mediaText !== t) x.m.mediaText = t; };
+  const porAltura = [...$('style').sheet.cssRules].filter(r => r.media && /height|orientation/.test(r.media.mediaText)).map(r => ({ m: r.media, o: r.media.mediaText })); let preso = null;
+  /* numa regra de tela, rem é a letra do navegador, que não sabe do aumento escolhido nas preferências: com ele, a medida cresce junto. Vale na abertura e a cada troca */
+  function medeLetra() {
+    const r = document.documentElement, l = r.dataset.letra, px = () => parseFloat(getComputedStyle(r).fontSize), com = px(); soltaDesenho(); r.dataset.letra = 'normal'; const f = com / px(); r.dataset.letra = l;
+    porAltura.forEach(x => { x.t = f === 1 ? x.o : x.o.replace(/([\d.]+)r?em\b/g, (m, n) => n * f + 'rem'); x.q = matchMedia(x.t); x.era = x.q.matches; poeRegra(x, x.t); });
+  }
+  const poeRegra = (x, t) => { if (x.m.mediaText !== t) x.m.mediaText = t; }; medeLetra();
   function soltaDesenho() { if (!preso) return; porAltura.forEach(x => poeRegra(x, x.t)); document.documentElement.style.removeProperty('--vh'); preso = null; }
   function seguraDesenho(ja) {
     const f = emUso(); if (preso && (innerWidth !== preso.l || innerHeight >= preso.a || !f && (ja || innerHeight > preso.a - 80))) soltaDesenho();
@@ -3243,9 +3321,12 @@ html:not(.tem-copia) .com-copia{display:none}
   const vista = window.visualViewport;
   if (vista) ['resize', 'scroll'].forEach(e => vista.addEventListener(e, () => { const some = innerHeight - vista.height;
     $('#toastRoot').style.setProperty('--teclado', (vista.scale < 1.05 && some > 120 ? Math.max(0, Math.round(some - vista.offsetTop)) : 0) + 'px'); }));
-  window.addEventListener('resize', () => { seguraDesenho(); medir(); teclado(); const m = marco, larg = larguraPagina(); if (!m || m.larg === larg) return; m.larg = larg; virando++;
-    requestAnimationFrame(() => requestAnimationFrame(() => { virando--; const r = m.e.getBoundingClientRect(); if (!r.height) return;
-      window.scrollBy(0, r.top - topoVisto() - (m.y < 0 ? m.y * r.height / m.h : m.y)); if (m.uso) m.e.scrollIntoView({ block: 'nearest' }); parada = scrollY; })); });
+  function aoMarco(m) { virando++;
+    requestAnimationFrame(() => requestAnimationFrame(() => { virando--;
+      /* o título que só existe nas dobras, ou só ao lado da lista, dá lugar à parte dele; a parte que fechou, ao bloco dos detalhes */
+      const e = [m.e, m.e.closest('details'), m.e.closest('.rel-partes')].find(x => x && x.getBoundingClientRect().height); if (!e) return; const r = e.getBoundingClientRect();
+      window.scrollBy(0, r.top - topoVisto() - (e !== m.e ? Math.max(0, m.y) : m.y < 0 ? m.y * r.height / m.h : m.y)); if (m.uso) m.e.scrollIntoView({ block: 'nearest' }); parada = scrollY; })); }
+  window.addEventListener('resize', () => { seguraDesenho(); medir(); teclado(); const m = marco, larg = larguraPagina(); if (!m || m.larg === larg) return; m.larg = larg; aoMarco(m); });
   const S = () => ST.sessoes.find(x => x.id === UI.cur) || null;
   window.__ocrCurrentId = () => UI.cur;
   function touch(s) { s.atualizadaEm = Date.now(); }
@@ -3378,7 +3459,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   let audioCtx = null, lastClock = { t0: null, k: null };
   /* o navegador só deixa tocar som depois de um toque na página: o relógio que voltou de uma recarga ganha o dele no primeiro */
-  function som() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state !== 'running') audioCtx.resume(); } catch (e) { /* sem som: fica o aviso visual */ } }
+  function som() { if (PREFS.aviso === 'som') try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state !== 'running') audioCtx.resume(); } catch (e) { /* sem som: fica o aviso visual */ } }
   for (const ev of ['pointerup', 'keydown']) document.addEventListener(ev, () => { if ($('#clock')) som(); }, true);
   /* com o relógio à vista a tela não apaga: bloqueado, o aparelho não avisa a crosta nem a hora de provar. Solta ao sair do relógio ou depois de 30 min */
   let acesa = null, pedeEm = 0;
@@ -3393,6 +3474,7 @@ html:not(.tem-copia) .com-copia{display:none}
     try { if (!audioCtx) return; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.15;
       o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.18); } catch (e) { /* */ }
   }
+  const chama = padrao => { if (PREFS.aviso === 'som') beep(); if (PREFS.aviso !== 'tela') try { if (VIBRA) navigator.vibrate(padrao); } catch (e) { /* */ } };
   setInterval(function tickClock() {
     telaAcesa(); const el = $('#clock'); if (!el) return;
     const t0 = Number(el.dataset.t0), inf = Number(el.dataset.inf), min = (Date.now() - t0) / 60000, ph = clockPhase(min, inf, el.dataset.ctx);
@@ -3401,8 +3483,7 @@ html:not(.tem-copia) .com-copia{display:none}
     el.querySelectorAll('.clock-l > p').forEach((p, i) => p.classList.toggle('on', i === ph.i));
     el.querySelector('.clock-bar').style.setProperty('--p', Math.min(100, min / ESCALA * 100) + '%');
     if (lastClock.t0 === t0 && lastClock.k !== ph.k) {
-      beep(); try { if (navigator.vibrate) navigator.vibrate(ph.k === 'fora' ? [200, 100, 200] : 250); } catch (e) { /* */ }
-      announce(ph.txt);
+      chama(ph.k === 'fora' ? [200, 100, 200] : 250); announce(ph.txt);
     }
     lastClock = { t0, k: ph.k };
   }, 1000);
@@ -3535,11 +3616,92 @@ html:not(.tem-copia) .com-copia{display:none}
     '<g class="' + L + '" transform="translate(' + x + ' ' + y + ')"><path d="M74-14h22a14 14 0 0 1 0 28H74" transform="rotate(38)"/><circle r="80"/><circle class="cafe" r="58"/></g>').join('') + '</svg>';
   /* quantas sessões são de verdade (a demonstração não conta) */
   const reais = () => ST.sessoes.filter(s => !s.demo).length;
+  /* ================= PREFERÊNCIAS ================= */
+  function abrePreferencias() {
+    const de = $('.modal') && lastFocus, g = (k, rot, itens, nota) => campo('', rot, seg('ajuste', k + ':' + PREFS[k], itens.filter(([v]) => AJUSTES[k].includes(v)).map(([v, t]) => [k + ':' + v, t]), rot, 'tres'), nota);
+    openModal('<h2 id="mTitle">Preferências</h2><p class="small">Valem só neste aparelho e ficam fora do backup.</p><div class="pilha">' +
+      g('tema', 'Cor da tela', [['escuro', 'Escura'], ['claro', 'Clara'], ['aparelho', 'Igual ao aparelho']]) +
+      g('letra', 'Tamanho da letra', [['normal', 'Normal'], ['grande', 'Grande'], ['maior', 'Maior']], 'Aumenta a letra que o aparelho já usa.') +
+      g('aviso', 'Como o relógio chama', [['som', VIBRA ? 'Som e vibração' : 'Som'], ['vibra', 'Só vibração'], ['tela', 'Só na tela']], 'No fim da infusão, aos ' + JANELA[0] + ' min e aos ' + JANELA[1] + ' min.') +
+      '</div><div class="actions"><button class="btn primary" type="button" data-act="fechar">Pronto</button></div>', '[data-ajuste]');
+    if (de) lastFocus = de;   /* veio da ajuda: ao fechar, volta a quem abriu a ajuda */
+  }
+  function aplicaPrefs() {
+    const l = document.documentElement.dataset.letra; aparencia(PREFS); pintaSeletor(); if (l !== PREFS.letra) { medeLetra(); if (marco) aoMarco(marco); } medir();
+    $$('[data-ajuste]').forEach(b => { const [k, v] = b.dataset.ajuste.split(':'); b.setAttribute('aria-pressed', String(PREFS[k] === v)); });
+  }
+  function ajusta(k, v) {
+    PREFS[k] = v; aplicaPrefs(); if (k === 'aviso') { som(); chama(250); }   /* mostra como vai ser */
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) { toast('O aparelho não guardou a escolha: ela vale até fechar o app.', 5000); }
+  }
+  try { matchMedia('(prefers-color-scheme:light)').addEventListener('change', () => { if (PREFS.tema === 'aparelho') aplicaPrefs(); }); } catch (e) { /* navegador antigo: vale na próxima abertura */ }
+
+  /* ================= PROVAS MARCADAS (v2.35) =================
+     Uma configuração guardada para um dia: ST.planos = [{ id, em, atualizadaEm, dia: 'AAAA-MM-DD', d }], com d como o rascunho (newDraft), menos o lembrete de bancada, que se confere no dia.
+     Enquanto ela está aberta (UI.draft.plano), o que se muda vale para ela (guardaPlano, a cada gravação). Ao travar, sai da lista, e a sessão guarda de onde veio (s.marcada): um backup antigo não a traz de volta.
+     O app não diz quantos dias de descanso são bons: mostra os que as torras terão e, se houver, os da última prova */
+  const planos = () => Array.isArray(ST.planos) ? ST.planos : [], planoDe = d => (d && d.plano && planos().find(p => p.id === d.plano)) || null, poePlanos = l => { if (l.length) ST.planos = l; else delete ST.planos; };
+  const soDados = d => { const r = JSON.parse(JSON.stringify(d)); ['bench', 'err', 'plano'].forEach(k => delete r[k]); return r; };
+  function guardaPlano() { const p = UI.view === 'setup' && planoDe(UI.draft), d = p && soDados(UI.draft); if (p && JSON.stringify(d) !== JSON.stringify(p.d)) { p.d = d; p.atualizadaEm = Date.now(); } }
+  const abrePlano = id => { const p = planos().find(x => x.id === id); if (!p) return go('home'); UI.draft = Object.assign(newDraft(), JSON.parse(JSON.stringify(p.d)), { plano: p.id }); go('setup'); };
+  /* o descanso das duas torras num dia, na mesma ordem de "Outras explicações" (AN.alternativas): a idade que se digitou, como foi escrita; sem ela, os dias desde a data de cada .alog */
+  function descanso(d, dia) {
+    const i = ['A', 'B'].map(L => String((d.preparo || {})['idade' + L] || '').trim()); if (i[0] && i[1]) return { escrito: i };
+    const t = ['A', 'B'].map(L => diaMs((((d.torra || {})[L] || {}).importado || {}).data)), n = t.some(x => x == null) ? [-1] : t.map(x => diasAte(dia, C.diaDe(x))); return n.some(x => x < 0) ? null : { dias: n };
+  }
+  const descansoCurto = (d, dia) => { const n = (descanso(d, dia) || {}).dias; return !n ? '' : n[0] === n[1] ? nDias(n[0]) + ' de descanso' : 'descanso: A\xa0' + nDias(n[0]) + ', B\xa0' + nDias(n[1]); };
+  const descansoFrase = (n, futuro) => { const tem = futuro ? ['terão', 'terá'] : ['têm', 'tem'], z = x => x ? nDias(x) + ' de descanso' : 'nenhum dia de descanso'; return n[0] === n[1] ? (n[0] ? 'as duas ' + tem[0] + ' ' + z(n[0]) : 'as duas são do próprio dia') : 'A ' + tem[1] + ' ' + z(n[0]) + ' e B, ' + (n[1] || 'nenhum'); };
+  /* o dia em que as torras terão o descanso da última prova, quando nela as duas tinham o mesmo. É a referência que a pessoa já tem, não uma recomendação */
+  function diaComoUltima(d) {
+    const s = ST.sessoes.filter(x => !x.demo && x.origem === 'v3').sort((a, b) => b.criadaEm - a.criadaEm)[0], r = s && descanso(s, C.diaDe(s.criadaEm)), a = (descanso(d, hoje()) || {}).dias;
+    const n = r && (r.dias || r.escrito.map(x => { const m = /^(\d{1,3})(?:\s*d(?:ias?)?)?$/i.exec(x); return m ? +m[1] : null; })); if (!a || a[0] !== a[1] || !n || n[0] == null || n[0] !== n[1]) return '';
+    return n[0] > a[0] ? maisDias(hoje(), n[0] - a[0]) : '';
+  }
+  function abreDias() {
+    if (READONLY) return toast('Modo só leitura: nada foi marcado. Veja o aviso no topo.', 5000);
+    const d = UI.draft, p = planoDe(d), h = hoje(), ult = diaComoUltima(d), v = p ? (diasAte(p.dia) < 0 ? '' : p.dia) : ult, perto = v && diasAte(v) < 14; UI.dia = { v, ult };
+    const botao = (_, i) => { const x = maisDias(h, i), n = (descanso(d, x) || {}).dias, t = new Date(diaMs(x)), r = descansoCurto(d, x);
+      return '<button type="button" data-dia="' + x + '" aria-pressed="false"><span class="sr-only">' + diaCurto(x) + (r ? ', ' + r : '') + '</span><span aria-hidden="true"><small>' + (i ? DIAS[t.getDay()] : 'hoje') + '</small><b>' + (t.getDate() === 1 ? diaMes(x) : t.getDate()) + '</b>' + (!n ? '' : n[0] === n[1] ? '<small>' + nDias(n[0]) + '</small>' : '<small>A ' + n[0] + '</small><small>B ' + n[1] + '</small>') + '</span></button>'; };
+    openModal('<h2 id="mTitle">Quando você vai provar?</h2><p class="small">A configuração espera pronta. O app não avisa no dia: a prova fica na tela inicial.</p><div class="dias" role="group" aria-label="Dia da prova">' + Array.from({ length: 14 }, botao).join('') + '</div>' +
+      campo('fDia', 'Outra data', '<input type="date" id="fDia" min="' + h + '" value="' + (v && !perto ? v : '') + '">') + '<p class="small" id="diaLido" aria-live="polite"></p>' +
+      '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Cancelar</button><button class="btn primary" id="btnMarcar" type="button" data-act="marcar-ok"></button></div>', perto ? '[data-dia="' + v + '"]' : '[data-dia]');
+    pintaDias();
+  }
+  function pintaDias() {
+    const { v, ult } = UI.dia, ok = diaMs(v) != null && diasAte(v) >= 0, r = ok && descanso(UI.draft, v), n = r && r.dias, b = $('#btnMarcar'), l = $('#diaLido'), q = ok ? diasAte(v) : 0;
+    $$('[data-dia]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.dia === v)));
+    l.textContent = !v ? '' : !ok ? 'Escolha de hoje em diante.' : cap(diaCurto(v)) + (q ? ', ' + emDias(v) : ', hoje') + '.' + (!n ? '' : ' ' + cap(descansoFrase(n, q)) + (v === ult ? ', como na última prova' : '') + '.' + (n[0] === n[1] ? '' : ' Uma diferença na xícara pode ser do descanso, e não da torra.')); junta(l);
+    b.disabled = !ok; b.textContent = ok ? 'Marcar para ' + diaCurto(v) : 'Escolha o dia'; junta(b);
+  }
+  function marcaDia() {
+    const d = UI.draft, v = UI.dia && UI.dia.v; if (!d || diaMs(v) == null || diasAte(v) < 0) return; closeModal();
+    if (READONLY || outraAbaGravou()) return toast('Nada foi marcado: veja o aviso no topo.', 5000);
+    const p = planoDe(d), t = Date.now(), era = p && p.dia; if (p) { p.dia = v; p.atualizadaEm = t; } else poePlanos(planos().concat({ id: 'p' + C.uid(), em: t, atualizadaEm: t, dia: v, d: soDados(d) }));
+    if (!save()) { if (p) p.dia = era; else poePlanos(planos().slice(0, -1)); return; }   /* o motivo está no aviso do topo, e a configuração continua na tela */
+    if (p) { const y = window.scrollY; vSetup(); window.scrollTo(0, y); $('#planoLido [data-act="marcar"]').focus({ preventScroll: true }); } else { UI.draft = null; go('home'); }
+    toast('Marcada para ' + diaCurto(v), 4000);
+  }
+  function desmarca() {
+    const p = planoDe(UI.draft); if (!p) return; if (READONLY || outraAbaGravou()) return toast('Nada foi desmarcado: veja o aviso no topo.', 5000);
+    guardaPlano(); poePlanos(planos().filter(x => x !== p)); UI.draft = null; go('home');
+    toastDesfazer('Desmarcada: ' + planoTxt(p), () => { poePlanos(planos().concat(p)); save(); draw(); }, '[data-act="plano"][data-id="' + p.id + '"]', '', 10000);
+  }
+  const planoTxt = p => p.d.A.trim() + ' × ' + p.d.B.trim(), comoTxt = d => ({ desc: 'comparação cega A/B', dir: 'prova em pares', 'tri+desc': 'A/B e triângulo', tri: 'triângulo' })[d.mod];
+  /* da torra (a mais antiga das duas) ao dia da prova, com hoje no ponto. O texto da linha diz o mesmo */
+  function esperaHtml(p) {
+    const n = (descanso(p.d, p.dia) || {}).dias, tudo = n && Math.max(...n), falta = diasAte(p.dia), em = x => Math.round(x / tudo * 100) + '%'; if (!tudo || falta < 0) return '';
+    return '<span class="espera" aria-hidden="true"><span>' + diaMes(maisDias(p.dia, -tudo)) + '</span><i style="--p:' + em(tudo - falta) + (n[0] === n[1] ? '' : ';--q:' + em(tudo - Math.min(...n))) + '"><u></u>' + (n[0] === n[1] ? '' : '<s></s>') + '<b></b></i><span>' + diaMes(p.dia) + '</span></span>';
+  }
+  const itemPlano = p => '<li class="hist-item"><button class="item" type="button" data-act="plano" data-id="' + esc(p.id) + '">' + diaCol(diaMs(p.dia)) + '<span class="i-t">' + esc(planoTxt(p)) +
+    '<small class="fila">' + [emDias(p.dia), comoTxt(p.d), descansoCurto(p.d, p.dia)].filter(Boolean).map(x => '<span>' + x + '</span>').join(' ') + '</small>' + esperaHtml(p) + '</span>' + ico('dir') + '</button></li>';
+
   function vHome() {
-    UI.cur = null;
+    UI.cur = null; UI.hoje = hoje();
     const open = openSessions(), nR = reais();
+    /* a vez de uma prova marcada: a de hoje; sem ela, a que está esperando há mais tempo */
+    const marcadas = planos().slice().sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.em - b.em), vez = open.length ? null : marcadas.find(p => p.dia === UI.hoje) || marcadas.find(p => p.dia < UI.hoje), depois = marcadas.filter(p => p !== vez);
     const onde = s => (s.status === 'legado-aberta' ? 'aberta na v1' : s.status === 'descritiva' ? 'ficha descritiva' : fichaPendente(s) ? 'ficha descritiva depois de revelar' :
-      s.status === 'pares' ? (proxMesa(s) < 0 ? 'mesas concluídas · falta revelar' : 'mesa ' + (feitasDir(s) + 1) + ' de ' + s.dir.nPares / R.MESA) :
+      s.status === 'pares' ? (proxMesa(s) < 0 ? 'mesas concluídas · falta revelar' : 'mesa ' + (feitasDir(s) + 1) + ' de ' + s.dir.nPares / R.MESA + (m => !m.resp.length && provouHoje(s, m.quem) ? ' · a de hoje já foi' : '')(s.dir.mesas[proxMesa(s)])) :
       nextPlanIdx(s) == null ? 'rodadas concluídas · falta revelar' : 'rodada ' + (s.tri.rodadas.filter(r => r.status !== 'invalidada').length + 1) + ' de ' + s.tri.nPlanejado) + ' · ' + quandoTxt(s.atualizadaEm);
     const item = (act, id, i, t, sub) => '<li><button class="item" type="button" data-act="' + act + '"' + id + '>' + ico(i) + '<span class="i-t">' + t + '<small>' + esc(sub) + '</small></span>' + ico('dir') + '</button></li>';
     const nova = cls => '<button class="btn dupla ' + cls + '" id="btnNova" type="button" data-act="nova"><span>Nova comparação<small>Duas torras, um objetivo</small></span>' + ico(cls === 'primary' ? 'seta' : 'mais') + '</button>';
@@ -3548,14 +3710,16 @@ html:not(.tem-copia) .com-copia{display:none}
     /* com sessão aberta, o próximo passo é retomá-la; sem, é começar. O texto de apresentação é só para quem ainda não tem sessão */
     render('<div class="inicio"><div class="capa">' + mesa() + '<header class="cab"><h1 class="display">Da mesa à decisão de torra</h1>' +
       (nR ? '' : '<p class="lead">Compare duas torras às cegas, descreva cada xícara e escolha a que serve ao seu objetivo. No fim, o relatório diz o que testar na próxima batelada.</p>') + '</header>' +
-      '<div class="actions">' + (open.length ? '<button class="btn dupla primary" id="btnRetomar" type="button" data-act="retomar" data-id="' + esc(open[0].id) + '"><span>Retomar ' + esc(sessLabel(open[0])) + '<small>' + esc(onde(open[0])) + '</small></span>' + ico('seta') + '</button>' + nova('ghost') : nova('primary') + (nR ? '' : '<div class="menores"><button class="btn quiet" id="btnExemplo" type="button" data-act="demo">Ver relatório de demonstração</button></div>')) + '</div></div>' + avisoDados() +
+      '<div class="actions">' + (open.length ? '<button class="btn dupla primary" id="btnRetomar" type="button" data-act="retomar" data-id="' + esc(open[0].id) + '"><span>Retomar ' + esc(sessLabel(open[0])) + '<small>' + esc(onde(open[0])) + '</small></span>' + ico('seta') + '</button>' + nova('ghost') :
+        vez ? '<button class="btn dupla primary" id="btnPlano" type="button" data-act="plano" data-id="' + esc(vez.id) + '"><span>' + (vez.dia === UI.hoje ? 'Provar hoje: ' : 'Provar ') + esc(planoTxt(vez)) + '<small>' + [cap(comoTxt(vez.d)), vez.dia === UI.hoje ? descansoCurto(vez.d, vez.dia) : emDias(vez.dia)].filter(Boolean).join(' · ') + '</small></span>' + ico('seta') + '</button>' + nova('ghost') : nova('primary') + (nR ? '' : '<div class="menores"><button class="btn quiet" id="btnExemplo" type="button" data-act="demo">Ver relatório de demonstração</button></div>')) + '</div></div>' + avisoDados() +
       (open.length > 1 ? secao('Outras em andamento', '<ul class="lista">' + open.slice(1).map(s => item('retomar', ' data-id="' + esc(s.id) + '"', 'historico', esc(sessLabel(s)), onde(s))).join('') + '</ul>') : '') +
+      (depois.length ? secao('Provas marcadas', '<ul class="lista">' + depois.map(itemPlano).join('') + '</ul>') : '') +
       (ult ? secao('Última comparação', '<ul class="lista"><li class="hist-item"><button class="item" id="btnUltima" type="button" data-act="abrir" data-id="' + esc(ult.id) + '">' + diaCol(ult.criadaEm) + '<span class="i-t">' + esc(sessLabel(ult)) + '<small>' + esc(naTela(manchete(ult).forte)) + '</small></span>' + ico('dir') + '</button></li></ul>') : '') +
       secao('Consultar', '<ul class="lista tres">' +
         item('historico', ' id="btnHistorico"', 'historico', 'Histórico', nR ? nR + (nR === 1 ? ' sessão neste aparelho' : ' sessões neste aparelho') : 'Suas sessões ficam aqui') +
         item('biblioteca', ' id="btnBiblioteca"', 'livro', 'Biblioteca sensorial', LX.TERMS.length + ' termos, do geral ao específico') +
         item('treino', ' id="btnTreino"', 'alvo', 'Treino', treinoInicio()) + '</ul>') +
-      '<footer class="rodape">' + assinatura() + '<p class="tiny"><span class="com-copia">Funciona sem internet. </span>Os dados ficam neste aparelho. ' + esc(VERSAO) + '.</p></footer></div>', null);
+      '<footer class="rodape">' + assinatura() + '<div><p class="tiny"><span class="com-copia">Funciona sem internet. </span>Os dados ficam neste aparelho. ' + esc(VERSAO) + '.</p><button class="btn quiet" type="button" data-act="preferencias">Preferências</button></div></footer></div>', null);
   }
 
   /* ================= PREPARAR · configuração ================= */
@@ -3576,6 +3740,8 @@ html:not(.tem-copia) .com-copia{display:none}
     UI.open['setup-quem'] = false; UI.open['setup-comparar'] = null;
     return Object.assign(d, base || {});
   }
+  /* "Nova comparação": o que se repete da última sessão já vem; o resto, em branco */
+  function comecaNova() { UI.draft = newDraft(); const u = ultimaConfig(); if (u) Object.assign(UI.draft, u, { preparo: Object.assign(UI.draft.preparo, u.preparo) }); go('setup'); }
   /* rascunho com algo digitado ou importado: sair da configuração pede confirmação (o que veio repetido da última sessão não conta) */
   function rascunhoComConteudo(d) {
     if (!d) return false;
@@ -4042,8 +4208,8 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   const alvoBox = d => '<div class="pilha" id="alvoBox" data-a="' + esc(JSON.stringify(alvoDo(d))) + '">' + alvoCampos(d) + '</div>';
   /* tempo de uma comparação A/B: a mediana do que foi medido com o mesmo número de fichas; sem medida, a estimativa, dita como tal */
-  function tempoAB(fichas, c) { const v = medidasAB().filter(o => o.tb.fichas === fichas).map(o => o.tb.total).sort((a, b) => a - b), m = v.length >> 1;
-    return v.length ? fmtMin(v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2) + ' (medido)' : 'estim. ' + fmtMin(c.min); }
+  function medidaAB(fichas) { const v = medidasAB().filter(o => o.tb.fichas === fichas).map(o => o.tb.total).sort((a, b) => a - b), m = v.length >> 1; return !v.length ? null : v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  const tempoAB = (fichas, c, m = medidaAB(fichas)) => m != null ? fmtMin(m) + ' (medido)' : 'estim. ' + fmtMin(c.min);
   /* o que cada comparação custa. Só A/B: a tabela à vista. Com triângulo, o custo já está em cada plano: aqui, o total e o A/B */
   function tabelaPlanos(d, nAtual) {
     const dose = doseG(d), triAtivo = temTri(d), par = emPares(d), k = kAval(d);
@@ -4089,6 +4255,26 @@ html:not(.tem-copia) .com-copia{display:none}
       '<p class="tiny">B em relação a A, em intensidade: mais não é melhor. Toque de novo para desmarcar.</p>' +
       dica('Como a previsão é usada', '<p>Fica travada com o plano. Depois da revelação, o relatório confere a direção na ficha cega (diferença de pelo menos ' + R.CORTE_TXT + '), ao lado da preferência. Não aparece nas telas de prova; se outra pessoa vai provar, marque sem ela ver.</p>') + '</div></details>';
   }
+  /* "Confira o plano": o que vai ser travado, lido de volta em frases, com as palavras de quem preencheu. A previsão fica de fora: quem vai provar pode estar olhando */
+  function planoLido(d) {
+    const a = d.A.trim(), b = d.B.trim(); if (!a || !b) return '';
+    const av = quemProva(d), quem = pes(lista(av)), prep = String(d.preparador || '').trim(), n = Math.max(6, parseInt(d.n, 10) || 12), k = kAval(d), dose = doseG(d), f = Math.max(1, av.length), p = planoDe(d), alvo = alvoDo(d);
+    const tri = d.planoEscolhido ? 'em ' + n + ' tríades' : 'em tríades (falta escolher quantas)', np = emPares(d) ? paresDo(d) : 0, c = np && custoPares(np, k, dose), AB = custoAB(f, d.modo === 'revezamento', dose), med = medidaAB(f);
+    const como = emPares(d) ? (np ? 'em ' + np + ' pares, três ' + (k > 1 ? 'por pessoa a cada dia' : 'por dia') : 'em pares (falta escolher quantos)') : d.mod === 'tri' ? tri : (temTri(d) ? tri + ' e, depois, ' : 'em ') + 'duas xícaras às cegas';
+    const provam = av.length > 1 ? quem + ' provam' : av.length ? quem + ' prova' : 'Falta dizer quem prova';
+    const mesa = d.modo === 'solo' ? (av.length > 1 ? quem + ' provam o mesmo par, embaralhado sem ninguém olhar' : (av.length ? quem : 'Uma pessoa só') + ' monta, embaralha sem olhar e prova') : d.modo === 'dedicado' ? (prep ? pes(prep) + ' prepara' : 'Falta dizer quem prepara') + '. ' + provam : av.length > 1 ? quem + ' se revezam: quem monta não prova' : 'Revezamento: faltam os nomes de quem prova';
+    const mud = d.mudancas.split('\n').map(x => x.trim()).filter(Boolean), min = temTri(d) ? (d.planoEscolhido ? custoPlano(n, dose).min + (d.mod === 'tri' ? 0 : AB.min - TEMPO.revelar) : 0) : emPares(d) ? (c ? c.dia : 0) : med != null ? med : AB.min;
+    const tempo = !min ? '' : emPares(d) ? 'Leva cerca de ' + fmtMin(min) + (c.dias > 1 ? ' por dia, em ' + diasPares(c) : ', num dia só') + '.' : temTri(d) ? 'Leva cerca de ' + fmtMin(min) + ', que dá para dividir em vários dias.' : med != null ? 'Costuma levar ' + fmtMin(min) + ' nas suas provas.' : 'Leva cerca de ' + fmtMin(min) + ', pela estimativa.';
+    /* o descanso vale para o dia da prova: o marcado ou, se ele já chegou ou não há, hoje */
+    const futuro = !!p && diasAte(p.dia) > 0, r = descanso(d, futuro ? p.dia : hoje()), dif = r && r.dias && r.dias[0] !== r.dias[1], velha = d.idadeEm && d.idadeEm !== hoje();
+    const desc = !r ? '' : r.dias ? (futuro ? 'Na prova, ' : 'Hoje, ') + descansoFrase(r.dias, futuro) + '.' + (dif ? ' Uma diferença na xícara pode ser do descanso, e não da torra.' : '') : 'Idade pós-torra: A ' + esc(r.escrito[0]) + ', B ' + esc(r.escrito[1]) + (velha ? ' (digitada em ' + diaMes(d.idadeEm) + ')' : '') + '.';
+    return '<h2>Confira o plano</h2><p><b>' + esc(a) + '</b> (controle) × <b>' + esc(b) + '</b> (variante), ' + como + '.</p><p class="small">' + mesa + '.' + (tempo ? ' ' + tempo : '') + '</p>' +
+      (emPares(d) && C.alvoOk(alvo) ? '<p class="small">Em cada par: “' + esc(C.perguntaPar(alvo)) + '”</p>' : '') + (d.objetivo.trim() ? '<p class="small">Objetivo: “' + escBarra(d.objetivo.trim()) + '”.</p>' : '') + (mud.length ? '<p class="small">Mudou: ' + escBarra(mud.length > 4 ? mud.slice(0, 3).join(', ') + ' e mais ' + (mud.length - 3) : lista(mud)) + '.</p>' : '') +
+      (!desc ? '' : dif || velha ? '<div class="note warn">' + desc + '</div>' : '<p class="small">' + desc + '</p>') +
+      (READONLY ? '' : '<div class="menores">' + (p ? '<button class="btn quiet" type="button" data-act="marcar">Mudar o dia</button><button class="btn quiet apaga" type="button" data-act="desmarcar">Desmarcar</button>' : '<button class="btn quiet" type="button" data-act="marcar">Marcar para outro dia</button>') + '</div>');
+  }
+  /* acompanha o que se escreve, sem trocar o que não mudou */
+  function pintaPlano() { const e = $('#planoLido'), h = e && UI.draft ? planoLido(UI.draft) : ''; if (!e || e.lido === h) return; e.lido = h; e.innerHTML = h; e.classList.toggle('hide', !h); junta(e); }
   const alvoSetup = d => '<details class="x prev" data-key="setup-alvo"' + ((UI.open['setup-alvo'] != null ? UI.open['setup-alvo'] : d.alvoMao && d.alvo) ? ' open' : '') + '><summary><span>Qual atributo importa mais?<small>' + alvoResumo(d) + '</small></span></summary><div class="in">' + alvoBox(d) + '</div></details>';
   /* toques que só mudam a própria configuração: redesenha sem pular para o topo; o controle tocado fica no mesmo lugar da tela, com o foco */
   function vSetupKeep(el, focoSel) {
@@ -4131,9 +4317,12 @@ html:not(.tem-copia) .com-copia{display:none}
         ['tri', 'Só triângulo', modTri, 'Só o teste de que a diferença se percebe, sem ficha nem escolha.']], 'Como comparar') + tri + tabelaPlanos(d, n);
     /* o que veio repetido chega recolhido, com o que vale escrito na linha. O plano do triângulo é escolha de cada sessão: sem ela, a dobra chega aberta */
     if (UI.open['setup-comparar'] == null) UI.open['setup-comparar'] = d.mod !== 'desc' && !feito;
-    const rep = d.repete;
-    render('<div class="tela setup"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Nova comparação</h1><p class="lead">Depois de travar, o plano ' + (d.mod === 'desc' ? 'não muda' : 'e a regra de análise não mudam') + '.</p></header>' +
-      '<div class="corpo"><div class="secoes">' +
+    const rep = d.repete, P = planoDe(d), falta = P && diasAte(P.dia);
+    /* na prova marcada quase tudo já está escrito: o plano e o lembrete vêm antes dos campos */
+    const lado = '<div class="lado"><div class="secoes"><section class="secao hide" id="planoLido"></section>' + secao('Lembrete de bancada', '<div class="bench">' + benchItens(d).map((t, i) => '<label><input type="checkbox" data-bench="' + i + '"' + (d.bench[i] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>') + '</div></div>';
+    render('<div class="tela setup' + (P ? ' marcada' : '') + '"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>' + (P ? 'Prova marcada' : 'Nova comparação') + '</h1><p class="lead">' +
+      (!P ? 'Depois de travar, o plano ' + (d.mod === 'desc' ? 'não muda' : 'e a regra de análise não mudam') + '.' : falta > 0 ? cap(diaCurto(P.dia)) + ', ' + emDias(P.dia) + '. O que você mudar aqui fica guardado.' : (falta ? cap(emDias(P.dia)) : 'É hoje') + '. Confira o plano e o lembrete, e trave para começar.') + '</p></header>' +
+      (P ? lado : '') + '<div class="corpo"><div class="secoes">' +
       secao('As duas torras', (reais() ? '' : '<p class="small">Controle é a torra que você já usa. Variante é a que mudou.</p>') + '<div class="grid2 amostras">' + amostraC('A', 'Controle', 'OCR_369') + amostraC('B', 'Variante', 'OCR_370') + '</div><p class="tiny">O .alog é opcional: sugere o código e lê os dados da torra neste aparelho. Com ele, o registro do painel (.md) traz o gás e o 1º crack que você marcou. Dá para escolher os das duas torras de uma vez.</p>' + campo('fLote', 'Lote do café verde', txt('fLote', 'lote', d.lote, 'ex.: Arara P17'))) +
       secao('O que você quer descobrir', campo('fObjetivo', 'Objetivo da comparação', txt('fObjetivo', 'objetivo', d.objetivo, 'coado menos seco')) +
         campo('fMudancas', 'O que mudou na torra entre A e B', '<textarea id="fMudancas" data-bind="draft.mudancas" placeholder="gás depois do 1C">' + esc(d.mudancas) + '</textarea>', 'Uma mudança por linha.') + avisoEntradas(d) + (d.mod === 'desc' || d.mod === 'tri+desc' ? '<div class="dobras">' + alvoSetup(d) + prevSetup(d) + '</div>' : '')) +
@@ -4144,10 +4333,10 @@ html:not(.tem-copia) .com-copia{display:none}
           .map(([k, l]) => { const c = campo('p_' + k, l, txt('p_' + k, 'preparo.' + k, d.preparo[k])); return k === 'metodo' ? c.replace('class="campo"', 'class="campo inteira"') : c; }).join('') + '</div><p class="tiny">Ponto de partida no EK43: 7,5. Calibre até 70–75 % passar na peneira 20 (padrão SCA de cupping). Moer na hora, purgar entre torras, servir e provar tudo junto.</p>') +
         dobra('torra', 'Dados da torra (Atilla 5 kg · Artisan)', torraCampos('d', d.torra, 'controle', 'variante')) +
         (d.mod === 'desc' ? '' : dobra('avancado', 'Regra de análise e poder', emPares(d) ? '<div class="pilha" id="parRegra">' + regraParesHtml(d) + '</div>' : regraHtml(d, n))) + '</div>') +
-      '</div></div><div class="lado"><div class="pilha">' + secao('Lembrete de bancada', '<div class="bench">' + benchItens(d).map((t, i) => '<label><input type="checkbox" data-bench="' + i + '"' + (d.bench[i] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>') + '</div></div>' +
+      '</div></div>' + (P ? '' : lado) +
       /* a ação, o que falta para ela e a recusa ficam juntos na barra, sempre à vista */
       '<div class="actions acts-fixas">' + (er ? '<div class="err" id="setupErr" role="alert" tabindex="-1"><p>' + esc(er.txt) + (er.alvo ? ' <button class="ir" type="button" data-act="ir-falta">Ir para ' + er.rot + '</button>' : '') + '</p></div>' : '<div id="setupErr" class="hide"></div>') +
-      '<button class="btn primary big" id="btnTravar" type="button" data-act="travar"><span>Travar plano e começar</span><span class="falta" id="setupFalta">' + esc(faltaSetup(d)) + '</span></button></div></div>', 'preparar', 'h1');
+      '<button class="btn primary big" id="btnTravar" type="button" data-act="travar"><span>Travar plano e começar</span><span class="falta" id="setupFalta">' + esc(faltaSetup(d)) + '</span></button></div></div>', 'preparar', 'h1'); pintaPlano();
     const ca = er && er.alvo && $(er.alvo); if (ca && ca.matches('input,textarea')) { ca.setAttribute('aria-invalid', 'true'); ca.setAttribute('aria-describedby', 'setupErr'); }
   }
   /* a regra que será travada com o plano e a chance de concluir em alguns cenários */
@@ -4201,6 +4390,7 @@ html:not(.tem-copia) .com-copia{display:none}
   function faltaSetup(d) { const n = faltas(d).map(x => x.nome); return !n.length ? '' : 'Falta: ' + (n.length > 3 ? n.slice(0, 2).join(', ') + ' e mais ' + (n.length - 2) : lista(n)); }
   /* a configuração mudou: a linha do botão e as das dobras acompanham, e a recusa some, porque o que ela dizia pode já estar resolvido */
   function limpaFalta() {
+    pintaPlano();
     const fl = $('#setupFalta'); if (fl && UI.draft) { fl.textContent = faltaSetup(UI.draft); Object.entries(resumosSetup(UI.draft)).forEach(([k, v]) => { const e = $('[data-key="setup-' + k + '"] > summary small'); if (e && e.innerHTML !== v) e.innerHTML = v; });
       /* o objetivo mudou, e com ele o atributo que se lê dele. Marcado à mão, a caixa fica como está e só a pergunta acompanha o que se escreve */
       const bx = $('#alvoBox'), a = JSON.stringify(alvoDo(UI.draft)), q = $('#alvoPergunta'); if (bx && !UI.draft.alvoMao && bx.dataset.a !== a) { const era = C.prefere(JSON.parse(bx.dataset.a)); bx.dataset.a = a; bx.innerHTML = alvoCampos(UI.draft);
@@ -4227,7 +4417,7 @@ html:not(.tem-copia) .com-copia{display:none}
     if (d.adotarDe) { const o = ST.sessoes.find(x => x.id === d.adotarDe); if (o && !o.adocao) { o.adocao = { controle: o.par.B.ocr, em: Date.now() }; touch(o); } }
     /* previsão antes da prova (opcional): travada com o plano; só com a ficha (o triângulo não mede atributos) */
     const pv = s.modulos.desc ? limparPrevisto(d.previsto) : null; if (pv) s.par.previsto = pv;
-    s.bancada = benchItens(d);
+    s.bancada = benchItens(d); const P = planoDe(d); if (P) { s.marcada = { id: P.id, dia: P.dia }; poePlanos(planos().filter(x => x !== P)); }
     if (d.origemProximo) s.origemProximo = d.origemProximo;
     if (s.dir) { s.dir.mesas = C.montaMesas({ n: s.dir.nPares, mode: d.modo, tasters: d.avaliadores, preparer: d.preparador.trim() }); s.dir.travadoEm = Date.now(); s.dir.etapa = { mesa: 0, fase: 'mesa' }; s.status = 'pares'; }
     else if (s.modulos.tri) {
@@ -4797,6 +4987,12 @@ html:not(.tem-copia) .com-copia{display:none}
     const open = UI.open[key] != null ? UI.open[key] : !!openDefault;
     return '<details class="x" data-key="' + key + '"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="in">' + body + '</div></details>';
   }
+  /* os detalhes do relatório em lista: há sempre uma parte aberta, e cada nome diz se a sua está. No estreito e no papel a lista não aparece, e elas são dobras como as outras */
+  const partesRel = () => $$('.rel-partes > .dobras > details.x');
+  function marcaPartes() { const l = partesRel(); $$('#relLista [data-k]').forEach(b => b.setAttribute('aria-expanded', String(l.some(d => d.open && d.dataset.key === b.dataset.k)))); }
+  function abreParte(k) { partesRel().forEach(d => { d.open = d.dataset.key === k; }); marcaPartes(); }
+  const listaVista = () => { const n = $('#relLista'); return n && getComputedStyle(n).display !== 'none' ? n : null; };
+  function arrumaPartes() { const n = listaVista(); if (!n) return; if (partesRel().some(d => d.open)) marcaPartes(); else abreParte(n.dataset.primeira); }
   const alvoEmB = al => C.prefere(al) ? C.alvoNome(al) : AN.frase(al) + ' em B';
   /* o que a ficha diz do atributo que o objetivo pede: na tela e nas exportações */
   const alvoNaFicha = o => ({ confirma: ': apareceu em B', contraria: ': em B saiu o contrário', 'nao-apareceu': ': a ficha não mostrou mudança', 'sem-dado': ': faltou a nota de uma das xícaras', 'nao-mede': ', que a ficha não mede' })[o.st] + (o.d == null ? '' : '\u00a0(' + fmtSigned(o.d) + ')');
@@ -4848,6 +5044,8 @@ html:not(.tem-copia) .com-copia{display:none}
   function vRelatorio(s) {
     /* a conclusão gravada ao revelar: grava a que falta, refaz se os dados mudaram; se só a regra mudou, vale a gravada (VG.outra) */
     AN.reverConclusao(s, VERSAO);
+    /* outra sessão: os detalhes voltam ao ponto de partida (fechados nas dobras; na lista, a parte que mais diz) */
+    if (UI.relDe !== s.id) { UI.relDe = s.id; Object.keys(UI.open).forEach(k => { if (/^rel-/.test(k)) delete UI.open[k]; }); }
     const VG = AN.conclusaoVigente(s), D = VG.D, CF = VG.CF;
     const P = AN.profile(s), T = AN.prefTally(s), H = AN.hypotheses(s), SG = AN.signals(s);
     /* triângulo e pares têm contas próprias: st é só do triângulo, dr só dos pares */
@@ -5064,6 +5262,9 @@ html:not(.tem-copia) .com-copia{display:none}
     const paraP = s.demo || s.adocao || dr || (st && st.sim) ? null : confirmarEmPares(s);
     /* confiança, só na tela: o título diz o tipo do resultado e quanto ele vale; o ícone é do tipo, a cor é do nível. O conselho do
        nível abre os limites. As exportações continuam com nível, título e porquê, como sempre */
+    const partes = [['rel-exp', 'Experimento', exp], triBody && [dr ? 'rel-pares' : 'rel-tri', dr ? 'Prova em pares' : 'Triangulação', triBody], ...(dr && !fichas.length ? [] : [['rel-senso', 'Na xícara, lado a lado', senso], ['rel-pref', 'Preferência para o objetivo', pref]]),
+      ['rel-diag', 'Diagnóstico de trabalho', assoc + altHtml + (dr && !fichas.length ? '' : '<h3>Observado nas fichas</h3>' + obsSig + '<h3>Hipóteses</h3>' + hyps) + leg + inv], ['rel-torra', 'Torra · Atilla 5 kg e Artisan', torra], ['rel-prox', 'Próxima batelada', nxt],
+      fichas.length && ['rel-descr', 'Descrição para o cliente', descrHtml(s)], ['rel-como', 'Como cheguei à decisão', como]].filter(Boolean);
     const semObs = CF.nivel === 'observacao' && !fichas.length, nulo = CF.tipo === 'Inconclusivo' && CF.nivel !== 'sem-conclusao';
     const confTipo = semObs ? 'Sem observação nesta sessão' : nulo ? (dr ? (dr.dois ? 'Preferência' : 'Direção') + ' não confirmada' : 'Diferença não detectada') : CF.tipo;
     const confVale = semObs ? '' : { sustentada: 'sustentada', indicativa: 'indicativa', limitada: 'leitura limitada', observacao: 'não é teste' }[CF.nivel] || '';
@@ -5083,9 +5284,8 @@ html:not(.tem-copia) .com-copia{display:none}
       /* com adoção registrada, o próximo A/B parte do controle adotado ("Criar próximo A/B"); repetir o par original contradiria isso */
       '<div class="' + (s.demo || s.adocao ? 'row' : 'actions-2') + ' no-print">' + (s.demo || s.adocao ? '' : '<button class="btn ghost" id="btnRepetirAB" type="button" data-act="proximo-ab" data-repetir="1" aria-label="Repetir ' + (dr ? 'pares' : 'A/B') + ' em outro dia ou com outra pessoa">' + ico('repetir') + 'Repetir ' + (dr ? 'pares' : 'A/B') + '</button>') +
       '<button class="btn ghost" id="btnImprimir" type="button" data-act="imprimir" aria-label="Imprimir ou salvar PDF">' + ico('impressora') + 'Imprimir</button></div></div></section>' + quick + '</div>' +
-      '<section class="secao rel-detalhes"><h2>Detalhes</h2><div class="dobras">' + det('rel-exp', 'Experimento', exp) + (triBody ? det(dr ? 'rel-pares' : 'rel-tri', dr ? 'Prova em pares' : 'Triangulação', triBody) : '') + (dr && !fichas.length ? '' : det('rel-senso', 'Na xícara, lado a lado', senso) + det('rel-pref', 'Preferência para o objetivo', pref)) +
-      det('rel-diag', 'Diagnóstico de trabalho', assoc + altHtml + (dr && !fichas.length ? '' : '<h3>Observado nas fichas</h3>' + obsSig + '<h3>Hipóteses</h3>' + hyps) + leg + inv) +
-      det('rel-torra', 'Torra · Atilla 5 kg e Artisan', torra) + det('rel-prox', 'Próxima batelada', nxt) + (fichas.length ? det('rel-descr', 'Descrição para o cliente', descrHtml(s)) : '') + det('rel-como', 'Como cheguei à decisão', como) + '</div></section>' +
+      '<section class="secao rel-detalhes"><h2>Detalhes</h2><div class="rel-partes"><nav class="rel-lista" id="relLista" aria-label="Detalhes do relatório" data-primeira="' + (fichas.length ? 'rel-senso' : dr ? 'rel-pares' : st ? 'rel-tri' : 'rel-exp') + '">' +
+      partes.map(([k, t]) => '<button type="button" data-act="parte" data-k="' + k + '" aria-expanded="false">' + t + '</button>').join('') + '</nav><div class="dobras">' + partes.map(([k, t, h]) => det(k, t, '<p class="rel-tit" aria-hidden="true">' + t + '</p>' + h)).join('') + '</div></div></section>' +
       '<div class="grid2 guardar no-print"><section class="secao"><h2>Exportar</h2><div class="actions"><button class="btn ghost" id="expResumo" type="button" data-act="exp-resumo">' + ico('copiar') + 'Copiar resumo (ROAST_<wbr>HISTORY)</button>' +
       '<div class="trinca"><button class="btn ghost" id="expCsv" type="button" data-act="exp-csv">CSV</button><button class="btn ghost" id="expJson" type="button" data-act="exp-json">JSON</button><button class="btn ghost" id="expMd" type="button" data-act="exp-md">Nota .md</button></div></div></section>' +
       '<section class="secao"><h2>Esta sessão</h2>' + ((s.modulos.desc || fichas.length) && !fichaPendente(s) ? '<div class="actions"><button class="btn ghost" type="button" data-act="add-ficha-rel">' + ico('mais') + 'Acrescentar uma ficha</button></div>' +
@@ -5178,15 +5378,15 @@ html:not(.tem-copia) .com-copia{display:none}
     const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm), KV = AN.constancia(ST.sessoes), PF = AN.pioram(ST.sessoes); HIST = mesesHist(all);
     const lista = HIST.map((g, i) => { const h = '<h2>' + g.nome[0].toUpperCase() + g.nome.slice(1) + '</h2>', a = g.fixo || UI.open[g.key], corpo = '<div class="in">' + (a ? g.l.map(itemHist).join('') : '') + '</div>';
       return g.fixo ? '<section class="mes" data-mes="' + i + '">' + h + corpo + '</section>' : '<details class="x mes" data-mes="' + i + '" data-key="' + g.key + '"' + (a ? ' open' : '') + '><summary>' + h + '<span class="n">' + g.mais + nSess(g.l.length) + '</span></summary>' + corpo + '</details>'; }).join('');
-    const bk = backupHtml(), nR = reais();   /* sem sessão de verdade não há o que baixar nem exportar: com dados de uma versão mais nova, o backup daqui sairia vazio, e quem os guarda é o botão do aviso */
+    const bk = backupHtml(), nR = reais(), tem = nR || planos().length;   /* sem sessão de verdade nem prova marcada não há o que baixar nem exportar: com dados de uma versão mais nova, o backup daqui sairia vazio, e quem os guarda é o botão do aviso */
     render('<div class="secoes duas-col"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Histórico</h1>' + (nR ? '<p class="lead">Cada sessão vale pela própria estatística. Comparar muitas sessões entre si aumenta a chance de achar diferença por acaso.</p>' : '') + '<div id="histAlto">' + bk[0] + '</div></header>' +
       '<section class="principal" aria-label="Sessões">' +
       /* com muitas sessões, a busca filtra na hora por código OCR, objetivo, mudança, lote ou data (sem acento) */
       (all.length > 4 ? campo('histBusca', 'Buscar por OCR, objetivo, sabor, lote ou data', '<input type="search" id="histBusca" autocomplete="off" value="' + esc(UI.histQ || '') + '">') + '<p class="tiny" id="histBuscaN" aria-live="polite"></p>' : '') +
       (all.length ? lista : READONLY ? '<div class="vazio">' + ico('historico') + '<p><b>As sessões continuam guardadas.</b></p><p>Esta janela não pode mostrá-las: veja o aviso no topo.</p></div>' : '<div class="vazio">' + ico('historico') + '<p><b>Nenhuma sessão ainda.</b></p><p>As comparações que você fizer ficam aqui, por data.</p><button class="btn primary" type="button" data-act="nova">Nova comparação</button></div>') + '</section>' +
       '<div class="apoio secoes">' + (all.length ? secao('Entre sessões', '<div class="dobras">' + det('hist-aprend', 'O que a torra fez na xícara', aprendHtml()) + (KV.length ? det('hist-varia', 'Quanto as notas variam', variaHtml(KV)) : '') + (PF.n ? det('hist-fim', 'Retrogosto que piora no fim', pioramHtml(PF)) : '') + '</div>') : '') +
-      secao('Backup deste aparelho', '<p class="small">As sessões ficam só neste navegador. ' + (nR ? 'Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.' : !READONLY ? 'Se você já tem um backup, restaure o arquivo aqui.' : UI.raw != null ? 'Para guardar uma cópia, use “Baixar os dados como estão”, no aviso do topo.' : 'Veja o aviso no topo.') + (nR && FOLHA ? ' Para guardar no ' + MACA + ', escolha "Salvar em Arquivos".' : '') + '</p><div id="histPe">' + (nR ? bk[1] : '') + '</div>' +
-        '<div class="actions">' + (nR ? '<button class="btn ghost" id="btnBackup" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup (JSON)</button>' : '') + '<button class="btn ghost" id="btnRestaurar" type="button" data-act="restaurar"' + (READONLY ? ' disabled aria-disabled="true"' : '') + '>' + ico('subir') + 'Restaurar backup</button></div>' +
+      secao('Backup deste aparelho', '<p class="small">As sessões ficam só neste navegador. ' + (tem ? 'Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.' : !READONLY ? 'Se você já tem um backup, restaure o arquivo aqui.' : UI.raw != null ? 'Para guardar uma cópia, use “Baixar os dados como estão”, no aviso do topo.' : 'Veja o aviso no topo.') + (tem && FOLHA ? ' Para guardar no ' + MACA + ', escolha "Salvar em Arquivos".' : '') + '</p><div id="histPe">' + (tem ? bk[1] : '') + '</div>' +
+        '<div class="actions">' + (tem ? '<button class="btn ghost" id="btnBackup" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup (JSON)</button>' : '') + '<button class="btn ghost" id="btnRestaurar" type="button" data-act="restaurar"' + (READONLY ? ' disabled aria-disabled="true"' : '') + '>' + ico('subir') + 'Restaurar backup</button></div>' +
         '<input type="file" id="fileRestaurar" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true"><p class="tiny">Restaurar só acrescenta: sessões novas entram e as que já existem ficam com a versão mais recente. Nada é apagado.</p>') +
       secao('Mais', '<div class="actions">' + (nR ? '<button class="btn ghost" id="btnExportCaderno" type="button" data-act="exp-caderno">' + ico('arquivo') + 'Exportar histórico (CSV)</button>' : '') + '<div class="menores"><button class="btn quiet" id="btnDemo" type="button" data-act="demo">Ver relatório de demonstração</button></div></div>' +
         (ST.migracao && ST.migracao.sessoes ? '<p class="tiny">' + ST.migracao.sessoes + (ST.migracao.sessoes === 1 ? ' sessão migrada' : ' sessões migradas') + ' da v1 em ' + diaTxt(ST.migracao.em) + '. As chaves antigas não foram alteradas.</p>' : '')) + '</div></div>', null);
@@ -5251,7 +5451,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const reg = regTreino(), agora = Date.now(), px = TR.proxima(reg, AN.duvidas(ST.sessoes), agora), m = px.id && TR.missao(px.id), pal = TR.palavras(reg, agora), and = id => TR.andamento(reg, id, agora), rep = AN.repertorio(ST.sessoes), sem = rep.filter(x => !x.n);
     const linha = x => '<li><button class="item opcao" type="button" data-act="treino-abrir" data-id="' + esc(x.id) + '"><span class="i-t">' + esc(x.titulo) + '<small>' + esc(estadoTreino(and(x.id))) + '</small></span>' + ico('dir') + '</button></li>';
     const pares = [...new Set(reg.filter(r => /^par:/.test(r.id)).map(r => r.id))].map(TR.missao).filter(Boolean);
-    render('<div class="secoes"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Treino</h1><p class="lead">Fora da prova, com a boca descansada.</p></header>' +
+    render('<div class="secoes treino"><header class="cab"><div class="sobre">' + volta('home', 'Início') + '</div><h1>Treino</h1><p class="lead">Fora da prova, com a boca descansada.</p></header>' +
       '<section class="secao" id="trAgora"><h2>Para agora</h2>' + (m ? '<div class="actions"><button class="btn dupla primary" id="btnTreinar" type="button" data-act="treino-abrir" data-id="' + esc(m.id) + '"><span>' + esc(m.titulo) + '<small>' + esc(porqueTreino(px, and(m.id), m)) + '</small></span>' + ico('seta') + '</button></div>' :
         '<p class="small">' + (px.por === 'feito' ? 'Por hoje, basta.' : 'Nada para repetir hoje.') + ' A próxima volta é ' + quandoVolta(px.volta) + ': ' + esc(TR.missao(px.qual).titulo) + '.</p>') + '</section>' +
       '<section class="secao" id="trPalavras"><h2>Só palavras</h2><p class="small">Sem material: uma característica, duas notas que se confundem. Treina o nome, não o paladar.' + (pal.total ? ' Até aqui, ' + pal.certos + ' de ' + pal.total + ' certas; por sorte, seria a metade.' : '') + '</p>' +
@@ -5593,7 +5793,7 @@ html:not(.tem-copia) .com-copia{display:none}
   function porqueHtml(txt, conselho, jaDito) {
     /* o título já diz "Diferença", "Semelhança" ou "não detectada": a frase começa pelo dado. Redação que não casar aparece inteira */
     let t = naTela(txt).replace(/^(?:Diferença|Semelhança): /, '').replace(/^Diferença detectada numa pergunta de semelhança: /, 'A pergunta era de semelhança: ').replace(/^(?:Diferença não detectada|(?:Direção|Preferência) não confirmada)\s\(([^)]*)\)(?:, mas|;) /, '$1: ');
-    if (jaDito && t.startsWith(naTela(jaDito))) { t = t.slice(naTela(jaDito).length).replace(/^, (?:com )?/, ''); t = t[0].toUpperCase() + t.slice(1); }
+    if (jaDito && t.startsWith(naTela(jaDito))) { t = t.slice(naTela(jaDito).length).replace(/^(?:, (?:com )?|: )/, ''); t = t[0].toUpperCase() + t.slice(1); }
     const fr = t.replace(/([.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“])/g, '$1\n').split('\n');
     const m = fr[0].length > 90 && /^(.*?) — (.+)$/.exec(fr[0]); if (m) fr.splice(0, 1, m[1] + '.', m[2][0].toUpperCase() + m[2].slice(1));
     let ver = fr.filter((x, i) => i === 0 || /^Vale para/.test(x)), resto = fr.filter((x, i) => !(i === 0 || /^Vale para/.test(x)));
@@ -5718,6 +5918,32 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   /* ================= BACKUP · restaurar ================= */
   /* Aceita o backup completo ({schema, sessoes}) ou o JSON de uma sessão ({meta, sessao}). Só acrescenta; nunca apaga. */
+  const ehObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  /* torra: campos que faltam entram vazios; importação .alog incoerente sai, e a função diz que saiu */
+  function limpaTorra(tr) {
+    if (typeof tr.alog !== 'string') tr.alog = ''; if (typeof tr.obs !== 'string') tr.obs = '';
+    RFIELDS.forEach(([k]) => { if (!ehObj(tr[k])) tr[k] = { v: '', o: '' }; });
+    if (tr.importCampos != null && !Array.isArray(tr.importCampos)) delete tr.importCampos;
+    if (tr.editados != null && !ehObj(tr.editados)) delete tr.editados;
+    const I = tr.importado; if (I == null) return false;
+    const coerente = ehObj(I) && typeof I.arquivo === 'string' && ehObj(I.campos) && Object.values(I.campos).every(c => ehObj(c) && 'v' in c) &&
+      Array.isArray(I.eventos) && I.eventos.every(ehObj) && Array.isArray(I.avisos) && Array.isArray(I.conflitos) && (I.descartados == null || Array.isArray(I.descartados)) && ALOG.curvaOk(I);
+    if (!coerente) delete tr.importado; return !coerente;
+  }
+  /* prova marcada vinda de um arquivo: sem dia ou sem configuração não há o que marcar; no resto, o que não se lê fica como numa configuração nova */
+  function limpaPlano(p) {
+    if (!ehObj(p) || typeof p.id !== 'string' || !ehObj(p.d) || typeof p.dia !== 'string' || diaMs(p.dia) == null) return null;
+    const o = p.d, d = newDraft(), um = (k, l) => { if (!l.includes(d[k])) d[k] = l[0]; }, num = x => typeof x === 'number' && isFinite(x) ? x : 0, n = parseInt(o.n, 10), t = ehObj(o.torra) ? o.torra : {}, pr = ehObj(o.preparo) ? o.preparo : {};
+    Object.keys(d).forEach(k => { if (typeof d[k] === 'string' && typeof o[k] === 'string') d[k] = o[k]; });
+    um('modo', ['revezamento', 'dedicado', 'solo']); um('mod', ['desc', 'dir', 'tri', 'tri+desc']); um('desenho', ['diferenca', 'semelhanca']);
+    d.avaliadores = Array.isArray(o.avaliadores) ? o.avaliadores.filter(x => typeof x === 'string' && x.trim()) : []; if (n >= 6 && n <= NMAX) { d.n = n; d.planoEscolhido = o.planoEscolhido === true; }
+    if ([0.2, 0.25, 0.3, 0.35].includes(o.pdMax)) d.pdMax = o.pdMax; if (Number.isInteger(o.pares)) d.pares = o.pares;
+    d.alvo = o.alvoMao === true ? C.limpaAlvo(o.alvo) : null; d.alvoMao = !!d.alvo; d.previsto = limparPrevisto(o.previsto) || {};
+    Object.keys(d.preparo).forEach(k => { if (typeof pr[k] === 'string') d.preparo[k] = pr[k]; }); ['A', 'B'].forEach(L => { if (ehObj(t[L])) { d.torra[L] = t[L]; limpaTorra(t[L]); } });
+    if (ehObj(o.repete) && typeof o.repete.de === 'string' && typeof o.repete.em === 'number') d.repete = { de: o.repete.de, em: o.repete.em };
+    if (typeof o.origemProximo === 'string') d.origemProximo = o.origemProximo; if (typeof o.idadeEm === 'string' && diaMs(o.idadeEm) != null) d.idadeEm = o.idadeEm;
+    return { id: p.id, em: num(p.em), atualizadaEm: num(p.atualizadaEm), dia: p.dia.slice(0, 10), d: soDados(d) };
+  }
   function lerBackup(txt) {
     const o = C.parseJSON(txt);
     if (!o || typeof o !== 'object') return { err: 'O arquivo não é um JSON válido.' };
@@ -5727,8 +5953,7 @@ html:not(.tem-copia) .com-copia{display:none}
       sess = o.sessoes;
     } else if (o.sessao && typeof o.sessao === 'object') sess = [o.sessao];
     else return { err: 'Este arquivo não é um backup do Triângulo OCR.' };
-    const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-    const novaVersao = s => obj(s) && typeof s.schema === 'number' && s.schema > 3;
+    const obj = ehObj, novaVersao = s => obj(s) && typeof s.schema === 'number' && s.schema > 3;
     const ok = sess.filter(s => obj(s) && !novaVersao(s) && typeof s.id === 'string' && obj(s.par) && obj(s.par.A) && obj(s.par.B) && obj(s.tri) && Array.isArray(s.tri.rodadas) && obj(s.desc) && Array.isArray(s.desc.fichas) &&
       obj(s.modulos) && typeof s.status === 'string' && obj(s.preparo) && typeof s.criadaEm === 'number' && obj(s.torra) && obj(s.torra.A) && obj(s.torra.B) &&
       /* a prova em pares é a sessão inteira: sem a série ou sem a pergunta, não há o que ler */
@@ -5737,7 +5962,7 @@ html:not(.tem-copia) .com-copia{display:none}
     /* a descrição para o cliente (v2.33): texto, por xícara; o que não for sai */
     ok.forEach(s => { if (s.descricao === undefined) return; const n = {}; if (obj(s.descricao)) ['A', 'B'].forEach(L => { const d = s.descricao[L]; if (typeof d === 'string' && d.trim()) n[L] = d.slice(0, 2000); }); if (Object.keys(n).length) s.descricao = n; else delete s.descricao; });
     if (!ok.length && sess.length && sess.every(novaVersao)) return { err: 'Esta sessão foi gravada por uma versão mais nova do Triângulo OCR; não dá para restaurar aqui.' };
-    /* torra: campos que faltam entram vazios; importação .alog incoerente sai (o resto da sessão entra) e a prévia avisa */
+    ok.forEach(s => { if (s.marcada !== undefined && !(obj(s.marcada) && typeof s.marcada.id === 'string')) delete s.marcada; });
     const alogRuim = new Map();
     /* previsão (v2.18): só eixos conhecidos e direções válidas; o resto sai sem afetar a sessão */
     ok.forEach(s => { if (s.par.previsto == null) return; const pv = limparPrevisto(s.par.previsto); if (pv) s.par.previsto = pv; else delete s.par.previsto; });
@@ -5747,33 +5972,28 @@ html:not(.tem-copia) .com-copia{display:none}
     const provaRuim = new Set(ok.filter(s => (Array.isArray(s.desc.fichas) ? s.desc.fichas : []).filter(AN.limpaFicha).length).map(s => s.id));
     /* a nota das xícaras dos pares (v2.33): a que não se lê sai, e a resposta fica */
     const notaRuim = new Set(ok.filter(s => s.dir && C.limpaNotas(s.dir)).map(s => s.id));
-    ok.forEach(s => ['A', 'B'].forEach(L => { const tr = s.torra[L];
-      if (typeof tr.alog !== 'string') tr.alog = ''; if (typeof tr.obs !== 'string') tr.obs = '';
-      RFIELDS.forEach(([k]) => { if (!obj(tr[k])) tr[k] = { v: '', o: '' }; });
-      if (tr.importCampos != null && !Array.isArray(tr.importCampos)) delete tr.importCampos;
-      if (tr.editados != null && !obj(tr.editados)) delete tr.editados;
-      const I = tr.importado; if (I == null) return;
-      const coerente = obj(I) && typeof I.arquivo === 'string' && obj(I.campos) && Object.values(I.campos).every(c => obj(c) && 'v' in c) &&
-        Array.isArray(I.eventos) && I.eventos.every(obj) && Array.isArray(I.avisos) && Array.isArray(I.conflitos) && (I.descartados == null || Array.isArray(I.descartados)) && ALOG.curvaOk(I);
-      if (!coerente) { delete tr.importado; alogRuim.set(s.id, (alogRuim.get(s.id) || 0) + 1); } }));
+    ok.forEach(s => ['A', 'B'].forEach(L => { if (limpaTorra(s.torra[L])) alogRuim.set(s.id, (alogRuim.get(s.id) || 0) + 1); }));   /* o resto da sessão entra, e a prévia avisa */
     const aqui = new Map(ST.sessoes.map(s => [s.id, s]));
     const novas = [], maisNovas = []; let iguais = 0;
     ok.forEach(x => { const cur = aqui.get(x.id); if (!cur) novas.push(x); else if ((x.atualizadaEm || 0) > (cur.atualizadaEm || 0)) maisNovas.push(x); else iguais++; });
     const alogRemovidos = novas.concat(maisNovas).reduce((t, x) => t + (alogRuim.get(x.id) || 0), 0);
+    /* provas marcadas (v2.35): entram as que faltam aqui e as mudadas depois; a que já virou sessão, aqui ou no arquivo, não volta */
+    const marc = Array.isArray(o.planos) ? o.planos.map(limpaPlano) : [], lidos = marc.filter(Boolean), cur = id => planos().find(p => p.id === id), jaFoi = id => ST.sessoes.concat(ok).some(s => s.marcada && s.marcada.id === id);
+    const entram = lidos.filter((p, i) => !jaFoi(p.id) && lidos.findIndex(q => q.id === p.id) === i && (!cur(p.id) || p.atualizadaEm > (cur(p.id).atualizadaEm || 0)));
     /* o arquivo tem tudo o que há aqui, tão novo quanto: depois de restaurar, ele é o backup deste aparelho */
-    const trA = regTreino(), trB = TR.limpa(o.treino), so = l => JSON.stringify(l), completo = ST.sessoes.every(s => s.demo || ok.some(x => x.id === s.id && (x.atualizadaEm || 0) >= (s.atualizadaEm || 0))) && so(TR.junta(trB, trA)) === so(TR.junta(trB, []));
-    return { novas, maisNovas, iguais, completo, treino: trB, treinos: so(TR.junta(trA, trB)) === so(TR.junta(trA, [])) ? 0 : Math.max(1, TR.junta(trA, trB).length - trA.length), ilegiveis: sess.length - ok.length, alogRemovidos, provasRuins: novas.concat(maisNovas).filter(x => provaRuim.has(x.id)).length, notasRuins: novas.concat(maisNovas).filter(x => notaRuim.has(x.id)).length, ignorar: Array.isArray(o.legadoIgnorado) ? o.legadoIgnorado.filter(k => typeof k === 'string') : [] };
+    const trA = regTreino(), trB = TR.limpa(o.treino), so = l => JSON.stringify(l), completo = ST.sessoes.every(s => s.demo || ok.some(x => x.id === s.id && (x.atualizadaEm || 0) >= (s.atualizadaEm || 0))) && so(TR.junta(trB, trA)) === so(TR.junta(trB, [])) && planos().every(p => lidos.some(q => q.id === p.id && q.atualizadaEm >= (p.atualizadaEm || 0)));
+    return { novas, maisNovas, iguais, completo, planos: entram, treino: trB, treinos: so(TR.junta(trA, trB)) === so(TR.junta(trA, [])) ? 0 : Math.max(1, TR.junta(trA, trB).length - trA.length), ilegiveis: sess.length - ok.length + marc.length - lidos.length, alogRemovidos, provasRuins: novas.concat(maisNovas).filter(x => provaRuim.has(x.id)).length, notasRuins: novas.concat(maisNovas).filter(x => notaRuim.has(x.id)).length, ignorar: Array.isArray(o.legadoIgnorado) ? o.legadoIgnorado.filter(k => typeof k === 'string') : [] };
   }
   function abrirRestauro(nome, txt) {
     const r = lerBackup(txt);
     if (r.err) return openModal('<h2 id="mTitle">Não deu para restaurar</h2><p class="small">' + esc(r.err) + '</p><div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div>');
     UI.restauro = r;
-    const muda = r.novas.length + r.maisNovas.length, treina = r.treinos ? '<tr><td>Rodadas de treino (entram)</td><td class="num">' + r.treinos + '</td></tr>' : '';
+    const muda = r.novas.length + r.maisNovas.length + r.planos.length, treina = r.treinos ? '<tr><td>Rodadas de treino (entram)</td><td class="num">' + r.treinos + '</td></tr>' : '';
     openModal('<h2 id="mTitle">Restaurar backup?</h2><p class="small"><b>' + esc(nome) + '</b></p><table class="t">' +
       '<tr><td>Sessões novas (entram)</td><td class="num">' + r.novas.length + '</td></tr>' +
       '<tr><td>Mais recentes que as deste aparelho (substituem)</td><td class="num">' + r.maisNovas.length + '</td></tr>' +
       '<tr><td>Iguais ou mais antigas (ficam como estão)</td><td class="num">' + r.iguais + '</td></tr>' +
-      treina + (r.ilegiveis ? '<tr><td>Ilegíveis (ignoradas)</td><td class="num">' + r.ilegiveis + '</td></tr>' : '') + '</table>' +
+      (r.planos.length ? '<tr><td>Provas marcadas (entram)</td><td class="num">' + r.planos.length + '</td></tr>' : '') + treina + (r.ilegiveis ? '<tr><td>Ilegíveis (ignoradas)</td><td class="num">' + r.ilegiveis + '</td></tr>' : '') + '</table>' +
       (r.alogRemovidos ? '<p class="tiny">' + (r.alogRemovidos === 1 ? '1 importação .alog ilegível sai' : r.alogRemovidos + ' importações .alog ilegíveis saem') + ' das sessões restauradas. Os campos de torra digitados ficam.</p>' : '') +
       (r.provasRuins ? '<p class="tiny">Em ' + nSess(r.provasRuins) + ', parte do que se marcou nos descritores ou no retrogosto está ilegível e sai. O resto da ficha fica.</p>' : '') +
       (r.notasRuins ? '<p class="tiny">Em ' + nSess(r.notasRuins) + ', há notas ilegíveis nas xícaras dos pares, e elas saem. As respostas ficam.</p>' : '') +
@@ -5785,12 +6005,40 @@ html:not(.tem-copia) .com-copia{display:none}
     const r = UI.restauro; UI.restauro = null; if (!r || READONLY) return closeModal();
     r.novas.forEach(x => ST.sessoes.push(x));
     r.maisNovas.forEach(x => { const i = ST.sessoes.findIndex(y => y.id === x.id); if (i >= 0) ST.sessoes[i] = x; });
-    if (r.treinos) ST.treino = TR.junta(regTreino(), r.treino);
+    if (r.treinos) ST.treino = TR.junta(regTreino(), r.treino); if (r.planos.length) poePlanos(planos().filter(p => !r.planos.some(q => q.id === p.id)).concat(r.planos));
     ST.legadoIgnorado = [...new Set((ST.legadoIgnorado || []).concat(r.ignorar))]; if (r.completo) ST.ultimoBackupEm = Date.now();
     closeModal();
-    if (save()) { const n = r.novas.length + r.maisNovas.length; toast(!n ? 'Treino restaurado' : n + (n === 1 ? ' sessão restaurada' : ' sessões restauradas')); }
+    if (save()) { const n = r.novas.length + r.maisNovas.length, q = r.planos.length, l = [n ? nSess(n) : '', q ? q + (q === 1 ? ' prova marcada' : ' provas marcadas') : ''].filter(Boolean); toast(!l.length ? 'Treino restaurado' : l.join(' e ') + (n + q === 1 ? ' restaurada' : ' restauradas')); }
     go('historico');
   }
+  function leBackup(file) { const rd = new FileReader(); rd.onload = () => abrirRestauro(file.name, String(rd.result || '')); rd.onerror = () => toast('Não consegui ler o arquivo'); rd.readAsText(file); }
+
+  /* ================= ARQUIVO SOLTO EM CIMA DA PÁGINA (v2.35) =================
+     Sem isto o navegador abre o arquivo como texto, em outra aba ou no lugar do app. Onde ele cabe, entra como pelo botão; no meio da prova ou com outra janela aberta, nunca */
+  const SOLTE = { tudo: 'Solte os .alog ou o backup', torra: 'Solte os arquivos da torra', backup: 'Solte o backup' };
+  const ondeSoltar = () => READONLY ? '' : $('#modalRoot .modal') ? ($('#alogCod') && UI.alogPend ? 'torra' : '') : { home: 'tudo', setup: 'torra', relatorio: 'torra', historico: 'backup' }[UI.view] || '';
+  const temArquivo = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');   /* texto arrastado para um campo continua com o navegador */
+  function quadroSoltar(t) { const q = $('#solta'); if (q && (!t || q.textContent !== t)) q.remove(); if (t && !$('#solta')) { const n = document.createElement('div'); n.id = 'solta'; n.innerHTML = '<p>' + esc(t) + '</p>'; document.body.append(n); } }
+  /* a torra do arquivo: a do bloco em que se soltou; senão a do código que está no nome; senão a primeira que ainda não tem .alog */
+  function ladoDoArquivo(files, alvo, em) {
+    if ($('#alogCod') && UI.alogPend) return UI.alogPend.L;
+    let b = em; while (b && b !== document.body && !b.querySelector('[data-alogfile]')) b = b.parentElement; const ali = b ? b.querySelectorAll('[data-alogfile]') : []; if (ali.length === 1) return ali[0].dataset.alogfile;
+    const lados = alvo === 'sessao' ? S().torra : UI.draft.torra, so = x => String(x || '').replace(/[\s_]/g, '').toUpperCase(), cod = L => so(alvo === 'sessao' ? S().par[L].ocr : UI.draft[L]), f = files.find(x => /\.alog$/i.test(x.name)), n = f && so(ALOG.identificar(f.name, {}).ocr);
+    return ['A', 'B'].find(L => n && cod(L) === n) || ['A', 'B'].find(L => !(lados[L] && lados[L].importado)) || 'A';
+  }
+  function soltou(files, em, onde) {
+    if (!files.length) return; const json = files.find(f => /\.json$/i.test(f.name));
+    if (json) { if (onde === 'torra') return toast('O backup entra no Histórico, com o app fora da configuração e do relatório', 5000); if (UI.view !== 'historico') go('historico'); return leBackup(json); }
+    if (onde === 'backup') return toast('O .alog entra na configuração ou no relatório', 5000);
+    if (UI.view === 'home') comecaNova();
+    const alvo = $('#alogCod') && UI.alogPend ? UI.alogPend.alvo : UI.view === 'relatorio' ? 'sessao' : 'draft'; lerArquivosTorra(files, ladoDoArquivo(files, alvo, em), alvo);
+  }
+  ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
+    if (!temArquivo(e)) return; e.preventDefault(); const o = ondeSoltar(); e.dataTransfer.dropEffect = o ? 'copy' : 'none'; quadroSoltar(SOLTE[o]);
+    if (!o && ev === 'dragenter' && !$('#modalRoot .modal') && !$('#toastRoot').firstChild) toast(READONLY ? 'Só leitura: aqui não entra arquivo' : 'O .alog entra na configuração ou no relatório; o backup, no Histórico', 5000);
+  }));
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) quadroSoltar(''); });
+  document.addEventListener('drop', e => { if (!temArquivo(e)) return; e.preventDefault(); quadroSoltar(''); const o = ondeSoltar(); if (o) soltou([...e.dataTransfer.files], e.target, o); });
   function copyText(t, okMsg) {
     const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(okMsg); } catch (e) { toast('Não foi possível copiar'); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast(okMsg)).catch(fb); else fb();
@@ -5860,19 +6108,19 @@ html:not(.tem-copia) .com-copia{display:none}
   document.addEventListener('input', e => {
     const t = e.target; if (t.getAttribute('aria-describedby') === 'campoErr') pedido();
     if (t.id === 'histBusca') { UI.histQ = t.value; return filtraHist(); }
+    if (t.id === 'fDia') { UI.dia.v = t.value; return pintaDias(); }
     if (t.id === 'lexBusca') { if (t.closest('.modal')) { UI.lex.q = t.value; UI.lex.fam = null; return pintaLex(null, true); } UI.lexQ = t.value; UI.lexFam = null; return pintaBib(); }
     if (t.dataset.axis) { const s = S(), f = comRegua(s), n = Number(t.value); if ([...dedos.values()].some(d => d.t === t && d.nao)) return pintaRegua(t, f);
       f.eixos[t.dataset.pos][t.dataset.axis] = n === 0 ? { estado: 'nao_percebido', v: null } : { estado: 'valor', v: n }; pintaRegua(t, f); mexeuRegua(s); return; }
     if (t.matches('textarea.uma') && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' ');   /* texto colado em várias linhas */
     const b = t.dataset.bind; if (!b) return;
-    if (b.startsWith('draft.')) { setPath(UI, b, t.value); marcaEditado(UI.draft.torra, b); limpaFalta(); saveLater(); return; }
+    if (b.startsWith('draft.')) { setPath(UI, b, t.value); if (/\.idade[AB]$/.test(b)) UI.draft.idadeEm = hoje(); marcaEditado(UI.draft.torra, b); limpaFalta(); saveLater(); return; }
     if (b.startsWith('ficha.')) { setFichaField(b.slice(6), t.value); return; }
   });
   document.addEventListener('change', e => {
     const t = e.target, s = S();
     if (t.dataset.alogfile) { const l = [...(t.files || [])]; t.value = ''; return lerArquivosTorra(l, t.dataset.alogfile, t.dataset.alvo); }
-    if (t.id === 'fileRestaurar') { const file = t.files && t.files[0]; t.value = ''; if (!file) return;
-      const rd = new FileReader(); rd.onload = () => abrirRestauro(file.name, String(rd.result || '')); rd.onerror = () => toast('Não consegui ler o arquivo'); rd.readAsText(file); return; }
+    if (t.id === 'fileRestaurar') { const file = t.files && t.files[0]; t.value = ''; if (file) leBackup(file); return; }
     if (t.dataset.bench != null) { UI.draft.bench[t.dataset.bench] = t.checked; limpaFalta(); return; }
     if (t.dataset.termofase != null || t.dataset.termoint != null) { const f = curFicha(s), fase = t.dataset.termofase != null, x = f && f.descritores[achaTermo(f, UI.lex.pos, fase ? t.dataset.termofase : t.dataset.termoint)];
       if (x && !f.travada) { x[fase ? 'fase' : 'intensidade'] = t.value; touch(s); saveLater(); } return; }
@@ -5911,12 +6159,14 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function vRelatorioKeep(focusId) { const y = window.scrollY; $$('details.x').forEach(d => UI.open[d.dataset.key] = d.open); vRelatorio(S()); window.scrollTo(0, y);
     const el = focusId && document.getElementById(focusId); if (el) el.focus({ preventScroll: true }); }
-  document.addEventListener('toggle', e => { const d = e.target, mes = d.matches && d.matches('.mes'); if (mes && d.open) escreveMes(d); if (d.dataset && d.dataset.key && !(mes && UI.histQ)) UI.open[d.dataset.key] = d.open; }, true);   /* mês aberto pela busca não é escolha da pessoa */
+  document.addEventListener('toggle', e => { const d = e.target, mes = d.matches && d.matches('.mes'); if (mes && d.open) escreveMes(d); if (d.dataset && d.dataset.key && !(mes && UI.histQ)) UI.open[d.dataset.key] = d.open; if (d.dataset && /^rel-/.test(d.dataset.key)) marcaPartes(); }, true);   /* mês aberto pela busca não é escolha da pessoa */
 
   document.addEventListener('click', e => {
     const el = e.target.closest('button, [data-act], svg [role="button"]'); if (!el) return;
     /* o segundo toque de um toque duplo desfaria o primeiro, ou acertaria o que subiu para o lugar dele. Só o − e o + existem para toques seguidos */
     const s = S(); if (!/^(?:n[-+]|gole)$/.test(el.dataset.act)) settle(false, true);
+    if (el.dataset.ajuste) return ajusta(...el.dataset.ajuste.split(':'));
+    if (el.dataset.dia) { UI.dia.v = el.dataset.dia; $('#fDia').value = ''; return pintaDias(); }
     if (el.dataset.g) return guiaToque(el.dataset.g, el.dataset.v || '');
     if (el.dataset.nv) return notaDiz(el.dataset.nk, el.dataset.nv);
     if (el.dataset.rpos) { UI.retro.pos = Number(el.dataset.rpos); return repinta(retroMiolo(), '[data-rpos="' + UI.retro.pos + '"]'); }
@@ -5975,14 +6225,21 @@ html:not(.tem-copia) .com-copia{display:none}
     const act = el.dataset.act; if (!act) return;
     switch (act) {
       case 'home': if (s && UI.view === 'desc') $$('[data-sinaloutro]').forEach(c => anota(s, c));
-        if (UI.view === 'setup' && rascunhoComConteudo(UI.draft)) return openModal('<h2 id="mTitle">Descartar a configuração?</h2><p class="small">O que você preencheu' +
+        if (UI.view === 'setup' && planoDe(UI.draft)) save();   /* o que mudou já é da prova marcada: não há o que perguntar */
+        else if (UI.view === 'setup' && rascunhoComConteudo(UI.draft)) return openModal('<h2 id="mTitle">Descartar a configuração?</h2><p class="small">O que você preencheu' +
           (UI.draft.torra && ((UI.draft.torra.A || {}).importado || (UI.draft.torra.B || {}).importado) ? ', inclusive os .alog importados,' : '') + ' sai deste aparelho.</p>' +
+          (!READONLY && UI.draft.A.trim() && UI.draft.B.trim() ? '<p class="small">Se a prova é para outro dia, a configuração pode esperar pronta.</p><div class="actions"><button class="btn ghost" type="button" data-act="marcar">Marcar para outro dia</button></div>' : '') +
           '<div class="actions-2"><button class="btn ghost" id="homeCont" type="button" data-act="fechar">Continuar</button><button class="btn danger" id="homeDescartar" type="button" data-act="home-descartar">Descartar</button></div>', '#homeCont');
         UI.draft = null; return go('home');
       case 'home-descartar': closeModal(); UI.draft = null; return go('home');
-      case 'nova': { UI.draft = newDraft(); const u = ultimaConfig(); if (u) Object.assign(UI.draft, u, { preparo: Object.assign(UI.draft.preparo, u.preparo) }); return go('setup'); }
+      case 'nova': return comecaNova();
+      case 'plano': return abrePlano(el.dataset.id);
+      case 'marcar': return abreDias();
+      case 'marcar-ok': return marcaDia();
+      case 'desmarcar': return desmarca();
       case 'retomar': return resume(el.dataset.id);
       case 'historico': return go('historico');
+      case 'preferencias': return abrePreferencias();
       case 'biblioteca': return go('biblioteca');
       case 'descobrir': return openGuia(null, { fam: UI.lexFam, tela: 'investiga' });
       case 'lex-vista': UI.guiaVista = el.dataset.v; return pintaBib('[data-act="lex-vista"]');
@@ -6136,6 +6393,7 @@ html:not(.tem-copia) .com-copia{display:none}
         if (repetir) UI.draft.torra.B = JSON.parse(JSON.stringify(s.torra.B));
         return go('setup'); }
       case 'imprimir': window.print(); return;
+      case 'parte': { abreParte(el.dataset.k); const y = $('.rel-partes').getBoundingClientRect().top - topoVisto() - 16; if (y < 0) window.scrollBy(0, y); return; }   /* do meio de uma parte comprida, a outra começa do começo */
       case 'copiar-descr': return copyText($('#descr' + el.dataset.l).value, 'Descrição copiada');
       case 'exp-resumo': return copyText(resumoText(s), 'Resumo copiado');
       case 'exp-csv': return entrega('triangulo_' + slug(s.par.A.ocr) + '_vs_' + slug(s.par.B.ocr) + '_' + fileStamp() + '.csv', csvText(s), 'text/csv', 'do CSV');
@@ -6203,7 +6461,7 @@ html:not(.tem-copia) .com-copia{display:none}
   /* outra aba ou janela do app gravou o histórico: esta para de gravar e pede recarga (paraDeGravar). O aviso pode chegar
      atrasado: ao recarregar, a página que sai grava o pendente e o Chrome entrega o evento à página nova, que já leu esse
      dado e gravou por cima. Por isso só conta se o aparelho guarda agora outra coisa que não o último texto desta tela. */
-  window.addEventListener('storage', e => { if (e.key === C.STORE_KEY) outraAbaGravou(); });
+  window.addEventListener('storage', e => { if (e.key === C.STORE_KEY) outraAbaGravou(); else if (e.key === PREFS_KEY) { PREFS = lePrefs(); aplicaPrefs(); } });
   /* no papel vai tudo aberto, pelo botão ou pelo menu do navegador, menos o grupo de campos em branco; depois, cada dobra volta a ser como estava */
   window.addEventListener('beforeprint', () => {
     soltaDesenho(); $$('details.mes').forEach(escreveMes);
@@ -6250,7 +6508,7 @@ html:not(.tem-copia) .com-copia{display:none}
      Tela, fase ou passo novo precisa da sua: testes/desenho.js confere */
   const RELOGIO_AJUDA = 'O relógio começa em “Água servida” e avisa no fim da infusão, aos 8 min, quando já dá para provar, e aos 14 min, o fim da janela de prova.';
   const AJUDA = {
-    home: ['<b>Preparar.</b> Diga quais são as duas torras e o que mudou. O app sorteia as posições das xícaras.', '<b>Provar e registrar.</b> Descreva cada xícara e escolha a que serve melhor ao objetivo, sem saber qual é qual.',
+    home: ['<b>Preparar.</b> Diga quais são as duas torras e o que mudou. O app sorteia as posições das xícaras. Se a prova é para outro dia, a configuração espera em “Provas marcadas”.', '<b>Provar e registrar.</b> Descreva cada xícara e escolha a que serve melhor ao objetivo, sem saber qual é qual.',
       '<b>Interpretar.</b> No fim, o app mostra qual era qual, quanto os dados sustentam e o que fazer na próxima batelada.', 'As sessões ficam só neste aparelho: de vez em quando, baixe um backup no Histórico.'],
     setup: ['<b>Controle (A)</b> é a torra que você já usa; <b>variante (B)</b>, a que mudou. Se houver os arquivos .alog, eles preenchem os dados da torra: dá para escolher de uma vez os das duas e os registros do painel (.md).', 'O <b>objetivo</b> decide a escolha no fim: escreva o que deveria melhorar na xícara.',
       'A comparação cega A/B basta no dia a dia. Para confirmar, a prova em pares pergunta por um atributo ou pela sua preferência, e o triângulo, se dá para perceber alguma diferença.', 'Para provar sem mais ninguém, escolha “Embaralhar sem olhar”.'],
@@ -6331,7 +6589,7 @@ html:not(.tem-copia) .com-copia{display:none}
   $('#helpBtn').innerHTML = ico('ajuda');
   $('#helpBtn').addEventListener('click', () => { const s = S(), k = telaAjuda(s), modo = s && s.modo === 'solo' ? 0 : 1;
     openModal('<h2 id="mTitle">' + (k === 'home' ? 'Como funciona' : 'Nesta tela') + '</h2><ul class="ajuda">' + AJUDA[k].map(x => '<li>' + (typeof x === 'string' ? x : x[modo]) + '</li>').join('') + '</ul>' +
-      '<div class="dobras">' + recolhe('Palavras do app', '<dl class="prosa">' + PALAVRAS.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>') + recolhe('Por que este método', '<div class="prosa">' + PORQUE + '</div>') + '</div>' +
+      '<div class="dobras">' + recolhe('Palavras do app', '<dl class="prosa">' + PALAVRAS.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>') + recolhe('Por que este método', '<div class="prosa">' + PORQUE + '</div>') + '</div><div class="menores"><button class="btn quiet" type="button" data-act="preferencias">Preferências</button></div>' +
       '<div class="actions"><button class="btn primary" type="button" data-act="fechar">Entendi</button></div>', '.modal .actions .btn'); });
 
   function banner(id, text, raw) {
@@ -6378,8 +6636,8 @@ html:not(.tem-copia) .com-copia{display:none}
   /* Ícones e manifesto são arquivos (icon.svg é o mestre; PNGs e manifest.webmanifest ao lado).
      A marca da barra usa a geometria do favicon (traço e folgas maiores), feita para ~30 px:
      triângulo equilátero, xícaras concêntricas com folga igual, a diferente (cobre) no topo. */
-  /* cores da marca: triângulo pêssego, xícaras caramelo, a diferente = "olho" do escudo (anel cobre, miolo café) */
-  const PESSEGO = '#fad9b8', CARAMELO = '#da9c5e', COBRE = '#ba744d', CAFE = '#5d3007';
+  /* cores da marca: triângulo pêssego, xícaras caramelo, a diferente = "olho" do escudo (anel cobre, miolo café). No tema claro, triângulo petróleo e xícaras cobre */
+  const PESSEGO = 'var(--simbolo)', CARAMELO = 'var(--simbolo-2)', COBRE = 'var(--brand-cobre)', CAFE = 'var(--brand-cafe)';
   const $ = s => document.querySelector(s);
   const bm = $('#brandMark');
   if (bm) bm.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="51 26 410 410">' +

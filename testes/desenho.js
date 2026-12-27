@@ -19,18 +19,22 @@ const EXCECOES = [
   ['font:600 .75rem/1rem var(--fonte);color:var(--sobre-amostra)', 'letra dentro do selo da amostra'],
   ['font:600 1rem/1rem var(--fonte);letter-spacing:.08em', 'assinatura da marca'],
   ['font:500 .75rem/.75rem var(--fonte);letter-spacing:.08em', 'assinatura da marca'],
+  ['html{font-size:min(calc(100%*var(--letra)),max(100%,32px))', 'a letra escolhida nas preferências, até o dobro da normal'],
   ['line-height:1.5rem', 'o dia (22 px) na linha do título da sessão (24)'],
+  ['border-top:env(safe-area-inset-top,0px)', 'a faixa das horas do iPhone, na altura que o aparelho diz'],
   ['z-index:1;', 'o ponto do relógio sobre a faixa da janela de prova'],
+  ['button:focus-visible{z-index:1}', 'o anel de quem tem o foco, por cima do botão vizinho'],
 ];
 /* texto e controle sobre o fundo em que aparecem: 4,5 para texto, 3 para o contorno que identifica um campo */
 const PARES = [...['bg', 's1', 's2', 's3', 'selecao'].flatMap(f => [['ink', f, 7], ['ink-2', f, 4.5], ['ink-3', f, 4.5], ['acao', f, 4.5], ['atencao', f, 4.5], ['erro', f, 4.5]]),
-  ['sobre-acao', 'acao', 4.5], ['sobre-acao', 'acao-cursor', 4.5], ['sobre-acao', 'acao-toque', 4.5], ['sobre-amostra', 'a', 4.5], ['sobre-amostra', 'b', 4.5], ['sobre-atencao', 'atencao', 4.5], ['sobre-erro', 'erro', 4.5],
+  ['sobre-cafe', 'cafe', 7], ['acao-aviso', 'ink', 4.5], ['assina', 'bg', 4.5], ['assina-2', 'bg', 4.5], ['simbolo', 'bg', 3], ['simbolo-2', 'bg', 3],
+  ['sobre-acao', 'acao', 4.5], ['sobre-acao', 'acao-cursor', 4.5], ['sobre-acao', 'acao-toque', 4.5], ['sobre-amostra', 'a', 4.5], ['sobre-amostra', 'b', 4.5], ['sobre-faixa', 'faixa', 7], ['sobre-erro', 'erro', 4.5],
   ...['bg', 's1'].flatMap(f => [['contorno', f, 3], ['a', f, 3], ['b', f, 3]])];
 
 /* ---------- folha: os índices continuam os do arquivo; comentários, tokens e fonte viram espaço ---------- */
 const branco = m => m.replace(/[^\n]/g, ' '), ini = html.indexOf('<style>') + 7, fim = html.indexOf('</style>');
 const folha = html.slice(ini, fim), semCom = folha.replace(/\/\*[\s\S]*?\*\//g, branco), js = html.slice(html.indexOf('<script>', fim));
-let css = semCom.replace(/:root\{[^}]*\}/g, branco); const erros = [], usadas = new Set();
+let css = semCom.replace(/:root(?:,:root\[data-tema\]|\[data-tema=claro\])?\{[^}]*\}/g, branco); const erros = [], usadas = new Set();
 const onde = i => html.slice(0, i).split('\n').length, erro = (i, o, t) => erros.push('linha ' + onde(i) + ' · ' + o + ': ' + t.replace(/\s+/g, ' ').trim().slice(0, 110));
 for (const [trecho] of EXCECOES) { const k = css.split(trecho).length - 1; if (k !== 1) erros.push('exceção que não corresponde a uma regra só (' + k + '): ' + trecho); css = css.replace(trecho, m => branco(m)); }
 const cada = (re, f) => { for (const m of css.matchAll(re)) f(m, ini + m.index); };
@@ -51,15 +55,23 @@ cada(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g, (m, i) => { if (/outline\s*:\s*
 cada(/(?:linear|radial|conic)-gradient\(/g, (m, i) => { if (!/repeating-|var\(--linha\),var\(--linha\)|--n\)/.test(css.slice(m.index - 10, m.index + 160))) erro(i, 'degradê', css.slice(m.index - 30, m.index + 60)); });
 
 /* ---------- tokens: todo definido é usado, todo usado é definido ---------- */
-const raiz = semCom.match(/:root\{[^}]*\}/)[0], T = Object.fromEntries([...raiz.matchAll(/--([\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1], m[2].trim()]));
+const le = bloco => Object.fromEntries([...bloco.matchAll(/--([\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1], m[2].trim()])), T = le(semCom.match(/:root\{[^}]*\}/)[0]);
+/* tema claro (v2.35): os mesmos tokens com outros valores. Cor que só o escuro tem apareceria escura no papel claro */
+const claro = le((semCom.match(/:root\[data-tema=claro\]\{[^}]*\}/) || [''])[0]), ehCor = v => /#[0-9a-f]{3,8}\b|rgba?\(|^var\(--brand-/i.test(v);
+if (!Object.keys(claro).length) erros.push('tema claro: não achei :root[data-tema=claro]');
+else { Object.keys(T).filter(k => ehCor(T[k]) && !/^brand-/.test(k) && !(k in claro)).forEach(k => erros.push('tema claro sem valor para --' + k)); Object.keys(claro).filter(k => !(k in T)).forEach(k => erros.push('token só do tema claro: --' + k)); }
+/* papel e cores do sistema valem nos dois temas: o seletor tem de ganhar do tema claro */
+for (const m of semCom.matchAll(/@media (print|\(forced-colors:active\))\{\s*(:root[^{]*)\{/g)) if (m[2] !== ':root,:root[data-tema]') erros.push('no ' + m[1] + ', os tokens perdem para o tema claro: ' + m[2]);
+/* a cor da barra do navegador é a do fundo, nos dois temas */
+{ const m = html.match(/theme-color\]'\)\.content = claro \? '(#\w+)' : '(#\w+)'/); if (!m || m[1] !== claro.bg || m[2] !== T.bg) erros.push('cor da barra do navegador diferente do fundo: ' + (m ? m.slice(1).join(' e ') : 'não achei')); }
 const usa = new Set([...html.matchAll(/var\(--([\w-]+)/g)].map(m => m[1])), postos = new Set([...js.matchAll(/--([a-z][\w-]*)\s*[:'"]/g)].map(m => m[1]));
 Object.keys(T).filter(k => !usa.has(k)).forEach(k => erros.push('token sem uso: --' + k));
 const LOCAIS = ['larg', 'min', 'hora'];   // medida que muda com o lugar: --larg, a largura do próprio aviso; --min, a menor coluna que serve ao que está no par de campos; --hora, a largura da hora no corpo de letra em uso
 LOCAIS.filter(k => !new RegExp('--' + k + ':').test(semCom)).forEach(k => erros.push('medida local sem uso: --' + k));
 [...usa].filter(k => !(k in T) && !postos.has(k) && !LOCAIS.includes(k) && !/^i-/.test(k)).forEach(k => erros.push('token sem definição: --' + k));
 const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-const razao = (a, b) => { const x = lum(T[a]), y = lum(T[b]); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }; let menor = 99;
-for (const [a, b, min] of PARES) { if (!T[a] || !T[b]) { erros.push('par de cores sem token: ' + a + ' / ' + b); continue; } const r = razao(a, b); if (min === 4.5) menor = Math.min(menor, r); if (r < min) erros.push('contraste ' + r.toFixed(2) + ' < ' + min + ': --' + a + ' sobre --' + b); }
+const razao = (P, a, b) => { const cor = k => { const v = P[k], m = /^var\(--([\w-]+)\)$/.exec(v); return m ? cor(m[1]) : v; }, x = lum(cor(a)), y = lum(cor(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }; let menor = 99;
+for (const [tema, P] of [['escuro', T], ['claro', Object.assign({}, T, claro)]]) for (const [a, b, min] of PARES) { if (!P[a] || !P[b]) { if (tema === 'escuro') erros.push('par de cores sem token: ' + a + ' / ' + b); continue; } const r = razao(P, a, b); if (min === 4.5) menor = Math.min(menor, r); if (r < min) erros.push('contraste ' + r.toFixed(2) + ' < ' + min + ' no tema ' + tema + ': --' + a + ' sobre --' + b); }
 
 /* ---------- script: estilo solto, ícone improvisado, classe sem estilo e estilo sem uso ---------- */
 const ondeJs = i => onde(html.length - js.length + i);
@@ -77,8 +89,8 @@ const classes = new Set([...css.replace(/url\([^)]*\)/g, '').matchAll(/\.([a-zA-
 const doc = require('path').join(require('path').dirname(arq), 'DESIGN_SYSTEM.md'); let limites = 0;
 if (fs.existsSync(doc)) {
   const D = fs.readFileSync(doc, 'utf8'), comp = D.slice(D.indexOf('## 3. '), D.indexOf('## 4. ')), num = x => String(parseFloat(x.replace(',', '.')));
-  const noCodigo = new Set([...css.matchAll(/@container (pagina|barra|xicara) ([^{]*)/g)].flatMap(m => [...m[2].matchAll(/(?:width\s*(<|>=)\s*|min-width:)([\d.]+)rem/g)].map(x => m[1] + (x[1] === '<' ? ' < ' : ' ≥ ') + num(x[2]))));
-  const noDoc = new Set([...comp.matchAll(/^\| `(pagina|barra|xicara)`([^|]*)\|/gm)].flatMap(m => [...m[2].matchAll(/([<≥]) ([\d.,]+)rem/g)].map(x => m[1] + ' ' + x[1] + ' ' + num(x[2])))); limites = noCodigo.size;
+  const noCodigo = new Set([...css.matchAll(/@container (pagina|folha|barra|xicara) ([^{]*)/g)].flatMap(m => [...m[2].matchAll(/(?:width\s*(<|>=)\s*|min-width:)([\d.]+)rem/g)].map(x => m[1] + (x[1] === '<' ? ' < ' : ' ≥ ') + num(x[2]))));
+  const noDoc = new Set([...comp.matchAll(/^\| `(pagina|folha|barra|xicara)`([^|]*)\|/gm)].flatMap(m => [...m[2].matchAll(/([<≥]) ([\d.,]+)rem/g)].map(x => m[1] + ' ' + x[1] + ' ' + num(x[2])))); limites = noCodigo.size;
   [...noCodigo].filter(x => !noDoc.has(x)).forEach(x => erros.push('limite sem descrição no DESIGN_SYSTEM.md: ' + x + 'rem')); [...noDoc].filter(x => !noCodigo.has(x)).forEach(x => erros.push('limite descrito que o código não usa: ' + x + 'rem'));
   const medias = new Set([...css.matchAll(/@media[^{]*/g)].flatMap(m => [...m[0].matchAll(/(?:width|height)\s*:\s*([\d.]+)(px|em)/g)].map(x => x[2] === 'em' ? Math.ceil(+x[1]) + 'em' : x[1])));
   [...medias].filter(x => !new RegExp('(?<![\\d.,])' + x + '(?![\\d.,]*\\d)').test(comp)).forEach(x => erros.push('medida de tela sem descrição no DESIGN_SYSTEM.md: ' + x)); LARGURAS.filter(x => !medias.has(String(x))).forEach(x => erros.push('largura permitida que ninguém usa: ' + x));
@@ -102,5 +114,5 @@ const texto = l => l.replace(/\\'/g, ''); js.split('\n').forEach((l, i) => { for
 
 /* ---------- o Safari anterior ao 16.4 não lê (?<= nem (?<!: uma só no script e o app inteiro abre em branco ---------- */
 for (const m of html.matchAll(/\(\?<[=!]/g)) erro(m.index, 'expressão regular que deixa o app em branco no Safari antigo', html.slice(m.index - 30, m.index + 30));
-console.log(erros.length ? erros.join('\n') + '\n' + erros.length + ' DESVIO(S) DO SISTEMA VISUAL' : 'sistema visual ok: ' + Object.keys(T).length + ' tokens · ' + nomes.length + ' ícones · ' + classes.size + ' classes · ' + EXCECOES.length + ' exceções justificadas · ' + limites + ' limites de encaixe descritos · menor contraste de texto ' + menor.toFixed(1).replace('.', ','));
+console.log(erros.length ? erros.join('\n') + '\n' + erros.length + ' DESVIO(S) DO SISTEMA VISUAL' : 'sistema visual ok: ' + Object.keys(T).length + ' tokens · ' + nomes.length + ' ícones · ' + classes.size + ' classes · 2 temas · ' + EXCECOES.length + ' exceções justificadas · ' + limites + ' limites de encaixe descritos · menor contraste de texto ' + menor.toFixed(1).replace('.', ','));
 process.exit(erros.length ? 1 : 0);

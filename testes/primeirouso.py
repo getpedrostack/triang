@@ -42,8 +42,8 @@ async def ajuda(nav, url, Tela, l, a):
         t.ok('o resto fica a um toque: as palavras do app e o porquê do método', all(v['dobras'] == [['Palavras do app', False], ['Por que este método', False]] for v in V.values()), next(iter(V.values()))['dobras'])
         t.ok('o foco entra na janela e volta ao botão', all(v['focoDentro'] and v['foco'] == 'helpBtn' for v in V.values()), {n: v['foco'] for n, v in V.items() if v['foco'] != 'helpBtn'})
         await t.js("tap('#helpBtn')"); k = t.pg.keyboard; onde = "()=>{ const e=document.activeElement; return e.closest('.modal')?e.textContent.replace(/\\s+/g,' ').trim():'fora da janela'; }"; L = []
-        for tecla in ('Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab'): await k.press(tecla); L.append(await t.js(onde))
-        t.ok('o teclado chega às duas dobras e não sai da janela', L == ['Palavras do app', 'Por que este método', 'Entendi', 'Por que este método', 'Palavras do app'], L)
+        for tecla in ('Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab'): await k.press(tecla); L.append(await t.js(onde))
+        t.ok('o teclado chega às duas dobras e não sai da janela', L == ['Palavras do app', 'Por que este método', 'Preferências', 'Entendi', 'Preferências', 'Por que este método', 'Palavras do app'], L)
         p = await t.js("""async()=>{ document.querySelectorAll('.modal details').forEach(d=>d.open=true); const t=e=>e.textContent.replace(/\\s+/g,' ').trim(); return { dt:[...document.querySelectorAll('.modal dt')].map(t), dd:[...document.querySelectorAll('.modal dd')].map(e=>t(e).length), porque:document.querySelectorAll('.modal .prosa > p').length, audit:await audit('ajuda aberta') }; }""")
         falta = [x for x in ('Controle', 'Variante', 'Travar', 'Tríade', 'Limiar', 'pd', 'Semelhança', 'Sustentada', 'Sinal', 'Descritor') if not any(x.lower() in d.lower() for d in p['dt'])]
         t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 13, p['porque'])

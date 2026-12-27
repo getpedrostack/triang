@@ -5,10 +5,10 @@ roteiros
   as 55 telas          telas768 telas320 · letra390 letra768 (letra a 200 %) · letra125 letra150 (no celular, em várias larguras) · zoom640 (1280×800 com zoom de 200 %)
                        espaco390 espaco768 (espaçamento de texto da norma) · forcadas (cores do sistema, tema escuro e claro)
                        larguras larguras600 larguras390letra larguras768letra (as larguras entre um aparelho e outro) · larga520 (janela de computador larga e baixa)
-                       deitadoletra150 deitadoletra200 (celular deitado com letra ampliada)
+                       deitadoletra150 deitadoletra200 (celular deitado com letra ampliada) · claro390 claro1366 (tema claro, no celular e no computador)
   a primeira tela      primeira390 deitado844 deitado800 deitado740 deitado667 deitado1024 · primeira390letra primeira768letra (letra a 200 %) deitado844letra (a 150 %)
                        o que se usa em cada passo, sem rolar; a ação sempre no mesmo lugar
-  128 estados raros    estados768 estados320 raros390letra
+  145 estados raros    estados768 estados320 raros390letra · estadosclaro (no computador, no tema claro)
   uso                  configurar390 configurar768 (preencher sem saltos; importar, trocar e tirar o .alog pelos botões) · toques390 rajadas (toques repetidos, em vários ritmos) · anotar (rolar e toque que sobra não dão nota; o que se escreve chega à ficha travada)
                        saidas (zerar o relógio, voltar à montagem, tela acesa, som, quem está sem ficha, quem montou não prova o próprio par) · retomar (sair e voltar em cada passo, em cada modo)
                        recusa girar avisos (barras, lugar na página, teclado aberto com o aparelho deitado, aviso que não cobre nada) · relogio (nada anda quando ele muda de fase) · historico (meses antigos recolhidos, busca, volta ao mesmo lugar, aviso de backup)
@@ -24,13 +24,15 @@ roteiros
                        aparelho (iPhone: sessões sem backup, instalar, foco e lugar na página; o "voltar" do Android fecha a janela)
                        instalado (iPhone e iPad com o app na tela de início: backup e exportações pela folha de compartilhar)
                        ajuda390 ajuda768 (em cada tela, a ajuda dela) · primeirouso (opções explicadas, relatório de exemplo, Enter, histórico vazio) · apagar (a sessão apagada por engano volta)
+                       agenda (a prova marcada para outro dia, do plano lido em frases ao backup) · preferencias (tema, letra e aviso do relógio: valem na hora, ficam no aparelho e não vão para o backup)
+                       lista (os detalhes do relatório ao lado da lista, no computador e no tablet deitado) · soltar (arquivo arrastado sobre a página)
                        macaco (toques ao acaso, com sorteio fixo, conferindo a cada passo a prova cega, os dados e se a ficha perdeu algo)
   teclado e leitor     acesso teclado390 teclado768 foco · ordem390 ordem1440 (o Tab anda na ordem da tela)
   dados e papel        gravacao semgravar conclusao series relatorio papel · semrede (sem internet; roda por último e sozinho)
   com --base           comparar (os mesmos dados, textos e exportações) · atualizar (sessões de lá abertas aqui)
 Sem nomes, roda todos. Rodar em grupos de três ou quatro; o macaco e as larguras levam perto de um minuto cada.
 """
-import asyncio, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time, urllib.parse
+import asyncio, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time, traceback, urllib.parse
 from playwright.async_api import async_playwright
 
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -66,11 +68,13 @@ class Tela:
     fonte = None   # letra do navegador em px, para conferir com a letra do aparelho ampliada (20 = 125 %, 24 = 150 %, 32 = 200 %)
     nitidez = 1    # pontos por px da foto (2 = tela de celular); a disposição da página não muda
     dedo = None    # aparelho de toque: se não disser, só abaixo de 768 px de largura
+    prefs = None   # preferências do aparelho (v2.35), como {'tema': 'claro', 'letra': 'maior'}
     def __init__(self, nav, url, largura, altura):
         self.nav, self.url, self.tam, self.erros, self.saida = nav, url, (largura, altura), [], []
     async def __aenter__(self):
         l, a = self.tam; cel = l < 768 if self.dedo is None else self.dedo
         self.ctx = await self.nav.new_context(viewport={'width': l, 'height': a}, is_mobile=cel, has_touch=cel, device_scale_factor=self.nitidez)
+        if self.prefs: await self.ctx.add_init_script("try{ localStorage.setItem('triangulo_ocr_prefs_v1', %s); }catch(e){}" % json.dumps(json.dumps(self.prefs)))
         self.pg = await self.aba(); return self
     async def __aexit__(self, tipo, erro, tb):
         if erro: erro.saida = self.saida   # o que já passou aparece junto com a falha
@@ -102,8 +106,12 @@ def gerar_sessoes(logs, n, *extra):
 
 # espaço entre letras, palavras e linhas que quem tem baixa visão ou dislexia impõe à página (WCAG 1.4.12): nada pode sair da tela nem ser cortado
 ESPACO = "addEventListener('DOMContentLoaded',()=>{ const s=document.createElement('style'); s.textContent='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p{margin-bottom:2em!important}'; document.head.append(s); })"
-async def telas(nav, url, l, a, fonte=None, estilo=None):
-    async with Tela(nav, url, l, a) as t:
+def com_prefs(prefs):
+    """Uma Tela que já abre com estas preferências do aparelho."""
+    return type('Tela', (Tela,), {'prefs': prefs})
+
+async def telas(nav, url, l, a, fonte=None, estilo=None, prefs=None):
+    async with com_prefs(prefs)(nav, url, l, a) as t:
         if estilo: await t.ctx.add_init_script(estilo)
         t.fonte = fonte or t.fonte; await t.abre(); r = await t.roda('walk.js')
         t.ok(' · '.join(r), len(r) == 2); t.ok('console sem erros', not t.erros, t.erros); return t.saida
@@ -128,10 +136,10 @@ async def primeira(nav, url, l, a, fonte=None):
         t.ok(' · '.join(r), len(r) == 2); t.ok('%d×%d: xícaras, réguas e campos na primeira tela' % (l, a), vistas == TELAS and not fora, ' | '.join(fora)); acoes.pop('', None)
         t.ok('%d×%d: a ação principal no mesmo lugar em %d telas' % (l, a, sum(map(len, acoes.values()))), len(acoes) == 1 and len(sum(acoes.values(), [])) > 15, acoes); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
-async def raros(nav, url, l, a, pronto, fonte=None):
+async def raros(nav, url, l, a, pronto, fonte=None, prefs=None):
     """Os estados que o roteiro das telas não alcança (testes/estados.py), sem fotos. O preparo serve às duas larguras."""
     import estados
-    rs = await estados.estados(nav, url, l, a, await pronto(), fonte=fonte); ruins = [r for r in rs if not r.endswith(': ok')]
+    rs = await estados.estados(nav, url, l, a, await pronto(), fonte=fonte, prefs=prefs); ruins = [r for r in rs if not r.endswith(': ok')]
     return [('ok     ' if rs and not ruins else 'FALHA  ') + '%d estados raros a %d×%d: %d ok' % (len(rs), l, a, len(rs) - len(ruins))] + ['       ' + r for r in ruins]
 
 async def relatorio(nav, url):
@@ -445,6 +453,7 @@ async def comparar(nav, url, base, store):
     if antes_de(base, 2, 34):
         rots = lambda r: {x for b in re.findall(r'(?m)^Em B: (.+)$', r['historico'].replace('\xa0', ' ')) for x in re.split(r', | e ', b)}; sumiu = rots(A) - rots(B)
         if sumiu or not rots(A): dif.append('Histórico, entre sessões: sem ' + (', '.join(sorted(sumiu)) or 'nenhum bloco'))
+    A.pop('cortadas'); dif += B.pop('cortadas')   # v2.35: frase que perdeu o começo ao tirar dela o que o título já diz. A da versão base não conta
     na, nb = A.pop('conclusoes'), B.pop('conclusoes'); ea, eb = A.pop('erros'), B.pop('erros'); A, B = normaliza(A, base), normaliza(B, base)
     def cmp(nome, a, b):
         if a == b: return
@@ -504,16 +513,20 @@ async def principal(logs, base, quais):
             import estados
             if not preparo: preparo.append(asyncio.ensure_future(estados.preparar(nav, url, logs)))
             return await preparo[0]
-        import acesso, aparelho, barras, chances, configurar, digita, direcional, guia, historico, larguras, macaco, painel, papel, primeirouso, recorte, relato, retomar, semrede, termos, toques, treinar
+        import acesso, agenda, aparelho, barras, chances, computador, configurar, digita, direcional, guia, historico, larguras, macaco, painel, papel, preferir, primeirouso, recorte, relato, retomar, semrede, termos, toques, treinar
         R = {'semrede': lambda: semrede.roteiro(nav), 'acesso': lambda: acesso.semantica(nav, url), 'teclado390': lambda: acesso.teclado(nav, url, 390, 844), 'teclado768': lambda: acesso.teclado(nav, url, 768, 1024), 'foco': lambda: acesso.foco(nav, url), 'ordem390': lambda: acesso.ordem(nav, url, 390, 844), 'ordem1440': lambda: acesso.ordem(nav, url, 1440, 900), 'forcadas': lambda: acesso.forcadas(nav, url), 'espaco390': lambda: telas(nav, url, 390, 844, None, ESPACO), 'espaco768': lambda: telas(nav, url, 768, 1024, None, ESPACO), 'toques390': lambda: toques.toques(nav, url, Tela), 'rajadas': lambda: toques.rajadas(nav, url, Tela), 'anotar': lambda: toques.anotar(nav, url, Tela), 'saidas': lambda: toques.saidas(nav, url, Tela), 'retomar': lambda: retomar.retomar(nav, url, Tela), 'recusa': lambda: barras.recusa(nav, url, Tela), 'girar': lambda: barras.girar(nav, url, Tela), 'avisos': lambda: barras.avisos(nav, url, Tela), 'relogio': lambda: toques.relogio(nav, url, Tela), 'termos': lambda: termos.termos(nav, url, Tela), 'guia': lambda: guia.guia(nav, url, Tela), 'relato': lambda: relato.relato(nav, url, Tela, gerar(18), captura), 'digita': lambda: digita.digita(nav, url, Tela), 'digitatablet': lambda: digita.digita(nav, url, Tela, 'tablet'), 'digitadeitado': lambda: digita.digita(nav, url, Tela, 'deitado'), 'planos': lambda: chances.planos(nav, url, Tela), 'recorte': lambda: recorte.recorte(nav, url, Tela), 'distinguidores': lambda: chances.distinguidores(nav, url, Tela, gerar(48)), 'papel': lambda: papel.papel(nav, url, Tela), 'macaco': lambda: macaco.macaco(nav, url, Tela), 'telas768': lambda: telas(nav, url, 768, 1024), 'telas320': lambda: telas(nav, url, 320, 640), 'letra390': lambda: telas(nav, url, 390, 844, 32), 'letra768': lambda: telas(nav, url, 768, 1024, 32), 'zoom640': lambda: telas(nav, url, 640, 400), 'larguras': lambda: larguras.varre(nav, url, Tela, (300, 320, 344, 360, 375, 412, 430, 480, 540, 584, 592), 844), 'larguras600': lambda: larguras.varre(nav, url, Tela, (599, 600, 616, 632, 648, 700, 800, 860, 912, 1024, 1180, 1247, 1248, 1440, 1920), 900), 'larga520': lambda: larguras.varre(nav, url, Tela, (1180, 1248, 1300, 1440, 1920), 520), 'larguras390letra': lambda: larguras.varre(nav, url, Tela, (320, 344, 360, 375, 412, 480, 540, 599), 844, 32), 'letra125': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 20), 'letra150': lambda: larguras.varre(nav, url, Tela, (320, 360, 390, 430, 599, 600, 640, 700, 768, 820, 1024, 1280), 1000, 24), 'larguras768letra': lambda: larguras.varre(nav, url, Tela, (600, 616, 640, 680, 768, 820, 912, 1024, 1280), 1000, 32), 'primeira390': lambda: primeira(nav, url, 390, 844), 'deitado844': lambda: primeira(nav, url, 844, 390), 'deitado740': lambda: primeira(nav, url, 740, 360), 'deitado667': lambda: primeira(nav, url, 667, 375), 'deitado800': lambda: primeira(nav, url, 800, 304), 'deitado1024': lambda: primeira(nav, url, 1024, 768), 'primeira390letra': lambda: primeira(nav, url, 390, 844, 32), 'primeira768letra': lambda: primeira(nav, url, 768, 1024, 32), 'deitado844letra': lambda: primeira(nav, url, 844, 390, 24), 'deitadoletra150': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 800, 844, 896, 932, 1024, 1180, 1247), 390, 24), 'deitadoletra200': lambda: larguras.varre(nav, url, Tela, (600, 640, 667, 740, 844, 932, 1024, 1180, 1247), 390, 32),
              'configurar390': lambda: configurar.configurar(nav, url, 390, 844, 2000), 'configurar768': lambda: configurar.configurar(nav, url, 768, 1024, 1800), 'estados768': lambda: raros(nav, url, 768, 1024, pronto), 'estados320': lambda: raros(nav, url, 320, 640, pronto), 'raros390letra': lambda: raros(nav, url, 390, 844, pronto, 32), 'relatorio': lambda: relatorio(nav, url), 'conclusao': lambda: conclusao(nav, url), 'gravacao': lambda: gravacao(nav, url, gerar(40)), 'semgravar': lambda: semgravar(nav, url), 'series': lambda: series(nav, url), 'historico': lambda: historico.historico(nav, url, Tela, gerar(48)), 'aparelho': lambda: aparelho.aparelho(nav, url, Tela, gerar(3)), 'instalado': lambda: aparelho.aparelho(nav, url, Tela, gerar(3), 'instalado'),
              'ajuda390': lambda: primeirouso.ajuda(nav, url, Tela, 390, 844), 'ajuda768': lambda: primeirouso.ajuda(nav, url, Tela, 768, 1024), 'primeirouso': lambda: primeirouso.primeirouso(nav, url, Tela, gerar(3)), 'apagar': lambda: primeirouso.apagar(nav, url, Tela, gerar(3)), 'treino': lambda: treinar.treino(nav, url, Tela, gerar(6)), 'painel': lambda: painel.painel(nav, url, Tela)}
-        R.update({'pares': lambda: direcional.pares(nav, url, Tela), 'paresdados': lambda: direcional.paresdados(nav, url, Tela, gerar(36, 'pares'), captura, base)})
+        claro = {'tema': 'claro'}
+        R.update({'claro390': lambda: telas(nav, url, 390, 844, prefs=claro), 'claro1366': lambda: telas(nav, url, 1366, 768, prefs=claro), 'estadosclaro': lambda: raros(nav, url, 1366, 768, pronto, prefs=claro)})
+        R.update({'agenda': lambda: agenda.agenda(nav, url, Tela, gerar(3), logs), 'soltar': lambda: computador.soltar(nav, url, Tela, gerar(3), logs), 'lista': lambda: computador.lista(nav, url, Tela, gerar(8), gerar(12, 'pares'), logs), 'preferencias': lambda: preferir.preferencias(nav, url, Tela, gerar(3)), 'pares': lambda: direcional.pares(nav, url, Tela), 'paresdados': lambda: direcional.paresdados(nav, url, Tela, gerar(36, 'pares'), captura, base)})
         if base: R['comparar'] = lambda: comparar(nav, url, base, gerar(48, *['sem-zeros'][:antes_de(base, 2, 30)], *['sem-guia'][:antes_de(base, 2, 31)], *['sem-tracos'][:antes_de(base, 2, 33)])); R['atualizar'] = lambda: atualizar(nav, url, base)
         async def um(nome):
             t0 = time.time()
             try: s = await R[nome]()
-            except Exception as e: s = getattr(e, 'saida', []) + ['FALHA  ' + type(e).__name__ + ': ' + str(e)[:900]]
+            except Exception as e:   # onde foi: a última linha do próprio roteiro por onde o erro passou
+                onde = [f for f in traceback.extract_tb(e.__traceback__) if pathlib.Path(f.filename).parent == pathlib.Path(__file__).parent]; onde = ([f for f in onde if not f.filename.endswith('rodar.py')] or onde)[-1:]
+                s = getattr(e, 'saida', []) + ['FALHA  ' + type(e).__name__ + ': ' + str(e)[:900] + ''.join('\n         em %s:%d, %s' % (pathlib.Path(f.filename).name, f.lineno, f.name) for f in onde)]
             return nome, s, time.time() - t0
         nomes = quais or list(R); res = await asyncio.gather(*[um(n) for n in nomes if n != 'semrede'])
         if 'semrede' in nomes: res.append(await um('semrede'))   # abre outros navegadores e mede tempo: sozinho, depois dos outros

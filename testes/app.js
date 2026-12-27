@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 /* troca(src): altera o código antes de carregar, para simular as regras de outra versão */
 function carrega(arq, troca) {
-  let src = [...fs.readFileSync(arq, 'utf8').matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n;\n');
+  let src = [...fs.readFileSync(arq, 'utf8').matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => !m[0].startsWith("<script data-cedo")).map(m => m[1]).join('\n;\n');
   const i = src.indexOf('const C = window.OCR, AN = window.OCRAN'), ini = src.lastIndexOf('(function', i);
   src = src.slice(0, ini); if (troca) src = troca(src);
   const ctx = { console, Math, JSON, Date, Number, String, Object, Array, Set, Map, RegExp, Error, isNaN, parseFloat, parseInt, crypto: require('crypto').webcrypto };

@@ -4,10 +4,11 @@ São os roteiros acesso, teclado390, teclado768 e foco de testes/rodar.py. Não 
 """
 import rodar
 
-# o elemento com foco: nome, anel visível, encoberto pelas barras fixas (com janela aberta, as barras da página não contam) ou fora da tela
+# o elemento com foco: nome, anel visível e inteiro (o botão seguinte, quando encosta, desenha por cima dele), encoberto pelas barras fixas (com janela aberta, as barras da página não contam) ou fora da tela
 FOCO = r"""()=>{ const e=document.activeElement; if(!e||e===document.body) return null; const r=e.getBoundingClientRect(), anel=x=>{ const c=x&&getComputedStyle(x); return !!c&&c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>=2; };
   const fixa=s=>{ const b=!document.querySelector('.modal')&&document.querySelector(s); return b&&getComputedStyle(b).position==='sticky'&&!b.contains(e)?b.getBoundingClientRect():null; }, br=fixa('.acts-fixas'), tr=fixa('#topbar'), barra=e.closest('.acts-fixas');
-  return { tag:e.tagName.toLowerCase(), id:e.id, nome:(e.getAttribute('aria-label')||e.labels&&e.labels[0]&&e.labels[0].textContent||e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,40),
+  const c=getComputedStyle(e), d=parseFloat(c.outlineOffset)+parseFloat(c.outlineWidth)/2, x=(r.left+r.right)/2, y=(r.top+r.bottom)/2, cortado=anel(e)&&c.zIndex==='auto'&&[[r.right+d,y],[r.left-d,y],[x,r.top-d],[x,r.bottom+d]].some(p=>{ const v=document.elementFromPoint(...p), b=v&&v.closest('button'); return !!b&&b!==e&&!!(e.compareDocumentPosition(b)&4)&&!b.closest('.acts-fixas'); });
+  return { tag:e.tagName.toLowerCase(), id:e.id, cortado, nome:(e.getAttribute('aria-label')||e.labels&&e.labels[0]&&e.labels[0].textContent||e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,40),
     anel:anel(e)||anel(e.querySelector('.disc'))||e.type==='range', coberto:!!(br&&r.left<br.right&&r.right>br.left&&r.top>=br.top-1&&r.bottom<=br.bottom+1||tr&&r.bottom<=tr.bottom+1&&r.bottom>0), fora:r.bottom<0||r.top>innerHeight, barra:!!barra&&getComputedStyle(barra).position==='sticky', y:scrollY }; }"""
 
 async def semantica(nav, url):
@@ -36,7 +37,7 @@ async def teclado(nav, url, l, a):
         titulo = lambda: t.js("(document.querySelector('.modal h2')||document.querySelector('#app h1')).textContent.trim()")
         async def tab():
             y = await t.js('scrollY'); await k.press('Tab'); f = await t.js(FOCO); paradas[0] += 1
-            if f and (not f['anel'] or f['coberto'] or f['fora']): ruins.append('%s · %s' % (f['nome'], ', '.join(x for x, r in (('sem anel', not f['anel']), ('encoberto', f['coberto']), ('fora da tela', f['fora'])) if r)))
+            if f and (not f['anel'] or f['cortado'] or f['coberto'] or f['fora']): ruins.append('%s · %s' % (f['nome'], ', '.join(x for x, r in (('sem anel', not f['anel']), ('anel cortado pelo vizinho', f['cortado']), ('encoberto', f['coberto']), ('fora da tela', f['fora'])) if r)))
             if f and f['barra'] and abs(f['y'] - y) > 4: pulos.append('%s %+d px' % (f['nome'], f['y'] - y))
             return f
         async def ate(*inicio, id=None, max=120):
@@ -78,7 +79,7 @@ async def teclado(nav, url, l, a):
         for _ in range(60):
             if not await tab(): break   # fim da página
         t.ok('%d×%d: da tela inicial ao relatório, %d telas e %d paradas de Tab' % (l, a, len(telas), paradas[0]), telas[-1].startswith('Relatório'), telas)
-        t.ok('todo foco com anel, à vista e fora das barras', not ruins, ruins[:6]); t.ok('focar a barra de ações não move a página', not pulos, pulos[:6]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+        t.ok('todo foco com anel inteiro, à vista e fora das barras', not ruins, ruins[:6]); t.ok('focar a barra de ações não move a página', not pulos, pulos[:6]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 async def foco(nav, url):
     """Operar pelo teclado não joga o foco fora: quem digita, marca, remove ou desfaz continua onde estava. E enviar um campo vazio diz o que falta."""
