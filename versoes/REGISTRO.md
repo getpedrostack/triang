@@ -4,6 +4,45 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-27 · rodada 37 · v2.36 → v2.37 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.36 (md5 7bee594d, no ar; arquivado como `versoes/index_v2-36_7bee594d.html`) → `index.html` v2.37 (md5 486f08cc). **Não publicada:** espera o pedido. O que está no ar continua sendo a v2.36.
+
+**O problema.** Dois, trazidos do uso. No fim da prova o app perguntava "Qual fundo estava à esquerda? Fundo 1 ou Fundo 2", e só na montagem dizia que torra era cada número. E, aos 4 minutos, a tela já pedia a primeira impressão, enquanto o relógio mandava esperar até os 8. A intenção original da tela era boa, escrever com as próprias palavras antes de ver qualquer lista, mas em lugar nenhum estava dito quando.
+
+**Mudança aplicada.** No fundo da xícara vai o código da torra, ou a marca que a pessoa usar, e a revelação pergunta pelo que está escrito ali. O relógio conduz a prova: cheirar o pó, esperar, quebrar a crosta, cheirar enquanto esfria e, aos 8:00, provar. Antes disso a primeira prova não abre, salvo por escolha ("Provar já", "Seguir sem relógio"), que fica registrada. Cada cheiro tem o seu lugar. "Como fazer?" ensina a técnica em cada tela. Motivos, norma e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.36 | v2.37 |
+|---|---|---|
+| resultado trocado de quem escreve o código na xícara e responde pela ordem | 1 em 2 sessões | nenhuma |
+| primeira impressão antes dos 8:00 | a qualquer minuto, sem aviso | só por escolha, e fica registrado |
+| caminho mais curto até a decisão, sozinho, A/B, com relógio | 20 toques, 5 campos, 12 telas | 18 toques, 5 campos, 13 telas |
+| lugar para os cheiros | nenhum | 4 por xícara, opcionais |
+| processador, em quatro medidas: abrir o app · Histórico com 48 sessões · relatório | 115 a 121 · 34 a 36 · 60 a 64 ms | 122 a 130 · 36 a 41 · 61 a 63 ms |
+| página · comprimida | 917 · 303 KB | 990 · 328 KB |
+
+**A pergunta estava certa para quem a escreveu.** O número do fundo era sorteado, o que parecia mais cego. Mas quem tem 369 e 370 escritos na xícara lê "Fundo 1" como "a primeira": metade das vezes, a torra errada. Refiz na v2.36 uma prova em que a segunda torra era melhor em tudo, e a decisão saiu "manter a primeira". Nenhum teste podia acusar, porque o teste sabia que número era qual. **Dado que a pessoa lê num objeto se pergunta com o que está escrito no objeto, e o teste responde como quem só vê o objeto.**
+
+**Sessões que já existem podem estar trocadas.** O app não corrige nenhuma: diz quais são, e pergunta a quem estava na mesa. Só pede onde a dúvida existe, que é onde o "Fundo 1" era a segunda torra.
+
+**A falha de uma vez em três era do app.** Deitado, com letra grande, a barra do botão se soltava por um instante. Frear o processador 6 e 12 vezes não a mostrou; três navegadores ao mesmo tempo, com cada mudança anotada, sim: a barra era medida antes de a etapa esconder os botões que não eram dela. **Falha que vai e volta se persegue anotando o que mudou, não repetindo até passar.**
+
+**Um teste errado mostrou um furo do app.** Um roteiro lia a ajuda uma tela antes da hora, porque a espera tinha entrado no caminho. Ao corrigir, vi que o caminho vizinho passava sem espera nenhuma: no triângulo e nos pares, se quem monta esquecesse o relógio, a pergunta aparecia no primeiro minuto. **Ao consertar um teste, conferir se o que passou ao lado dele passou pelo motivo certo.**
+
+**A foto viu, a auditoria não. De novo.** A 320 px, "OCR 369" saía em duas linhas e "OCR 370" em uma, e as duas xícaras deixavam de ser iguais. Virou regra da auditoria. A outra regra nova, texto espremido, acusou também um defeito antigo no relatório, no computador com letra grande.
+
+**Medir com outros navegadores abertos inventou uma piora.** Abrir o app deu 138 → 179 ms; sozinho, em quatro medidas, foi de 115 a 121 para 122 a 130. Com 200 sessões guardadas pareciam 30 ms a mais; com uma página por vez, são 8 (170 → 178), e a conferência das sessões antigas custa 0,5. **Tempo se mede com o computador parado e uma página por vez, mesmo contando só o processador.**
+
+**Defeitos plantados: 64, e 7 passaram da primeira vez.** Quase sempre porque o cenário nunca mostrava a frase que o teste dizia conferir. Hoje os 64 são acusados.
+
+**Evidência.** Bateria inteira três vezes (86 roteiros). Na última, no arquivo final, 5 roteiros pararam pela mesma causa, do teste, e passam depois de corrigidos. Sem navegador, 671 conferências e 0 falhas. Em 4.000 sessões geradas, a mesma decisão e a mesma confiança da v2.36. Sessões feitas na v2.36 abrem e seguem na v2.37 (`atualizar`), e o app abre sem internet (`semrede`). Os dois roteiros novos, `identidade` e `guiada`, rodados contra a v2.36, acusam os defeitos do pedido.
+
+**Limites.** Ninguém fez um cupping com esta versão: os minutos passaram no relógio do teste, e as notas são simuladas. Falta o critério do pedido, alguém que nunca provou café seguir só o app até o fim. Tudo no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+**Próxima oportunidade.** A 371 × 372, a partir de 01/01/2027: a primeira prova guiada de verdade, de preferência com alguém que nunca provou, sem ajuda. No app, mostrar onde vão os 30 minutos: a hora de cada etapa já é gravada.
+
+---
+
 ## 2026-12-27 · rodada 36 · v2.35 → v2.36 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.35 (md5 d3e9480b, no ar; arquivado como `versoes/index_v2-35_d3e9480b.html`) → `index.html` v2.36 (md5 7bee594d). Commit `03f429f`. **Publicado em 27/12/2026**, a pedido: a página no ar é idêntica à testada, abre com e sem internet e não dá erro no console. O que foi feito na v2.35, no mesmo endereço, chega igual: três sessões, uma prova marcada e a tela clara. A 371 × 372, com os arquivos da torra e notas simuladas, abre com a mesma decisão e a mesma confiança, e a previsão que já tinha vira hipótese; a demonstração decide o mesmo; uma série em pares pela metade continua na v2.36 até o relatório. O ciclo inteiro foi percorrido na página publicada, com relógio e notas simulados: a hipótese escrita antes da torra não aparece em nenhuma das 13 telas da prova, o veredito vem depois de revelar, e um toque guarda a próxima batelada. `sw.js` não mudou.
