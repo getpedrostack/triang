@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-27 · rodada 37 · v2.36 → v2.37 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.36 (md5 7bee594d, no ar; arquivado como `versoes/index_v2-36_7bee594d.html`) → `index.html` v2.37 (md5 486f08cc). **Não publicada:** espera o pedido. O que está no ar continua sendo a v2.36.
+**Origem → entrega.** `index.html` v2.36 (md5 7bee594d, no ar; arquivado como `versoes/index_v2-36_7bee594d.html`) → `index.html` v2.37 (md5 486f08cc). Commit `805b85e`. **Publicado em 27/12/2026**, a pedido: a página no ar é idêntica à testada e não dá erro no console. Sem internet, uma prova inteira foi da água à revelação, com recarga no meio da infusão, e a torra certa ficou de cada lado. Feita duas vezes na v2.36, no mesmo endereço, a mesma prova deu as duas respostas, conforme o sorteio do "Fundo 1"; aberta na v2.37, só a que podia estar trocada pede conferência, e "Estava trocado" acerta a decisão e guarda a de antes. As outras sessões, a prova marcada e a tela clara chegam iguais, e uma série em pares pela metade segue até o relatório. Os cenários do pedido (esquerda 369 e esquerda 370, celular e tablet, com os códigos e com marcas próprias) e os minutos da prova guiada passaram também na página publicada. Notas simuladas, relógio do teste. `sw.js` não mudou.
 
 **O problema.** Dois, trazidos do uso. No fim da prova o app perguntava "Qual fundo estava à esquerda? Fundo 1 ou Fundo 2", e só na montagem dizia que torra era cada número. E, aos 4 minutos, a tela já pedia a primeira impressão, enquanto o relógio mandava esperar até os 8. A intenção original da tela era boa, escrever com as próprias palavras antes de ver qualquer lista, mas em lugar nenhum estava dito quando.
 
