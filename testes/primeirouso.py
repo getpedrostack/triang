@@ -19,7 +19,7 @@ async def todos(*partes):
     return sum(await asyncio.gather(*map(uma, partes)), [])
 
 # o mesmo grupo de telas, a mesma ajuda; grupos diferentes, ajudas diferentes (o mapa de quem prova sozinho tem a sua: ali é a pessoa que monta e prova)
-GRUPO = {'par escolhida': 'par prova', 'setup dedicado': 'setup', 'setup semelhança': 'setup', 'setup A/B embaralhar aberto': 'setup', 'setup com .alog': 'setup', 'passo1': 'notas', 'passo2': 'notas',
+GRUPO = {'mapa com marcas': 'mapa', 'bancada pó': 'livre', 'bancada infusão': 'livre', 'bancada quebra': 'livre', 'bancada aroma': 'livre', 'lado conferido': 'lado', 'par água': 'par espera', 'par sem relógio': 'par espera', 'par escolhida': 'par prova', 'setup dedicado': 'setup', 'setup semelhança': 'setup', 'setup A/B embaralhar aberto': 'setup', 'setup com .alog': 'setup', 'passo1': 'notas', 'passo2': 'notas',
          'relatório A/B fechado': 'relatório', 'relatório A/B aberto': 'relatório', 'demonstração aberta': 'relatório',
          'configuração em pares': 'setup', 'relatório em pares fechado': 'relatório', 'relatório em pares aberto': 'relatório', 'par entrega': 'tri entrega', 'par guardadas': 'par registrada', 'par descanso': 'par registrada', 'início com série à espera': 'home', 'treino no lugar': 'treino com troca', 'treino palavra respondida': 'treino palavra', 'histórico com pares': 'histórico'}
 VE_AJUDA = r"""()=>{ const a=window.audit; window.audit=async n=>{ if(!document.querySelector('.modal')){
@@ -46,7 +46,7 @@ async def ajuda(nav, url, Tela, l, a):
         t.ok('o teclado chega às duas dobras e não sai da janela', L == ['Palavras do app', 'Por que este método', 'Preferências', 'Entendi', 'Preferências', 'Por que este método', 'Palavras do app'], L)
         p = await t.js("""async()=>{ document.querySelectorAll('.modal details').forEach(d=>d.open=true); const t=e=>e.textContent.replace(/\\s+/g,' ').trim(); return { dt:[...document.querySelectorAll('.modal dt')].map(t), dd:[...document.querySelectorAll('.modal dd')].map(e=>t(e).length), porque:document.querySelectorAll('.modal .prosa > p').length, audit:await audit('ajuda aberta') }; }""")
         falta = [x for x in ('Controle', 'Variante', 'Travar', 'Tríade', 'Limiar', 'pd', 'Semelhança', 'Sustentada', 'Sinal', 'Descritor') if not any(x.lower() in d.lower() for d in p['dt'])]
-        t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 14, p['porque'])
+        t.ok('as palavras que o app usa estão explicadas, cada uma em uma ou duas linhas', not falta and len(p['dt']) == len(p['dd']) and all(20 <= n <= 230 for n in p['dd']), [falta, p['dd']]); t.ok('o porquê do método continua inteiro', p['porque'] == 15, p['porque'])
         t.ok('com tudo aberto, nada passa da borda', p['audit'].endswith(': ok'), p['audit']); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
 VISTO = "s=>{ const e=document.querySelector(s); return !!e&&e.checkVisibility(); }"
@@ -90,27 +90,27 @@ async def primeirouso(nav, url, Tela, tres):
     async def sozinho():
         async with Tela(nav, url, 390, 844) as t:
             await t.abre(); await t.js(PREPARA); T = []; ve = lambda: t.js(TEXTO)
-            await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); })()"); T.append(await ve()); await t.js("tap('[data-act=\"livre-ok\"]')"); T.append(await ve()); falta = "()=>document.querySelector('#fichaFalta').textContent"
+            await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); })()"); T.append(await ve()); await t.js("aFicha()"); T.append(await ve()); falta = "()=>document.querySelector('#fichaFalta').textContent"
             L = [await t.js(falta)]; marca = "n=>{ [...document.querySelectorAll('#app input[type=range]')].slice(0,n).forEach(e=>{ e.value=5; e.dispatchEvent(new Event('input',{bubbles:true})); }); return w(); }"; await t.js(marca, 5); L.append(await t.js(falta)); await t.js(marca, 6); L.append(await t.js(falta))
             t.ok('o botão conta as notas que ficaram em branco', L == ['6 notas em branco', '1 nota em branco', ''], L)
             for _ in range(3): await t.js('tap(prox())'); T.append(await ve())
             await t.js("tap('[data-act=\"ficha-ok\"]')"); T.append(await ve()); sua = [x.split('\n') for x in T]; t.ok('sozinho, a ficha é "Sua ficha" em todos os passos', len(T) == 6 and all(any(l.startswith('Sua ficha') for l in x) for x in sua) and not any('Ficha de Você' in x for x in T), [x[:3] for x in sua])
-            await t.js("(async()=>{ await tap('[data-pref=\"0\"]'); await tap('#btnTravarFicha'); await tap('[data-lado=\"0\"]'); await tap('#btnLadoOk'); await tap('[data-act=\"revelar\"]'); await tap([...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Revelar')); await tap('[data-act=\"home\"]'); })()")
+            await t.js("(async()=>{ await tap('[data-pref=\"0\"]'); await tap('#btnTravarFicha'); await esquerda('A'); await revela(); await tap('[data-act=\"home\"]'); })()")
             t.ok('com uma sessão de verdade, o convite ao exemplo sai do início', not await t.js("!!document.querySelector('#btnExemplo')")); await t.js("tap('[data-act=\"nova\"]')"); t.ok('e a explicação de controle e variante, da configuração', not await t.js("[...document.querySelectorAll('#app .secao')][0].innerText.includes('já usa')")); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     async def modos():
-        """a ajuda diz o que a tela pede no modo em uso: sozinho, quem monta também prova, e a xícara é virada na hora de responder"""
+        """a ajuda diz o que a tela pede no modo em uso: sozinho, quem monta também prova, e a xícara é levantada na hora de responder"""
         AJ = "async()=>{ await tap('#helpBtn'); const x=document.querySelector('.modal .ajuda').innerText.replace(/\\s+/g,' '); await tap([...document.querySelectorAll('.modal button')].find(b=>/^Entendi$/.test(b.textContent.trim()))); return x; }"
         async def anda(modo, mod, nomes, passos):
             async with Tela(nav, url, 390, 844) as t:
                 await t.abre(); await t.js(PREPARA); await t.js("async([a,b,n])=>{ await nova(new RegExp(a),new RegExp(b),n); await tap('#btnTravar'); }", [modo, mod, nomes]); L = [await t.js(AJ)]
-                for p in passos: await t.js("async s=>{ for(const x of s.split(' > ')) await tap(x); }", p); L.append(await t.js(AJ))
+                for p in passos: await t.js("async s=>{ for(const x of s.split(' > ')) await (x==='prova'?aProva():tap(x)); }", p); L.append(await t.js(AJ))
                 return L
-        sos, sod, rev, dup = await asyncio.gather(anda('^Embaralhar', '^Só triângulo', [], ['#btnPreparar', '#btnMontado']), anda('^Embaralhar', '^Comparação cega', ['Ana', 'Bruno'], ['#btnDescVerMapa']),
-            anda('^Revezamento', '^Só triângulo', ['Ana', 'Bruno'], ['#btnPreparar', '#btnMontado', '#btnProntoProvar']), anda('^Revezamento', '^Comparação cega', ['Ana', 'Bruno'], ['#btnDescVerMapa']))
+        sos, sod, rev, dup = await asyncio.gather(anda('^Embaralhar', '^Só triângulo', [], ['#btnPreparar', '#btnMontado', 'prova']), anda('^Embaralhar', '^Comparação cega', ['Ana', 'Bruno'], ['#btnDescVerMapa']),
+            anda('^Revezamento', '^Só triângulo', ['Ana', 'Bruno'], ['#btnPreparar', '#btnMontado', '#btnProntoProvar', 'prova']), anda('^Revezamento', '^Comparação cega', ['Ana', 'Bruno'], ['#btnDescVerMapa']))
         async with Tela(nav, url, 390, 844) as t:
             outro = [x for x in sos + sod if any(p in x for p in ('quem prepara', 'só essa pessoa', 'não preenche ficha', 'não prova este par', 'Entregue o aparelho'))]
-            t.ok('embaralhando sem olhar, a ajuda não manda chamar outra pessoa para montar', not outro and any('também monta' in x for x in sod[:1]), outro or sod[:1]); t.ok('e diz para virar a xícara escolhida, como a tela', 'vire' in sos[2] and 'fundo' in sos[2], sos[2])
-            t.ok('com outra pessoa montando, diz quem vê o mapa, e ninguém vira xícara', 'só essa pessoa vê o mapa' in rev[0] and 'Só quem prepara' in rev[1] and 'vire' not in rev[3] and 'não preenche ficha' in dup[0] and 'não prova este par' in dup[1], [rev, dup]); return t.saida
+            t.ok('embaralhando sem olhar, a ajuda não manda chamar outra pessoa para montar', not outro and any('também monta' in x for x in sod[:1]), outro or sod[:1]); t.ok('e diz para levantar a xícara escolhida, como a tela', 'levante só essa' in sos[3] and 'número embaixo' in sos[3], sos[3]); t.ok('antes da hora, a ajuda diz por que a pergunta não aparece', all('só aparece aos 8 min' in x and 'levante' not in x for x in (sos[2], rev[3])), [sos[2], rev[3]])
+            t.ok('com outra pessoa montando, diz quem vê o mapa, e quem prova não levanta xícara', 'só essa pessoa vê o mapa' in rev[0] and 'Só quem prepara' in rev[1] and 'Marque a que parece diferente' in rev[4] and 'levante' not in rev[4] and 'não preenche ficha' in dup[0] and 'não prova este par' in dup[1], [rev, dup]); return t.saida
     async def vazio():
         async with Tela(nav, url, 390, 844) as t:
             await t.abre(); await t.js("tap('[data-act=\"historico\"]')"); tx = await t.js(TEXTO); r = [await t.js(VISTO, x) for x in ('#btnBackup', '#btnExportCaderno', '#btnRestaurar', '#btnDemo')]

@@ -12,12 +12,14 @@ from toques import PREPARA
 
 P4 = "for(let i=0;i<3;i++) await tap(prox()); await tap(btn(/^Percebi algo/));"
 ENTER = "document.querySelector('%s').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))"
-RODADA = "await nova(/^Revezamento/,/^Só triângulo/,['Ana','Bruno']); await tap('#btnTravar'); await segue(3); await tap('.cup'); await tap('#btnConfirmar'); await tap('#btnProxima'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w();"
+RODADA = "await nova(/^Revezamento/,/^Só triângulo/,['Ana','Bruno']); await tap('#btnTravar'); await segue(3); await aProva(); await tap('.cup'); await tap('#btnConfirmar'); await tap('#btnProxima'); document.querySelectorAll('#app details').forEach(d=>d.open=true); await w();"
 LUGARES = [  # onde · como chegar · campo · ação · o que provoca um aviso enquanto se digita
     ('configuração, código', "await tap('[data-act=\"nova\"]');", '#fA', '#btnTravar', ''),
     ('configuração, objetivo', "await tap('[data-act=\"nova\"]');", '#fObjetivo', '#btnTravar', ''),
     ('avaliador repetido', "await tap('[data-act=\"nova\"]'); setv('#fAval','Ana'); await tap('#btnAddAval'); setv('#fAval','Ana');", '#fAval', '#btnTravar', "document.querySelector('#btnAddAval').click()"),
-    ('impressão livre, com o relógio', "await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescAgua'); await tap('#btnDescMontado');", '#livre1', '#btnLivreOk', ''),
+    ('cheiro do pó, na bancada', "await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado');", '#seco1', '#btnDescAgua', ''),
+    ('cheiro da crosta, com o relógio', "await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnDescAgua');", '#crosta1', '#btnLivreOk', ''),
+    ('impressão livre, com o relógio', "await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnDescAgua'); await aProva();", '#livre1', '#btnLivreOk', ''),
     ('janela de termos', "await passo1(); await tap(prox()); await tap(prox()); await tap('#btnTermo0');", '#lexBusca', '#lexFechar', ''),
     ('guia, com minhas palavras', "await passo1(); await tap(prox()); await tap(prox()); await tap('#btnGuia0'); await tap('.modal [data-g=\"onde\"][data-v=\"sabor\"]'); await tap('.modal [data-g=\"palavras\"]');", '#guiaPalavras', '#btnPalavras', ''),
     ('ao esfriar', "await passo1(); await tap(prox()); await tap(prox());", '#esfriar1', '#app .acts-fixas .btn.primary', ''),
@@ -32,6 +34,7 @@ VE = """([campo,acao])=>{ const c=document.querySelector(campo), a=[...document.
   const porCima=[.08,.5,.92].map(y=>document.elementFromPoint(r.left+Math.min(40,r.width/2),r.top+r.height*y)).filter(e=>!e||e!==c&&!c.contains(e)&&!e.contains(c)).map(e=>e?e.className||e.tagName:'fora'), cab=r.height<=innerHeight-160;
   return { campo:cab?dentro(c)&&!porCima.length&&vao>=8:true, porCima, vao, acao:dentro(a), solta, aviso:dentro(t), livre:!q||q.bottom<=r.top||q.top>=r.bottom||q.right<=r.left||q.left>=r.right, avisoEm:q&&[Math.round(q.top),Math.round(q.bottom)], foco:document.activeElement===c, y:Math.round(r.top), alto:Math.round(r.height), em:(k=>[r.left-(k?k.getBoundingClientRect().left:0), r.width, r.top+(k?k.scrollTop-k.getBoundingClientRect().top:scrollY)].map(Math.round))(c.closest('.modal .box')), vaos:Math.round(innerHeight-(bar?bar.offsetHeight:0)) }; }"""
 QUADROS = "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))"
+# o aviso dura 2,2 s: aparece e se mede na mesma chamada, porque com o computador ocupado a ida e volta ao navegador passa disso
 ALTO = "s=>{ const e=document.querySelector(s); document.querySelectorAll('#app details').forEach(d=>{ if(d.contains(e)) d.open=true; }); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return [r.left+Math.min(60,r.width/2), r.top+r.height/2]; }"
 
 
@@ -47,7 +50,7 @@ async def digita(nav, url, Tela, parte='celular'):
             for l, a, teclado in tams:
                 await tamanho(t, l, a); await t.js("()=>{ document.activeElement.blur(); return w(760); }"); await t.pg.touchscreen.tap(*await t.js(ALTO, campo)); await t.js("([s,v])=>{ setv(s,v); return w(60); }", [campo, valor]); z = (await ve())['em']   # o valor, depois do toque: sair do campo põe na lista o nome que ficou nele
                 await tamanho(t, l, a - teclado); await t.js(QUADROS); m = await ve(); aviso, em = True, None
-                if avisa: await t.js("x=>{ eval(x); }", avisa); await t.js(QUADROS); x = await ve(); aviso = x['aviso'] and x['livre']; em = x['avisoEm'], x['y']; await t.js("()=>{ document.querySelector('#toastRoot').innerHTML=''; }")
+                if avisa: x = await t.js("([x,a])=>{ eval(x); return (" + QUADROS + ")().then(()=>(" + VE + ")(a)); }", [avisa, [campo, acao]]); aviso = x['aviso'] and x['livre']; em = x['avisoEm'], x['y']; await t.js("()=>{ document.querySelector('#toastRoot').innerHTML=''; }")
                 await t.pg.keyboard.type('a'); await t.js(QUADROS); d = await ve(); await tamanho(t, l, a); await t.js(QUADROS); f = await ve()
                 R.append(((l, a, teclado), onde, {'campo': m['campo'] and d['campo'], 'ação': m['acao'] or m['solta'] and m['vaos'] < 160, 'aviso': aviso, 'foco': m['foco'] and f['foco'], 'fechou': f['campo'], 'desenho': all(abs(p - q) <= 2 for o in (m, d, f) for p, q in zip(z, o['em']))}, dict(d, era=z, avisoCampo=em)))
             return R, t.erros
@@ -74,7 +77,7 @@ async def digita(nav, url, Tela, parte='celular'):
         FORMA = "()=>{ const c=getComputedStyle(document.querySelector('#app .tela')), x=document.querySelector('#livre1').getBoundingClientRect(); return [c.display, c.gridTemplateColumns, getComputedStyle(document.querySelector('#topbar')).top!=='0px', Math.round(x.left), Math.round(x.width)]; }"
         t = Tela(nav, url, 1024, 768); t.dedo = True
         async with t:
-            await t.abre(); await t.js(PREPARA); await t.js("(async()=>{ " + LUGARES[3][1] + " })()"); livre, certo = {}, {}
+            await t.abre(); await t.js(PREPARA); await t.js("(async()=>{ " + next(x[1] for x in LUGARES if x[2] == '#livre1' and '#btnDescAgua' in x[1]) + " })()"); livre, certo = {}, {}
             for x in ((1024, 768), (768, 1024), (844, 390), (844, 190)): await tamanho(t, *x); livre[x] = await t.js(FORMA)
             async def escreve(l, a, teclado): await tamanho(t, l, a); await t.js("()=>w(760)"); await t.pg.touchscreen.tap(*await t.js(ALTO, '#livre1')); await tamanho(t, l, a - teclado); await t.js(QUADROS)
             sai = lambda: t.js("()=>document.activeElement.blur()"); quem = lambda: t.js("document.activeElement.id")

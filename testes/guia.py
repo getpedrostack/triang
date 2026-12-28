@@ -9,7 +9,7 @@ from toques import PREPARA, PONTO, toca_em
 from termos import ASSENTA, CHIPS
 
 VELHA = '/versoes/index_v2-30_156bf149.html'
-PASSO3 = """async ([a,b])=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); setv('#livre0',a); setv('#livre1',b); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); await w(300); }"""
+PASSO3 = """async ([a,b])=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await aProva(); setv('#livre0',a); setv('#livre1',b); await aFicha(); await tap(prox()); await tap(prox()); await w(300); }"""
 FICHA = "async()=>{ await w(500); return JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes.slice(-1)[0].desc.fichas.slice(-1)[0]; }"
 # toca numa opção do guia e devolve a tela em que ficou; o que está escrito nela tem de ser o que o toque leva. As fatias da roda são desenho (svg), sem .click()
 TOCA = """async ([g,v])=>{ const tela=()=>{ const e=document.querySelector('.modal #guia'); return e?e.dataset.tela:''; }, b=[...document.querySelectorAll('.modal [data-g="'+g+'"]')].find(x=>(v==null||x.dataset.v===v)&&x.checkVisibility());
@@ -156,7 +156,7 @@ async def guia(nav, url, Tela):
             await k('onde','sabor'); await k('duvida'); await k('volta'); await k('fam','Doce e caramelo'); await k('sub'); await k('volta'); await k('investiga'); await k('traco','1'); for(let i=0;i<9&&document.querySelector('.modal #guia').dataset.tela==='investiga';i++) await k('traco','-1'); await k('comparar'); await tap('.modal [data-act="fechar"]'); return L; }"""
         async def um(A, B, objetivo, mud, criada):
             async with Tela(nav, url, 390, 844) as t:
-                await t.abre(); await t.js(PREPARA); await t.js("async([A,B,o,m])=>{ await tap('[data-act=\"nova\"]'); setv('#fA',A); setv('#fB',B); setv('#fObjetivo',o); setv('#fMudancas',m); await tap(btn(/^Embaralhar/)); await tap(btn(/^Comparação cega/)); confere(); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); }", [A, B, objetivo, mud])
+                await t.abre(); await t.js(PREPARA); await t.js("async([A,B,o,m])=>{ await tap('[data-act=\"nova\"]'); setv('#fA',A); setv('#fB',B); setv('#fObjetivo',o); setv('#fMudancas',m); await tap(btn(/^Embaralhar/)); await tap(btn(/^Comparação cega/)); confere(); await tap('#btnTravar'); await tap('#btnDescMontado'); await aFicha(); await tap(prox()); await tap(prox()); }", [A, B, objetivo, mud])
                 s = await t.js("async()=>{ await w(500); return JSON.parse(localStorage.getItem('triangulo_ocr_v3')); }"); s['sessoes'][-1]['desc']['fichas'][-1]['criadaEm'] = criada; await t.pg.evaluate("s=>localStorage.setItem('triangulo_ocr_v3',s)", json.dumps(s)); await t.pg.goto('about:blank'); await t.abre()
                 await t.js("(async()=>{ for(let i=0;i<5&&!document.querySelector('#btnGuia0');i++){ await tap([...document.querySelectorAll('#app .btn.primary')].filter(x=>x.checkVisibility()).pop()); await w(120); } })()"); r = [await t.js(LE, 0), await t.js(LE, 1)]; ordem = []
                 await t.js("tap('#btnGuia0')"); await t.js(TOCA, ['onde', 'sabor']); ordem = await t.js(OPCOES, 'fam'); return r, ordem, t.erros
@@ -213,16 +213,16 @@ async def guia(nav, url, Tela):
             t.ok(onde + '%d telas cabem' % len(m), all(x.endswith(': ok') for x in m), [x for x in m if not x.endswith(': ok')]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
     async def como(l, a, fonte=None):
-        """o "Como identificar?" fica no mesmo lugar em todos os passos da ficha, traz só o que se confunde naquele passo e não mexe em nada do que se marcou"""
+        """o "Como fazer?" fica no mesmo lugar em todos os passos da ficha, traz só o que se confunde naquele passo e não mexe em nada do que se marcou"""
         async with Tela(nav, url, l, a) as t:
             t.fonte = fonte; onde = '%d×%d%s: ' % (l, a, ' com letra a %d %%' % (fonte / .16) if fonte else ''); await t.abre(); await t.js(PREPARA)
-            await t.js("async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); }"); x = await t.js("()=>document.querySelector('#app').textContent"); t.ok(onde + 'a impressão livre aceita o vago, e não mostra nenhum termo', 'vago' in x and not await t.js("()=>document.querySelectorAll('#app .sig button, #app [data-termo]').length"), x[:300])
-            await t.js("tap('#btnLivreOk')"); lugar, pares, ruins = [], [], []
+            await t.js("async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await aProva(); }"); x = await t.js("()=>document.querySelector('#app').innerText"); t.ok(onde + 'a primeira prova pede as palavras da pessoa, e não mostra nenhum termo', 'do seu jeito' in x and not await t.js("()=>document.querySelectorAll('#app .sig button, #app [data-termo]').length"), x[:300])
+            await t.js("aFicha()"); lugar, pares, ruins = [], [], []
             for k in range(4):
                 if k == 0: await t.js("setv('#ax_0_acidez','7')"); await t.js("w(500)")
                 antes = json.dumps(await t.js(FICHA), sort_keys=True); lugar.append(await t.js("()=>{ const e=document.querySelector('#btnComo'); if(!e||!e.checkVisibility()) return null; const r=e.getBoundingClientRect(); return [Math.round(r.right),Math.round(r.top+scrollY),Math.round(r.height)]; }")); ruins.append(await t.js("n=>audit(n)", 'passo %d' % (k + 1)))
                 await t.js("tap('#btnComo')"); await t.js(ASSENTA); m = await t.js("""()=>{ const b=document.querySelector('.modal .box'); return { tit:b.querySelector('#mTitle').textContent, pares:[...b.querySelectorAll('details summary')].map(e=>e.textContent.trim()), fechados:[...b.querySelectorAll('details')].every(d=>!d.open), sinais:OCRAN.SINAIS.filter(x=>b.textContent.includes(x)).length, txt:b.textContent }; }""")
-                quer = await t.js("k=>OCRLEX.CONFUSOES.filter(c=>c.passos.includes(k)).map(c=>c.a+' × '+c.b)", k); pares.append(m['tit'] == 'Como identificar?' and m['pares'] == quer and len(quer) > 1 and m['fechados'] and m['sinais'] == (7 if k == 3 else 0) and 'OCR' not in m['txt'] and 'ZQ' not in m['txt'] or m)
+                quer = await t.js("k=>OCRLEX.CONFUSOES.filter(c=>c.passos.includes(k)).map(c=>c.a+' × '+c.b)", k); pares.append(m['tit'] == ['Acidez, doçura e corpo', 'Finalização, complexidade e limpeza', 'Dar nome e provar de novo', 'Procurar o que incomoda'][k] and m['pares'] == quer and len(quer) > 1 and m['fechados'] and m['sinais'] == (7 if k == 3 else 0) and 'OCR' not in m['txt'] and 'ZQ' not in m['txt'] or m)
                 ruins.append(await t.js("n=>audit(n)", 'como, passo %d' % (k + 1))); await t.js("()=>{ document.querySelectorAll('.modal details').forEach(d=>d.open=true); }"); await t.js(ASSENTA); ruins.append(await t.js("n=>audit(n)", 'como aberto, passo %d' % (k + 1)))
                 if os.environ.get('GUIA_FOTOS'): await t.pg.screenshot(path=os.path.join(os.environ['GUIA_FOTOS'], 'como-%dx%d%s-%d.png' % (l, a, '-%d' % fonte if fonte else '', k + 1)))
                 await t.js("tap(btn(/^Fechar$/))"); await t.js('w(120)'); f = await t.js("document.activeElement.id"); pares.append((f == 'btnComo' and json.dumps(await t.js(FICHA), sort_keys=True) == antes) or [k, 'foco em', f])

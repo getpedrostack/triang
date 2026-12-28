@@ -109,7 +109,7 @@ async def avisos(nav, url, Tela, tams=((390, 844, None), (390, 844, 32), (320, 5
     async def um(l, a, fonte):
         async with Tela(nav, url, l, a) as t:
             t.fonte = fonte; onde = '%d×%d%s: ' % (l, a, ' letra a %d %%' % (fonte / .16) if fonte else ''); await t.abre(); await t.js(toques.PREPARA)
-            await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescAgua'); await tap('#btnDescMontado'); await tap('#btnLivreOk'); await tap(prox()); await tap(prox()); await anotaTermo('um termo comprido de se ler'); scrollTo(0,0); await tap('[data-act=\"rm-desc\"]'); scrollTo(0,0); await w(300); })()")
+            await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnDescAgua'); await aFicha(); await tap(prox()); await tap(prox()); await anotaTermo('um termo comprido de se ler'); scrollTo(0,0); await tap('[data-act=\"rm-desc\"]'); scrollTo(0,0); await w(300); })()")
             # com a letra a 200 % o relógio rola com a página e pode estar em qualquer altura dela
             m = await t.js(AVISO); t.ok(onde + 'o aviso fica no pé da tela, sem cobrir a ação, o relógio nem o título', [x for x in m.get('cobre', ['?']) if not (fonte and x == 'relógio')] == [] and m['dentro'] and 0 <= m['folga'] <= 40, m); t.ok('console sem erros', not t.erros, t.erros); return t.saida
     async def lento():

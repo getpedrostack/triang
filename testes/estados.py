@@ -64,7 +64,9 @@ def comprida(ss):
     for f in s.get('desc', {}).get('fichas', []):
         f['descritores'] = [{'pos': p, 'familia': None, 'termo': x, 'fase': 'fragrância (pó seco)', 'intensidade': 'média', 'livre': True} for p in (0, 1) for x in (frase, 'caramelo/rapadura/melado', 'pó')]   # e o termo mais curto que alguém digitaria
         f['sinais'] = {str(p): {'estado': 'registrado', 'itens': [{'sinal': 'fim levemente medicinal que some quando a xícara esfria', 'fase': 'sensação na boca', 'intensidade': 'em parte das provas', 'livre': True}]} for p in (0, 1)}
-        f['livre'] = {'0': frase, '1': 'caramelo/rapadura/melado'}; f['esfriar'] = {'0': frase, '1': frase}
+        f['livre'] = {'0': frase, '1': 'caramelo/rapadura/melado'}; f['esfriar'] = f['fria'] = {'0': frase, '1': frase}; f['aromas'] = {str(p): {k: frase if (i + p) % 2 else 'caramelo/rapadura/melado' for i, k in enumerate(('seco', 'crosta', 'quebra', 'nariz'))} for p in (0, 1)}
+    for so in s.get('desc', {}).get('sorteios') or []:
+        if so.get('marcas'): so['marcas'] = {'A': 'fita crepe azul, letra redonda, do Pedro', 'B': 'fita-crepe-verde/letra-de-forma-da-Maria'}   # 40 letras: o campo aceita 40
         if f['preferencia'].get('escolha') is not None: f['preferencia']['justificativa'] = frase
     c = s.pop('conclusao', None)   # refeita ao abrir, com estes textos
 def preferencia(ss):
@@ -107,7 +109,25 @@ def so_numa(ss):
 def dezoito(ss):
     """a série mais comprida que ainda mostra um ponto por rodada"""
     tri = ss[-1]['tri']; tri['plano'] = (tri['plano'] * 3)[:18]; tri['nPlanejado'] = 18
-def primeira_espera(ss): ss[-1]['desc']['aguaEm'] = agora() - 9 * 60000; ss[-1]['desc']['fichas'][0]['minInicio'] = 3
+def primeira_espera(ss): ss[-1]['desc']['aguaEm'] = agora() - 15 * 60000; ss[-1]['desc']['fichas'][0]['minInicio'] = 9
+def cheirou(minutos, *fs):
+    """a bancada a tantos minutos da água, com os cheiros de antes já anotados"""
+    def f(ss):
+        d = ss[-1]['desc']; f0 = d['fichas'][-1]; d['aguaEm'] = agora() - int(minutos * 60000) if minutos else None; f0['desde'] = 'po'; [f0.pop(k, None) for k in ('provaEm', 'liberada', 'minInicio')]; f0['livre'] = {'0': '', '1': ''}
+        f0['aromas'] = {'0': {'seco': 'castanha, mel', 'crosta': 'pão doce', 'quebra': 'caramelo'}, '1': {'seco': 'grama seca', 'quebra': 'milho cozido'}}; [g(ss) for g in fs]
+        if not minutos: f0['aromas'] = {p: {'seco': x['seco']} for p, x in f0['aromas'].items()}
+    return f
+def sem_impressao(ss): ss[-1]['desc']['fichas'][-1]['livre'] = {'0': '', '1': ''}
+def sem_relogio(ss): ss[-1]['semRelogio'] = True; ss[-1]['desc']['aguaEm'] = None
+def sem_crosta(ss): ss[-1]['preparo']['metodo'] = 'V60'
+def antiga(ss):
+    """prova começada antes da v2.37: o app numerava os fundos e sorteava a torra de cada um"""
+    d = ss[-1]['desc']; so = d['sorteios'][-1]; [so.pop(k, None) for k in ('marcas', 'lido')]; so['alocacao'] = d['alocacao'] = ['B', 'A']
+    for f in d['fichas']: f['alocacao'] = ['B', 'A']
+def a_conferir(ss): antiga(ss); [ss[-1].pop(k, None) for k in ('conclusao',)]
+def indeterminada(ss):
+    d = ss[-1]['desc']; d['sorteios'][-1]['lido'] = {'esq': None, 'em': agora(), 'como': 'indeterminada'}; ss[-1].pop('conclusao', None)
+    for f in d['fichas']: f.update(alocacao=None, ladoPendente=True, semLado=True)
 
 def treinado(*rodadas, sessoes=0):
     """rodadas de treino feitas há tantos dias: (dias, código, combinado, encontrado)"""
@@ -226,7 +246,28 @@ ESTADOS = [
     ('aviso com desfazer', com('passo3'), PRONTO + "await tap('[data-act=\"rm-desc\"]');"),
     ('janela não sei o lado', com('lado'), "await tap('[data-act=\"lado-naosei\"]');"),
     ('escolha marcada', com('escolha'), PRONTO + "await tap(btn(/^Direita$/));"),
-    ('lado marcado', com('lado'), "await tap('[data-lado=\"0\"]');"),
+    ('lado marcado', com('lado'), "await tap('[data-lado=\"B\"]');"),
+    ('lado, prova começada na v2.36', com('lado', antiga), "await tap('[data-lado=\"B\"]');"),
+    ('textos compridos: lado', com('lado', comprida), "await tap('[data-lado=\"B\"]');"),
+    ('código sem espaço: lado', com('lado', colada), "await tap('[data-lado=\"A\"]');"),
+    ('bancada: o pó, com o que já se cheirou', com('bancada pó', cheirou(0)), PRONTO),
+    ('bancada: antes da quebra', com('bancada infusão', cheirou(3.9)), PRONTO + "await tap('#btnAromas');"),
+    ('bancada: a quebra, com os cheiros de antes', com('bancada quebra', cheirou(4.1)), PRONTO + "await tap('#btnAromas');"),
+    ('bancada: esfriando, com os cheiros de antes', com('bancada aroma', cheirou(7.9)), PRONTO),
+    ('bancada: primeira prova', com('bancada aroma', cheirou(8.1)), PRONTO),
+    ('bancada: primeira prova, com os cheiros à vista', com('bancada aroma', cheirou(8.1)), PRONTO + "await tap('#btnAromas');"),
+    ('bancada: seguir sem a impressão', com('bancada aroma', cheirou(8.1)), PRONTO + "await tap('#btnLivreOk');"),
+    ('bancada: seguir sem a impressão de uma xícara', com('bancada aroma', cheirou(8.1)), PRONTO + "setv('#livre0','caramelo'); await tap('#btnLivreOk');"),
+    ('bancada: sem relógio', com('bancada pó', sem_relogio), PRONTO),
+    ('bancada: outro método', com('bancada pó', sem_crosta), PRONTO + "await tap('#btnDescAgua');"),
+    ('textos compridos: bancada', com('livre', cheirou(8.1, comprida)), PRONTO + "await tap('#btnAromas');"),
+    ('ficha, quase fria', com('passo3', comprida), PRONTO + "const b=aVista('[data-frio=\"fria\"]'); if(b) await tap(b);"),
+    ('relatório, janela trocar os lados', com('relatório A/B fechado'), ABRE + "await tap('#rIdent [data-act=\"ident-corrigir\"]');"),
+    ('relatório, prova da v2.36 a conferir', com('relatório A/B fechado', a_conferir), ABRE + 'scrollTo(0,0);'),
+    ('relatório sem identificar as xícaras', com('relatório A/B fechado', indeterminada), ABRE + 'scrollTo(0,0);'),
+    ('textos compridos: relatório sem identificar as xícaras', com('relatório A/B fechado', lambda ss: (comprida(ss), indeterminada(ss))), ABRE + "const b=document.querySelector('#rIdent [data-act=\"ident-saber\"]')||btn(/^Já sei/); if(b){ await tap(b); }"),
+    ('histórico com prova a conferir', com('relatório A/B fechado', a_conferir), HIST + ABRE),
+    ('início com prova a conferir', com('relatório A/B fechado', a_conferir, inicio=True), ''),
     ('relatório, outra versão', com('relatório A/B fechado', outra_regra), ''),
     ('relatório, notas quase iguais', com('relatório A/B fechado', notas_juntas), ABRE + 'scrollTo(0,0);'),
     ('relatório, preparo destoou', com('relatório A/B fechado'), "document.querySelectorAll('#app details').forEach(d=>d.open=true); await tap('#pDestoou'); await w(500); scrollTo(0,0);"),

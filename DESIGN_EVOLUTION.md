@@ -19,6 +19,137 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.37 · 27/12/2026
+
+**Em uma frase:** o app passa a conduzir a prova. O relógio diz o que fazer em cada minuto e só abre a primeira prova aos 8:00, os cheiros ganham lugar próprio e, no fim, a pergunta traz o que a pessoa escreveu no fundo da xícara.
+
+O pedido tinha duas partes. A primeira: um instrutor de bancada, que leve até o fim quem nunca fez um cupping. A segunda, uma correção, veio na frente porque mexe no resultado: "Qual fundo estava à esquerda? Fundo 1 ou Fundo 2".
+
+### Problemas encontrados na v2.36
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| **A pergunta do fundo podia trocar as duas torras.** Sozinho, o app sorteava qual torra seria o "Fundo 1" e só dizia na montagem. Quem escreveu o código na xícara e respondeu pensando que 1 era a primeira torra inverteu tudo | reproduzido na v2.36: quando o sorteio dá a segunda torra ao 1, metade das vezes, B melhor em tudo vira "a favor de A: manter o controle" | alta | toda prova de quem prova sozinho | médio |
+| **A primeira prova não tinha hora.** Depois de "Embaralhei sem olhar", a tela pedia a impressão em qualquer minuto, também sem relógio, e o botão seguia | nenhuma condição de tempo no código nem na tela | alta | toda ficha | alto |
+| **Relógio, instrução e botão diziam três coisas.** "Quebre a crosta, provar a partir de 8:00", "o que você percebe?" e "Seguir para a ficha", na mesma tela | a tela aos 4:00 | alta | toda ficha | médio |
+| A hora da prova era a de abrir a tela, não a do primeiro gole, e o relatório a usava como se fosse | `minInicio`, gravado ao entrar | média | toda ficha com relógio | baixo |
+| O cheiro do pó, o da crosta e o da quebra não tinham onde ficar: ou se perdiam, ou iam parar na primeira impressão | a ficha | média | toda prova | médio |
+| Mandava embaralhar as xícaras já com água, a 93 °C: derrama e quebra a crosta antes da hora | a ordem da montagem | média | toda prova de quem prova sozinho | baixo |
+| O app supunha que se soubesse quebrar a crosta, limpar, usar a colher e soltar o ar pelo nariz | lendo as telas como quem nunca fez | alta | a primeira prova de qualquer pessoa | médio |
+| Depois de revelar, as frases ainda falavam em A e B, e era preciso lembrar qual era qual | o relatório | média | todo relatório | médio |
+| Relógio ligado tarde só se zerava | a montagem | baixa | quem esquece de tocar | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **A revelação pergunta pelo que está escrito.** Na montagem, o app diz o que escrever em cada fundo: o código da torra ou a marca que se quiser. No fim, "Levante a xícara da esquerda. O que está escrito no fundo dela?", com as duas marcas | lê-se na xícara e toca-se no igual. Nada para lembrar, nada para traduzir, e acabou o sorteio de números |
+| Embaixo de cada xícara desenhada aparece o que se leu, e a outra se completa. Dá para corrigir antes de confirmar e também depois, no relatório, que refaz a decisão e diz por quê | a confirmação é ver as duas xícaras como estão na mesa |
+| "Não consigo identificar a xícara": as notas ficam guardadas pela posição, fora da análise, até alguém saber | torra que ninguém leu não se inventa |
+| Marcas iguais, parecidas ("7" e "OCR 7") ou com o código da outra torra são recusadas; "966" e "996" pedem um traço embaixo | é ali que a troca começa |
+| **Uma tela só, do pó à primeira prova**, conduzida pelo relógio: fragrância, infusão, quebra, aroma, primeira prova. Muda a instrução, o campo e o que o botão diz, sem trocar de tela | quem está com a colher na mão olha e sabe o que fazer, em qual xícara, quanto falta e o que vem depois |
+| **Antes dos 8:00 a primeira prova não abre,** e o botão diz por quê. Cada xícara conta o que falta. "Provar já" abre antes, com uma pergunta, e deixa registro | é a hora em que o café já não queima. A impressão que se escreve antes de provar não é impressão |
+| Cheiro do pó, por cima da crosta, ao quebrar e o que sobe pelo nariz depois do gole: um campo de cada, por xícara, todos opcionais | são percepções diferentes, e a norma as pede separadas. No relatório, "Do pó ao frio" |
+| O guia, a biblioteca e as notas só abrem depois da impressão das duas. "Nada me veio" é resposta, e fica escrita | a primeira impressão só existe uma vez |
+| A etapa que muda não tira o campo de quem escreve: o que passou se recolhe quando se larga | o aviso não pode custar a anotação |
+| "Quase fria", ao lado de "o que mudou ao esfriar", cada uma com o seu minuto | é o mesmo café em três momentos, nunca três provas |
+| **"Como fazer?" em toda tela da prova:** como, por quê e o que observar, em frases de bancada, sem nome de sabor antes da hora | aprende-se fazendo. Quem já sabe não abre |
+| "Acertar o relógio", de 30 em 30 s | a água não espera o dedo |
+| **O nome depende do momento:** Esquerda e Direita na prova, o que está escrito na conferência, o código da torra depois | reconhecer, em vez de lembrar |
+| A espera até os 8:00 vale também no triângulo e nos pares. Café coado e espresso não têm crosta nem hora marcada: cheira-se e prova-se | a regra é do cupping, não do app inteiro |
+
+### O que é norma e o que é da casa
+
+- **Da norma (SCA 102-2024):** cheirar o pó antes da água, cheirar a crosta sem mexer, quebrá-la entre 3 e 5 min, limpar, provar quando o café chega perto de 70 °C e voltar a ele pelo menos três vezes enquanto esfria.
+- **Do app:** os 4:00 e os 8:00, que são marcas de bancada para essa receita e vêm do protocolo antigo; o teto de 14 minutos; "morna" e "quase fria", ditas por quem prova. Nenhuma temperatura é estimada na tela. Quem tem termômetro segue o termômetro.
+
+### Antes e depois
+
+| Medida | v2.36 | v2.37 |
+|---|---|---|
+| Resultado trocado de quem escreve o código na xícara e responde pela ordem | 1 em 2 sessões | nenhuma: não há mais número para traduzir |
+| Primeira impressão antes dos 8:00 | a qualquer minuto, sem aviso | só por escolha, "Provar já" ou "Seguir sem relógio", e fica no relatório |
+| Lugar para os cheiros | nenhum | 4 por xícara, opcionais |
+| Caminho mais curto até a decisão, sozinho, A/B, com relógio | 20 toques, 5 campos | 18 toques, 5 campos |
+| Hora da prova | quando a tela abriu | quando se escreveu a primeira impressão |
+| Processador, em quatro medidas: abrir o app · Histórico com 48 sessões · relatório | 115 a 121 · 34 a 36 · 60 a 64 ms | 122 a 130 · 36 a 41 · 61 a 63 ms |
+| Tamanho da página · comprimida | 917 · 303 KB | 990 · 328 KB |
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| ligar o relógio depois de já ter provado sem ele gravava o primeiro gole numa hora inventada; servir a água de novo, também | desta rodada; achado relendo o código. A hora passou a ficar em branco |
+| no triângulo e nos pares, com outra pessoa montando que esquecesse o relógio, a pergunta aparecia no primeiro minuto | desta rodada; achado ao corrigir um roteiro. Agora quem prova diz antes se a água já foi servida, e há quanto tempo |
+| no computador, o aviso que some sozinho cobria o relógio | de antes; só passou a importar quando o relógio virou guia |
+| deitado, com letra grande, a barra do botão se soltava por um instante | desta rodada; falhou uma vez em três. A barra era medida com todos os botões à vista |
+| com letra a 200 %, "Falta a impressão da direita" ficava embaixo da dobra | desta rodada; visto em foto |
+| o cheiro escrito no último segundo de uma etapa esperava 0,4 s para ser gravado | desta rodada; agora grava na troca |
+| a 320 px, "OCR 369" em duas linhas e "OCR 370" em uma: duas xícaras diferentes | desta rodada; visto em foto. A auditoria passou a comparar as duas |
+| o que se escreveu de cada lado, espremido numa coluna de 11 letras | desta rodada; visto em foto. A auditoria passou a acusar |
+| deitado, um aviso com dois botões tinha o texto cortado atrás deles | de antes, numa regra que só contava um botão; visto na foto da tela nova |
+| no computador, com letra a 200 %, o critério da próxima batelada numa coluna de 14 letras | de antes; foi a regra nova que acusou. O rótulo sobe quando o texto não cabe ao lado |
+
+### Decisões
+
+- **O app não troca de tela sozinho.** Aos 8:00 ele avisa e abre os campos no lugar.
+- **A espera tem saída.** "Provar já" pergunta uma vez. Quem segue sem relógio não espera nada, e o relatório diz que não há hora.
+- **Sozinho, no triângulo e nos pares, o fundo leva número,** e a tela diz por quê: no triângulo duas xícaras têm a mesma torra, e nos pares o código contaria a resposta antes do fim da série.
+- **As duas opções da revelação ficam uma embaixo da outra.** Lado a lado, o botão da esquerda pareceria a xícara da esquerda.
+- **Nenhuma sessão antiga é corrigida pelo app.** As que podem ter saído trocadas pedem conferência no Histórico: está certo, estava trocado, não sei dizer.
+- **Nada disso decide.** Cheiro, minuto e etapa são descrição.
+
+**Pensado e recusado:** uma tela para cada cheiro, que somaria sete toques; campos obrigatórios; calcular a temperatura pelo tempo; pedir as duas xícaras na revelação, porque a segunda se deduz e a tela já convida a conferir.
+
+### Maturidade
+
+Pelo critério do topo, a v2.36 estava com notas altas demais: os defeitos já existiam. "Antes" é a nota corrigida.
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Prevenção de erros | 5 | 8 | o resultado podia sair trocado; falta a primeira sessão de verdade com a pergunta nova |
+| Intuitividade | 5 | 7 | tela, relógio e botão se contradiziam em toda ficha; ninguém que nunca fez um cupping seguiu o app sozinho ainda |
+| Usabilidade | 6 | 8 | o app esperava que se soubesse a hora e a técnica |
+| Consistência | 7 | 8 | um nome para cada momento |
+| Ergonomia | 7 | 8 | embaralha-se antes da água; falta a mesa, com a mão molhada |
+| As outras 18 | 8 | 8 | sem mudança que as altere |
+
+### Testes
+
+- **Bateria inteira, três vezes** (86 roteiros). Na primeira, 55 acusações de umas 20 causas, todas corrigidas. Na segunda, 6 de 3 causas: um defeito antigo do app e dois roteiros. Na terceira, no arquivo final, 5 roteiros pararam pela mesma causa: tocavam a xícara sem responder à pergunta nova da água. Corrigidos, passam; o app não mudou entre uma coisa e outra, e os outros 81 já tinham passado nele.
+- **Sem navegador, no arquivo final:** 671 conferências, 0 falhas (conclusão 56, descrição 48, hipótese 100, pares 182, régua 63, características 29, treino 57, variação 51, identificação 41, prova guiada 44). `decide_cmp`, 4.000 sessões: mesma decisão e mesma confiança da v2.36, com e sem o que a prova guiada grava.
+- **Dois roteiros novos.** `identidade`: a segunda torra à esquerda e à direita, com notas de propósito diferentes, até o relatório, as exportações, o backup e a próxima batelada; marcas próprias, com zeros, letras e sinais; correção, recarga, quem não sabe, sessões antigas. `guiada`: 3:59, 4:00, 5:30, 7:59, 8:00, 8:01 e 12:00; a etapa que muda com alguém escrevendo ou com o aparelho virando; recarga, tela apagada, desvios, coado, som e vibração, dupla, triângulo e pares. Cada um tem o seu teste sem navegador.
+- **Os dois rodam também contra a v2.36,** e acusam os defeitos do pedido: 9 verificações na troca das torras, 11 na prova sem hora.
+- **13 telas e 21 estados novos** nas fotos e na auditoria (68 e 186 ao todo), olhados em 393×791, 768×1024, 320×640 e com letra a 200 %. Duas regras novas na auditoria: as duas xícaras da montagem escritas do mesmo jeito e texto espremido ao lado do rótulo.
+- **64 defeitos plantados,** 21 nas regras e 43 nas telas. Da primeira vez, 57 foram acusados. Os 7 que passaram mostraram teste fraco: um cenário que nunca mostrava a frase conferida, um "não tem como voltar" que só olhava o botão, uma regra lida pelo nome e não pelo que faz. Hoje os 64 são acusados.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `relogio` `retomar` `toques390` `saidas` `acesso` `agenda` `digita` `guia` | entre a montagem e as notas há a bancada, e a água se serve nela | embaralha-se antes da água |
+| os que provam no triângulo e nos pares | esperam os 8:00, tocam em "Provar já" ou dizem que seguem sem relógio | a pergunta só abre na hora |
+| `comparar` `decide_cmp` `regua` | as frases da versão velha passam por uma lista de 58 trocas de letra por código (`frases_v37.json`) antes de comparar; o resto continua igual, letra por letra | as frases dizem o código da torra |
+| `relato` | conta também os cheiros, a hora do gole e os três momentos | dado novo na ficha |
+| `ajuda390` `ajuda768` · `primeirouso` | duas ajudas a mais, uma para cada espera · 15 porquês, e não 14 | telas novas; entrou "Por que esperar os 8 minutos" |
+| `primeira*` `deitado*` | o que tem de estar à vista na bancada e na revelação | telas novas |
+
+### Limites e pendências
+
+- **Ninguém fez um cupping com esta versão.** Os minutos foram percorridos com o relógio do teste, e as notas são simuladas.
+- **O critério do pedido, alguém que nunca provou café seguir só o app até o fim, continua por fazer.** Li as telas nessa posição; não é a mesma coisa.
+- Sessões antigas de quem provou sozinho podem ter saído trocadas. O app diz quais e pergunta; só quem estava na mesa sabe.
+- Continuam: tudo no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. A 371 × 372, a partir de 01/01/2027: a primeira prova guiada de verdade. Melhor ainda com alguém que nunca provou, sem ajuda.
+2. O tempo por etapa da bancada: os minutos já são gravados, falta mostrar onde vão os 30.
+3. Duas perguntas sobre o mesmo par de xícaras, sem servir tudo de novo.
+4. Xícaras iguais escondidas no meio da prova, para medir quanto as notas variam.
+
+---
+
 ## v2.36 · 27/12/2026
 
 **Em uma frase:** a ideia de torra passa a ter um lugar antes da torra, uma resposta depois da prova e um caminho até a próxima batelada: escreve-se o que a mudança deve fazer, prova-se às cegas, e o relatório diz se veio, se foi sorte possível e o que falta.

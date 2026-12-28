@@ -95,7 +95,7 @@ async def preferencias(nav, url, Tela, gerado):
     async def relogio(v, espera):
         """cada escolha chama do seu jeito no fim da infusão; o aviso escrito e falado aparece sempre"""
         async with com(prefs={'aviso': v})(nav, url, 390, 844) as t:
-            await t.ctx.add_init_script(APARELHO); await t.ctx.add_init_script(VIBRA); await t.abre(); await t.js(PREPARA); await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescAgua'); })()")
+            await t.ctx.add_init_script(APARELHO); await t.ctx.add_init_script(VIBRA); await t.abre(); await t.js(PREPARA); await t.js("(async()=>{ await nova(/^Embaralhar/,/^Comparação cega/,[]); await tap('#btnTravar'); await tap('#btnDescMontado'); await tap('#btnDescAgua'); })()")
             r = await t.js("async()=>{ const c=document.querySelector('#clock'), era=c.className; c.dataset.t0=Date.now()-4*60000+1500; await w(3600); return [(window.bipes||0)>0, VIB>0, /crosta/i.test(document.querySelector('#srStatus').textContent), c.className!==era]; }")
             t.ok('relógio "%s": som %s, vibração %s, e o aviso escrito sempre' % (v, *('sim' if x else 'não' for x in espera[:2])), r == espera, r); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 

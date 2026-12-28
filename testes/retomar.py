@@ -8,15 +8,16 @@ from toques import PREPARA
 
 AJUDA = r"""()=>{ window.h1=()=>document.querySelector('#app h1').textContent.replace(/\s+/g,' ').trim(); window.visivel=s=>[...document.querySelectorAll(s)].find(e=>e.checkVisibility());
   window.escrito=async()=>{ await w(480); const s=JSON.parse(localStorage.getItem('triangulo_ocr_v3')).sessoes.slice(-1)[0], v=o=>Object.entries(o).filter(([,c])=>c.estado!=='nao_avaliado').map(([k,c])=>k+' '+c.v).join(','), livre=s.desc.fichas.filter(f=>!f.travada).slice(-1)[0];
-    return livre?JSON.stringify([livre.avaliador,livre.livre,v(livre.eixos[0]),v(livre.eixos[1]),livre.descritores.map(d=>d.pos+' '+d.termo),[0,1].map(p=>livre.sinais[p].itens.map(x=>x.sinal)),livre.preferencia.escolha]):'nenhuma ficha'; };
+    return livre?JSON.stringify([livre.avaliador,livre.aromas||{},livre.livre,v(livre.eixos[0]),v(livre.eixos[1]),livre.descritores.map(d=>d.pos+' '+d.termo),[0,1].map(p=>livre.sinais[p].itens.map(x=>x.sinal)),livre.preferencia.escolha]):'nenhuma ficha'; };
   /* da tela de quem prepara até a ficha, só pela ação principal */
-  window.ateFicha=async(fim)=>{ for(let i=0;i<5&&h1()!==fim;i++){ const b=visivel('#app .btn.primary'); if(!b||b.disabled) break; await tap(b); } return h1(); };
-  window.triangulos=async()=>{ for(let i=0;i<40&&!visivel('#btnIrDescritiva');i++){ const c=visivel('.cup'); if(c) await tap(c); await tap(visivel('#app .btn.primary')); } await tap('#btnIrDescritiva'); await tap('#btnDescVerMapa'); }; }"""
-LIVRE = "Impressão livre"
+  window.ateFicha=async(fim)=>{ for(let i=0;i<5&&h1()!==fim&&!aVista('#bancada');i++){ const b=visivel('#app .btn.primary'); if(!b||b.disabled) break; await tap(b); } return h1(); };
+  window.triangulos=async()=>{ for(let i=0;i<40&&!visivel('#btnIrDescritiva');i++){ await aProva(); const c=visivel('.cup'); if(c) await tap(c); await tap(visivel('#app .btn.primary')); } await tap('#btnIrDescritiva'); await tap('#btnDescVerMapa'); }; }"""
+LIVRE = "Cheire o pó das duas"
 MODOS = [('sozinho', "nova(/^Embaralhar/,/^Comparação cega/,[])", ''), ('dupla que embaralha', "nova(/^Embaralhar/,/^Comparação cega/,['Ana','Bruno'])", "tap('#btnDescVerMapa')"),
          ('sozinho com triângulo antes', "nova(/^Embaralhar/,/^A\\/B \\+ triângulo/,[])", 'triangulos()'), ('com preparador', "(async()=>{ await nova(/^Preparador dedicado/,/^Comparação cega/,['Ana']); setv('#fPreparador','Carla'); await w(); })()", "tap('#btnDescVerMapa')"),
          ('revezamento', "nova(/^Revezamento/,/^Comparação cega/,['Ana','Bruno'])", "tap('#btnDescVerMapa')")]
-PASSOS = [("impressão livre", "(async()=>{ setv('#livre0','caramelo'); setv('#livre1','seco no fim'); await w(); })()", "tap('#btnLivreOk')"),
+PASSOS = [("cheiro do pó", "(async()=>{ setv('#seco0','castanha'); setv('#seco1','feno'); await w(); })()", "aProva()"),
+          ("primeira prova", "(async()=>{ setv('#livre0','caramelo'); setv('#livre1','seco no fim'); await w(); })()", "aFicha()"),
           ("réguas", "(async()=>{ setv('#ax_0_acidez','7'); setv('#ax_1_corpo','4'); await w(); })()", "(async()=>{ await tap(prox()); await tap(prox()); })()"),
           ("descritores", "anotaTermo('mel')", "tap(prox())"),
           ("sinais", "tap('[data-sinal]')", "tap('#btnFichaOk')"), ("escolha", "tap('[data-pref=\"1\"]')", None)]

@@ -1,7 +1,7 @@
 // O 1º crack na mesma régua, o registro do painel de torra e o RoR em volta do 1º crack (v2.34). O Artisan marca o 1º crack sozinho quando a BT passa de uma temperatura (phases[2]);
 // quem ouve e toca marca outra hora. Comparar uma marca com a outra inventa diferença de desenvolvimento, de DTR e de RoR. Aqui, a conta refeita à parte, sobre a curva do arquivo.
 // uso: node testes/regua.js <index.html> <pasta dos .alog> [index.html da v2.33]
-const { carrega } = require('./app.js'), fs = require('fs'), path = require('path');
+const { carrega, comLetras } = require('./app.js'), fs = require('fs'), path = require('path');
 const [, , arq, LOGS, velho] = process.argv, app = carrega(arq), AL = app.OCRALOG, AN = app.OCRAN, C = app.OCR, copia = x => JSON.parse(JSON.stringify(x));
 let falhas = 0, feitos = 0;
 const ok = (nome, cond, extra) => { feitos++; if (!cond) { falhas++; console.log('FALHA · ' + nome + (extra != null ? '\n        ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 600) : '')); } };
@@ -70,9 +70,9 @@ bloco('temperaturas de marca diferentes', () => {
   ok('o que não depende do 1º crack continua', item(D, 'total').k === 'total' && item(D, 'seca').k === 'seca' && item(D, 'drop').k === 'drop');
 });
 if (velho) bloco('entre arquivos de marca automática, nada muda', () => {
-  const v = carrega(velho), AV = v.OCRAN, autos = NS.filter(n => n !== '371'), novo = Object.fromEntries(autos.map(n => [n, le(n)])), ant = Object.fromEntries(autos.map(n => [n, le(n, v.OCRALOG)])), erros = []; let pares = 0;
-  autos.forEach(x => autos.forEach(y => { if (x === y) return; pares++; const D = AN.difsTorra(sessao(novo[x], novo[y])), V = AV.difsTorra(sessao(ant[x], ant[y])), igual = V.itens.every(i => JSON.stringify(item(D, i.k)) === JSON.stringify(i)) && JSON.stringify(V.gasPosFc) === JSON.stringify(D.gasPosFc) && JSON.stringify(V.fora) === JSON.stringify(D.fora);
-    if (!igual) erros.push(x + ' × ' + y + ': ' + JSON.stringify(V.itens.filter(i => JSON.stringify(item(D, i.k)) !== JSON.stringify(i)).map(i => [i, item(D, i.k)]))); const s = sessao(novo[x], novo[y]), z = sessao(ant[x], ant[y]), cal = (A, q) => JSON.stringify(A.alternativas(q).filter(a => a.k === 'calor')); if (cal(AN, s) !== cal(AV, z)) erros.push(x + ' × ' + y + ' calor'); if (JSON.stringify(AN.entradasDif(s.torra, [])) !== JSON.stringify(AV.entradasDif(z.torra, []))) erros.push(x + ' × ' + y + ' entradas'); }));
+  const L37 = comLetras(velho), sessao = (a, b) => { const s = C.newSession({ A: 'OCR 801', B: 'OCR 802' }); s.torra.A.importado = a; s.torra.B.importado = b; return s; }, v = carrega(velho), AV = v.OCRAN, autos = NS.filter(n => n !== '371'), novo = Object.fromEntries(autos.map(n => [n, le(n)])), ant = Object.fromEntries(autos.map(n => [n, le(n, v.OCRALOG)])), erros = []; let pares = 0;
+  autos.forEach(x => autos.forEach(y => { if (x === y) return; pares++; const D = L37(AN.difsTorra(sessao(novo[x], novo[y]))), V = L37(AV.difsTorra(sessao(ant[x], ant[y]))), igual = V.itens.every(i => JSON.stringify(item(D, i.k)) === JSON.stringify(i)) && JSON.stringify(V.gasPosFc) === JSON.stringify(D.gasPosFc) && JSON.stringify(V.fora) === JSON.stringify(D.fora);
+    if (!igual) erros.push(x + ' × ' + y + ': ' + JSON.stringify(V.itens.filter(i => JSON.stringify(item(D, i.k)) !== JSON.stringify(i)).map(i => [i, item(D, i.k)]))); const s = sessao(novo[x], novo[y]), z = sessao(ant[x], ant[y]), cal = (A, q) => JSON.stringify(L37(A.alternativas(q).filter(a => a.k === 'calor'))); if (cal(AN, s) !== cal(AV, z)) erros.push(x + ' × ' + y + ' calor'); if (JSON.stringify(L37(AN.entradasDif(s.torra, []))) !== JSON.stringify(L37(AV.entradasDif(z.torra, [])))) erros.push(x + ' × ' + y + ' entradas'); }));
   ok(pares + ' pares com os mesmos números da v2.33', !erros.length, erros.slice(0, 3));
   /* sessão importada antes da v2.34: não diz que tipo de marca é */
   const A = le(371, v.OCRALOG), B = le(372, v.OCRALOG), D = dif(A, B); ok('importação antiga com marcas diferentes: fora, e diz o que fazer', D.regua.tipo === 'fora' && fora(D, 'dev') && fora(D, 'dtr') && fora(D, 'rorFc') && /de novo/.test(D.regua.txt), [D.regua, D.itens.map(i => i.k)]);
@@ -113,7 +113,7 @@ else {
   bloco('371 × 372 com os registros', () => {
     const A = junta(371), B = junta(372), D = dif(A, B); ok('comparados pelo 1º crack ouvido', D.regua.tipo === 'ouvido', D.regua); ok('+39 s, não +56', perto(item(D, 'dev').d, 39, 3), item(D, 'dev')); ok('DTR +4,6, não +6,8', perto(item(D, 'dtr').d, 4.6, 0.5), item(D, 'dtr'));
     ok('RoR 5,9 × 7,0', perto(item(D, 'rorFc').a, 5.9, 0.35) && perto(item(D, 'rorFc').b, 7, 0.35), item(D, 'rorFc')); const E = AN.entradasDif({ A: { importado: A }, B: { importado: B } }, []);
-    ok('a única decisão diferente de gás é o 5º ajuste', E.length === 1 && E[0].k === 'gas' && /5º ajuste: A 10 mbar · B 10,5 mbar/.test(E[0].txt), E); ok('o último ajuste volta a ser comparado', item(D, 'gasUlt').k === 'gasUlt' && !D.semGas.length, [item(D, 'gasUlt'), D.semGas]);
+    ok('a única decisão diferente de gás é o 5º ajuste', E.length === 1 && E[0].k === 'gas' && /5º ajuste: de 10 para 10,5 mbar$/.test(E[0].txt), E); ok('o último ajuste volta a ser comparado', item(D, 'gasUlt').k === 'gasUlt' && !D.semGas.length, [item(D, 'gasUlt'), D.semGas]);
     /* os ajustes estão no registro do painel: mandar repetir "os passos do .alog" seria mandar procurar onde não há */
     const s = sessao(A, B, ['fim mais curto']), K = AN.decide(s), diz = [E[0].linha, E[0].manter.A, E[0].manter.B, K.partes.atencao].concat(K.passos.filter(p => p.aplica).map(p => p.texto)), semP = AN.entradasDif({ A: { importado: le(369) }, B: { importado: le(370) } }, []);
     ok('a recomendação aponta para o registro', /mesmos passos do registro do painel dele/.test(E[0].manter.A) && /mesmos passos do registro do painel dele/.test(E[0].manter.B), E[0].manter); ok('nenhuma frase dá o gás do painel como lido no .alog', /5º ajuste/.test(K.partes.atencao) && !diz.some(t => /\.alog/.test(t || '')), diz.filter(t => /\.alog/.test(t || '')));

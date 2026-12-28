@@ -1,0 +1,235 @@
+[
+ [
+  "((?:no fim|º ajuste|carga \\(BT\\)|peso verde): )de ([\\d.,]+) para ([\\d.,]+) ([^\\s;,.)\"·]+)",
+  "$1A $2 $4 · B $3 $4"
+ ],
+ [
+  "((?:no fim|º ajuste): )de ([\\d.,]+ \\S+) para ([\\d.,]+ [^\\s;,.)\"·]+)",
+  "$1A $2 · B $3"
+ ],
+ [
+  "([Aa]r no (?:fim|\\d+º ajuste): )de (Ar \\S+ \\d+%) para (Ar \\S+ \\d+%)",
+  "$1A $2 · B $3"
+ ],
+ [
+  "(carga \\(BT\\)|peso verde): A ([\\d.,]+) \\S+ · B",
+  "$1: A $2 · B"
+ ],
+ [
+  "passos diferentes \\(controle (.*?) · variante (.*?)\\)",
+  "passos diferentes (A $1 · B $2)"
+ ],
+ [
+  "texto do controle editado",
+  "texto de A editado"
+ ],
+ [
+  "texto da variante editado",
+  "texto de B editado"
+ ],
+ [
+  "texto das duas editado",
+  "texto de A e B editado"
+ ],
+ [
+  "unidade diferente: (\\S+) em A, (\\S+) em B",
+  "unidade diferente: A $1, B $2"
+ ],
+ [
+  "([A-ZÀ-Ý][a-zà-ÿ]+(?: \\([a-zà-ÿ]+\\))?): ([+−±][\\d.,]+) em ([AB]), em relação a ([AB])",
+  "$1 $3 $2 em relação a $4"
+ ],
+ [
+  "Aroma e fragrância: A \\((.*?)\\) · B \\((.*?)\\)(?= —| ⟶|\\\\?\"|\\n|$)",
+  "Aroma e fragrância: A $1 · B $2"
+ ],
+ [
+  "Descritores: só em A \\((.*?)\\) · só em B \\((.*?)\\)(?= —|\\\\?\"|\\n|$)",
+  "Descritores: anotados só em A $1 · só em B $2"
+ ],
+ [
+  "Retrogosto: A \\((.*?)\\) · B \\((.*?)\\)(?= —|\\\\?\"|\\n|$)",
+  "Retrogosto: A $1 · B $2"
+ ],
+ [
+  "idade pós-torra: A, (.*?) · B, ",
+  "idade pós-torra A $1 · B "
+ ],
+ [
+  "\\(na prova: A, (.*?) · B, ",
+  "(na prova: A $1, B "
+ ],
+ [
+  "a idade pós-torra das duas \\(ou",
+  "a idade pós-torra de A e de B (ou"
+ ],
+ [
+  "([AB]) às (\\d+:\\d\\d) · ([AB]), ",
+  "$1 às $2, $3 "
+ ],
+ [
+  "(ao 1º crack|aos [\\d.,]+ °[CF]): ([\\d.,]+) (°[CF]) em A · ([\\d.,]+) °[CF] em B \\(([+−±][\\d.,]+)\\)",
+  "$1: A $2 · B $4 $3 (B $5)"
+ ],
+ [
+  "cafés diferentes: (.*?) em A, (.*?) em B",
+  "café A $1 × B $2"
+ ],
+ [
+  "peso verde: ([\\d.,]+) \\S+ em A, ([\\d.,]+ \\S+) em B",
+  "peso verde A $1 × B $2"
+ ],
+ [
+  "que as duas vieram do mesmo lote",
+  "que A e B vieram do mesmo lote"
+ ],
+ [
+  "o lote verde das duas",
+  "o lote verde de A e de B"
+ ],
+ [
+  "mesma receita nas duas",
+  "mesma receita para A e B"
+ ],
+ [
+  "(preparo destoou) entre as duas",
+  "$1 entre A e B"
+ ],
+ [
+  "favorecer uma das duas por acaso",
+  "favorecer B por acaso"
+ ],
+ [
+  "a tela da ficha abriu ((?:aos|entre) [\\d, e]+ min após a água); o primeiro gole não se registrava",
+  "fichas começaram $1"
+ ],
+ [
+  "usar o relógio, para registrar quando cada",
+  "ligar o relógio de cupping para registrar quando cada"
+ ],
+ [
+  "(Dados dos [^,:]*), ([AB]) em relação a ([AB]) (\\(associação, não prova causa\\): )((?:[^;—]*? vs [AB]; )*)([^;—]*?) ([+−][\\d,]+ (?:(?! vs )[^;—])*?)(?=;| —)",
+  "$1, $2 em relação a $3 $4$5$6 $2 $7 vs $3",
+  6
+ ],
+ [
+  "\\(o último ajuste é o que fica até o DROP\\): ([^·;—]*?) em ([AB]) · ([^·;—]*?) em ([AB])",
+  "(último ajuste é o que fica até o DROP): $2 $1 · $4 $3"
+ ],
+ [
+  ", [AB] em relação a [AB] (\\(associação, não prova causa\\))",
+  " $1"
+ ],
+ [
+  "(ligada a esta hipótese entre) [AB] e [AB]\\.",
+  "$1 as duas."
+ ],
+ [
+  "(mais forte|só) na variante",
+  "$1 em B"
+ ],
+ [
+  "(mais forte|só) no controle",
+  "$1 em A"
+ ],
+ [
+  "(mais|menos|igual) na variante, em",
+  "$1 em B, em"
+ ],
+ [
+  "Torre a variante de novo",
+  "Torre B de novo"
+ ],
+ [
+  "bateladas da variante",
+  "bateladas de B"
+ ],
+ [
+  "mesma batelada da variante",
+  "mesma batelada de B"
+ ],
+ [
+  "com a variante torrada de novo",
+  "com B torrada de novo"
+ ],
+ [
+  "O controle foi sempre a mesma batelada",
+  "A foi sempre a mesma batelada"
+ ],
+ [
+  "antes da torra da variante",
+  "antes da torra de B"
+ ],
+ [
+  "(antes da (?:prova|torra de B)\\)): na variante, ",
+  "$1: em B, "
+ ],
+ [
+  "O que apareceu na variante:",
+  "O que apareceu em B:"
+ ],
+ [
+  "Torrar a variante de novo",
+  "Torrar B de novo"
+ ],
+ [
+  "(Retrogosto: )([AB]), ",
+  "$1$2 "
+ ],
+ [
+  "(Retrogosto: A .*? · )B, ",
+  "$1B "
+ ],
+ [
+  "(Retrogosto: .*? · )diferença ([+−±])",
+  "$1B − A $2"
+ ],
+ [
+  "Torra, de A para B",
+  "Torra (B − A)"
+ ],
+ [
+  "O que mudou na torra, de A para B",
+  "O que mudou na torra (B − A)"
+ ],
+ [
+  "Na variante\\tVocê",
+  "Em B\tVocê"
+ ],
+ [
+  "Δ positivo: mais intenso em B;",
+  "Δ = B − A: positivo, B mais intenso;"
+ ],
+ [
+  "(não registrado durante a torra) em nenhuma das duas",
+  "$1 em A e B"
+ ],
+ [
+  "confiança, a diferença fica entre",
+  "confiança, B − A fica entre"
+ ],
+ [
+  "([\\d.,]+) em A · ([\\d.,]+) em B \\(([+−±][\\d.,]+)\\)",
+  "A $1 · B $2 · B − A $3"
+ ],
+ [
+  "pôs a variante abaixo do controle, parecida ou acima",
+  "pôs B abaixo de A, parecido ou acima"
+ ],
+ [
+  "Na variante: ",
+  "Em B: "
+ ],
+ [
+  "Variante menos controle",
+  "Valores de B − A"
+ ],
+ [
+  "Como as duas trocam de lado",
+  "Como A e B trocam de lado"
+ ],
+ [
+  "pelo que a variante mudou na torra \\(DTR",
+  "pela diferença de torra B − A (DTR"
+ ]
+]

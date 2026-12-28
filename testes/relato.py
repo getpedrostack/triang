@@ -28,6 +28,28 @@ def retros(s):
     for f in valem(s):
         if f.get('retrogosto'): out.append((f['avaliador'], {f['alocacao'][int(p)]: r for p, r in f['retrogosto'].items()}))
     return out
+# desde a v2.37: o que se escreveu em cada momento da prova, do pó ao frio, lido direto da ficha: o que se sente só pelo nariz mora em aromas, o resto tem campo próprio
+MOMENTOS = (('seco', 'fragrância do pó'), ('crosta', 'aroma da crosta'), ('quebra', 'aroma na quebra da crosta'), ('cafe', 'aroma do café'), ('livre', 'impressão livre'), ('nariz', 'pelo nariz'), ('esfriar', 'ao esfriar'), ('fria', 'quase fria'))
+def escrito(f, k, p): return ((f.get(k) or {}).get(str(p)) if k in ('livre', 'esfriar', 'fria') else ((f.get('aromas') or {}).get(str(p)) or {}).get(k)) or ''
+def momentos(s):
+    """[(avaliador, chave, nome do momento, {torra: texto}, [torras em que se provou e nada veio])], na ordem da prova, só onde há o que dizer"""
+    out = []
+    for f in valem(s):
+        for k, nome in MOMENTOS:
+            t = {f['alocacao'][p]: escrito(f, k, p).strip() for p in (0, 1)}; nada = sorted(f['alocacao'][p] for p in f.get('semImpressao', []) if k == 'livre' and not escrito(f, k, p).strip())
+            if any(t.values()) or nada: out.append((f, k, nome, t, nada))
+    return out
+reto = lambda x: re.sub(r'\s+', ' ', re.sub('[\u200b\u00ad]', '', x.replace('“', '"').replace('”', '"').replace('\xa0', ' '))).strip()
+def horas(s, f):
+    """os minutos desde a água, escritos como o relatório escreve. Só diz "primeira prova" onde o primeiro gole ficou gravado; antes da v2.37 o que se guardava era a hora em que a tela abriu"""
+    n = lambda v: ('%g' % v).replace('.', ','); g = f.get('provaEm'); m = f.get('minInicio'); so = ([x for x in s['desc'].get('sorteios') or [] if x['t'] <= f.get('criadaEm', 0)] or [{}])[-1].get('acerto')
+    l = [(m, 'primeira prova' if g else 'tela aberta'), (f.get('minMorna'), 'morna'), (f.get('minFria'), 'quase fria'), (f.get('minFim'), 'ficha travada')]; l = [(v, q) for v, q in l if v is not None]
+    l = ['%s aos %s%s%s' % (q, n(v), '' if i else ' min', ' (antes dos 8)' if q == 'primeira prova' and v < 8 else '') for i, (v, q) in enumerate(l)]
+    r = [junta(l)] if l else ['sem relógio'] if s.get('semRelogio') else []
+    if m is not None and not g: r.append('o primeiro gole não se registrava')
+    if f.get('liberada') is not None: r.append('a prova foi aberta à mão aos %s min' % n(f['liberada']))
+    if so and abs(so) >= 1: r.append('relógio acertado à mão em %s%d:%02d' % ('−' if so < 0 else '+', abs(so) // 60, round(abs(so) % 60)))
+    return ' · '.join(r)
 seg = lambda r: statistics.median(r['tempos']) if r.get('tempos') else None
 arred = lambda v: int(v + .5)
 # desde a v2.33: em que segundo cada sensação apareceu (o do meio entre os goles em que foi tocada), na ordem em que apareceram, e se agrada no começo e no fim do mesmo gole
@@ -66,6 +88,7 @@ BIB = "l=>Object.fromEntries(l.map(x=>{ const t=OCRLEX.termo(x); return [x,t?[t.
 
 LE = r"""()=>{ const t=e=>e?e.textContent.replace(/\s+/g,' ').trim():''; document.querySelectorAll('#app details').forEach(d=>d.open=true);
   return { bib:OCRLEX.TERMS.map(t=>OCRLEX.chave(t.nome)), linhas:[...document.querySelectorAll('#rDescr tbody tr')].map(r=>[t(r.cells[0].querySelector('b')),t(r.cells[1]),t(r.cells[2])]), topo:[...document.querySelectorAll('#rXicaras .am-txt')].map(e=>t(e).replace(t(e.querySelector('.rg')),'').trim()), retro:[...document.querySelectorAll('#rXicaras .am-txt')].map(e=>t(e.querySelector('.rg'))), det:t(document.querySelector('#rRetroDet')),
+    mom:[...document.querySelectorAll('#rMomentos tbody tr')].map(r=>[...r.cells].map(t)), crono:[...document.querySelectorAll('#rTempos li')].map(t),
     tela:t(document.querySelector('#app')), alt:t(document.querySelector('#rAlternativas')), rel:t(document.querySelector('#rRelacoes')) }; }"""
 ABRE = """async id=>{ await tap('[data-act="home"]'); await tap('[data-act="historico"]'); const m=[...document.querySelectorAll('details[data-mes]')]; m.forEach(d=>d.open=true); if(m.length) await w(60); await tap('[data-act="abrir"][data-id="'+id+'"]'); }"""
 
@@ -89,10 +112,21 @@ def confere(s, d, x=None):
             if falta: f.append('%s em %s: falta %s em «%s»' % (k, L, falta, c))
     for i, L in enumerate('AB'):
         if not e: break
-        aqui = {chave(v['nome']) for v in e.values() if v[L]}; t = re.sub(r'^[AB]', '', d['topo'][i]) if d['topo'] else ''; ditos = [chave(y) for y in re.sub(r' \([^)]*\)|\se\smais\s\d+$', '', t).split(', ')] if t and t != 'nenhum descritor' else []
+        aqui = {chave(v['nome']) for v in e.values() if v[L]}; t = re.sub(r'^[AB]', '', d['topo'][i]) if d['topo'] and aqui else ''; ditos = [chave(y) for y in re.sub(r' \([^)]*\)|\se\smais\s\d+$', '', t).split(', ')] if t else []   # sem descritor, o que está ali é a primeira impressão, conferida logo abaixo
         peso = {chave(v['nome']): (len(v[L]) * 10 + max({'forte': 3, 'média': 2, 'leve': 1}.get(m.get('intensidade'), 0) for m in v[L]) - (5 if all(m.get('certeza') == 'dúvida' for m in v[L]) else 0)) for v in e.values() if v[L]}
         if [peso.get(y, -1) for y in ditos] != sorted(peso.values(), reverse=True)[:3]: f.append('ordem na primeira tela, %s: «%s» × %s' % (L, t, peso))
         if len(ditos) != min(3, len(aqui)) or not set(ditos) <= aqui: f.append('primeira tela, %s: «%s» × %s' % (L, t, sorted(aqui)))
+    # sem descritor numa xícara, a primeira tela traz a primeira impressão dela, entre aspas; sem nada escrito, diz isso, a não ser que haja retrogosto
+    for i, L in enumerate('AB'):
+        if any(v[L] for v in e.values()) or not d['topo']: continue
+        t = reto(re.sub(r'^[AB]', '', d['topo'][i])); l = [y for y in (escrito(f2, 'livre', f2['alocacao'].index(L)).strip() for f2 in valem(s)) if y]; quer = '"' + reto(l[0][:90].strip() + ('…' if len(l[0]) > 90 else '')) + '"' + (' e mais %d' % (len(l) - 1) if len(l) > 1 else '') if l else '' if d['retro'][i] else 'provou, e nada veio' if any(f2['alocacao'].index(L) in f2.get('semImpressao', []) for f2 in valem(s)) else 'nada anotado'
+        if t != quer: f.append('primeira tela sem descritor, %s: «%s» × «%s»' % (L, t, quer))
+    # do pó ao frio: cada texto no seu momento e na sua torra, e a hora de cada um
+    M = momentos(s); cel = lambda t, nada, L: '"' + reto(t[L]) + '"' if t[L] else 'provou, e nada veio' if L in nada else 'não escrito'; pri = lambda k, q, f2: 'primeira impressão' if k == 'livre' and f2.get('provaEm') else q
+    quer = [[pri(k, q, f2)[0].upper() + pri(k, q, f2)[1:], cel(t, nada, 'A'), cel(t, nada, 'B')] for f2, k, q, t, nada in M]; tem = [[reto(y) for y in l] for l in d['mom']]
+    if quer != tem: f.append('do pó ao frio: %s' % ([(a, b) for a, b in zip(quer + [None] * len(tem), tem + [None] * len(quer)) if a != b][:2],))
+    quer = ['%s: %s.' % (f2['avaliador'], h) for f2, h in ((y, horas(s, y)) for y in valem(s)) if h]; tem = [reto(y) for y in d['crono'] if 'sem relógio.' not in reto(y) or ': ' in reto(y)]
+    if quer != tem: f.append('tempo desde a água: %s × %s' % (quer[:2], tem[:2]))
     r = retros(s)
     if bool(r) != any(d['retro']) or bool(r) != bool(d['det']): f.append('retrogosto: %s × %s' % (r, d['retro']))
     for i, L in enumerate('AB' if r else ''):
@@ -117,13 +151,18 @@ def confere(s, d, x=None):
         for k in ('comeco', 'fim'):
             q = [o[L].get(k) for _, o in r if L in o]; m = re.search(r'^retrogosto_%s_%s: (.*)$' % (L, k), x['md'], re.M)
             if (m and m[1].strip('"')) != (q[0] if q and len(set(q)) == 1 else None): f.append('nota .md, retrogosto de %s no %s: %s × %s' % (L, k, m and m[1], q))
-        m = re.search(r'^Procurados e não achados: (.*)$', x['resumo'], re.M); m = m and re.search(r'(?:^| · )em %s: (.*?)(?= · em B: |$)' % L, m[1]); falta = {chave(v['nome']) for v in e.values() if v['nao' + L] and not v[L]}
+        m = re.search(r'^Procurados e não achados: (.*)$', x['resumo'], re.M); m = m and re.search(r'(?:^| · )em %s: (.*?)(?= · em %s: |$)' % tuple(re.escape(s['par'][q]['ocr']) for q in (L, 'B')), m[1]); falta = {chave(v['nome']) for v in e.values() if v['nao' + L] and not v[L]}
         if (set(map(chave, m[1].split(', '))) if m else set()) != falta: f.append('resumo, procurados em %s: %s × %s' % (L, m and m[1], falta))
     # por que escolheu, ou por que não: quem não teve preferência não "escolheu nenhuma"
     pq = [(f2['avaliador'], f2['preferencia']['escolha'] if f2['preferencia']['escolha'] == 'nenhuma' else f2['alocacao'][int(f2['preferencia']['escolha'])], re.sub(r'\s+', ' ', f2['preferencia']['justificativa']).strip()) for f2 in valem(s) if f2['preferencia']['escolha'] is not None and f2['preferencia']['justificativa']]
     for av, k, y in pq:
         if '\nPor que %s (%s): "%s"' % ('não escolheu nenhuma' if k == 'nenhuma' else 'escolheu ' + k, av, y) not in x['resumo']: f.append('resumo, por que %s: %s' % (k, av))
-    linhas = list(csv.reader(io.StringIO(x['csv'].lstrip('\ufeff')))); cab = {l[0]: None for l in linhas if l}; reg = {'descritor': [], 'retrogosto': [], 'texto': []}
+    for f2, k, q, t, nada in M:   # uma linha por momento, no resumo e na nota .md, que o leva dentro
+        lin = '%s (%s): %s' % (q[0].upper() + q[1:], f2['avaliador'], ' · '.join(s['par'][L]['ocr'] + ' "' + re.sub(r'\s+', ' ', t[L]) + '"' if t[L] else s['par'][L]['ocr'] + ', nada veio' for L in 'AB' if t[L] or L in nada))
+        f += ['%s, %s: %s' % (o, q, lin[:80]) for o in ('resumo', 'md') if ('\n' + lin + '\n' if o == 'resumo' else lin) not in x[o] + '\n']
+    if len(re.findall(r'(?m)^(?:%s) \(' % '|'.join(n[0].upper() + n[1:] for _, n in MOMENTOS), x['resumo'])) != len(M): f.append('resumo: momentos a mais')
+    f += ['resumo, tempo de ' + f2['avaliador'] for f2 in valem(s) if f2.get('provaEm') and horas(s, f2) and '\nTempo desde a água (%s): %s\n' % (f2['avaliador'], horas(s, f2)) not in x['resumo'] + '\n']
+    linhas = list(csv.reader(io.StringIO(x['csv'].lstrip('\ufeff')))); cab = {l[0]: None for l in linhas if l}; reg = {'descritor': [], 'retrogosto': [], 'texto': [], 'tempo': []}
     for l in linhas:
         if l and l[0] in reg:
             if cab[l[0]] is None: cab[l[0]] = l
@@ -133,13 +172,18 @@ def confere(s, d, x=None):
     if quer != tem: f.append('CSV, descritores: %s' % [y for y in quer if y not in tem][:3])
     quer = sorted((av, L, '%g' % seg(q) if q.get('tempos') else '', str(q.get('limpeza', '')), ', '.join(q.get('fica', [])), q.get('agrado', ''), q.get('comeco', ''), q.get('fim', ''), '; '.join('%s %g' % (x, v) for x, v in ondas(q) if v is not None)) for av, o in r for L, q in o.items()); tem = sorted((l['avaliador'], l['amostra'], l['segundos'] and '%g' % float(l['segundos']), l['limpeza_0_3'], l['fica'], l['agrado'], l['no_comeco'], l['no_fim'], l['quando_s']) for l in reg['retrogosto'])
     if quer != tem: f.append('CSV, retrogosto: %s × %s' % (quer[:2], tem[:2]))
-    quer = sorted((f2['avaliador'], f2['alocacao'][p], t, f2[c][str(p)].strip()) for f2 in valem(s) for c, t in (('livre', 'impressão livre'), ('esfriar', 'ao esfriar')) for p in (0, 1) if f2[c][str(p)].strip()); tem = sorted((l['avaliador'], l['amostra'], l['quando'], l['texto'].strip()) for l in reg['texto'] if not l['quando'].startswith('por que'))
-    if quer != tem: f.append('CSV, textos: %s × %s' % (quer[:2], tem[:2]))
+    quer = sorted((f2['avaliador'], L, q + ('' if t[L] else ' (provou, e nada veio)'), t[L]) for f2, k, q, t, nada in M for L in 'AB' if t[L] or L in nada); tem = sorted((l['avaliador'], l['amostra'], l['quando'], l['texto'].strip()) for l in reg['texto'] if not l['quando'].startswith('por que'))
+    if quer != tem: f.append('CSV, textos: %s' % [y for y in quer + tem if (y in quer) != (y in tem)][:3])
+    num = lambda v: '' if v is None else '%g' % v; crono = [(f2['avaliador'], *(num(f2.get(k)) for k in ('minInicio', 'minMorna', 'minFria', 'minFim', 'liberada')), num(([y for y in s['desc'].get('sorteios') or [] if y['t'] <= f2.get('criadaEm', 0)] or [{}])[-1].get('acerto')), 'nao' if s.get('semRelogio') else 'sim') for f2 in valem(s) if f2.get('provaEm')]
+    tem = [(l['avaliador'], *(l[k] and '%g' % float(l[k]) for k in ('primeira_prova_min', 'morna_min', 'quase_fria_min', 'ficha_travada_min', 'aberta_a_mao_min', 'relogio_acertado_s')), l['relogio']) for l in reg['tempo']]
+    if crono != tem: f.append('CSV, tempo: %s × %s' % (crono[:2], tem[:2]))
     p1 = sorted((av, '' if k == 'nenhuma' else k, 'por que não escolheu nenhuma' if k == 'nenhuma' else 'por que escolheu', y) for av, k, y in pq); tem = sorted((l['avaliador'], l['amostra'], l['quando'], re.sub(r'\s+', ' ', l['texto']).strip()) for l in reg['texto'] if l['quando'].startswith('por que'))
     if p1 != tem: f.append('CSV, por quê: %s × %s' % (p1[:2], tem[:2]))
     if [y for y in quer if re.sub(r'\s+', ' ', y[3]) not in x['resumo']]: f.append('resumo sem a impressão escrita')
     j = json.loads(x['json']); an = j['analise']
     if sorted(chave(y['nome']) for y in an['notas']) != sorted(e) or bool(an['retrogosto']) != bool(r) or sorted(str(z.get('tracos')) for y in an['notas'] for L in 'AB' for z in y[L]) != sorted(str(z.get('tracos')) for v in e.values() for L in 'AB' for z in v[L]): f.append('JSON')
+    tem = [(q['avaliador'], y['momento'], y['A'], y['B'], y.get('nada_veio') or []) for q in an.get('momentos') or [] for y in q['textos']]; quer = [(f2['avaliador'], q, t['A'], t['B'], nada) for f2, k, q, t, nada in M]
+    if tem != quer: f.append('JSON, momentos: %s' % [y for y in quer + tem if (y in quer) != (y in tem)][:2])
     return f
 
 
@@ -169,6 +213,9 @@ async def relato(nav, url, Tela, gerado, captura):
             quer = sorted((med(s, 'A'), med(s, 'B')) for s in ss.values()); tem = sorted(tuple('%g' % float(l['retrogosto_%s_s' % L]) if l['retrogosto_%s_s' % L] else '' for L in 'AB') for l in linhas); t.ok('e os segundos do retrogosto', quer == tem and any(a for a, _ in quer), [quer[:4], tem[:4]])
             um = lambda s, L, k: (lambda q: q[0] or '' if q and len(set(q)) == 1 else '')([o[L].get(k) for _, o in retros(s) if L in o]); cab = ['retrogosto_%s_%s' % (L, k) for k in ('comeco', 'fim') for L in 'AB']; quer = sorted(tuple(um(s, L, k) for k in ('comeco', 'fim') for L in 'AB') for s in ss.values()); tem = sorted(tuple(l.get(c, '?') for c in cab) for l in linhas)
             t.ok('e se agrada no começo e no fim', quer == tem and any(any(x) for x in quer), [quer[-3:], tem[-3:]])
+            col = lambda q, L: chave(q).replace(' ', '_') + '_' + L; cab = [(k, q, L, col(q, L)) for k, q in MOMENTOS for L in 'AB']; junto = lambda s, k, L: ' | '.join(y for y in (re.sub(r'\s+', ' ', escrito(f, k, f['alocacao'].index(L))).strip() for f in valem(s)) if y)   # uma linha por sessão: a quebra de quem escreveu vira espaço
+            quer = sorted([junto(s, k, L) for k, _, L, _ in cab] + [' | '.join('%g' % f['minInicio'] for f in valem(s) if f.get('provaEm') and f.get('minInicio') is not None)] for s in ss.values()); tem = sorted([l.get(c, '?') for *_, c in cab] + [l.get('min_primeira_prova', '?')] for l in linhas)
+            t.ok('e o que se escreveu em cada momento, do pó ao frio, na coluna da torra certa', quer == tem and all(any(l[i] for l in quer) for i, (k, *_) in enumerate(cab) if k != 'cafe'), [next(((a, b) for a, b in zip(quer, tem) if a != b), ''), [c for i, (*_, c) in enumerate(cab) if not any(l[i] for l in quer)]])
             # entre sessões: em quantas xícaras o fim agradou menos que o começo, café por café. Demonstração e o que não foi revelado ficam de fora
             v = [(s['par'][L]['ocr'], o[L]) for s in ss.values() for _, o in retros(s) for L in o if o[L].get('comeco') and o[L].get('fim')]; pior = [(c, q) for c, q in v if GRAU.index(q['fim']) < GRAU.index(q['comeco'])]
             d = await t.js("async()=>{ await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]'); await tap('[data-act=\"demo\"]'); await w(200); await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]'); const e=document.querySelector('details[data-key=\"hist-fim\"]'); if(!e) return null; e.open=true; return { txt:e.textContent.replace(/\\s+/g,' '), cafes:[...e.querySelectorAll('.aprend')].map(x=>[x.querySelector('h3').textContent,[...x.querySelectorAll('.cafe-fim')].map(y=>y.textContent)]) }; }")
@@ -189,11 +236,11 @@ async def relato(nav, url, Tela, gerado, captura):
             await t.js("async()=>{ await tap('.modal [data-nk=\"certeza\"][data-nv=\"dúvida\"]'); await tap('.modal [data-nk=\"intensidade\"][data-nv=\"forte\"]'); await tap('#notaPronto'); await tap('#btnRever'); }")
             await t.pg.select_option('.modal [data-rvk="caramelo"][data-rvpos="1"]', 'nao'); await t.pg.select_option('.modal [data-rvk="rosa"][data-rvpos="1"]', 'aumentou')
             await t.js("""async()=>{ await tap('.modal [data-act="fechar"]'); await tap('#btnFichaVoltar'); await tap('#btnRetro'); await tap('#btnGole'); await w(1300); await tap('#btnGole'); await tap('.modal [data-rk="limpeza"][data-rv="2"]'); await tap('.modal [data-rk="fica"][data-rv="secura"]'); await tap('.modal [data-act="fechar"]');
-              await tap(prox()); await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref="1"]'); await tap('#btnTravarFicha'); await tap('[data-lado="1"]'); await tap('#btnLadoOk'); await tap('#btnRevelar'); await tap([...document.querySelectorAll('.modal button')].find(b=>b.textContent.trim()==='Revelar')); await w(600); }""")
+              await tap(prox()); await tap(prox()); await tap('#btnFichaOk'); await tap('[data-pref="1"]'); await tap('#btnTravarFicha'); await esquerda('B'); await revela(); await w(600); }""")
             s = (await t.store())['sessoes'][-1]; d = await t.js(LE); f = confere(s, d); e = conta(s); L = s['desc']['fichas'][0]['alocacao'][0]
             t.ok('do começo ao fim, cada coisa na xícara certa', not f and {k: (len(v['A']), len(v['B'])) for k, v in e.items()} == {k: ((1, 0) if (L == 'A') == (k != 'rosa') else (0, 1)) for k in ('caramelo', 'frutado', 'rosa')}, [f, e])
             topo = d['topo']['AB'.index(L)]; t.ok('na primeira tela, o que está em dúvida vem por último e continua em dúvida', topo == L + 'Caramelo, Frutado (bem madura, escura; em dúvida)', d['topo'])
-            t.ok('o retrogosto vira pista, com o próximo dado a medir', 'secura no final em ' + L in d['tela'] and 'retrogosto' in d['tela'], d['tela'][-900:]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
+            t.ok('o retrogosto vira pista, com o próximo dado a medir', 'secura no final em ' + s['par'][L]['ocr'] in d['tela'] and 'retrogosto' in d['tela'], [s['par'][L]['ocr'], re.findall(r'.{40}secura.{60}', d['tela'])]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
     async def venda():
         """a descrição para o cliente: editar, sair, recarregar, copiar e voltar à sugestão"""
@@ -221,13 +268,13 @@ async def relato(nav, url, Tela, gerado, captura):
               const hip=(...fs)=>{ const s=JSON.parse(JSON.stringify(s0)); s.desc.fichas=fs; s.desc.revelada=true; return AN.hypotheses(s).map(h=>h.amostra+' '+h.chave+' '+h.observado); }, d=(termo,x)=>Object.assign({pos:0,termo,familia:null,fase:'sabor',intensidade:'',origem:'guia'},x);
               return { retro:hip(f({retrogosto:{0:{fica:['secura','queimado','doçura']}}})), papel:hip(f({descritores:[d('Papel / papelão')]})), familia:hip(f({descritores:[d('Vegetal',{nivel:'familia',familia:'Vegetal'})]})), cinza:hip(f({descritores:[d('Cinza')]})),
                 uma:hip(f({descritores:[d('Papel / papelão')],retrogosto:{0:{fica:['papel']}},sinais:{0:{estado:'registrado',itens:[{sinal:'papel',fase:'sabor',intensidade:'leve'}]},1:{estado:'nenhum',itens:[]}}})), duvida:hip(f({descritores:[d('Papel / papelão',{certeza:'dúvida'})]})), antiga:hip(f({descritores:[d('Papel / papelão',{origem:undefined})]})), nada:hip(f({descritores:[d('Mel')],retrogosto:{0:{fica:['doçura'],limpeza:3}}})) }; }""")
-            t.ok('secura e queimado no retrogosto', [x.split()[:2] for x in r['retro']] == [['B', 'facing'], ['B', 'overdev']] and all('queimado em B' in x and 'retrogosto' in x for x in r['retro']) and 'secura no final em B' in r['retro'][0], r['retro'])
-            t.ok('descritor que é um sinal conta como o sinal, na xícara dele', 'papel em B (1 de 1 ficha)' in ' '.join(r['papel']) and 'subdev' in ' '.join(r['familia']) and 'vegetal em B' in ' '.join(r['familia']) and 'cinza em B' in ' '.join(r['cinza']), [r['papel'], r['familia'], r['cinza']])
+            t.ok('secura e queimado no retrogosto', [x.split()[:2] for x in r['retro']] == [['B', 'facing'], ['B', 'overdev']] and all('queimado em X2' in x and 'retrogosto' in x for x in r['retro']) and 'secura no final em X2' in r['retro'][0], r['retro'])
+            t.ok('descritor que é um sinal conta como o sinal, na xícara dele', 'papel em X2 (1 de 1 ficha)' in ' '.join(r['papel']) and 'subdev' in ' '.join(r['familia']) and 'vegetal em X2' in ' '.join(r['familia']) and 'cinza em X2' in ' '.join(r['cinza']), [r['papel'], r['familia'], r['cinza']])
             t.ok('dito em três lugares, conta uma vez', len(r['uma']) == 1 and '1 de 1 ficha' in r['uma'][0], r['uma']); t.ok('em dúvida, de sessão antiga ou doçura não viram hipótese', not r['duvida'] and not r['antiga'] and not r['nada'], [r['duvida'], r['antiga'], r['nada']])
             o = json.loads(gerado); com = [s for s in o['sessoes'] if s['torra']['A'].get('importado') and s['torra']['B'].get('importado') and valem(s)]; mesmos = [s for s in com if s['torra']['A']['importado']['data'][:10] == s['torra']['B']['importado']['data'][:10] and len(s['torra']['A']['importado']['data']) > 10]; await t.guarda(gerado); await t.abre(); f = []
             for s in com[:8]:
                 await t.js(ABRE, s['id']); a = (await t.js(LE))['alt'].replace('\xa0', ' '); da, db = (s['torra'][L]['importado']['data'] for L in 'AB'); m = lambda x: int(x[11:13]) * 60 + int(x[14:16])
-                if s in mesmos and da != db: p, q, h, dif = ('A', 'B', da, m(db) - m(da)) if db > da else ('B', 'A', db, m(da) - m(db)); quer = 'Ordem das torras: %s às %d:%s, %s %s depois' % (p, int(h[11:13]), h[14:16], q, '%d min' % dif if dif < 60 else '%d h' % (dif // 60) + (' %d min' % (dif % 60) if dif % 60 else '')); f += [] if quer in a and 'ordem trocada' in a else [quer + ' × ' + a[:300]]
+                if s in mesmos and da != db: cA, cB = (s['par'][x]['ocr'] for x in 'AB'); p, q, h, dif = (cA, cB, da, m(db) - m(da)) if db > da else (cB, cA, db, m(da) - m(db)); quer = 'Ordem das torras: %s às %d:%s · %s, %s depois' % (p, int(h[11:13]), h[14:16], q, '%d min' % dif if dif < 60 else '%d h' % (dif // 60) + (' %d min' % (dif % 60) if dif % 60 else '')); f += [] if quer in a and 'ordem trocada (%s antes de %s)' % (q, p) in a else [quer + ' × ' + a[:300]]
                 elif 'Ordem das torras' in a: f.append('dias diferentes: ' + a[:200])
             t.ok('a ordem das torras do mesmo dia entra nas outras explicações (%d de %d pares)' % (len(mesmos), len(com)), com and mesmos and not f, f or [len(com), len(mesmos)]); t.ok('console sem erros', not t.erros, t.erros); return t.saida
 
