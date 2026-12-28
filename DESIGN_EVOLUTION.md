@@ -48,7 +48,7 @@ O pedido tinha duas partes. A primeira: um instrutor de bancada, que leve até o
 | "Não consigo identificar a xícara": as notas ficam guardadas pela posição, fora da análise, até alguém saber | torra que ninguém leu não se inventa |
 | Marcas iguais, parecidas ("7" e "OCR 7") ou com o código da outra torra são recusadas; "966" e "996" pedem um traço embaixo | é ali que a troca começa |
 | **Uma tela só, do pó à primeira prova**, conduzida pelo relógio: fragrância, infusão, quebra, aroma, primeira prova. Muda a instrução, o campo e o que o botão diz, sem trocar de tela | quem está com a colher na mão olha e sabe o que fazer, em qual xícara, quanto falta e o que vem depois |
-| **Antes dos 8:00 a primeira prova não abre,** e o botão diz por quê. Cada xícara conta o que falta. "Provar já" abre antes, com uma pergunta, e deixa registro | é a hora em que o café já não queima. A impressão que se escreve antes de provar não é impressão |
+| **Antes dos 8:00 a primeira prova não abre,** e o botão diz por quê. Cada xícara conta o que falta. "Provar antes dos 8:00" pergunta uma vez, abre e deixa registro | é a hora em que o café já não queima. A impressão que se escreve antes de provar não é impressão |
 | Cheiro do pó, por cima da crosta, ao quebrar e o que sobe pelo nariz depois do gole: um campo de cada, por xícara, todos opcionais | são percepções diferentes, e a norma as pede separadas. No relatório, "Do pó ao frio" |
 | O guia, a biblioteca e as notas só abrem depois da impressão das duas. "Nada me veio" é resposta, e fica escrita | a primeira impressão só existe uma vez |
 | A etapa que muda não tira o campo de quem escreve: o que passou se recolhe quando se larga | o aviso não pode custar a anotação |
@@ -68,7 +68,7 @@ O pedido tinha duas partes. A primeira: um instrutor de bancada, que leve até o
 | Medida | v2.36 | v2.37 |
 |---|---|---|
 | Resultado trocado de quem escreve o código na xícara e responde pela ordem | 1 em 2 sessões | nenhuma: não há mais número para traduzir |
-| Primeira impressão antes dos 8:00 | a qualquer minuto, sem aviso | só por escolha, "Provar já" ou "Seguir sem relógio", e fica no relatório |
+| Primeira impressão antes dos 8:00 | a qualquer minuto, sem aviso | só por escolha, "Provar antes dos 8:00" ou "Seguir sem relógio", e fica no relatório |
 | Lugar para os cheiros | nenhum | 4 por xícara, opcionais |
 | Caminho mais curto até a decisão, sozinho, A/B, com relógio | 20 toques, 5 campos | 18 toques, 5 campos |
 | Hora da prova | quando a tela abriu | quando se escreveu a primeira impressão |
@@ -93,7 +93,7 @@ O pedido tinha duas partes. A primeira: um instrutor de bancada, que leve até o
 ### Decisões
 
 - **O app não troca de tela sozinho.** Aos 8:00 ele avisa e abre os campos no lugar.
-- **A espera tem saída.** "Provar já" pergunta uma vez. Quem segue sem relógio não espera nada, e o relatório diz que não há hora.
+- **A espera tem saída.** "Provar antes dos 8:00" pergunta uma vez. Quem segue sem relógio não espera nada, e o relatório diz que não há hora.
 - **Sozinho, no triângulo e nos pares, o fundo leva número,** e a tela diz por quê: no triângulo duas xícaras têm a mesma torra, e nos pares o código contaria a resposta antes do fim da série.
 - **As duas opções da revelação ficam uma embaixo da outra.** Lado a lado, o botão da esquerda pareceria a xícara da esquerda.
 - **Nenhuma sessão antiga é corrigida pelo app.** As que podem ter saído trocadas pedem conferência no Histórico: está certo, estava trocado, não sei dizer.
@@ -128,7 +128,7 @@ Pelo critério do topo, a v2.36 estava com notas altas demais: os defeitos já e
 | Teste | O que mudou | Por quê |
 |---|---|---|
 | `relogio` `retomar` `toques390` `saidas` `acesso` `agenda` `digita` `guia` | entre a montagem e as notas há a bancada, e a água se serve nela | embaralha-se antes da água |
-| os que provam no triângulo e nos pares | esperam os 8:00, tocam em "Provar já" ou dizem que seguem sem relógio | a pergunta só abre na hora |
+| os que provam no triângulo e nos pares | esperam os 8:00, tocam em "Provar antes dos 8:00" ou dizem que seguem sem relógio | a pergunta só abre na hora |
 | `comparar` `decide_cmp` `regua` | as frases da versão velha passam por uma lista de 58 trocas de letra por código (`frases_v37.json`) antes de comparar; o resto continua igual, letra por letra | as frases dizem o código da torra |
 | `relato` | conta também os cheiros, a hora do gole e os três momentos | dado novo na ficha |
 | `ajuda390` `ajuda768` · `primeirouso` | duas ajudas a mais, uma para cada espera · 15 porquês, e não 14 | telas novas; entrou "Por que esperar os 8 minutos" |

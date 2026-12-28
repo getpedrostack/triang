@@ -10,7 +10,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 **O problema.** Dois, trazidos do uso. No fim da prova o app perguntava "Qual fundo estava à esquerda? Fundo 1 ou Fundo 2", e só na montagem dizia que torra era cada número. E, aos 4 minutos, a tela já pedia a primeira impressão, enquanto o relógio mandava esperar até os 8. A intenção original da tela era boa, escrever com as próprias palavras antes de ver qualquer lista, mas em lugar nenhum estava dito quando.
 
-**Mudança aplicada.** No fundo da xícara vai o código da torra, ou a marca que a pessoa usar, e a revelação pergunta pelo que está escrito ali. O relógio conduz a prova: cheirar o pó, esperar, quebrar a crosta, cheirar enquanto esfria e, aos 8:00, provar. Antes disso a primeira prova não abre, salvo por escolha ("Provar já", "Seguir sem relógio"), que fica registrada. Cada cheiro tem o seu lugar. "Como fazer?" ensina a técnica em cada tela. Motivos, norma e decisões em `DESIGN_EVOLUTION.md`.
+**Mudança aplicada.** No fundo da xícara vai o código da torra, ou a marca que a pessoa usar, e a revelação pergunta pelo que está escrito ali. O relógio conduz a prova: cheirar o pó, esperar, quebrar a crosta, cheirar enquanto esfria e, aos 8:00, provar. Antes disso a primeira prova não abre, salvo por escolha ("Provar antes dos 8:00", "Seguir sem relógio"), que fica registrada. Cada cheiro tem o seu lugar. "Como fazer?" ensina a técnica em cada tela. Motivos, norma e decisões em `DESIGN_EVOLUTION.md`.
 
 | Medida | v2.36 | v2.37 |
 |---|---|---|

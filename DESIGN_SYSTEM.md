@@ -259,7 +259,7 @@ Desde a v2.37, é o relógio que conduz: a pessoa olha a tela e sabe o que fazer
 | `.linha-e` | a linha de etapas, dentro do relógio: o que passou é traço cheio, a de agora tem a cor da ação, o que falta é traço vazado. Os nomes aparecem onde cabem (seção 3); onde não cabem, só o da etapa de agora, ao lado da hora. No computador, uma lista em pé |
 | `.xprova` | o bloco de cada xícara: o mesmo tamanho, a mesma ordem e a mesma cor nas duas, e o nome é o lado. Mostra só o campo do momento; os de antes ficam atrás de "Completar os cheiros" |
 | `.prazo` | "Prova em 2:28", com o cadeado; "Pode provar", na cor da ação. Fechada a prova, a contagem nunca mostra 0:00 |
-| `#btnLivreOk` | fechado, diz por quê: "Primeira prova aos 8:00". "Provar já" abre antes: pergunta uma vez, diz o risco e deixa registro |
+| `#btnLivreOk` | fechado, diz por quê: "Primeira prova aos 8:00". "Provar antes dos 8:00", logo acima, pergunta uma vez, diz o risco e deixa registro |
 | `vEspera` | a mesma espera no triângulo e nos pares: a pergunta só aparece aos 8:00. Se quem montou esqueceu o relógio, quem prova diz antes se a água já foi servida, e há quanto tempo; essa tela nunca leva ao mapa |
 | `openAcerto` | "Acertar o relógio", de 30 em 30 s, para quem esqueceu de tocar ou tocou cedo. A água nunca cai depois do primeiro gole, e quem provou sem o relógio não o liga depois: a hora seria inventada |
 | `COMO_FAZER` · `openComo` | "Como fazer?", em toda tela da prova: como, por que importa e o que observar. Antes da impressão livre, nenhum nome de sabor |
