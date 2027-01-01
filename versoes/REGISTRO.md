@@ -4,6 +4,42 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ---
 
+## 2026-12-31 · rodada 38 · v2.37 → v2.38 (`index.html`)
+
+**Origem → entrega.** `index.html` v2.37 (md5 486f08cc, no ar; arquivado como `versoes/index_v2-37_486f08cc.html`) → `index.html` v2.38 (md5 cfbea2b3). Commit `25a8b5d`. **Não publicada:** no ar continua a v2.37.
+
+**O problema.** A hora de cada etapa da prova já se gravava, e o relatório só dizia "até a água" e "da água à revelação": dava para saber que a prova levou 26 min, e não onde. Para medir, percorri a 371 × 372 como quem nunca montou uma mesa, com os arquivos de torra reais, relógio e notas simulados. No caminho apareceu o que pesa mais: a montagem mandava moer a dose de cada torra, e não dizia para purgar o moedor entre elas. O resto de uma torra na xícara da outra encolhe a diferença que a prova procura.
+
+**Mudança aplicada.** A montagem começa por "Ligue a chaleira agora" e diz "Moa uma torra por vez: um pouco no lixo, depois cada dose na sua xícara", com "Como fazer?" à mão. Sozinho, a tela fica acesa desde ali. O relatório mostra o tempo em quatro faixas na mesma escala, com a marca dos 30 min, quanto se ficou em cada tela da ficha e, se passou da meta, onde há o que ganhar. Uma interrupção se desconta em "Descontar uma pausa". O Histórico junta o costume de cada etapa, e a configuração o mostra ao lado da estimativa. Motivos e decisões em `DESIGN_EVOLUTION.md`.
+
+| Medida | v2.37 | v2.38 |
+|---|---|---|
+| partes em que o relatório divide o tempo de uma A/B | 2 | 4, e mais as telas da ficha |
+| na montagem, o que se faz antes de moer | nada sobre chaleira nem purga | os dois, em ordem |
+| caminho da 371 × 372, sozinho, do início ao relatório | 34 toques, 9 campos, 3.409 palavras | 34 toques, 9 campos, 3.425 palavras |
+| processador: abrir o app · Histórico com 48 sessões · relatório | 119 · 34 · 62 ms | 123 · 36 · 61 ms |
+| página · comprimida | 990 · 328 KB | 1.009 · 335 KB |
+
+**A pergunta era de tempo, e o achado foi a purga.** Nenhum teste podia acusar: a tela fazia tudo o que dizia, e o que faltava era na mão de quem monta. **Percorrer a prova perguntando, a cada tela, "o que as minhas mãos fazem agora?" mostra o que a auditoria não vê.**
+
+**"Nenhuma tela dizia" era falso.** Ao escrever este registro, fui conferir, e a purga estava em três lugares: uma dobra da configuração, a conta de café do plano e a ajuda. Faltava onde se mói. **Antes de escrever que algo não existe, procurar: às vezes o defeito é o lugar.**
+
+**A primeira frase da purga podia ser lida ao contrário.** "De cada torra, moa um pouco e jogue fora. Depois, a dose" cabe em quem purga as duas e só então mói as duas, o que não limpa nada. Ficou "uma torra por vez". **Instrução de bancada se lê procurando o jeito errado de cumpri-la.**
+
+**Dois passos a mais empurraram o resto.** Três roteiros acusaram: os passos dos pares fora da primeira tela, o relógio do triângulo deitado, o "Vou usar outra marca" atrás do botão. Encolheu o texto, não a exigência. E a conferência da primeira tela não conhecia o celular de quem usa, 53 px mais baixo que o do roteiro: agora conhece (`primeira393`).
+
+**O mesmo número, dito de dois jeitos, precisa fechar.** Com a pausa na prova, as telas da ficha somavam mais que a etapa em cima delas. Os números estavam certos, e a tela parecia errada. Uma linha diz que a pausa está dentro de uma delas.
+
+**Defeitos plantados: 54, e 5 passaram da primeira vez.** O furo era do teste: a montagem mais longa era sempre a primeira; as sessões geradas com triângulo não tinham hora, nem havia mesa sem a hora da água; no CSV ninguém conferia de quando a quando ia cada faixa; a frase comprida dos pares ainda cabia no tamanho em que se conferia. Hoje os 54 são acusados.
+
+**Evidência.** Bateria inteira duas vezes (88 roteiros na segunda, com uma acusação, corrigida: os nove roteiros que desenham ou comparam o relatório passam no arquivo final). Sem navegador, 723 conferências e 0 falhas. Em 4.000 sessões geradas, a mesma decisão e a mesma confiança da v2.37. Sessões feitas na v2.37 abrem e seguem na v2.38 (`atualizar`), e o app abre sem internet (`semrede`).
+
+**Limites.** Ninguém fez um cupping com esta versão: os minutos passaram no relógio do teste, e as notas são simuladas. Quanto o EK43 daqui retém de uma torra para a outra não foi medido. As quatro etapas existem nas provas da v2.37 em diante. Tudo no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+**Próxima oportunidade.** A 371 × 372, a partir de 01/01/2027: a primeira prova guiada de verdade e a primeira com as etapas medidas. Com três provas medidas, trocar a suposição de cada etapa pelo que se mediu. Depois, xícaras iguais escondidas no meio da prova, para saber quanto as notas de cada um variam sem que se saiba.
+
+---
+
 ## 2026-12-27 · rodada 37 · v2.36 → v2.37 (`index.html`)
 
 **Origem → entrega.** `index.html` v2.36 (md5 7bee594d, no ar; arquivado como `versoes/index_v2-36_7bee594d.html`) → `index.html` v2.37 (md5 486f08cc). Commit `805b85e`. **Publicado em 27/12/2026**, a pedido: a página no ar é idêntica à testada e não dá erro no console. Sem internet, uma prova inteira foi da água à revelação, com recarga no meio da infusão, e a torra certa ficou de cada lado. Feita duas vezes na v2.36, no mesmo endereço, a mesma prova deu as duas respostas, conforme o sorteio do "Fundo 1"; aberta na v2.37, só a que podia estar trocada pede conferência, e "Estava trocado" acerta a decisão e guarda a de antes. As outras sessões, a prova marcada e a tela clara chegam iguais, e uma série em pares pela metade segue até o relatório. Os cenários do pedido (esquerda 369 e esquerda 370, celular e tablet, com os códigos e com marcas próprias) e os minutos da prova guiada passaram também na página publicada. Notas simuladas, relógio do teste. `sw.js` não mudou.
