@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Triângulo OCR">
 <meta name="application-name" content="Triângulo OCR">
-<meta name="ocr-build" content="v2.37">
+<meta name="ocr-build" content="v2.38">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -268,8 +268,11 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-n
 .custo > span{flex:1 1 4.25rem}
 .chance{display:grid;grid-template-columns:minmax(0,1fr) 7rem;align-items:center;gap:var(--e3);max-width:25rem;margin-top:var(--e2);font:var(--t-apoio-f);font-variant-numeric:tabular-nums} @container pagina (width < 20rem){.chance{grid-template-columns:minmax(0,1fr);gap:var(--e1)}}
 .pc{position:relative;display:block;height:var(--e2);border-radius:var(--r1);background:var(--s3)} .pc u{position:absolute;inset:0 auto 0 var(--x);width:var(--w);border-radius:var(--r1);background:var(--ink-2)} .pc b{position:absolute;inset:calc(-1*var(--e1)) auto;left:var(--x);width:var(--traco-f);margin-left:calc(-1*var(--traco));background:var(--ink-3)}
-.pc b::after{content:attr(data-n);position:absolute;top:100%;left:0;color:var(--ink-3);font:var(--t-apoio);font-variant-numeric:tabular-nums} .pc b.fim::after{left:auto;right:0}
+.pc b::after{content:attr(data-n);position:absolute;top:100%;left:0;white-space:nowrap;color:var(--ink-3);font:var(--t-apoio);font-variant-numeric:tabular-nums} .pc b.fim::after{left:auto;right:0}
 .pc i{position:absolute;top:calc(-1*var(--traco-f));left:var(--x);width:var(--e3);height:var(--e3);margin-left:calc(var(--e3)/-2);border-radius:var(--rx);background:var(--ink);box-shadow:0 0 0 var(--traco-f) var(--bg)}
+/* onde foi o tempo: uma linha por etapa, na mesma régua. Barra curta tem 4 px e nunca passa da ponta */
+.etapas{display:grid;gap:var(--e3);max-width:32rem;padding-bottom:calc(1.25rem + var(--e1));font:var(--t-apoio);font-variant-numeric:tabular-nums} .etapas > div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:0 var(--e3);align-items:center} .etapas dt{color:var(--ink-2)} .etapas dd{display:grid;grid-template-columns:minmax(0,1fr) 4.5rem;gap:0 var(--e3);align-items:center} .etapas dd > span:last-child{text-align:right;white-space:nowrap}
+.etapas .pc u{left:min(var(--x),calc(100% - var(--e1)));min-width:var(--e1)} @container pagina (width < 20rem){.etapas > div{grid-template-columns:minmax(0,1fr);gap:var(--e1)} .etapas dd{gap:0 var(--e2)} .seg.quatro button{flex-basis:40%}}
 .pd .pc{margin:var(--e4) calc(var(--e3)/2) calc(1.25rem + var(--e3))} .pd .pc u{background:var(--contorno)} /* embaixo, a linha dos números */
 @media screen{.pd .pc{background:var(--s2)}} /* a faixa a 3 para 1 do trilho; no papel, s2 é branco */
 .o-m{width:var(--ico);height:var(--ico);border:var(--traco-f) solid var(--contorno);border-radius:var(--rx)}
@@ -416,7 +419,7 @@ details.x summary small{display:block;color:var(--ink-3)} details.x summary .pre
 .levanta > div{display:grid;justify-items:center;align-content:start;font:var(--t-apoio);color:var(--ink-3)} .levanta b{min-height:1.75rem;font:var(--t-secao);color:var(--ink)}
 .xlado{width:100%;max-width:clamp(72px,calc(40*var(--vh,1vh) - 180px),max(120px,7rem));margin-bottom:var(--e1);overflow:visible;fill:none;stroke:var(--contorno);stroke-linecap:round;stroke-linejoin:round} .xlado *{vector-effect:non-scaling-stroke;stroke-width:var(--traco-f)} .xlado .lig{stroke:var(--linha)} .xlado .corpo-x{fill:var(--s1)}
 .xlado.ergue :is(.corpo-x,.sobe){stroke:var(--acao)} .xlado.ergue .pe{stroke:var(--acao);stroke-width:var(--e1)}
-#ladoDica{min-height:2.5rem}
+#ladoDica{min-height:2.5rem} #marcaAviso:empty{display:none} @container pagina (width < 30rem){.disc.fundo{max-width:max(128px,7rem)}} /* no celular, os quatro passos da montagem inteiros acima do botão */
 .xicara{display:grid;justify-items:center;gap:var(--e1);padding:0;border:0;background:none;color:var(--ink-2);font:var(--t-apoio-f);cursor:pointer}
 .xicara .marca{position:absolute;right:4%;bottom:4%;display:grid;place-items:center;width:calc(2*var(--ico-p));height:calc(2*var(--ico-p));border-radius:var(--rx);background:var(--acao);color:var(--sobre-acao);box-shadow:0 0 0 var(--e1) var(--bg);opacity:0;transform:scale(.8);transition:opacity var(--d2) var(--curva),transform var(--d2) var(--curva)}
 .xicara .marca .ico{stroke-width:2.5}
@@ -498,7 +501,7 @@ input[type=range]:focus-visible{outline:none} input[type=range]:focus-visible::-
   #app{padding-top:var(--e3)} .faixa{margin-top:calc(-1*var(--e3))}
   .tela:is(.momento,:has(> .corpo,> .lado,> .depois)){display:grid;grid-template:repeat(5,auto) minmax(min-content,1fr)/minmax(16rem,2fr) minmax(0,3fr);gap:0 var(--e8)}
   .tela > *{grid-column:1} .tela > .faixa{grid-area:1/1/2/-1} .tela > :is(.faixa,.lado,.depois){margin-bottom:var(--e3)}
-  @container pagina (width < 40rem){.tela > .cab > .sobre > .trilha{display:none}}   /* "Rodada 2 de 12" já diz, e a linha a menos deixa o relógio inteiro */
+  @container pagina (width < 40rem){.tela > .cab > .sobre > .trilha{display:none}} .tela > .cab > .sobre:has(> .como) > .trilha{display:none}   /* "Rodada 2 de 12" já diz, e a linha a menos deixa o relógio inteiro */
   .tela > .cab{gap:var(--e1)} .tela > .cab > h1{font:var(--t-secao)} .tela > .cab > .lead{font:var(--t-apoio)}
   /* o apoio do título vai para o alto da coluna da direita, na altura dele, e o que se faz começa na linha do relógio */
   .tela:not(.momento,.setup) > .cab{display:contents} .tela:not(.momento,.setup) > .cab > .sobre{grid-area:2/1;margin-bottom:var(--e1)} .tela:not(.momento,.setup) > .cab > h1{grid-area:3/1;margin-bottom:var(--e3)} .tela:not(.momento,.setup) > .cab > .lead{grid-area:2/2/4/3;margin-bottom:var(--e3)}
@@ -594,7 +597,7 @@ table.t .tiny{font:var(--t-apoio)} :is(.rodadas,.descr) small{display:block;colo
 /* nome e valor: a diferença de torra alinhada à direita; a próxima batelada com o rótulo numa coluna */
 .difs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:var(--e1) var(--calha)} .difs > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--e4)} .difs dt{flex:1 1 6rem;color:var(--ink-2);overflow-wrap:break-word} .difs dd{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .prox{display:grid;gap:var(--e2)} .prox > div{display:flex;flex-wrap:wrap;gap:0 var(--e2)} .prox dt{flex:0 0 6rem;color:var(--ink-3)} .prox dd{flex:1 1 10rem;min-width:0}   /* sem 10rem para o texto, o rótulo fica em cima */
-:is(.quick li > span,.linhas > p,.difs dt,.prox dd)::first-letter{text-transform:uppercase}
+:is(.quick li > span,.linhas > p,.difs dt,.prox dd,.etapas dt)::first-letter{text-transform:uppercase}
 @container pagina (width >= 33rem){.quick li{grid-template-columns:max(160px,8rem) minmax(0,1fr);gap:var(--calha)}} @media (min-width:600px){.verdict > .decide{padding:var(--e6)} .dec{font:var(--t-corpo)}}
 @media (min-width:1248px){
   .rel-topo{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--e16);align-items:start}
@@ -834,6 +837,8 @@ html:not(.tem-copia) .com-copia{display:none}
     direcao: d => d == null ? null : d >= REGRAS.CORTE_DELTA ? 'mais' : d <= -REGRAS.CORTE_DELTA ? 'menos' : 'igual',
     /* janela de prova, em min desde a água: começa aos 8 (marca prática, herdada do protocolo antigo da SCA; a norma de hoje fala em uns 70 °C) e fecha aos 14 (regra do app) */
     JANELA: Object.freeze([8, 14]),
+    /* bancada (v2.38): a meta de quem prova, em min do plano travado à revelação, e como ela se reparte entre as etapas. A repartição é regra do app, a conferir com as provas medidas: só diz onde procurar tempo */
+    META_MIN: 30, BANCADA: Object.freeze({ montar: 8, esperar: 8, provar: 12, revelar: 2 }),
     /* retrogosto: até quantos segundos de diferença a mão e o critério de quem para o relógio já explicam. Suposição do app, ainda não medida */
     RUIDO_SEG: 6,
     /* prova em pares (desde a v2.32). MESA: três pares, seis xícaras, é o que se prova entre 8 e 14 min da água antes de uma atrapalhar a outra (regra do app).
@@ -2402,6 +2407,62 @@ html:not(.tem-copia) .com-copia{display:none}
     const s = Math.abs(t.acerto || 0); return [l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0] || (t.semRelogio ? 'sem relógio' : ''), t.tela != null ? 'o primeiro gole não se registrava' : '',
       t.liberada != null ? 'a prova foi aberta à mão aos ' + fmtNum(t.liberada) + ' min' : '', s >= 1 ? 'relógio acertado à mão em ' + (t.acerto < 0 ? '−' : '+') + Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : ''].filter(Boolean).join(' · ');
   }
+  /* ---------- onde foi o tempo da bancada (v2.38) ----------
+     Do plano travado à revelação, com as horas que a sessão já guarda: o plano, a água de cada par, o primeiro gole e a trava de cada ficha. Cada minuto cai numa etapa só, e a soma é o total.
+     A hora que falta não se inventa: as etapas que ela separaria saem juntas (k com "+"). A pausa é a que a pessoa registra: a tela apagada não diz nada, porque durante a montagem é o normal */
+  const ETAPA = { montar: 'montagem', esperar: 'espera', provar: 'prova e notas', revelar: 'revelação', 'montar+esperar': 'até a primeira prova', 'esperar+provar': 'espera e prova', 'montar+esperar+provar': 'até travar a ficha' };
+  const etapasDe = (l, nomes) => { const r = []; l.forEach(([k, a, z]) => { if (!(z > a)) return; let e = r.find(x => x.k === k); if (!e) r.push(e = { k, nome: nomes[k], min: 0, faixas: [] }); e.min += z - a; e.faixas.push([a, z]); }); return r.length ? r : null; };
+  const limpaPausa = p => p && typeof p.min === 'number' && p.min > 0 && p.min <= 1e4 && Object.keys(R.BANCADA).includes(p.onde) ? { min: p.min, onde: p.onde } : null;
+  const mesaMedida = m => m.ini && m.fim > m.ini && m.fim - m.ini <= 72e5;   /* a mesa da prova em pares, da montagem à última resposta */
+  function bancada(s) {
+    if (!s || s.origem !== 'v3' || s.demo) return null;
+    const emMin = ms => ms / 60000;
+    /* em pares, cada mesa é uma bancada, em geral no dia dela: vale a média das mesas */
+    if (s.dir) {
+      const M = s.dir.revelado || s.status === 'interrompida' ? s.dir.mesas.filter(mesaMedida) : [], G = M.filter(m => m.aguaEm >= m.ini && m.aguaEm <= m.fim), media = (l, f) => l.length ? emMin(l.reduce((t, m) => t + f(m), 0) / l.length) : null; if (!M.length) return null;
+      const total = media(M, m => m.fim - m.ini), preparo = media(G, m => m.aguaEm - m.ini);
+      return { total, decorrido: total, pausa: 0, preparo, prova: media(G, m => m.fim - m.aguaEm), mesas: M.length, pares: 0, fichas: 0, triades: 0, valida: true,
+        etapas: G.length < M.length ? null : etapasDe([['montar', 0, preparo], ['esperar+provar', preparo, total]], { montar: ETAPA.montar, 'esperar+provar': 'da água à última resposta' }) };
+    }
+    const D = s.desc, ini = s.criadaEm, fim = D.reveladaEm || (s.modulos.tri ? s.tri.reveladoEm : null); if (!ini || !fim || fim <= ini) return null;
+    const aguas = (D.sorteios || []).map(x => x.aguaEm).concat(D.aguaEm).filter(x => x && x >= ini && x <= fim), agua = aguas.length ? Math.min(...aguas) : null, l = []; let cur = ini, par;
+    const ate = (k, t) => { if (t > cur) { l.push([k, emMin(cur - ini), emMin(t - ini)]); cur = t; } };
+    /* com triângulo não há etapas: a série atravessa dias */
+    if (!s.modulos.tri) D.fichas.filter(f => f.travada && f.travadaEm > ini && f.travadaEm <= fim).sort((a, b) => a.travadaEm - b.travadaEm).forEach((f, i) => {
+      const so = C.sorteioDe(s, f), novo = !i || so !== par, t = f.travadaEm, cabe = x => x > cur && x <= t; par = so;   /* no mesmo par, quem prova depois não monta de novo */
+      const hora = (so && so.aguaEm) || D.aguaEm, serviu = novo && cabe(hora), falta = novo && !serviu ? 'montar+' : ''; if (serviu) ate('montar', hora);
+      if (cabe(f.provaEm)) { ate(falta + 'esperar', f.provaEm); ate('provar', t); } else ate(novo ? falta + 'esperar+provar' : 'provar', t);
+    });
+    if (l.length) ate('revelar', fim);
+    /* a pausa sai da vez mais demorada da etapa em que foi, e nunca mais do que ela durou */
+    const P = limpaPausa(s.pausa), q = P && l.filter(x => x[0].split('+').includes(P.onde)).sort((x, y) => (y[2] - y[1]) - (x[2] - x[1]))[0], pausa = q ? Math.min(P.min, q[2] - q[1]) : 0;
+    if (q) { const z = q[2]; q[2] -= pausa; l.forEach(x => { if (x[1] >= z) { x[1] -= pausa; x[2] -= pausa; } }); }
+    const decorrido = emMin(fim - ini), total = decorrido - pausa;
+    return { total, decorrido, pausa, pausaEm: q ? q[0] : null, preparo: agua ? emMin(agua - ini) : null, prova: agua ? emMin(fim - agua) : null, pares: Math.max((D.sorteios || []).length, D.alocacao ? 1 : 0), fichas: D.fichas.filter(R.fichaValida).length,
+      triades: s.modulos.tri ? (s.tri.rodadas || []).length : 0, valida: total <= 120, imersao: C.imersao((s.preparo || {}).metodo), etapas: etapasDe(l, ETAPA) };
+  }
+  /* minutos inteiros que somam o total arredondado: o que falta vai para quem ficou mais perto do minuto seguinte */
+  function inteiros(l, total) { const n = l.map(Math.floor); l.map((v, i) => [v - n[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.round(total) - n.reduce((a, b) => a + b, 0)).forEach(x => n[x[1]]++); return n; }
+  /* dentro da prova: do primeiro gole à trava, quanto se ficou em cada tela. f.telas guarda [tela, hora] a cada troca (0 a 3, os passos da ficha; 4, a escolha). A ficha começada antes da v2.38 não as tem */
+  const PARTES = ['primeira impressão', 'notas', 'descritores', 'sinais', 'escolha'];
+  function partes(f) {
+    const T = Array.isArray(f.telas) ? f.telas : [], h = [f.provaEm].concat(T.map(x => x[1]), f.travadaEm); if (!T.length || T[0][0] !== 0 || h.some((x, i) => !x || (i && x < h[i - 1]))) return null;
+    const m = PARTES.map(() => 0); h.slice(1).forEach((x, i) => { m[i ? Math.max(1, T[i - 1][0]) : 0] += (x - h[i]) / 60000; }); return PARTES.map((n, i) => [n, m[i]]).filter(x => x[1] > 0);
+  }
+  /* passou da meta: a etapa que mais excede a parte dela, e o que fazer. Quem prova nunca é mandado provar mais depressa */
+  function ganho(b) {
+    if (!b || !b.etapas || b.mesas || !b.valida || Math.round(b.total) <= R.META_MIN) return '';
+    const e = k => b.etapas.find(x => x.k === k), min = k => e(k) ? e(k).min : 0, B = R.BANCADA, sobra = { montar: min('montar') - B.montar * Math.max(1, b.pares), esperar: b.imersao && e('esperar') ? Math.max(...e('esperar').faixas.map(([a, z]) => z - a)) - B.esperar : 0, revelar: min('revelar') - B.revelar };
+    const k = Object.keys(sobra).sort((x, y) => sobra[y] - sobra[x])[0];
+    if (sobra[k] < 3) return min('provar') - B.provar * Math.max(1, b.fichas) < 3 ? '' : 'O que passou da meta foi a prova, e ela não precisa encurtar: é esfriando que o café mostra o resto.';
+    return { montar: 'A montagem levou ' + Math.round(min('montar')) + ' min. Na próxima, ligue a chaleira antes de moer e deixe as doses pesadas e as xícaras marcadas.', esperar: 'A primeira prova veio ' + Math.round(sobra.esperar) + ' min depois da hora. O aparelho chama aos ' + R.JANELA[0] + ' min: deixe-o por perto.',
+      revelar: 'Da ficha travada à revelação passaram ' + Math.round(min('revelar')) + ' min. Travada a última ficha, já dá para revelar.' }[k];
+  }
+  /* o costume de quem prova: a mediana de cada etapa nas comparações que têm as quatro separadas, no mesmo formato de uma prova */
+  function tipica(l) {
+    const ks = Object.keys(R.BANCADA), V = l.filter(b => b && b.etapas && b.etapas.length === ks.length && ks.every(k => b.etapas.some(e => e.k === k))); if (!V.length) return null;
+    let x = 0; const etapas = ks.map(k => { const min = mediana(V.map(b => b.etapas.find(e => e.k === k).min)), a = x; x += min; return { k, nome: ETAPA[k], min, faixas: [[a, x]] }; }); return { n: V.length, total: x, etapas };
+  }
   /* o que o guia grava na ficha, conferido ao restaurar um arquivo: o que não se lê sai, e o resto da ficha fica. Diz se tirou alguma coisa */
   function limpaFicha(f) {
     const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), um = (o, x) => typeof x === 'string' && Object.keys(o).includes(x), num = x => typeof x === 'number' && isFinite(x) && x >= 0; if (!obj(f)) return false;
@@ -2416,6 +2477,7 @@ html:not(.tem-copia) .com-copia{display:none}
     lados('conferidas', c => Object.fromEntries(Object.entries(c).filter(x => x[1] === 'nao')));
     lados('aromas', a => Object.fromEntries(Object.entries(a).filter(x => NO_NARIZ.includes(x[0]) && typeof x[1] === 'string' && x[1])));
     if (f.fria !== undefined) { if (!obj(f.fria)) delete f.fria; else [0, 1].forEach(p => { if (f.fria[p] !== undefined && typeof f.fria[p] !== 'string') f.fria[p] = ''; }); }
+    so(f, 'telas', x => Array.isArray(x) && x.length > 0 && x.length <= 200 && x.every(y => Array.isArray(y) && y.length === 2 && [0, 1, 2, 3, 4].includes(y[0]) && num(y[1])));
     ['abertaEm', 'provaEm', 'liberada', 'minMorna', 'minFria'].forEach(k => so(f, k, num)); so(f, 'desde', x => root.OCR.ETAPAS.some(e => e[0] === x)); if (f.semImpressao !== undefined) { f.semImpressao = (Array.isArray(f.semImpressao) ? f.semImpressao : []).filter((x, i, l) => (x === 0 || x === 1) && l.indexOf(x) === i); if (!f.semImpressao.length) delete f.semImpressao; }
     return JSON.stringify(f) !== antes;
   }
@@ -3348,7 +3410,7 @@ html:not(.tem-copia) .com-copia{display:none}
     return { titulo, detalhe: motivo[0].toUpperCase() + motivo.slice(1) + '.' + (manteve ? '' : ' ' + (o.motivo === 'abertura' ? 'Antes' : 'Na revelação') + ', em ' + dia(o.em) + ', com a ' + o.versao + ': ' + o.partes.acao + ' Confiança: ' + confiancaTxt(o.confianca) + '.') };
   }
 
-  const api = { osArquivos, regua, repique, pontoCrack, dizRor, duvidas, repertorio, SINAIS, FASES, RETRO, EVOLUCAO, CERTEZA, AGRADO, ORIGEM, DE_CHEIRO, mediana, notas, principais, tracosDe, dizNota, retro, dizRetro, ondas, pioram, repetem, outrasTxt, descricao, TEXTOS, NO_NARIZ, textoDe, momentos, tempos, dizTempos, limpaFicha, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, oAlvo, paraPares, paraPreferir, vence, frase, dirTxt, foraEditados, aprendizado, hipoteseDe, limpaHipotese, hipotese, hipoteses, esperaTxt, VEREDITO, constancia, medidaDe, chaveAlvo, contraVariacao,
+  const api = { osArquivos, regua, repique, pontoCrack, dizRor, duvidas, repertorio, SINAIS, FASES, RETRO, EVOLUCAO, CERTEZA, AGRADO, ORIGEM, DE_CHEIRO, mediana, notas, principais, tracosDe, dizNota, retro, dizRetro, ondas, pioram, repetem, outrasTxt, descricao, TEXTOS, NO_NARIZ, textoDe, momentos, tempos, dizTempos, limpaFicha, ETAPA, bancada, mesaMedida, limpaPausa, inteiros, partes, ganho, tipica, HIP, HISTORICO, NIVEIS, PREV_SETA, PREV_ST, profile, prefTally, signals, hypotheses, decide, confianca, difsTorra, fmtDif, fmtP, entradasDif, relacoesXicara, alternativas, previsao, oAlvo, paraPares, paraPreferir, vence, frase, dirTxt, foraEditados, aprendizado, hipoteseDe, limpaHipotese, hipotese, hipoteses, esperaTxt, VEREDITO, constancia, medidaDe, chaveAlvo, contraVariacao,
     gravarConclusao, reverConclusao, usarRegraAtual, conclusaoVigente, confiancaVigente, confiancaTxt, historiaConclusao, conclusaoOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OCRAN = api;
 })(this);
@@ -3360,7 +3422,7 @@ html:not(.tem-copia) .com-copia{display:none}
 (function () {
   'use strict';
   const C = window.OCR, AN = window.OCRAN, LX = window.OCRLEX, ALOG = window.OCRALOG, R = C.REGRAS;
-  const VERSAO = 'v2.37';
+  const VERSAO = 'v2.38';
   const UI_KEY = 'triangulo_ocr_v3_ui';
   /* preferências (v2.35): valem só neste aparelho, à parte das sessões e do backup. O primeiro valor de cada uma é o que o app sempre fez.
      Onde não há vibração (iPhone, computador), "só vibração" seria nenhum aviso: vira "só na tela" */
@@ -3733,11 +3795,12 @@ html:not(.tem-copia) .com-copia{display:none}
   /* o navegador só deixa tocar som depois de um toque na página: o relógio que voltou de uma recarga ganha o dele no primeiro */
   function som() { if (PREFS.aviso === 'som') try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state !== 'running') audioCtx.resume(); } catch (e) { /* sem som: fica o aviso visual */ } }
   for (const ev of ['pointerup', 'keydown']) document.addEventListener(ev, () => { if ($('#clock')) som(); }, true);
-  /* com o relógio à vista a tela não apaga: bloqueado, o aparelho não avisa a crosta nem a hora de provar. Solta ao sair do relógio ou depois de 30 min */
+  /* com o relógio à vista a tela não apaga: bloqueado, o aparelho não avisa a crosta nem a hora de provar. Solta ao sair do relógio ou depois de 30 min.
+     Também por 15 min na montagem de quem prova sozinho e, antes da água, na bancada: com as mãos no moedor ou na chaleira não se desbloqueia o aparelho. Com mais gente, na montagem não: ali está o mapa */
   let acesa = null, pedeEm = 0;
   async function telaAcesa() {
-    const c = $('#clock'), quer = c && document.visibilityState === 'visible' && Date.now() - Number(c.dataset.t0) < META_MIN * 60000;
-    if (!quer) { if (acesa) { const l = acesa; acesa = null; l.release().catch(() => {}); } return; }
+    const c = $('#clock'), t0 = c && Number(c.dataset.t0), m = $('[data-monta]'), quer = document.visibilityState === 'visible' && (t0 ? Date.now() - t0 < META_MIN * 60000 : m && Date.now() - Number(m.dataset.monta) < 15 * 60000);
+    if (!quer) { if (acesa) { const l = acesa; acesa = null; pedeEm = 0; l.release().catch(() => {}); } return; }
     if (acesa || !navigator.wakeLock || performance.now() < pedeEm) return;
     pedeEm = performance.now() + 30000;
     try { const l = await navigator.wakeLock.request('screen'); acesa = l; l.addEventListener('release', () => { if (acesa === l) { acesa = null; pedeEm = 0; } }); } catch (e) { /* bateria fraca ou navegador sem suporte: tenta de novo em 30 s */ }
@@ -4076,7 +4139,8 @@ html:not(.tem-copia) .com-copia{display:none}
     return it.length ? '<p class="fila receita"><b>Igual nas ' + ({ 3: 'três', 6: 'seis' }[nx] || 'duas') + '</b> ' + it.map(x => '<span>' + escBarra(x) + '</span>').join(' ') + '</p>' : '';
   }
   /* o que fazer, em ordem: um passo por linha */
-  const passos = l => '<ol class="passos">' + l.map(x => '<li><span>' + x + '</span></li>').join('') + '</ol>';
+  let monta = null; const montaDesde = k => (monta && monta.k === k ? monta : monta = { k, em: Date.now() }).em;   /* desde quando se monta estas xícaras: só para a tela não apagar (telaAcesa), nada se grava */
+  const passos = (l, desde) => '<ol class="passos"' + (desde ? ' data-monta="' + desde + '"' : '') + '>' + l.map(x => '<li><span>' + x + '</span></li>').join('') + '</ol>';
   /* um valor só, que pode ser comprido: o campo cresce com o texto, em vez de esconder o fim dele. Enter conclui, como num campo de uma linha */
   const umaLinha = (id, bind, v, porLinha) => '<textarea class="uma" rows="' + Math.max(1, Math.ceil(String(v || '').length / porLinha)) + '" enterkeyhint="done" id="' + id + '" data-bind="' + bind + '">' + esc(v) + '</textarea>';
   const RFIELDS = C.CAMPOS_TORRA.map(c => [c.k, c.rot]);
@@ -4432,45 +4496,57 @@ html:not(.tem-copia) .com-copia{display:none}
   const diasPares = c => c.dias + (c.dias === 1 ? ' dia' : ' dias');
   const pesoCafe = g => g < 1000 ? Math.round(g) + ' g' : fmt(g / 1000, 1) + ' kg';
   const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
-  const META_MIN = 30;   /* meta de bancada pedida pelo usuário para a comparação cotidiana; conferida pelo tempo medido, não prometida */
-  /* Tempo de bancada MEDIDO pelo app: do plano travado à revelação (preparo até a água + prova). Pausa longa (> 2 h) não vale como medida. */
-  const deBancada = m => m.ini && m.fim > m.ini && m.fim - m.ini <= 72e5;   /* a mesa da prova em pares, da montagem à última resposta */
-  function tempoBancada(s) {
-    if (!s || s.origem !== 'v3' || s.demo) return null;
-    /* em pares, cada mesa é uma bancada, em geral no dia dela: vale a média das mesas, da montagem à última resposta */
-    if (s.dir) { const M = s.dir.revelado || s.status === 'interrompida' ? s.dir.mesas.filter(deBancada) : [], G = M.filter(m => m.aguaEm), media = (l, f) => l.reduce((t, m) => t + f(m), 0) / l.length / 60000;
-      return M.length ? { total: media(M, m => m.fim - m.ini), preparo: G.length ? media(G, m => m.aguaEm - m.ini) : null, prova: G.length ? media(G, m => m.fim - m.aguaEm) : null, mesas: M.length, pares: 0, fichas: 0, triades: 0, valida: true } : null; }
-    const ini = s.criadaEm, fim = s.desc.reveladaEm || (s.modulos.tri ? s.tri.reveladoEm : null);
-    if (!ini || !fim || fim <= ini) return null;
-    const aguas = (s.desc.sorteios || []).map(x => x.aguaEm).concat([s.desc.aguaEm]).filter(x => x && x >= ini && x <= fim);
-    const agua = aguas.length ? Math.min(...aguas) : null, total = (fim - ini) / 60000;
-    return { total, preparo: agua ? (agua - ini) / 60000 : null, prova: agua ? (fim - agua) / 60000 : null,
-      pares: Math.max((s.desc.sorteios || []).length, s.desc.alocacao ? 1 : 0), fichas: s.desc.fichas.filter(R.fichaValida).length,
-      triades: s.modulos.tri ? (s.tri.rodadas || []).length : 0, valida: total <= 120 };
-  }
-  const trechoBancada = tb => tb.mesas ? ' por mesa, da montagem à última resposta' : ' do plano travado à revelação';
+  /* o tempo MEDIDO da bancada (AN.bancada): a meta é a de quem prova, conferida pela medida e nunca prometida. Mais de 2 h sem pausa registrada não vale como medida */
+  const META_MIN = R.META_MIN, tempoBancada = AN.bancada, trechoBancada = tb => tb.mesas ? ' por mesa, da montagem à última resposta' : ' do plano travado à revelação';
+  const PAUSA_EM = { montar: 'na montagem', esperar: 'na espera', provar: 'na prova', revelar: 'antes da revelação', 'montar+esperar': 'antes da primeira prova', 'esperar+provar': 'entre a água e a ficha travada', 'montar+esperar+provar': 'antes de travar a ficha' };
+  const pausaTxt = tb => tb.pausa ? ', sem a pausa de ' + fmtMin(tb.pausa) + ' ' + PAUSA_EM[tb.pausaEm] : '', minEtapas = tb => AN.inteiros(tb.etapas.map(e => e.min), tb.total), curto = n => n ? fmtMin(n) : 'menos de 1 min';
+  /* as partes de um tempo numa frase, com a unidade só na primeira: "montagem 9 min, espera 8 e revelação 1" */
+  const emFrase = l => lista(l.map(([nome, n], i) => nome + ' ' + (n ? n + (i ? '' : ' min') : 'menos de 1' + (i ? '' : ' min'))));
   function fmtBancada(tb) {
     if (!tb) return '';
     if (!tb.valida) return 'sessão com pausa longa (' + fmtMin(tb.total) + '): não serve como medida da bancada';
     const partes = (tb.triades ? tb.triades + ' tríade(s)' : '') + (tb.fichas ? (tb.triades ? ', ' : '') + tb.pares + (tb.pares === 1 ? ' par' : ' pares') + ', ' + tb.fichas + (tb.fichas === 1 ? ' ficha' : ' fichas') : '');
-    const dif = Math.round(tb.total - META_MIN);
-    return fmtMin(tb.total) + trechoBancada(tb) + (tb.preparo != null ? ' (até a água ' + fmtMin(tb.preparo) + ' · da água à ' + (tb.mesas ? 'última resposta ' : 'revelação ') + fmtMin(tb.prova) + ')' : '') +
+    const dif = Math.round(tb.total - META_MIN), n = tb.etapas && minEtapas(tb);
+    return fmtMin(tb.total) + trechoBancada(tb) + pausaTxt(tb) + (n ? ' (' + tb.etapas.map((e, i) => e.nome + ' ' + curto(n[i])).join(' · ') + ')' : tb.preparo != null ? ' (até a água ' + fmtMin(tb.preparo) + ' · da água à ' + (tb.mesas ? 'última resposta ' : 'revelação ') + fmtMin(tb.prova) + ')' : '') +
       (tb.mesas ? ' · ' + tb.mesas + (tb.mesas === 1 ? ' mesa' : ' mesas') : partes ? ' · ' + partes : '') + ' · meta ' + META_MIN + ' min: ' + (dif <= 0 ? 'dentro' : dif + ' min acima');
   }
-  /* na tela: o total e a meta numa linha, as partes na outra (o texto corrido de fmtBancada segue nas exportações) */
-  function bancadaHtml(tb) {
-    if (!tb.valida) return '<p>' + esc(cola(fmtBancada(tb))) + '</p>';
-    const dif = Math.round(tb.total - META_MIN), q = (n, um, varios) => n + (n === 1 ? um : varios);
-    return '<p>' + esc(cola(fmtMin(tb.total) + trechoBancada(tb) + ': ' + (dif <= 0 ? 'dentro da meta de ' + META_MIN + ' min' : dif + ' min acima da meta de ' + META_MIN + ' min'))) + '.</p>' +
-      '<p class="tiny fila">' + [tb.preparo != null ? 'até a água ' + fmtMin(tb.preparo) : '', tb.preparo != null ? 'da água à ' + (tb.mesas ? 'última resposta ' : 'revelação ') + fmtMin(tb.prova) : '', tb.mesas ? q(tb.mesas, ' mesa', ' mesas') : '', tb.triades ? q(tb.triades, ' tríade', ' tríades') : '',
-        tb.fichas ? q(tb.pares, ' par', ' pares') + ', ' + q(tb.fichas, ' ficha', ' fichas') : ''].filter(Boolean).map(x => '<span>' + esc(cola(x)) + '</span>').join('') + '</p>';
+  /* uma linha por etapa, todas na mesma régua, cada barra na hora em que aconteceu. A marca é a meta, com o número na última linha */
+  function linhasTempo(l, total, n) {
+    const ate = Math.max(META_MIN, total), meta = META_MIN / ate;
+    return '<dl class="etapas">' + l.map((e, i) => '<div><dt>' + e.nome + '</dt><dd>' + faixasPct(e.faixas.map(f => f.map(x => x / ate)), [[meta, i < l.length - 1 ? '' : META_MIN + '\u00a0min', meta > .5 ? 'fim' : '']]) + '<span>' + (n[i] || '&lt; 1') + '\u00a0min</span></dd></div>').join('') + '</dl>';
   }
+  /* na tela: o total e a meta numa frase, as etapas embaixo e, se passou da meta, onde procurar tempo. Sem horas para separar as etapas, as duas partes de sempre */
+  function bancadaHtml(tb) {
+    const dif = Math.round(tb.total - META_MIN), q = (n, um, varios) => n + (n === 1 ? um : varios), et = tb.valida && tb.etapas, antes = tb.valida && !et && tb.preparo != null, conselho = AN.ganho(tb);
+    const mais = tb.valida ? [antes ? 'até a água ' + fmtMin(tb.preparo) : '', antes ? 'da água à ' + (tb.mesas ? 'última resposta ' : 'revelação ') + fmtMin(tb.prova) : '', tb.mesas ? q(tb.mesas, ' mesa', ' mesas') : '', tb.triades ? q(tb.triades, ' tríade', ' tríades') : '',
+      tb.fichas && (!et || tb.fichas > 1 || tb.pares > 1) ? q(tb.pares, ' par', ' pares') + ', ' + q(tb.fichas, ' ficha', ' fichas') : ''].filter(Boolean) : [];
+    return '<p>' + esc(cola(tb.valida ? fmtMin(tb.total) + trechoBancada(tb) + pausaTxt(tb) + ': ' + (dif <= 0 ? 'dentro da meta de ' + META_MIN + ' min' : dif + ' min acima da meta de ' + META_MIN + ' min') + '.' : fmtBancada(tb))) + '</p>' + (et ? linhasTempo(et, tb.total, minEtapas(tb)) : '') +
+      (mais.length ? '<p class="tiny fila">' + mais.map(x => '<span>' + esc(cola(x)) + '</span>').join('') + '</p>' : '') + (conselho ? '<p class="tiny" id="rGanho">' + conselho + '</p>' : '') +
+      (tb.etapas && !tb.mesas && !READONLY && (tb.pausa >= 1 || tb.etapas.some(e => e.faixas.some(([a, z]) => z - a >= 1))) ? '<div class="menores no-print"><button class="btn quiet" id="btnPausa" type="button" data-act="pausa">' + (tb.pausa ? 'Mudar a pausa' : 'Descontar uma pausa') + '</button></div>' : '');
+  }
+  /* a pausa: só quem estava na bancada sabe que houve. Diz em que etapa e quantos minutos, e eles saem da conta do tempo; nada mais na sessão muda */
+  function etapasSem(s) { return AN.bancada(Object.assign({}, s, { pausa: undefined })).etapas.map(e => ({ k: e.k.split('+')[0], nome: e.nome, cabe: Math.floor(Math.max(...e.faixas.map(([a, z]) => z - a)) + 1e-6), sobra: Math.max(...e.faixas.map(([a, z]) => z - a)) - e.k.split('+').reduce((t, k) => t + R.BANCADA[k], 0) })).filter(e => e.cabe >= 1); }
+  function openPausa(s) {
+    const E = etapasSem(s), P = AN.limpaPausa(s.pausa), foi = P && E.find(e => e.k === P.onde); UI.pausa = { E, k: (foi || E.slice().sort((x, y) => y.sobra - x.sobra)[0]).k };
+    openModal('<h2 id="mTitle">Houve uma pausa?</h2><p class="small">O tempo dela sai da conta da bancada. O resto da sessão fica como está.</p><div class="campo"><p class="rot">Em que etapa?</p>' + seg('pausaem', UI.pausa.k, E.map(e => [e.k, cap(e.nome)]), 'Etapa da pausa', E.length > 3 ? 'quatro' : '') + '<p class="tiny" id="pausaCabe" aria-live="polite"></p></div>' +
+      campo('fPausa', 'Quantos minutos?', '<input type="text" id="fPausa" inputmode="numeric" autocomplete="off" maxlength="4" enterkeyhint="done" data-enter="btnPausaOk" value="' + (P ? P.min : '') + '">') +
+      (P ? '<div class="menores"><button class="btn quiet" id="btnPausaTira" type="button" data-act="pausa-tira">Tirar a pausa</button></div>' : '') + '<div class="actions-2"><button class="btn ghost" type="button" data-act="fechar">Cancelar</button><button class="btn primary" id="btnPausaOk" type="button" data-act="pausa-ok">Descontar</button></div>', '[data-pausaem][aria-pressed=true]'); pintaPausa();
+  }
+  const daPausa = () => UI.pausa.E.find(e => e.k === UI.pausa.k);
+  function pintaPausa() { pedido(); $$('[data-pausaem]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pausaem === UI.pausa.k))); $('#pausaCabe').textContent = cola('Esta etapa levou ' + daPausa().cabe + ' min.'); }
+  function guardaPausa(s) {
+    const c = $('#fPausa'), v = c.value.trim(), cabe = daPausa().cabe; if (!/^\d+$/.test(v) || +v < 1 || +v > cabe) return pede(c, 'Use minutos inteiros, de 1 a ' + cabe + '.');
+    s.pausa = { min: +v, onde: UI.pausa.k }; fechaPausa(s);
+  }
+  function fechaPausa(s) { touch(s); save(); closeModal(); vRelatorioKeep('btnPausa'); }
   /* medidas reais das últimas comparações A/B (só ficha), para calibrar a estimativa com a sua bancada */
-  function medidasAB() {
+  function medidasAB(quantas) {
     /* menos de 5 min do plano travado à revelação não é bancada real (teste, ficha travada às pressas): não calibra a estimativa */
     return ST.sessoes.filter(x => !x.modulos.tri).map(x => ({ s: x, tb: tempoBancada(x) })).filter(o => o.tb && o.tb.valida && o.tb.fichas && o.tb.total >= 5)
-      .sort((a, b) => b.s.criadaEm - a.s.criadaEm).slice(0, 5);
+      .sort((a, b) => b.s.criadaEm - a.s.criadaEm).slice(0, quantas || 5);
   }
+  /* o costume de quem prova, etapa por etapa: só com duas comparações ou mais que tenham as quatro separadas, porque uma não faz costume */
+  function costume(quantas) { const l = medidasAB(quantas).filter(o => AN.tipica([o.tb])); return l.length > 1 ? Object.assign(AN.tipica(l.map(o => o.tb)), { provas: l }) : null; }
   /* planos curtos de confirmação: 6, 9 e 12 tríades, levados ao múltiplo do número de avaliadores (repetições iguais) */
   function planosCurtos(d) { const k = kAval(d); return [...new Set([6, 9, 12].map(v => Math.ceil(v / k) * k))]; }
   /* a regra que cada plano trava, e a chance de ela chegar a uma conclusão. Com Semelhança é a dela (kmax, pd máx., β), não a de diferença */
@@ -4480,9 +4556,9 @@ html:not(.tem-copia) .com-copia{display:none}
     const k = C.simRule(n, d.pdMax, 0.05).kmax; return k < 0 ? 'não permite concluir semelhança com pd ≤ ' + Math.round(d.pdMax * 100) + ' %' : k ? 'conclui com até ' + k + (k === 1 ? ' acerto' : ' acertos') : 'conclui com nenhum acerto';
   }
   const chanceTxt = (d, n) => Math.round(chanceTri(d, n) * 100) + ' % de chance', seTri = d => ehSim(d) ? ' se forem iguais' : ' se metade distinguisse';
-  /* régua de 0 a 100 %: a faixa cheia (de x até ate), as marcas de referência (com o número, se vier: [posição, número, 'fim' para ele ficar antes da marca]) e o ponto da estimativa, quando há. O texto ao lado diz o mesmo */
-  const reguaPct = (x, ate, marcas, ponto) => { const em = v => Math.round(v * 1000) / 10 + '%';
-    return '<span class="pc" aria-hidden="true"><u style="--x:' + em(x) + ';--w:' + em(ate - x) + '"></u>' + marcas.map(([m, n, lado]) => '<b' + (lado ? ' class="' + lado + '"' : '') + (n ? ' data-n="' + n + '"' : '') + ' style="--x:' + em(m) + '"></b>').join('') + (ponto == null ? '' : '<i style="--x:' + em(ponto) + '"></i>') + '</span>'; };
+  /* régua de 0 a 100 %: as faixas cheias (cada uma de x até ate), as marcas de referência (com o número, se vier: [posição, número, 'fim' para ele ficar antes da marca]) e o ponto da estimativa, quando há. O texto ao lado diz o mesmo */
+  const reguaPct = (x, ate, marcas, ponto) => faixasPct([[x, ate]], marcas, ponto), faixasPct = (faixas, marcas, ponto) => { const em = v => Math.round(v * 1000) / 10 + '%';
+    return '<span class="pc" aria-hidden="true">' + faixas.map(([x, ate]) => '<u style="--x:' + em(x) + ';--w:' + em(ate - x) + '"></u>').join('') + marcas.map(([m, n, lado]) => '<b' + (lado ? ' class="' + lado + '"' : '') + (n ? ' data-n="' + n + '"' : '') + ' style="--x:' + em(m) + '"></b>').join('') + (ponto == null ? '' : '<i style="--x:' + em(ponto) + '"></i>') + '</span>'; };
   /* o plano trava a regra: cada opção mostra o custo, a chance (na mesma régua, para comparar de relance) e a regra, e nada vem marcado (o n da última sessão só aparece com a etiqueta) */
   function planosTri(d, n) {
     const dose = doseG(d), curtos = planosCurtos(d), k = kAval(d), alvo = ehSim(d) ? nSimAlvo(d.pdMax, k) : C.nForPoder(2 / 3, 0.8, k), ca = custoPlano(alvo || NMAX, dose);
@@ -4542,7 +4618,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const dif = { desenho: 'diferenca' }, linhasTri = () => planosCurtos(d).map(n => tr(n + ' tríades', custoPlano(n, dose), regraTri(dif, n) + ' · ' + chanceTxt(dif, n) + seTri(dif))).join('');
     const linhasPar = () => C.planosPar(k).slice(0, 3).map(n => { const c = custoPares(n, k, dose); return tr(n + ' pares', c, regraPar(n) + ' · ' + chanceParTxt(n) + ' de chance', diasPares(c) + ' de ' + fmtMin(c.dia)); }).join('');
     return (triAtivo ? total : par ? '' : tab(linhasAB)) +
-      (med.length && !par ? '<p class="tiny"><b>Medido nas suas últimas comparações A/B:</b> ' + med.map(o => fmtMin(o.tb.total) + ' (' + o.tb.fichas + (o.tb.fichas === 1 ? ' ficha' : ' fichas') + ')').join(' · ') + '. Meta: ' + META_MIN + ' min.</p>' : '') +
+      (med.length && !par ? '<p class="tiny"><b>Medido nas suas últimas comparações A/B:</b> ' + med.map(o => fmtMin(o.tb.total) + ' (' + o.tb.fichas + (o.tb.fichas === 1 ? ' ficha' : ' fichas') + ')').join(' · ') + '. Meta: ' + META_MIN + ' min.</p>' + (t => t ? '<p class="tiny" id="medidaEtapas">Etapa por etapa, o costume em ' + t.n + ' comparações: ' + esc(emFrase(t.etapas.map((e, i) => [e.nome, minEtapas(t)[i]]))) + '.</p>' : '')(costume()) : '') +
       '<div>' + (triAtivo || par ? dica('Quanto custa a comparação A/B', tab(linhasAB)) : dica('Quanto custaria confirmar depois', '<p>A prova em pares faz uma pergunta só, como “Qual é a mais doce?”. O triângulo pergunta se dá para perceber alguma diferença.</p>' + tab(linhasPar() + linhasTri()))) +
       dica('Como o tempo e o café são estimados', '<p>' + (med.length ? '' : 'Ainda sem medida da sua bancada: o app cronometra cada comparação (do plano travado à revelação) e mostra aqui. ') +
         'Estimativa, a validar na sua bancada: ' + TEMPO.dose + ' min para pesar e moer cada xícara; ' + TEMPO.janela + ' min da água até provar; ' + TEMPO.ficha + ' min para a ficha A/B; ' + TEMPO.triade +
@@ -4850,7 +4926,9 @@ html:not(.tem-copia) .com-copia{display:none}
   const btnComRelogio = s => s.semRelogio && imersaoDe(s) ? '<button class="btn quiet" id="btnComRelogio" type="button" data-act="com-relogio">Usar o relógio</button>' : '';
   const btnAgua = (id, act, classe, eu) => '<button class="btn ' + classe + '" id="' + id + '" type="button" data-act="' + act + '">' + ico('gota') + (eu ? 'Comecei' : 'Começaram') + ' a servir a água</button>';
   const aguaTxt = s => { const p = s.preparo || {}, v = [p.agua, p.temp && 'a ' + p.temp].filter(Boolean).map(x => cola(x)).join(' '); return v ? escBarra(v) + ' em cada' : ''; };
-  const MOER = 'Moa e ponha a dose de cada torra na xícara dela. Ainda sem água.', IGUAIS = 'Prepare os cafés do mesmo jeito e sirva cada um na xícara dele.';
+  /* a montagem (v2.38): a chaleira antes de tudo, porque é o que mais demora; e a purga, porque o resto de uma torra na xícara da outra encolhe a diferença que se quer provar. "Uma torra por vez" diz a ordem: purgar as duas e só então moer as doses não limpa nada. A chaleira, só no cupping por imersão e com a água por servir */
+  const PURGA = 'Moa uma torra por vez: um pouco no lixo, depois as doses.', MOER = 'Moa uma torra por vez: um pouco no lixo, depois cada dose na sua xícara, sem água.', IGUAIS = PURGA + ' Prepare os cafés do mesmo jeito e sirva cada um na xícara dele.';
+  const aguaDaMesa = s => UI.view === 'desc' ? s.desc.aguaEm : (UI.view === 'dir' ? s.dir.mesas[s.dir.etapa.mesa] : s.tri.etapa).aguaEm, ligar = (im, agua) => im && !agua ? ['Ligue a chaleira agora.'] : [];
   /* triângulo e pares: até os 8:00 a pergunta não aparece (v2.37), e a tela conduz a espera. Sozinho, é nela que se serve a água: o que se embaralha é a xícara ainda seca.
      Com outra pessoa montando, quem ligou o relógio foi ela; se esqueceu, quem prova diz se a água já caiu, e há quanto tempo, sem ver o mapa. r: a rodada ou a mesa */
   function esperaProva(s, r) {
@@ -4880,10 +4958,10 @@ html:not(.tem-copia) .com-copia{display:none}
         acoes: '<button class="btn primary big" id="btnPreparar" type="button" data-act="ver-mapa">' + (solo ? 'Ver como montar' : '<span>' + pes(plan.preparer) + ': ver o mapa</span>') + '</button>' }), 'preparar');
       announce('Rodada ' + k + ' de ' + tot + '.');
     } else if (e.fase === 'mapa') {
-      render(tela({ faixa: 'Tela privativa · só ' + pes(solo ? 'você' : plan.preparer), sobre, titulo: solo ? 'Monte as três xícaras' : 'Monte a mesa assim', lado: relogio,
+      render(tela({ faixa: 'Tela privativa · só ' + pes(solo ? 'você' : plan.preparer), sobre: comComo, titulo: solo ? 'Monte as três xícaras' : 'Monte a mesa assim', lado: relogio,
         corpo: receitaHtml(s, 3) + mapaHtml(s, C.ORDERS[plan.order], solo) +
-          passos(solo ? ['Escreva 1, 2 e 3 no fundo das xícaras, por fora, como no mapa. Aqui vai o número, e não o código: duas são iguais, e o código diria quais.', e.aguaEm ? 'Sirva as três juntas.' : im ? MOER : IGUAIS, 'Cubra e embaralhe sem olhar os fundos, até perder o rastro. Disponha em fila.'] :
-            ['Monte como no mapa: código OCR embaixo da xícara, louça igual, alças alinhadas.', 'Sirva as três juntas' + (e.aguaEm || !im ? '.' : ' e toque em “Comecei a servir a água”: o relógio acompanha a rodada até a resposta.'), 'Não fale nem gesticule perto da mesa.']) +
+          passos(ligar(im, e.aguaEm).concat(solo ? ['Escreva 1, 2 e 3 no fundo das xícaras, por fora, como no mapa. Não escreva o código: duas são iguais, e ele diria quais.', e.aguaEm ? 'Sirva as três juntas.' : im ? MOER : IGUAIS, 'Cubra e embaralhe sem olhar os fundos, até perder o rastro. Disponha em fila.'] :
+            ['Monte como no mapa: código OCR embaixo da xícara, louça igual, alças alinhadas.'].concat(e.aguaEm ? [] : PURGA, 'Sirva as três juntas' + (e.aguaEm || !im ? '.' : ' e toque em “Comecei a servir a água”: o relógio acompanha a rodada até a resposta.'), 'Não fale nem gesticule perto da mesa.')), solo && montaDesde(s.id + ' ' + k)) +
           (solo ? '<p class="tiny">' + SOLO_TELA + '</p>' : ''),
         depois: e.aguaEm || btnComRelogio(s) ? '<div class="menores">' + (e.aguaEm ? btnZerar : btnComRelogio(s)) + '</div>' : '',
         acoes: (e.aguaEm || solo || !im ? '' : btnAgua('btnAgua', 'agua-inicio', 'ghost', true)) + '<button class="btn primary big" id="btnMontado" type="button" data-act="montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button>' }), 'preparar');
@@ -4963,10 +5041,10 @@ html:not(.tem-copia) .com-copia{display:none}
         acoes: '<button class="btn primary big" id="btnPreparar" type="button" data-act="dir-mapa">' + (solo ? 'Ver como montar' : '<span>' + pes(m.prepara) + ': ver o mapa</span>') + '</button>' }), 'preparar');
       announce('Mesa ' + k + ' de ' + tot + '.');
     } else if (e.fase === 'mapa') {
-      render(tela({ faixa: 'Tela privativa · só ' + (solo ? 'você' : pes(m.prepara)), sobre, titulo: solo ? 'Monte as seis xícaras' : 'Monte a mesa assim', lado: relogio,
+      render(tela({ faixa: 'Tela privativa · só ' + (solo ? 'você' : pes(m.prepara)), sobre: comComo, titulo: solo ? 'Monte as seis xícaras' : 'Monte a mesa assim', lado: relogio,
         corpo: receitaHtml(s, 6) + mapaPares(s, m, solo) +
-          passos(solo ? ['Escreva de 1 a 6 no fundo das xícaras, por fora, como no mapa. Aqui vai o número, e não o código: ao levantar as escolhidas, o código contaria a resposta antes do fim da série.', m.aguaEm ? 'Sirva as seis juntas.' : im ? MOER : IGUAIS, 'Cubra e embaralhe as duas de cada par sem olhar. Não misture um par com o outro.', 'Deixe os pares lado a lado, com o 1 à esquerda.'] :
-            ['O par 1 fica à esquerda de quem prova.', 'Em cada par, siga o mapa: código embaixo da xícara, louça igual, alças alinhadas.', 'Sirva as seis juntas' + (m.aguaEm || !im ? '.' : ' e toque em “Comecei a servir a água”: o relógio acompanha a mesa até a última resposta.'), 'Não fale nem gesticule perto da mesa.']) +
+          passos(ligar(im, m.aguaEm).concat(solo ? ['Escreva de 1 a 6 no fundo das xícaras, por fora, como no mapa. Não escreva o código: ele contaria a resposta antes da hora.', m.aguaEm ? 'Sirva as seis juntas.' : im ? MOER : IGUAIS, 'Cubra e embaralhe as duas de cada par sem olhar. Não misture um par com o outro.', 'Deixe os pares lado a lado, o 1 à esquerda.'] :
+            ['O par 1 fica à esquerda de quem prova.', 'Em cada par, siga o mapa: código embaixo da xícara, louça igual, alças alinhadas.'].concat(m.aguaEm ? [] : PURGA, 'Sirva as seis juntas' + (m.aguaEm || !im ? '.' : ' e toque em “Comecei a servir a água”: o relógio acompanha a mesa até a última resposta.'), 'Não fale nem gesticule perto da mesa.')), solo && montaDesde(s.id + ' ' + e.mesa)) +
           (solo ? '<p class="tiny">' + SOLO_TELA + '</p>' : ''),
         depois: m.aguaEm || btnComRelogio(s) ? '<div class="menores">' + (m.aguaEm ? btnZerar : btnComRelogio(s)) + '</div>' : '',
         acoes: (m.aguaEm || solo || !im ? '' : btnAgua('btnAgua', 'dir-agua', 'ghost', true)) + '<button class="btn primary big" id="btnMontado" type="button" data-act="dir-montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button>' }), 'preparar');
@@ -5085,9 +5163,11 @@ html:not(.tem-copia) .com-copia{display:none}
   const btnDescartar = '<button class="btn quiet apaga" id="btnDescDesistir" type="button" data-act="ficha-pend-descartar">Descartar esta ficha</button>';
   /* o lugar da xícara, pelo lado de quem prova, em todos os modos: até a v2.36, com mais gente, eram "Posição 1" e "Posição 2", e quem montasse de frente para quem prova podia trocá-las */
   const posLabels = () => ['Esquerda', 'Direita'];
+  /* a hora em que cada tela da ficha apareceu: 0 a 3, os passos; 4, a escolha. É o que diz, no fim, onde foi o tempo da prova (AN.partes) */
+  function marcaTela(e, f) { const k = e.fase === 'ficha' ? e.passo || 0 : e.fase === 'pref' ? 4 : null, T = f.telas || [], u = T[T.length - 1]; if (k != null && (!u || u[0] !== k) && T.length < 200) f.telas = T.concat([[k, Date.now()]]); }
   function vDesc(s) {
     const e = s.desc.etapa || (s.desc.etapa = { fase: 'prep', fichaIdx: null });
-    const f = curFicha(s); const pl = posLabels(s); const solo = s.modo === 'solo';
+    const f = curFicha(s); const pl = posLabels(s); const solo = s.modo === 'solo'; if (f && !f.travada) marcaTela(e, f);
     const voltarMini = (id, act) => '<button class="btn ghost icone" id="' + id + '" type="button" data-act="' + act + '">' + ico('volta') + '<span class="sr-only">Voltar à ficha</span></button>';
     if (e.fase === 'prep') {
       const avs = s.avaliadores.slice(); const want = e.avaliador;
@@ -5107,10 +5187,10 @@ html:not(.tem-copia) .com-copia{display:none}
         acoes: '<button class="btn primary big" id="btnDescVerMapa" type="button" data-act="desc-ver-mapa">' + (solo ? 'Ver como montar' : 'Quem monta: ver o mapa') + '</button>' }), 'preparar');
     } else if (e.fase === 'mapa') {
       const im = imersaoDe(s), so = solo ? marcasNaMesa(s) : null, pad = solo ? C.marcasPadrao(s.par) : null, abertas = solo && marcaPropria(so.marcas, s.par);
-      render(tela({ faixa: 'Tela privativa · só ' + (montaDireto(s) ? 'você' : 'quem prepara'), titulo: 'Monte as duas xícaras', lado: descClock(s), corpo: receitaHtml(s, 2) + (solo ? fundosHtml(s, so.marcas) + '<p class="tiny" id="marcaAviso">' + esc(giraTxt(so.marcas)) + '</p>' +
+      render(tela({ faixa: 'Tela privativa · só ' + (montaDireto(s) ? 'você' : 'quem prepara'), sobre: '<span>Comparação A/B</span>' + COMO, titulo: 'Monte as duas xícaras', lado: descClock(s), corpo: receitaHtml(s, 2) + (solo ? fundosHtml(s, so.marcas) + '<p class="tiny" id="marcaAviso">' + esc(giraTxt(so.marcas)) + '</p>' +
           '<div class="campo' + (abertas ? '' : ' hide') + '" id="marcasBox"><div class="grid2">' + ['A', 'B'].map(L => '<div class="amostra">' + campo('fMarca' + L, 'Na xícara da ' + escBarra(s.par[L].ocr), '<input type="text" id="fMarca' + L + '" data-marca="' + L + '" maxlength="40" value="' + esc(so.marcas[L] === pad[L] ? '' : so.marcas[L]) + '" placeholder="' + esc(pad[L]) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="' + (L === 'A' ? 'next' : 'done') + '">') + '</div>').join('') + '</div><p class="tiny">Escreva como está na xícara. Em branco, vale o código da torra.</p></div>' : mapaHtml(s, s.desc.alocacao, solo)) +
-          passos(solo ? ['Escreva no fundo de cada xícara, por fora, o que está no desenho.', s.desc.aguaEm ? 'Sirva as duas juntas.' : im ? MOER : IGUAIS, 'Cubra e embaralhe sem olhar, até não saber qual é qual.'] :
-            ['Monte como no mapa, pela esquerda e pela direita de quem vai provar: código embaixo da xícara, louça igual, alças alinhadas.'].concat(s.desc.aguaEm ? 'Sirva as duas juntas.' : im ? ['Deixe o pó sem água: quem prova começa cheirando as duas.', 'Se for servir antes, toque em “Comecei a servir a água” na hora: o relógio conduz a prova.'] : IGUAIS)) +
+          passos(ligar(im, s.desc.aguaEm).concat(solo ? ['Escreva no fundo de cada xícara, por fora, o que está no desenho.', s.desc.aguaEm ? 'Sirva as duas juntas.' : im ? MOER : IGUAIS, 'Cubra e embaralhe sem olhar, até não saber qual é qual.'] :
+            ['Monte como no mapa, pela esquerda e pela direita de quem vai provar: código embaixo da xícara, louça igual, alças alinhadas.'].concat(s.desc.aguaEm ? 'Sirva as duas juntas.' : im ? [PURGA, 'Deixe o pó sem água: quem prova começa cheirando as duas.', 'Se for servir antes, toque em “Comecei a servir a água” na hora: o relógio conduz a prova.'] : IGUAIS)), solo && montaDesde(s.id + ' ' + (s.desc.sorteios || []).length)) +
           (solo ? '<p class="tiny">' + SOLO_TELA + '</p>' : ''),
         depois: '<div class="menores no-print">' + (solo ? '<button class="btn quiet' + (abertas ? ' hide' : '') + '" id="btnMarcas" type="button" data-act="marcas">Vou usar outra marca</button>' : '') + (s.desc.aguaEm && !fichaNoPar(s) ? btnZerar : '') + (!solo ? '' : s.desc.fichas.some(x => x.travada) || !montaDireto(s) ? btnDescartar : btnApagar) + '</div>',
         acoes: (s.desc.aguaEm || solo || !im || s.semRelogio ? '' : btnAgua('btnDescAgua', 'desc-agua-inicio', 'ghost', true)) + '<button class="btn primary big" id="btnDescMontado" type="button" data-act="desc-montado">' + (solo ? 'Embaralhei sem olhar' : 'Xícaras na mesa') + '</button>' }), 'preparar');
@@ -5217,7 +5297,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const g = guiaDe(s, f), X = bancadaTxt(s, g), pl = posLabels(), eu = s.modo === 'solo', ab = JANELA[0] + ':00', area = (k, p, rot, bind, ph, v) => campo(k + p, rot + '<span class="sr-only">, ' + pl[p].toLowerCase() + '</span>', '<textarea id="' + k + p + '" data-m="' + k + '" data-bind="ficha.' + bind + '" placeholder="' + ph + '">' + esc(v || '') + '</textarea>');
     if (!f.abertaEm) { f.abertaEm = Date.now(); f.desde = g.k; }
     render(tela({ tipo: 'bancada', sobre: '<span>' + fichaDe(f.avaliador) + '</span>' + COMO, titulo: X[g.k][0], lead: Object.entries(X).map(([k, x]) => '<span data-e="' + k + '">' + x[1] + '</span>').join(''), lado: descClock(s),
-      corpo: '<div class="grid2 livres" id="bancada">' + [0, 1].map(p => { const a = (f.aromas || {})[p] || {}; return '<section class="xprova" aria-label="' + pl[p] + '"><div class="xprova-h"><h2>' + pl[p] + '</h2><p class="prazo"></p></div>' +
+      corpo: '<div class="grid2 livres" id="bancada"' + (g.k === 'po' ? ' data-monta="' + montaDesde('po ' + f.criadaEm) + '"' : '') + '>' + [0, 1].map(p => { const a = (f.aromas || {})[p] || {}; return '<section class="xprova" aria-label="' + pl[p] + '"><div class="xprova-h"><h2>' + pl[p] + '</h2><p class="prazo"></p></div>' +
         SO_NARIZ.filter(x => g.im ? x[0] !== 'cafe' : x[0] === 'cafe').map(x => area(x[0], p, x[2], 'aromas.' + p + '.' + x[0], 'opcional', a[x[0]])).join('') +
         area('livre', p, 'Primeira impressão', 'livre.' + p, 'o que vem primeiro à cabeça', f.livre[p]) + area('nariz', p, 'Pelo nariz, ao soltar o ar', 'aromas.' + p + '.nariz', 'o que aparece depois do gole', a.nariz) + '<p class="tiny antes"></p></section>'; }).join('') + '</div>',
       depois: '<div class="menores"><button class="btn quiet" id="btnAromas" type="button" data-act="aromas"></button><button class="btn quiet" id="btnAguaFoi" type="button" data-act="acertar">A água já foi servida</button>' + BTN_RELOGIO + BTN_JA + '<button class="btn quiet" id="btnComRelogio" type="button" data-act="com-relogio">Usar o relógio</button>' +
@@ -5560,7 +5640,7 @@ html:not(.tem-copia) .com-copia{display:none}
       '<li>' + (!t.length ? 'Tempo desde a água não cronometrado: não dá para saber se os pares foram provados na mesma faixa de temperatura.' : (t.length === v.length ? t.length : t.length + ' de ' + v.length) + ' pares cronometrados, provados entre ' + fmt(Math.min(...mm), 1) + ' e ' + fmt(Math.max(...mm), 1) + ' min após a água' + (fora ? '; ' + fora + ' fora' + jan : ', todos dentro' + jan) + '.') + '</li>' +
       '<li>Com ' + dr.distinctTasters + (dr.distinctTasters === 1 ? ' avaliador, a conclusão fala dele' : ' avaliadores, a conclusão fala deles') + ', não de um painel.</li></ul>' +
       '<div class="dobras">' + det('rel-mesas', 'Mesa a mesa', legAB(s) + '<div class="tscroll"><table class="t rodadas"><thead><tr><th class="num">#</th><th>A escolhida em cada par</th><th>Quando</th><th>Provou</th><th class="num">Min</th></tr></thead>' + s.dir.mesas.map((m, i) => { const r = m.resp, z = r.filter(x => x.min != null).map(x => x.min);
-        return r.length || m.inval ? '<tr><td class="num">' + (i + 1) + '</td><td>' + (r.length ? '<span class="cod">' + r.map(x => x.letra ? am(x.letra) : '<span class="muted">sem fundo</span>').join(' ') + '</span>' : '—') + (r.some(x => x.letra && x.notas) ? '<small>notas de A e B: ' + r.map(x => { const v = ['A', 'B'].map(L => notaDe(x, L)); return v.some(y => y !== '') ? v.map(y => y === '' ? '–' : y).join(' e ') : '–'; }).join(' · ') + '</small>' : '') + (m.inval ? '<small>invalidada</small>' : '') + '</td><td data-label="Quando">' + (r.length ? diaTxt(r[0].t).replace(/ \d+$/, '') + ', ' + horaTxt(r[0].t) : '—') + (r.length && deBancada(m) ? '<small>durou ' + fmtMin((m.fim - m.ini) / 6e4) + '</small>' : '') + '</td><td>' + pes(m.quem) + (m.prepara && m.prepara !== m.quem ? '<small>preparou ' + pes(m.prepara) + '</small>' : '') + '</td>' +
+        return r.length || m.inval ? '<tr><td class="num">' + (i + 1) + '</td><td>' + (r.length ? '<span class="cod">' + r.map(x => x.letra ? am(x.letra) : '<span class="muted">sem fundo</span>').join(' ') + '</span>' : '—') + (r.some(x => x.letra && x.notas) ? '<small>notas de A e B: ' + r.map(x => { const v = ['A', 'B'].map(L => notaDe(x, L)); return v.some(y => y !== '') ? v.map(y => y === '' ? '–' : y).join(' e ') : '–'; }).join(' · ') + '</small>' : '') + (m.inval ? '<small>invalidada</small>' : '') + '</td><td data-label="Quando">' + (r.length ? diaTxt(r[0].t).replace(/ \d+$/, '') + ', ' + horaTxt(r[0].t) : '—') + (r.length && AN.mesaMedida(m) ? '<small>durou ' + fmtMin((m.fim - m.ini) / 6e4) + '</small>' : '') + '</td><td>' + pes(m.quem) + (m.prepara && m.prepara !== m.quem ? '<small>preparou ' + pes(m.prepara) + '</small>' : '') + '</td>' +
           '<td class="num" data-label="Min">' + (z.length ? fmt(z[0], 1) + ' a ' + fmt(z[z.length - 1], 1) + (r.some(x => x.fora) ? '<small>fora</small>' : '') : '—') + '</td></tr>' : ''; }).join('') + '</table></div><p class="tiny">A letra é a torra que respondeu à pergunta em cada par. Min: minutos desde a água, do primeiro ao último par. Durou: da montagem à última resposta.</p>', false) + '</div>';
   }
   /* o que "Confirmar em pares" leva: o atributo que a ficha deixou para confirmar ou, sem ele, a própria escolha por B */
@@ -5585,6 +5665,7 @@ html:not(.tem-copia) .com-copia{display:none}
   const avisoIdent = (id, l) => l.length ? '<div class="note warn" id="' + id + '"><b>' + nSess(l.length) + (l.length === 1 ? ' pede' : ' pedem') + ' conferência.</b> Até a v2.36 a pergunta era “fundo 1 ou fundo 2”, sem dizer que torra era cada um: as duas podem ter ficado trocadas no relatório.<div class="row"><button class="btn ghost" type="button" data-act="abrir" data-id="' + esc(l[0].id) + '"><span>Conferir ' + escBarra(parTxt(l[0])) + '</span></button></div></div>' : '';
   const aConferir = () => ST.sessoes.filter(s => C.paresAConferir(s).length).sort((a, b) => b.criadaEm - a.criadaEm);
 
+  const partesTxt = f => { const p = AN.partes(f); if (!p) return ''; const n = AN.inteiros(p.map(x => x[1]), p.reduce((t, x) => t + x[1], 0)); return n.some(Boolean) ? '<br>' + esc(cap(emFrase(p.map((x, i) => [x[0], n[i]])))) + '.' : ''; };   /* do primeiro gole à trava, quanto em cada tela */
   function vRelatorio(s) {
     /* a conclusão gravada ao revelar: grava a que falta, refaz se os dados mudaram; se só a regra mudou, vale a gravada (VG.outra) */
     AN.reverConclusao(s, VERSAO);
@@ -5692,14 +5773,14 @@ html:not(.tem-copia) .com-copia{display:none}
 
     /* experimento */
     const desvios = (s.dir || s.tri).desvios;
-    const exp = '<dl class="kv"><dt>Pergunta</dt><dd>' + esc(s.par.pergunta || ('O que muda de ' + A + ' para ' + B + ' em relação ao objetivo?')) + '</dd>' +
-      '<dt>Objetivo</dt><dd>' + esc(s.par.objetivo || '—') + '</dd>' + (C.alvoOk(s.par.alvo) ? '<dt>' + (C.prefere(s.par.alvo) ? 'O que se perguntou' : 'Atributo que importa') + '</dt><dd>' + escBarra(alvoEmB(s.par.alvo, s)) + '</dd>' : '') + '<dt>Controle (A)</dt><dd>' + esc(A) + '</dd><dt>Variante (B)</dt><dd>' + esc(B) + '</dd>' +
-      '<dt>O que mudou</dt><dd>' + esc((s.par.mudancas || []).join(' · ') || 'não informado') + '</dd><dt>Lote</dt><dd>' + esc(s.lote || 'não informado') + '</dd>' +
-      '<dt>Preparo</dt><dd>' + esc(cola([s.preparo.metodo, 'moagem ' + s.preparo.moagem + ' (' + s.preparo.moedor + ')', s.preparo.dose + ' / ' + s.preparo.agua, s.preparo.temp, s.preparo.infusao].join(' · '))) +
+    const exp = '<dl class="kv"><dt>Pergunta</dt><dd>' + escBarra(s.par.pergunta || ('O que muda de ' + A + ' para ' + B + ' em relação ao objetivo?')) + '</dd>' +
+      '<dt>Objetivo</dt><dd>' + escBarra(s.par.objetivo || '—') + '</dd>' + (C.alvoOk(s.par.alvo) ? '<dt>' + (C.prefere(s.par.alvo) ? 'O que se perguntou' : 'Atributo que importa') + '</dt><dd>' + escBarra(alvoEmB(s.par.alvo, s)) + '</dd>' : '') + '<dt>Controle (A)</dt><dd>' + escBarra(A) + '</dd><dt>Variante (B)</dt><dd>' + escBarra(B) + '</dd>' +
+      '<dt>O que mudou</dt><dd>' + escBarra((s.par.mudancas || []).join(' · ') || 'não informado') + '</dd><dt>Lote</dt><dd>' + escBarra(s.lote || 'não informado') + '</dd>' +
+      '<dt>Preparo</dt><dd>' + escBarra(cola([s.preparo.metodo, 'moagem ' + s.preparo.moagem + ' (' + s.preparo.moedor + ')', s.preparo.dose + ' / ' + s.preparo.agua, s.preparo.temp, s.preparo.infusao].join(' · '))) +
       (s.preparo.idadeA || s.preparo.idadeB ? '<br>idade pós-torra: ' + escBarra(A) + ', ' + esc(s.preparo.idadeA || '—') + ' · ' + escBarra(B) + ', ' + esc(s.preparo.idadeB || '—') : '') + '</dd>' +
       '<dt>Avaliadores</dt><dd>' + pes(s.avaliadores.join(', ')) + ' · ' + (s.modo === 'dedicado' ? 'preparador dedicado: ' + pes(s.preparador) : s.modo === 'solo' ? 'xícaras embaralhadas sem olhar' : 'revezamento') + '</dd>' +
-      '<dt>Desvios</dt><dd>' + (desvios.length ? desvios.map(d => diaTxt(d.t) + ', ' + horaTxt(d.t) + ' — ' + esc(d.texto)).join('<br>') : 'nenhum registrado') + '</dd>' +
-      (dr ? '<dt>Mesas invalidadas</dt><dd>' + (s.dir.mesas.map((m, i) => m.inval ? 'mesa ' + (i + 1) + ' (' + pes(m.quem) + '): ' + esc(m.inval.motivo) : '').filter(Boolean).join('<br>') || 'nenhuma') + '</dd></dl>' : !st && !s.modulos.tri ? '<dt>Triângulo</dt><dd>não feito nesta sessão</dd></dl>' : '<dt>Rodadas invalidadas</dt><dd>' + (s.tri.rodadas.filter(r => r.status === 'invalidada').map(r => 'rodada do plano ' + (r.planoIdx + 1) + ' (' + pes(r.taster) + '): ' + esc(r.motivo)).join('<br>') || 'nenhuma') + '</dd></dl>') +
+      '<dt>Desvios</dt><dd>' + (desvios.length ? desvios.map(d => diaTxt(d.t) + ', ' + horaTxt(d.t) + ' — ' + escBarra(d.texto)).join('<br>') : 'nenhum registrado') + '</dd>' +
+      (dr ? '<dt>Mesas invalidadas</dt><dd>' + (s.dir.mesas.map((m, i) => m.inval ? 'mesa ' + (i + 1) + ' (' + pes(m.quem) + '): ' + escBarra(m.inval.motivo) : '').filter(Boolean).join('<br>') || 'nenhuma') + '</dd></dl>' : !st && !s.modulos.tri ? '<dt>Triângulo</dt><dd>não feito nesta sessão</dd></dl>' : '<dt>Rodadas invalidadas</dt><dd>' + (s.tri.rodadas.filter(r => r.status === 'invalidada').map(r => 'rodada do plano ' + (r.planoIdx + 1) + ' (' + pes(r.taster) + '): ' + escBarra(r.motivo)).join('<br>') || 'nenhuma') + '</dd></dl>') +
       '<div class="bench"><label><input type="checkbox" id="pDestoou" data-bindcheck="preparo.destoou"' + (s.preparo.destoou ? ' checked' : '') + '>O preparo destoou entre as duas</label></div>' + (nSemLado ? '' : (x => x && '<h3>Qual xícara era qual</h3>' + x)(identHtml(s)));
     /* triangulação */
     let triBody = dr ? paresBody(s, dr) : '';
@@ -5745,7 +5826,8 @@ html:not(.tem-copia) .com-copia{display:none}
       '<p class="tiny">' + (RT.d == null ? '' : (RT.muda ? 'Em B o sabor durou cerca de ' + Math.round(Math.abs(RT.d)) + ' s a ' + (RT.d > 0 ? 'mais' : 'menos') + '.' : 'A duração foi parecida: ' + Math.round(Math.abs(RT.d)) + ' s de diferença.') + ' Até ' + R.RUIDO_SEG + ' s pode ser só a mão de quem para o relógio (suposição do app, ainda não medida). ') +
       (RT.solto ? 'Os goles de uma mesma xícara variaram mais que isso: a duração é pouco firme. ' : '') + 'Durar mais não é ser melhor: duração, limpeza e agrado são respostas separadas.' + (RT.fichas.some(x => ['A', 'B'].some(L => x[L] && x[L].ondas)) ? ' Entre parênteses, o segundo em que a sensação apareceu.' : '') + (RT.fichas.some(x => ['A', 'B'].some(L => x[L] && x[L].comeco && x[L].fim)) ? ' Começo e fim são do mesmo gole, não duas provas.' : '') + '</p></div>';
     const cron = fichas.map(f => [f, AN.dizTempos(AN.tempos(s, f))]).filter(x => x[1]);
-    if (cron.length) senso += '<h3>Tempo desde a água</h3><ul class="small" id="rTempos">' + cron.map(([f, d]) => '<li>' + pes(f.avaliador) + ': ' + esc(d) + '.</li>').join('') + (cron.length < fichas.length ? '<li>' + plural((fichas.length - cron.length) + ' ficha(s) sem relógio.') + '</li>' : '') + '</ul>';
+    if (cron.length) senso += '<h3>Tempo desde a água</h3><ul class="small" id="rTempos">' + cron.map(([f, d]) => '<li>' + pes(f.avaliador) + ': ' + esc(d) + '.' + partesTxt(f) + '</li>').join('') + (cron.length < fichas.length ? '<li>' + plural((fichas.length - cron.length) + ' ficha(s) sem relógio.') + '</li>' : '') +
+      (b => b && b.pausa && /provar/.test(b.pausaEm) && cron.some(([f]) => partesTxt(f)) ? '<li>A pausa de ' + fmtMin(b.pausa) + ' está dentro de uma dessas partes.</li>' : '')(tempoBancada(s)) + '</ul>';
     const div = C.AXES.filter(ax => { const sg = new Set(); fichas.forEach(f => { const ia = f.alocacao.indexOf('A'), ib = 1 - ia; const a = f.eixos[ia][ax.k], b = f.eixos[ib][ax.k]; if (a.estado !== 'nao_avaliado' && b.estado !== 'nao_avaliado') sg.add(Math.sign(naRegua(b) - naRegua(a))); }); return sg.has(1) && sg.has(-1); });
     if (fichas.length) senso += '<h3>Divergências entre fichas</h3><p class="small">' + (fichas.length < 2 ? 'Só uma ficha: não há como medir divergência.' : div.length ? 'Os avaliadores discordaram no sentido de: ' + div.map(a => a.name.toLowerCase()).join(', ') + '.' : 'Nenhum eixo com sentidos opostos.') + '</p>';
     /* o que cada um escreveu, momento a momento: do pó ao frio, cada texto no lugar dele */
@@ -5790,7 +5872,7 @@ html:not(.tem-copia) .com-copia{display:none}
     /* regra que não se aplicou e cujo texto levaria números ou nomes: dita como condição, sem lacuna */
     const SE = { isolar: 'A variante mudou mais de uma decisão de torra: isolar uma por vez.', previsao: 'Há previsão registrada antes da prova: conferir com a ficha cega.', 'nao-declarada': 'Os ' + AN.osArquivos(s.torra) + ' mostram decisões de torra fora de "O que mudou": avisar e igualar ao controle.', dias: 'Série em mais de um dia: ler dia a dia, sem somar os dias como se fossem um.' };
     const prevPasso = () => 'Previsão registrada antes da prova: ' + PVr.map(x => x.nome.toLowerCase() + ': ' + prevTxt(x)).join('; ') + '. Uma sessão mostra a direção, não a confirma.';
-    const passosHtml = sim => D.passos.filter(p => p.aplica === sim).map(p => '<li>' + esc(naTela(!sim ? SE[p.regra] || p.texto : p.regra === 'previsao' && PVr.length ? prevPasso() : p.texto)) + '</li>').join('');
+    const passosHtml = sim => D.passos.filter(p => p.aplica === sim).map(p => '<li>' + escBarra(naTela(!sim ? SE[p.regra] || p.texto : p.regra === 'previsao' && PVr.length ? prevPasso() : p.texto)) + '</li>').join('');
     const como = (VG.outra ? '<p class="small"><b>Passos pelas regras desta versão (' + esc(VERSAO) + ').</b> A conclusão que vale foi gravada com a ' + esc(VG.c.versao) + '.</p>' : '') + '<ul class="small">' + passosHtml(true) + '</ul>' + dica('Regras que não se aplicaram (' + D.passos.filter(p => !p.aplica).length + ')', '<ul class="small">' + passosHtml(false) + '</ul>') +
       '<p class="tiny">As regras olham: série completa, preparo, número de mudanças, ' + (dr ? 'resultado dos pares' : 'resultado do triângulo, escolhas pelo objetivo') + ' e o método de preparo. Nenhuma medida é inventada, nenhum valor de gás é prescrito e o app não prevê nota na xícara: a previsão, quando existe, é sua, registrada antes da prova.</p>' +
       (VG.c ? '<p class="tiny" id="rGravada">Conclusão gravada em ' + esc(diaTxt(VG.c.em) + ', com a ' + VG.c.versao) + ': não muda sozinha se as regras do app mudarem.</p>' : '');
@@ -5878,6 +5960,12 @@ html:not(.tem-copia) .com-copia{display:none}
         '<p class="small">' + pes(p.quem) + ' escolheu a da esquerda em ' + L.esq + ' de ' + nPares(L.n) + (torto ? ', e o acaso quase não explica (p\u00a0=\u00a0' + AN.fmtP(L.p) + '): a posição pode estar pesando. Como as duas trocam de lado por sorteio, isso não inventa diferença, mas esconde as pequenas. Tome água entre as duas e prove de novo antes de escolher.' : ', o que o acaso explica.') + '</p></div>'; }).join('') +
       dica('Como ler', '<p>Xícaras iguais: quanto mudam as notas da mesma torra na mesma mesa (desvio-padrão, em pontos). Outro dia: quanto a média da mesma torra mudou de um dia para o outro.</p><p>Diferença que cabe: numa ficha, até esse tamanho ela pode ser só variação de quem prova. Sai das duas notas de cada par, em pelo menos duas mesas, com 95 % de confiança. O app nunca considera menos de ' + R.CORTE_TXT + '.</p>');
   }
+  /* onde vai o tempo da bancada (v2.38): a mediana de cada etapa e, embaixo, o total de cada prova, tudo medido */
+  function tempoHtml(t) {
+    const V = t.provas.slice().reverse().map(o => ({ nome: diaMes(C.diaDe(o.s.criadaEm)), min: o.tb.total, faixas: [[0, o.tb.total]] }));
+    return '<div class="aprend" id="histTempo"><p class="small">O costume nas últimas ' + t.n + ' comparações: a mediana de cada etapa. Juntas, ' + fmtMin(t.total) + '; a meta é ' + META_MIN + '.</p><div id="histEtapas">' + linhasTempo(t.etapas, t.total, minEtapas(t)) + '</div><h3>Prova a prova</h3><div id="histProvas">' + linhasTempo(V, Math.max(...V.map(v => v.min)), V.map(v => Math.round(v.min))) + '</div>' +
+      '<p class="tiny">Da mais antiga à mais nova, do plano travado à revelação, sem as pausas que você descontou.</p></div>';
+  }
   /* as 8 sessões mais recentes à vista (fixo); as outras por mês, numa linha cada, com quantas são. O que caberia em 4 linhas não se recolhe. As sessões de um mês recolhido só são
      escritas quando ele abre: todas de uma vez, 200 levavam 0,7 s num aparelho lento, e o backup ficava 30 telas abaixo */
   let HIST = [], HIPS = [];
@@ -5926,7 +6014,7 @@ html:not(.tem-copia) .com-copia{display:none}
   }
   function vHistorico() {
     UI.cur = null;
-    const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm), KV = AN.constancia(ST.sessoes), PF = AN.pioram(ST.sessoes), HS = AN.hipoteses(ST.sessoes), quantas = Object.entries(AN.VEREDITO).map(([k, t]) => [HS.filter(h => h.v === k).length, t.toLowerCase()]).filter(x => x[0]).map(([n, t]) => n + ' ' + (n > 1 ? t.replace(/a$/, 'as').replace(/^necessita/, 'necessitam') : t)).join(' · '); HIST = mesesHist(all); HIPS = HS;
+    const all = ST.sessoes.slice().sort((a, b) => b.criadaEm - a.criadaEm), KV = AN.constancia(ST.sessoes), PF = AN.pioram(ST.sessoes), HS = AN.hipoteses(ST.sessoes), CT = costume(8), quantas = Object.entries(AN.VEREDITO).map(([k, t]) => [HS.filter(h => h.v === k).length, t.toLowerCase()]).filter(x => x[0]).map(([n, t]) => n + ' ' + (n > 1 ? t.replace(/a$/, 'as').replace(/^necessita/, 'necessitam') : t)).join(' · '); HIST = mesesHist(all); HIPS = HS;
     const lista = HIST.map((g, i) => { const h = '<h2>' + g.nome[0].toUpperCase() + g.nome.slice(1) + '</h2>', a = g.fixo || UI.open[g.key], corpo = '<div class="in">' + (a ? g.l.map(itemHist).join('') : '') + '</div>';
       return g.fixo ? '<section class="mes" data-mes="' + i + '">' + h + corpo + '</section>' : '<details class="x mes" data-mes="' + i + '" data-key="' + g.key + '"' + (a ? ' open' : '') + '><summary>' + h + '<span class="n">' + g.mais + nSess(g.l.length) + '</span></summary>' + corpo + '</details>'; }).join('');
     const bk = backupHtml(), nR = reais(), tem = nR || planos().length;   /* sem sessão de verdade nem prova marcada não há o que baixar nem exportar: com dados de uma versão mais nova, o backup daqui sairia vazio, e quem os guarda é o botão do aviso */
@@ -5935,7 +6023,7 @@ html:not(.tem-copia) .com-copia{display:none}
       /* com muitas sessões, a busca filtra na hora por código OCR, objetivo, mudança, lote ou data (sem acento) */
       (all.length > 4 ? campo('histBusca', 'Buscar por OCR, objetivo, sabor, lote ou data', '<input type="search" id="histBusca" autocomplete="off" value="' + esc(UI.histQ || '') + '">') + '<p class="tiny" id="histBuscaN" aria-live="polite"></p>' : '') +
       (all.length ? lista : READONLY ? '<div class="vazio">' + ico('historico') + '<p><b>As sessões continuam guardadas.</b></p><p>Esta janela não pode mostrá-las: veja o aviso no topo.</p></div>' : '<div class="vazio">' + ico('historico') + '<p><b>Nenhuma sessão ainda.</b></p><p>As comparações que você fizer ficam aqui, por data.</p><button class="btn primary" type="button" data-act="nova">Nova comparação</button></div>') + '</section>' +
-      '<div class="apoio secoes">' + (all.length ? secao('Entre sessões', '<div class="dobras">' + (HS.length ? det('hist-hip', '<span>Suas hipóteses<small>' + quantas + '</small></span>', UI.open['hist-hip'] ? hipotesesHtml(HS) : '') : '') + det('hist-aprend', 'O que a torra fez na xícara', aprendHtml()) + (KV.length ? det('hist-varia', 'Quanto as notas variam', variaHtml(KV)) : '') + (PF.n ? det('hist-fim', 'Retrogosto que piora no fim', pioramHtml(PF)) : '') + '</div>') : '') +
+      '<div class="apoio secoes">' + (all.length ? secao('Entre sessões', '<div class="dobras">' + (HS.length ? det('hist-hip', '<span>Suas hipóteses<small>' + quantas + '</small></span>', UI.open['hist-hip'] ? hipotesesHtml(HS) : '') : '') + det('hist-aprend', 'O que a torra fez na xícara', aprendHtml()) + (KV.length ? det('hist-varia', 'Quanto as notas variam', variaHtml(KV)) : '') + (PF.n ? det('hist-fim', 'Retrogosto que piora no fim', pioramHtml(PF)) : '') + (CT ? det('hist-tempo', 'Onde vai o tempo da bancada', tempoHtml(CT)) : '') + '</div>') : '') +
       secao('Backup deste aparelho', '<p class="small">As sessões ficam só neste navegador. ' + (tem ? 'Baixe um backup de vez em quando; para trocar de aparelho, restaure o arquivo no outro.' : !READONLY ? 'Se você já tem um backup, restaure o arquivo aqui.' : UI.raw != null ? 'Para guardar uma cópia, use “Baixar os dados como estão”, no aviso do topo.' : 'Veja o aviso no topo.') + (tem && FOLHA ? ' Para guardar no ' + MACA + ', escolha "Salvar em Arquivos".' : '') + '</p><div id="histPe">' + (tem ? bk[1] : '') + '</div>' +
         '<div class="actions">' + (tem ? '<button class="btn ghost" id="btnBackup" type="button" data-act="exportar-tudo">' + ico('baixar') + 'Baixar backup (JSON)</button>' : '') + '<button class="btn ghost" id="btnRestaurar" type="button" data-act="restaurar"' + (READONLY ? ' disabled aria-disabled="true"' : '') + '>' + ico('subir') + 'Restaurar backup</button></div>' +
         '<input type="file" id="fileRestaurar" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true"><p class="tiny">Restaurar só acrescenta: sessões novas entram e as que já existem ficam com a versão mais recente. Nada é apagado.</p>') +
@@ -6200,6 +6288,8 @@ html:not(.tem-copia) .com-copia{display:none}
   /* "Como fazer?" (desde a v2.37), em toda tela de prova: [título, como fazer, por quê, o que observar]. Escrito para quem nunca provou café às cegas, uma palavra nova por vez.
      Até a impressão livre, nenhum exemplo de cheiro nem de sabor: a palavra tem de vir de quem prova */
   const COMO_FAZER = {
+    montar: ['Montar as xícaras', ['Ligue a chaleira primeiro: a água entra logo depois de moer.', 'Antes de cada torra, moa um pouco dela e jogue fora. Isso se chama purga, e tira do moedor o resto da anterior.', 'Pese cada dose e use a mesma moagem em todas.', 'Alinhe as alças e olhe a mesa de cima: nada pode mostrar qual é qual.'],
+      'Um resto da primeira torra na xícara da segunda deixa as duas mais parecidas do que são. E quem sabe qual é qual prova o que espera.', 'As doses têm o mesmo peso? A louça, uma lasca ou a marca aparecem de cima?'],
     agua: ['Servir a água', ['Sirva até a borda, molhando todo o pó, com o mesmo gesto em todas.', 'Toque no botão quando a primeira começar, e não quando terminar.'], 'O tempo conta da primeira água. Servidas em seguida, as xícaras chegam à prova na mesma temperatura.', 'Todo o pó ficou molhado? A crosta fechou igual em todas?'],
     po: ['Cheirar o pó', ['Aproxime o nariz de uma xícara e puxe o ar em duas ou três cheiradas curtas. Uma batida leve na borda solta mais cheiro.', 'Faça igual na outra. Espere uns segundos antes de voltar à primeira.', 'Na hora da água, sirva até a borda, molhando todo o pó, e toque no botão assim que a primeira começar.'],
       'O pó seco solta os cheiros mais leves, que somem com a água. Quem prova café chama isso de fragrância.', 'Qual das duas cheira mais forte? O que o cheiro lembra? Um lugar ou uma lembrança também valem.'],
@@ -6224,13 +6314,13 @@ html:not(.tem-copia) .com-copia{display:none}
     dir: ['Comparar o par', ['Prove a da esquerda e depois a da direita, com o mesmo tanto de café e um gole de água no meio.', 'Se precisar, volte uma vez a cada uma. Depois escolha, mesmo sem certeza.'], 'A pergunta é uma só, e a mesma em todos os pares. É o que permite somar as respostas.', 'Só o que a pergunta pede. O resto que você notar não conta aqui.']
   };
   function comoDe(s) {
-    const e = s && s[UI.view] && s[UI.view].etapa, f = UI.view === 'desc' && curFicha(s); if (!e) return null;
+    const e = s && s[UI.view] && s[UI.view].etapa, f = UI.view === 'desc' && curFicha(s); if (!e) return null; if (e.fase === 'mapa') return 'montar';
     if (f) { const g = guiaDe(s, f); return e.fase === 'ficha' ? 'passo' + passoFicha(s) : e.fase === 'pref' ? 'pref' : !g.im && g.k === 'aroma' ? 'cafe' : g.k; }
     const g = esperaProva(s, UI.view === 'tri' ? e : s.dir.mesas[e.mesa]); return !g ? UI.view : g.k === 'po' ? 'agua' : g.k;
   }
   function openComo(s) {
     const k = comoDe(s), [tit, faz, porque, ve] = COMO_FAZER[k], passo = /^passo/.test(k) ? Number(k.slice(-1)) : null, item = (a, b) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>';
-    openModal('<h2 id="mTitle" tabindex="-1">' + tit + '</h2><dl class="prosa">' + item('Como fazer', '<ul class="ajuda">' + (k === 'prova' && s.semRelogio ? COMO_FAZER.quebra[1].slice(0, 1).concat(COMO_FAZER.aroma[1].slice(0, 1)) : []).concat(faz).map(x => '<li>' + x + '</li>').join('') + '</ul>') + item('Por quê', porque) + item('O que observar', ve) + '</dl>' +
+    openModal('<h2 id="mTitle" tabindex="-1">' + tit + '</h2><dl class="prosa">' + item('Como fazer', '<ul class="ajuda">' + (k === 'prova' && s.semRelogio ? COMO_FAZER.quebra[1].slice(0, 1).concat(COMO_FAZER.aroma[1].slice(0, 1)) : []).concat(k === 'montar' && !ligar(imersaoDe(s), aguaDaMesa(s)).length ? faz.slice(1) : faz).map(x => '<li>' + x + '</li>').join('') + '</ul>') + item('Por quê', porque) + item('O que observar', ve) + '</dl>' +
       (passo == null ? '' : confusoesHtml(passo)) + '<div class="actions"><button class="btn ghost larga" type="button" data-act="fechar">Fechar</button></div>', '#mTitle');
   }
   /* o nome corre no sentido do raio, encostado na borda, e do lado esquerdo vira, para nunca ficar de cabeça para baixo. No meio, a saída de quem não sabe por onde começar */
@@ -6375,7 +6465,7 @@ html:not(.tem-copia) .com-copia{display:none}
     itens: h.itens.map(i => ({ atributo: i.k, esperado: i.quer, apareceu: i.txt, resultado: i.st, aFavor: i.f, contra: i.c, provas: i.n })), provas: h.provas.map(p => ({ sessao: p.id, quando: new Date(p.em).toISOString(), torras: p.rotulo, foraDaConta: p.fora })) });
   function analysis(s) { const VG = AN.conclusaoVigente(s), HP = hipSai(s);
     return Object.assign({ decisao: VG.D, confianca: VG.CF, perfil: AN.profile(s), preferencia: AN.prefTally(s), hipoteses: AN.hypotheses(s), sinais: AN.signals(s), relacoesTorraXicara: AN.relacoesXicara(s), alternativas: AN.alternativas(s), previsao: AN.previsao(s), notas: AN.notas(s), retrogosto: AN.retro(s) }, fichasNaAnalise(s) ? { momentos: s.desc.fichas.filter(R.fichaValida).map(f => ({ avaliador: f.avaliador, textos: AN.momentos(f).map(m => ({ momento: m.nome, A: m.A, B: m.B, nada_veio: m.nada })), minutos: AN.tempos(s, f) })), descricao: Object.fromEntries(['A', 'B'].map(L => { const d = descrDe(s, L); return [L, { texto: d.final, editada: d.editada }]; })) } : {},
-      s.dir ? { pares: Object.assign(C.dirStats(s), C.lerNotas(s) ? { notas: C.lerNotas(s) } : {}) } : {}, AN.oAlvo(s) ? { objetivo: AN.oAlvo(s) } : {}, HP ? { hipotese: hipJson(HP) } : {}, AN.difsTorra(s) ? { torra: AN.difsTorra(s) } : {},
+      s.dir ? { pares: Object.assign(C.dirStats(s), C.lerNotas(s) ? { notas: C.lerNotas(s) } : {}) } : {}, AN.oAlvo(s) ? { objetivo: AN.oAlvo(s) } : {}, HP ? { hipotese: hipJson(HP) } : {}, tempoBancada(s) ? { bancada: bancadaJson(s) } : {}, AN.difsTorra(s) ? { torra: AN.difsTorra(s) } : {},
       VG.outra ? { conclusaoDestaVersao: { decisao: VG.outra.D.decisao, sintese: VG.outra.D.sintese, confianca: VG.outra.CF } } : {}); }
   /* previsão conferida em uma linha curta (Caderno e nota .md); só depois da revelação */
   /* quanto do que se esperava veio nesta sessão, com o amargor e a secura, que não têm nota */
@@ -6452,6 +6542,9 @@ html:not(.tem-copia) .com-copia{display:none}
     L.push('Evidência: prova cega com placar oculto até o fim; ' + (dr ? (dr.dois ? 'os pares respondem pela preferência, não pelo motivo dela.' : 'os pares respondem por um atributo, não pela preferência.') : 'preferência registrada separada da descrição (CVA SCA: descritiva × afetiva).'));
     return L.join('\n');
   }
+  /* desde a v2.38: o tempo da bancada etapa por etapa e, em cada ficha, quanto se ficou em cada tela, em minutos */
+  const casa2 = v => Math.round(v * 100) / 100, partesDe = s => s.desc.fichas.filter(R.fichaValida).map(f => [f.avaliador, AN.partes(f)]).filter(x => x[1]);
+  const bancadaJson = s => { const b = tempoBancada(s); return { total: casa2(b.total), decorrido: casa2(b.decorrido), pausa: casa2(b.pausa), pausa_em: b.pausaEm, meta: META_MIN, vale_como_medida: b.valida, etapas: b.etapas && b.etapas.map(e => ({ k: e.k, nome: e.nome, min: casa2(e.min), faixas: e.faixas.map(f => f.map(casa2)) })), fichas: partesDe(s).map(([quem, p]) => ({ avaliador: quem, partes: p.map(([parte, min]) => ({ parte, min: casa2(min) })) })) }; };
   function csvText(s) {
     const dr = s.dir ? C.dirStats(s) : null, quando = t => t ? new Date(t).toISOString() : '';
     const venceu = dr && dr.dois ? 'B_preferida' : 'como_esperado';   /* na preferência não há lado esperado */
@@ -6490,6 +6583,9 @@ html:not(.tem-copia) .com-copia{display:none}
     const HP = hipSai(s);   /* desde a v2.36: o esperado contra o que apareceu, e o veredito */
     if (HP) { parte('hipotese', ['atributo', 'esperado_em_B', 'apareceu', 'resultado', 'a_favor', 'contra', 'provas'], HP.itens.map(i => [cap(i.nome), i.quer, i.txt, i.st, i.f, i.c, i.n]));
       parte('hipotese_veredito', ['veredito', 'esperado', 'motivo', 'escrita_em', 'antes_da', 'provas_na_conta', 'porque', 'proximo', 'cuidado'], [[HP.titulo, HP.diz, HP.txt, quando(HP.em), HP.antes, HP.n, HP.porque, HP.proximo, HP.cuidado]]); }
+    const TB = tempoBancada(s), d1 = v => v.toFixed(1);
+    if (TB && TB.etapas) parte('bancada', ['etapa', 'min', 'de_min', 'ate_min'], TB.etapas.flatMap(e => e.faixas.map(([a, z]) => [e.nome, d1(z - a), d1(a), d1(z)])).concat([['total', d1(TB.total), '', '']], TB.pausa ? [['pausa (' + AN.ETAPA[TB.pausaEm] + ')', String(TB.pausa), '', '']] : []));
+    parte('tempo_na_ficha', ['avaliador', 'parte', 'min'], partesDe(s).flatMap(([quem, p]) => p.map(([nome, v]) => [quem, nome, d1(v)])));
     if (s.demo) rows.unshift(['DEMONSTRAÇÃO — dados fictícios']);
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
   }
@@ -6501,11 +6597,13 @@ html:not(.tem-copia) .com-copia{display:none}
     const NP = s.dir && C.lerNotas(s), VG = AN.conclusaoVigente(s), D = VG.D, dr = s.dir ? D.stats : null, st = dr || D.stats, CF = VG.CF, HP = hipSai(s);   /* os mesmos nomes nos dois testes; desenho diz qual é */
     return ['---', 'tipo: triangulo-ocr', 'versao: ' + VERSAO, 'sessao: ' + s.id, 'confianca: ' + CF.nivel + (prevResumo(s) ? '\nprevisao: "' + prevResumo(s) + '"' : '') + (HP ? '\nhipotese: "' + HP.diz + '"\nhipotese_veredito: "' + HP.titulo.toLowerCase() + '"' : ''), 'data: ' + C.diaDe(s.criadaEm), 'amostra_A: "' + s.par.A.ocr + '"', 'amostra_B: "' + s.par.B.ocr + '"',
       'objetivo: "' + String(s.par.objetivo || '').replace(/"/g, "'") + '"', ...(C.alvoOk(s.par.alvo) ? ['atributo: "' + (C.prefere(s.par.alvo) ? C.alvoNome(s.par.alvo) : AN.frase(s.par.alvo)).replace(/"/g, "'") + '"'] : []), st ? 'desenho: ' + (dr ? 'pares' : st.desenho) + '\nacertos: ' + st.hits + '\nvalidas: ' + (dr ? dr.n : st.valid) + '\nlimiar: ' + st.crit + '\np: ' + (st.p == null ? 'null' : st.p.toFixed(4)) +
-        (st.sim ? '\npd_max: ' + st.sim.pdMax + '\nmax_acertos_semelhanca: ' + st.sim.kmax + '\nsemelhante: ' + (st.complete ? (st.sim.similar ? 'sim' : 'nao') : 'null') : '') : 'triangulo: nao', ...(NP && NP.n ? ['nota_A: ' + casa1(NP.A), 'nota_B: ' + casa1(NP.B)] : []), ...percebido(s).filter(x => x[1]).map(([k, v]) => k + ': ' + (Array.isArray(v) ? JSON.stringify(v) : v)), s.demo ? 'demonstracao: true' : 'demonstracao: false', '---', '',
+        (st.sim ? '\npd_max: ' + st.sim.pdMax + '\nmax_acertos_semelhanca: ' + st.sim.kmax + '\nsemelhante: ' + (st.complete ? (st.sim.similar ? 'sim' : 'nao') : 'null') : '') : 'triangulo: nao', ...(NP && NP.n ? ['nota_A: ' + casa1(NP.A), 'nota_B: ' + casa1(NP.B)] : []), ...percebido(s).filter(x => x[1]).map(([k, v]) => k + ': ' + (Array.isArray(v) ? JSON.stringify(v) : v)), ...(tb => tb && tb.valida ? ['min_bancada: ' + Math.round(tb.total)] : [])(tempoBancada(s)), s.demo ? 'demonstracao: true' : 'demonstracao: false', '---', '',
       '# ' + s.par.A.ocr + ' × ' + s.par.B.ocr, '', '**Síntese:** ' + D.sintese, '', '**Confiança:** ' + CF.titulo + ' — ' + CF.porque, '', '**Decisão:** ' + D.decisao, '', ...(HP ? ['**Hipótese:** ' + cap(HP.diz) + '. ' + HP.titulo + ': ' + [HP.porque, HP.proximo].join(' '), ''] : []), ...descrMd(s), '```', resumoText(s), '```'].join('\n');
   }
+  /* uma coluna por etapa: em branco quando faltou a hora que separa uma da outra, e nos pares, que são a média das mesas */
+  const etapasCsv = tb => { const n = tb && tb.valida && tb.etapas && !tb.mesas && minEtapas(tb); return Object.keys(R.BANCADA).map(k => { const i = n ? tb.etapas.findIndex(e => e.k === k) : -1; return i < 0 ? '' : n[i]; }).concat(tb && tb.pausa ? Math.round(tb.pausa) : ''); };
   function cadernoCsv() {
-    const rows = [['data', 'origem', 'demonstracao', 'A', 'B', 'objetivo', 'status', 'validas', 'acertos', 'limiar', 'p', 'resultado', 'fichas', 'min_bancada', 'confianca', 'previsao', 'descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s', 'prova', 'atributo', 'dif_notas', 'retrogosto_A_comeco', 'retrogosto_B_comeco', 'retrogosto_A_fim', 'retrogosto_B_fim', 'hipotese', 'hipotese_veredito'].concat(AN.TEXTOS.flatMap(([, n]) => ['A', 'B'].map(L => LX.chave(n).replace(/ /g, '_') + '_' + L)), 'min_primeira_prova')];
+    const rows = [['data', 'origem', 'demonstracao', 'A', 'B', 'objetivo', 'status', 'validas', 'acertos', 'limiar', 'p', 'resultado', 'fichas', 'min_bancada', 'confianca', 'previsao', 'descritores_A', 'descritores_B', 'retrogosto_A_s', 'retrogosto_B_s', 'prova', 'atributo', 'dif_notas', 'retrogosto_A_comeco', 'retrogosto_B_comeco', 'retrogosto_A_fim', 'retrogosto_B_fim', 'hipotese', 'hipotese_veredito'].concat(AN.TEXTOS.flatMap(([, n]) => ['A', 'B'].map(L => LX.chave(n).replace(/ /g, '_') + '_' + L)), 'min_primeira_prova', ...Object.keys(R.BANCADA).map(k => 'min_' + LX.chave(AN.ETAPA[k]).replace(/ /g, '_')), 'min_pausa')];
     ST.sessoes.forEach(s => {
       const rev = s.modulos.tri && (s.tri.revelado || s.status === 'interrompida');
       const fimP = s.dir && (s.dir.revelado || s.status === 'interrompida'), dr = fimP ? C.dirStats(s) : null, st = rev ? C.triStats(s) : dr && Object.assign({ valid: dr.n }, dr);
@@ -6513,7 +6611,7 @@ html:not(.tem-copia) .com-copia{display:none}
       rows.push([fmtDate(s.criadaEm), s.origem, s.demo ? 'sim' : 'nao', s.par.A.ocr, s.par.B.ocr, s.par.objetivo || s.par.pergunta || '', s.status,
         st ? st.valid : '', st ? st.hits : '', st ? st.crit : '', st && st.p != null ? st.p.toFixed(4) : '', !s.modulos.tri && !s.dir ? 'comparação A/B (observação)' : !st ? 'oculto (em andamento)' : !st.complete ? 'incompleta' : dr ? (dr.sig ? 'direção confirmada · ' : dr.contraria ? 'direção contrária · ' : 'direção não confirmada · ') + dr.hits + '/' + dr.n : resultadoCurto(st),
         s.desc.revelada ? s.desc.fichas.filter(R.fichaValida).length : '', (tb => tb && tb.valida ? Math.round(tb.total) : '')(tempoBancada(s)),
-        s.status === 'revelada' || s.status === 'interrompida' ? AN.confiancaVigente(s).nivel : '', s.desc.revelada ? prevResumo(s) : ''].concat(PC.slice(0, 4), s.dir ? 'pares' : s.modulos.tri ? (s.modulos.desc ? 'A/B e triângulo' : 'triângulo') : 'A/B', C.alvoOk(s.par.alvo) ? (C.prefere(s.par.alvo) ? C.alvoNome(s.par.alvo) : AN.frase(s.par.alvo)) : '', (N => N && N.n ? casa1(N.d) : '')(fimP && C.lerNotas(s)), PC.slice(4), (h => h ? [h.diz, h.titulo.toLowerCase()] : ['', ''])(hipSai(s)), (fs => AN.TEXTOS.flatMap(([k]) => ['A', 'B'].map(L => fs.map(f => corrido(AN.textoDe(f, f.alocacao.indexOf(L), k))).filter(Boolean).join(' | '))).concat(fs.map(f => AN.tempos(s, f).gole).filter(v => v != null).join(' | ')))(s.desc.revelada ? s.desc.fichas.filter(R.fichaValida) : [])));
+        s.status === 'revelada' || s.status === 'interrompida' ? AN.confiancaVigente(s).nivel : '', s.desc.revelada ? prevResumo(s) : ''].concat(PC.slice(0, 4), s.dir ? 'pares' : s.modulos.tri ? (s.modulos.desc ? 'A/B e triângulo' : 'triângulo') : 'A/B', C.alvoOk(s.par.alvo) ? (C.prefere(s.par.alvo) ? C.alvoNome(s.par.alvo) : AN.frase(s.par.alvo)) : '', (N => N && N.n ? casa1(N.d) : '')(fimP && C.lerNotas(s)), PC.slice(4), (h => h ? [h.diz, h.titulo.toLowerCase()] : ['', ''])(hipSai(s)), (fs => AN.TEXTOS.flatMap(([k]) => ['A', 'B'].map(L => fs.map(f => corrido(AN.textoDe(f, f.alocacao.indexOf(L), k))).filter(Boolean).join(' | '))).concat(fs.map(f => AN.tempos(s, f).gole).filter(v => v != null).join(' | ')))(s.desc.revelada ? s.desc.fichas.filter(R.fichaValida) : []), etapasCsv(tempoBancada(s))));
     });
     return '﻿' + rows.map(r => r.map(c => { c = String(c == null ? '' : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
   }
@@ -6569,6 +6667,7 @@ html:not(.tem-copia) .com-copia{display:none}
     /* previsão (v2.18): só eixos conhecidos e direções válidas; o resto sai sem afetar a sessão */
     ok.forEach(s => { if (s.par.previsto == null) return; const pv = limparPrevisto(s.par.previsto); if (pv) s.par.previsto = pv; else delete s.par.previsto; });
     /* hipótese (v2.36): sem nome, sem hora ou sem o que se espera, sai, e vale a previsão */
+    ok.forEach(s => { if (s.pausa === undefined) return; const p = AN.limpaPausa(s.pausa); if (p) s.pausa = p; else delete s.pausa; });
     ok.forEach(s => { if (s.par.hipotese === undefined) return; const h = AN.limpaHipotese(s.par.hipotese); if (h) s.par.hipotese = h; else delete s.par.hipotese; });
     /* conclusão gravada (v2.23): malformada sai e volta a ser gravada na primeira abertura do relatório */
     ok.forEach(s => { if (s.conclusao == null) return; if (!AN.conclusaoOk(s.conclusao)) delete s.conclusao; else if (s.conclusao.original != null && !AN.conclusaoOk(s.conclusao.original)) delete s.conclusao.original; });
@@ -6777,6 +6876,7 @@ html:not(.tem-copia) .com-copia{display:none}
     const s = S(); if (!/^(?:n[-+]|gole|acerto)$/.test(el.dataset.act)) settle(false, true);
     if (el.dataset.ajuste) return ajusta(...el.dataset.ajuste.split(':'));
     if (el.dataset.dia) { UI.dia.v = el.dataset.dia; $('#fDia').value = ''; return pintaDias(); }
+    if (el.dataset.pausaem) { UI.pausa.k = el.dataset.pausaem; return pintaPausa(); }
     if (el.dataset.g) return guiaToque(el.dataset.g, el.dataset.v || '');
     if (el.dataset.nv) return notaDiz(el.dataset.nk, el.dataset.nv);
     if (el.dataset.rpos) { UI.retro.pos = Number(el.dataset.rpos); return repinta(retroMiolo(), '[data-rpos="' + UI.retro.pos + '"]'); }
@@ -6958,6 +7058,9 @@ html:not(.tem-copia) .com-copia{display:none}
       case 'termo-novo': return openLexModal(Number(el.dataset.pos));
       case 'termo-ver': { const f = curFicha(s), x = f && f.descritores[Number(el.dataset.i)]; return x && openGuia(x.pos, { x, tela: 'nota', chip: true }); }
       case 'como': return openComo(s);
+      case 'pausa': return openPausa(s);
+      case 'pausa-ok': return guardaPausa(s);
+      case 'pausa-tira': delete s.pausa; return fechaPausa(s);
       case 'guia': return openGuia(Number(el.dataset.pos), { de: el.dataset.de || '' });
       case 'nota-nova': closeModal(); return openGuia(Number(el.dataset.pos), { onde: 'ao esfriar', tela: 'familias' });
       case 'retro': return openRetro();

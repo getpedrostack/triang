@@ -31,10 +31,10 @@ NOTAS = {'A': {'seco': 'feno', 'crosta': 'terra molhada', 'quebra': 'milho', 'li
 ACHA = r"""m=>{ const l=[...document.querySelectorAll('#app button')].filter(b=>b.checkVisibility()), t=b=>(b.querySelector('b,.cod')||b).textContent.replace(/\u00a0/g,' ').trim(), i=l.findIndex(b=>t(b)===m); if(i<0) return { achou:false, titulo:document.querySelector('#app h1').textContent, ha:l.map(t) }; l[i].setAttribute('data-aqui','1'); return { achou:true }; }"""
 LIDO = r"""()=>{ const t=s=>{ const e=document.querySelector(s); return e?e.textContent.replace(/\s+/g,' ').trim():''; }; return [t('#ladoLido [data-xic="0"]'),t('#ladoLido [data-xic="1"]'),t('#btnLadoOk'),!!document.querySelector('#btnLadoOk')&&document.querySelector('#btnLadoOk').disabled]; }"""
 H1 = "()=>document.querySelector('#app h1').textContent.replace(/\\s+/g,' ').trim()"
-TELA = r"""()=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); const r=document.querySelector('#app').cloneNode(true); r.querySelectorAll('#rIdent,.i-d').forEach(e=>e.remove()); const c=r.querySelector('#rDescr tbody'); if(c) c.replaceChildren(...[...c.rows].sort((a,b)=>a.textContent<b.textContent?-1:1)); return r.textContent.replace(/\s+/g,' '); }"""
+TELA = r"""()=>{ document.querySelectorAll('#app details').forEach(d=>d.open=true); const r=document.querySelector('#app').cloneNode(true); r.querySelectorAll('#rIdent,.i-d,#rTempo,#rTempos').forEach(e=>e.remove()); const c=r.querySelector('#rDescr tbody'); if(c) c.replaceChildren(...[...c.rows].sort((a,b)=>a.textContent<b.textContent?-1:1)); return r.textContent.replace(/\s+/g,' '); }"""
 outra = {'A': 'B', 'B': 'A'}
 # o que muda de uma sessão para outra sem ter a ver com o lado: hora, duração e o nome interno
-SEM_HORA = lambda x: re.sub(r'\b\d+ (?:min|s)\b|\b\d{1,2}:\d\d(?::\d\d)?\b|\bs_?[a-z0-9]{6,}\b|sessão \S+', '#', x)
+SEM_HORA = lambda x: re.sub(r'(?m)^(?:bancada|tempo_na_ficha),.*\n?|(?:menos de )?\b\d+ (?:min|s)\b|\b\d{1,2}:\d\d(?::\d\d)?\b|\bs_?[a-z0-9]{6,}\b|sessão \S+', '#', x)
 
 
 async def identidade(nav, url, Tela, captura, gerado):

@@ -19,6 +19,130 @@ Não há média. A nota mais baixa diz por onde começar.
 
 ---
 
+## v2.38 · 31/12/2026
+
+**Em uma frase:** o relatório mostra onde foram os minutos da bancada, etapa por etapa, e a montagem passa a dizer as duas coisas que faltavam na hora de moer: ligar a chaleira antes e purgar o moedor entre as torras.
+
+A hora de cada etapa já se gravava, e ninguém a via. Para medir, percorri a 371 × 372 como quem nunca montou uma mesa: arquivos de torra reais, relógio e notas simulados. No caminho apareceu algo que pesa mais que o tempo. A montagem não falava em purga.
+
+### Problemas encontrados na v2.37
+
+| Problema | Prova | G | F | E |
+|---|---|---|---|---|
+| **Na hora de moer, nada dizia para purgar o moedor.** O resto da primeira torra cai na xícara da segunda, e as duas ficam mais parecidas do que são, numa prova que procura diferença | a montagem, nos três desenhos. A palavra só aparecia numa dobra da configuração, na conta de café do plano e na ajuda | alta | toda prova | baixo |
+| **O relatório dizia quanto durou, e não onde.** Esperar, provar e revelar vinham num número só | "até a água 7 min · da água à revelação 19 min" | média | todo relatório | médio |
+| Interrupção contava como bancada; passando de 2 h, a sessão inteira saía da conta | a conta do tempo | média | de vez em quando | médio |
+| A água é pedida logo depois da moagem, e nenhuma tela mandava ligar a chaleira | a palavra não existia no app | média | toda prova | baixo |
+| A montagem era a única tela da prova sem "Como fazer?" | o percurso | média | a primeira prova de qualquer pessoa | baixo |
+| Moendo, pesando ou com a chaleira na mão, a tela apagava: só o relógio ligado a segurava | o código da tela acesa | média | quem prova sozinho | baixo |
+| A configuração estimava por tabela o que o app já tinha medido, e da medida só dizia o total | a configuração | baixa | toda configuração | baixo |
+
+### O que mudou, e por quê
+
+| Mudança | Por quê |
+|---|---|
+| **"Moa uma torra por vez: um pouco no lixo, depois cada dose na sua xícara"**, na A/B, no triângulo e nos pares, com ou sem quem prepare | diz a purga e a ordem. Purgar as duas e só então moer as doses não limpa nada |
+| "Ligue a chaleira agora" é o primeiro passo, no cupping por imersão e enquanto a água não foi servida | é o que mais demora, e esquenta sozinha enquanto se mói |
+| "Como fazer?" também na montagem: purga, dose, moagem, alças, e por que importa | qualquer pessoa conclui a prova seguindo só o app |
+| A tela fica acesa por 15 min enquanto se monta sozinho e, depois, enquanto se espera a água. Com alguém preparando, na montagem não: ali está o mapa | é com a chaleira na mão que se toca em "Comecei a servir a água" |
+| **O tempo em faixas, todas na mesma escala:** montagem, espera, prova e notas, revelação, cada uma começando onde a de cima acaba, com a marca dos 30 min | vê-se onde foi o tempo antes de ler um número |
+| Se passou da meta, uma frase diz onde há o que ganhar. Se foi na prova, diz que ela não precisa encurtar | o app não apressa quem prova |
+| "Descontar uma pausa": em que etapa e quantos minutos | a tela apaga sozinha, e sair do app não é sair da bancada. Só quem estava lá sabe |
+| No relatório, junto do relógio de cada ficha, quanto se ficou em cada tela dela | mostra o que demora dentro da prova |
+| No Histórico, "Onde vai o tempo da bancada": o costume de cada etapa e prova a prova. Na configuração, o costume ao lado da estimativa | uma é de tabela, a outra é de quem prova, e cada uma leva o seu nome |
+| Etapas, pausa e telas da ficha saem nas exportações e vão no backup | a conta se refaz fora do app |
+
+### De onde vem cada número
+
+- **Medido pelo app:** a hora de travar o plano, da água, da primeira palavra sobre o gole, de cada tela da ficha, de travar e de revelar.
+- **Dito por quem prova:** a pausa.
+- **Calculado:** as etapas, o costume (a mediana das últimas comparações, a partir de duas) e o que passa da meta.
+- **Suposição do app:** quanto cabe a cada etapa numa prova de 30 min (montar 8, esperar 8, provar 12, revelar 2). Só serve para escolher a frase, e muda quando houver provas medidas.
+- **Da norma:** o [protocolo de cupping da SCA](https://sca.coffee/research/protocols-best-practices) pede que um pouco da própria amostra passe pelo moedor antes das xícaras dela, sem dizer quanto. Quanto fica retido no EK43 daqui, ninguém mediu.
+
+### Antes e depois
+
+| Medida | v2.37 | v2.38 |
+|---|---|---|
+| Partes em que o relatório divide o tempo de uma A/B | 2 | 4, e mais as telas da ficha |
+| Passos que faltavam na montagem | 2, a chaleira e a purga | nenhum |
+| Caminho da 371 × 372, sozinho, do início ao relatório | 34 toques, 9 campos, 3.409 palavras | 34 toques, 9 campos, 3.425 palavras |
+| Palavras na montagem A/B | 101 | 112 |
+| Tela acesa, para quem prova sozinho | da água em diante | desde a montagem |
+| Processador: abrir o app · Histórico com 48 sessões · um relatório | 119 · 34 · 62 ms | 123 · 36 · 61 ms |
+| Abrir com 200 sessões guardadas | 107 ms | 111 ms, dentro da variação da medida |
+| Tamanho da página · comprimida | 990 · 328 KB | 1.009 · 335 KB |
+
+### Revisão
+
+| Defeito | De onde veio |
+|---|---|
+| a exportação em CSV parava quando a pausa cobria uma etapa inteira | desta rodada; achado relendo o código |
+| com a pausa na prova, as telas da ficha somavam mais que a etapa, sem dizer por quê | desta rodada; achado relendo. Agora a linha avisa |
+| o texto novo da montagem tirou da primeira tela os passos dos pares, o relógio do triângulo deitado e "Vou usar outra marca" | desta rodada; três roteiros acusaram. O texto encolheu e, deitado, os pontos da série saem da linha de "Como fazer?" |
+| a primeira frase da purga dava para ler como "purgue as duas, depois moa as duas" | desta rodada; visto ao encurtar a frase |
+| quem saía da prova e voltava logo ficava até 30 s sem a tela garantida, e quem ia da montagem para a água também | o primeiro caso é de antes; o segundo, desta rodada, e foi ele que mostrou o outro |
+| o relatório da prova em pares não abria | desta rodada; o roteiro dos pares acusou |
+| com letra a 200 %, a janela da pausa abria rolada, com o teclado por cima da primeira pergunta | desta rodada; a auditoria acusou |
+| a 320 px, "30 min" quebrava letra a letra embaixo da marca, e quatro opções viravam três e uma | desta rodada; visto em foto |
+| com o espaçamento de texto da norma, "< 1 min" passava da coluna | desta rodada; o roteiro do espaçamento acusou |
+| "caramelo/rapadura/melado", escrito em "O que mudou", quebrava no meio de uma palavra a 320 px e, com letra a 200 %, em "Como cheguei à decisão" | de antes; o macaco achou ao acaso o primeiro, e o estado de teste que nasceu dele mostrou o segundo |
+
+### Decisões
+
+- **A pausa é dita, nunca adivinhada.** Aparelho parado não é prova de que se parou.
+- **Durante a prova, nenhuma tela fala em meta nem em tempo gasto.** O relógio continua dizendo só o que fazer agora.
+- **Uma prova não faz costume.** Ele só aparece com duas comparações ou mais que tenham as quatro etapas.
+- **O tempo não decide nada:** fora da decisão, da confiança e da conclusão gravada.
+- **As estimativas da configuração ficam como estão** até haver três provas medidas por etapa.
+
+**Pensado e recusado:** descobrir a ausência pelo aparelho parado; meta por etapa na tela da prova; estimativa pessoal para triângulo e pares, sem sessões que a sustentem; xícaras iguais escondidas no meio da prova, que mexem na estrutura da ficha na véspera da primeira prova guiada.
+
+### Maturidade
+
+"Antes" é a nota corrigida: a v2.37 estava com notas altas demais, porque os defeitos já existiam.
+
+| Dimensão | Antes | Depois | Por quê · o que falta |
+|---|---|---|---|
+| Prevenção de erros | 5 | 8 | toda prova passa pela montagem, e sem a purga a diferença podia sair menor do que é; falta a primeira prova de verdade com os passos novos |
+| Visualização de dados | 7 | 8 | o tempo era um número partido em dois; falta uma prova real nas faixas |
+| Ergonomia | 7 | 8 | a tela apagava com as mãos no moedor; falta a mesa, com a mão molhada |
+| Intuitividade | 7 | 7 | a montagem ganhou "Como fazer?"; ninguém que nunca fez um cupping seguiu o app sozinho ainda |
+| As outras 19 | 8 | 8 | sem mudança que as altere |
+
+### Testes
+
+- **A bateria inteira** rodou duas vezes, 8 min cada, com a v2.37, que está no ar, como base de `comparar` e `atualizar`. Na primeira, 10 acusações de seis causas: cinco do app, que estão na tabela de cima, e uma do teste. Na segunda, com 88 roteiros, uma: "melado" partido também em "Como cheguei à decisão", só com letra a 200 %. Corrigida, os nove roteiros que desenham ou comparam o relatório passam no arquivo final.
+- **Sem navegador, no arquivo final:** 723 conferências, 0 falhas. `decide_cmp`, 4.000 sessões: mesma decisão e mesma confiança da v2.37, com e sem pausa.
+- **Dois testes novos, com o mesmo nome.** `bancada.js`: cada etapa contra uma conta refeita à parte, em 4.000 mesas ao acaso, com pausa, duas fichas, duas montagens, sem relógio e sessões antigas. `bancada`: a prova inteira com horas impostas, no celular e no tablet, a pausa, o Histórico, as exportações, os passos da montagem em cada modo, a tela acesa e a restauração.
+- **`primeira393`:** a conferência da primeira tela, em pé, ganhou o tamanho do celular de quem usa, 53 px mais baixo que o que havia. Só os pares com quem prepara, e já com a água servida, pedem uma rolagem ali.
+- **7 estados raros novos** (193 ao todo), fotografados e olhados no celular, no tablet, no computador, no tema claro e com letra a 200 %, nem todos em todos os tamanhos.
+- **54 defeitos plantados,** 18 nas contas e 36 nas telas. Cinco passaram da primeira vez, e o furo era do teste: a montagem mais longa era sempre a primeira; as sessões geradas com triângulo não tinham hora, nem havia mesa sem a hora da água; no CSV ninguém conferia de quando a quando ia cada faixa; a frase comprida dos pares ainda cabia no tamanho em que se conferia. Hoje os 54 são acusados.
+
+**Expectativas que mudaram, com o motivo:**
+
+| Teste | O que mudou | Por quê |
+|---|---|---|
+| `saidas` | antes da água, a tela espera acesa por 15 min, em vez de já poder apagar | é com a chaleira na mão que se toca no botão |
+| `relato` `paresdados` | contam também as etapas, a pausa e as telas da ficha | dado novo |
+| `comparar` | contra versões até a v2.37, a linha do tempo de bancada é conferida à parte | ela passou a dizer as etapas |
+| `forcadas` | só conta o texto que está na tela antes e depois da foto | um aviso que sumia no meio da leitura saía como texto ilegível |
+
+### Limites e pendências
+
+- **Ninguém fez um cupping com esta versão.** Os minutos passaram no relógio do teste, e as notas são simuladas.
+- As quatro etapas existem nas provas feitas da v2.37 em diante, que é quando se começou a guardar a hora do primeiro gole. Nas de antes, espera e prova vêm juntas.
+- Continuam: tudo no Edge, com toque emulado; faltam telefone, tablet, Safari e leitor de tela de verdade.
+
+### Oportunidades
+
+1. A 371 × 372, a partir de 01/01/2027: a primeira prova guiada de verdade e a primeira com as etapas medidas.
+2. Xícaras iguais escondidas no meio da prova, para medir quanto as notas de cada um variam sem que se saiba.
+3. Duas perguntas sobre o mesmo par de xícaras, sem servir tudo de novo.
+4. Com três provas medidas, trocar a suposição de cada etapa e a estimativa da configuração pelo que se mediu.
+
+---
+
 ## v2.37 · 27/12/2026
 
 **Em uma frase:** o app passa a conduzir a prova. O relógio diz o que fazer em cada minuto e só abre a primeira prova aos 8:00, os cheiros ganham lugar próprio e, no fim, a pergunta traz o que a pessoa escreveu no fundo da xícara.

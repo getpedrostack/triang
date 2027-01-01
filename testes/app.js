@@ -122,7 +122,17 @@ function gerador(app, logs, semente) {
     /* cada ficha com o seu par na mesa, para cada uma ter a própria leitura do fundo */
     if (s.modo === 'solo' && r12() < 0.7) { s.desc.sorteios = s.desc.fichas.map((f, i) => { const t = T + i * 6e4, so = { t, alocacao: ['A', 'B'], aguaEm: t + 1e4, marcas: i % 2 ? { A: '0742', B: 'k-583 "z"' } : { A: 'OCR 801', B: 'OCR 802' }, lido: { esq: f.semLado ? null : f.alocacao[0], em: t + 3e4, como: f.semLado ? 'indeterminada' : 'fundo' } }; f.criadaEm = t + 5e3; if (r12() < 0.3) so.acerto = um12([90, -30, 270]); return so; }); }
     return s; }
-  return { sessao, ficha, alog, copia, zeros, guia, tracos, fins, pares, notas, gosto, hip, guiada };
+  /* as horas da bancada (desde a v2.38), em três de cada quatro sessões só de ficha: a água de cada par, o primeiro gole (onde a ficha o guarda), quando cada tela apareceu, a trava e a revelação, com demoras
+     variadas. Às vezes falta a água ou faltam as telas; e uma em cada três teve uma pausa, a não ser com semPausa. Outro sorteio à parte */
+  let sem13 = 38, comHora = 0; const r13 = () => (sem13 = (sem13 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  function horas(s, semPausa) { const F = s.desc.fichas, so = s.desc.sorteios || []; if (s.modulos.tri || !F.length || r13() < 0.25) return s; let t = s.criadaEm; const mais = (a, b) => t += Math.round((a + r13() * (b - a)) * 6e4);
+    F.forEach((f, i) => { const p = so[i], novo = !!p || !i, seca = s.semRelogio || r13() < 0.15; if (p) p.t = mais(0.1, 0.5); f.criadaEm = mais(0.05, 0.3);
+      if (novo) { mais(3, 10); if (p) { if (seca) delete p.aguaEm; else p.aguaEm = t; } else if (!seca) s.desc.aguaEm = t; }
+      mais(novo ? 7.6 : 0.5, novo ? 12 : 3); if (f.provaEm) f.provaEm = t;
+      if (f.provaEm && r13() < 0.8) f.telas = [0, 1, 2].concat(r13() < 0.3 ? [1, 2] : [], 3, 4).map(k => [k, mais(0.3, 3)]); else mais(4, 12);
+      f.travadaEm = mais(0.1, 1.5); if (p && p.lido) p.lido.em = mais(0.1, 0.6); });
+    s.desc.reveladaEm = mais(0.2, 3); if (comHora++ % 3 === 0 && !semPausa) s.pausa = { min: 1 + Math.floor(r13() * 9), onde: ['provar', 'montar', 'esperar', 'revelar'][comHora % 4] }; return s; }
+  return { sessao, ficha, alog, copia, zeros, guia, tracos, fins, pares, notas, gosto, hip, guiada, horas };
 }
 /* v2.37: depois de revelar, a frase diz o código da torra, e não a letra. Contra uma versão de antes, o código vira a letra dele (OCR 801 é A; OCR 802, B) e cada frase nova volta a ser a
    de antes, pela lista de frases_v37.json, que o rodar.py também usa: uma frase que trocasse as torras continua aparecendo como diferença. Entre versões de depois, nada se troca */
@@ -130,10 +140,10 @@ const FRASES = JSON.parse(fs.readFileSync(path.join(__dirname, 'frases_v37.json'
 const comLetras = arq => { const v = /name="ocr-build" content="v(\d+)\.(\d+)/.exec(fs.readFileSync(arq, 'utf8')), antes = v && (Number(v[1]) < 2 || (Number(v[1]) === 2 && Number(v[2]) < 37));
   return x => !antes ? x : JSON.parse(FRASES.reduce((t, [de, para]) => t.replace(de, para), JSON.stringify(x).replace(/OCR 801/g, 'A').replace(/OCR 802/g, 'B'))); };
 module.exports = { carrega, trecho, gerador, comLetras };
-/* node testes/app.js <index.html> <pasta dos .alog> <n> [pares] [sem-zeros] [sem-guia] [sem-tracos] [sem-notas] [sem-gosto] [sem-boca] [sem-momentos]: um store com n sessões reveladas, para abrir no navegador; com pares, só provas em pares, duas em cada três com nota nas xícaras (sem-notas tira) e uma em cada quatro perguntando a preferência (sem-gosto tira).
+/* node testes/app.js <index.html> <pasta dos .alog> <n> [pares] [sem-zeros] [sem-guia] [sem-tracos] [sem-notas] [sem-gosto] [sem-boca] [sem-momentos] [sem-pausa]: um store com n sessões reveladas, para abrir no navegador; com pares, só provas em pares, duas em cada três com nota nas xícaras (sem-notas tira) e uma em cada quatro perguntando a preferência (sem-gosto tira).
    Uma em cada três tem "não percebido". sem-zeros é para comparar com versões até a v2.29, em que ele ficava fora da média e do Δ; sem-guia, até a v2.30, que não
    conhecia o que o guia sensorial grava; sem-tracos, até a v2.32, que não conhecia as características nem o começo e o fim do retrogosto; sem-boca, até a v2.35, em que não se
-   esperava nada de amargor nem de secura; sem-momentos, até a v2.36, que não guardava o que se cheirou, a hora do primeiro gole nem o que se leu no fundo das xícaras */
+   esperava nada de amargor nem de secura; sem-momentos, até a v2.36, que não guardava o que se cheirou, a hora do primeiro gole nem o que se leu no fundo das xícaras; sem-pausa, até a v2.37, que não sabia de pausa */
 if (require.main === module) {
   const [, , arq, logs, n, ...sem] = process.argv, app = carrega(arq), G = gerador(app, logs, 777), t0 = Date.UTC(2026, 10, 1, 12);
   if (sem.includes('pares')) { process.stdout.write(JSON.stringify({ schema: 3, sessoes: Array.from({ length: Number(n) }, (_, i) => Object.assign((s => { if (!sem.includes('sem-notas')) G.notas(s); return G.hip(sem.includes('sem-gosto') ? s : G.gosto(s), sem.includes('sem-boca')); })(G.pares()), { id: 'par' + String(i).padStart(3, '0'), criadaEm: t0 + i * 36e5, atualizadaEm: t0 + i * 36e5 + 18e5 })) })); process.exit(0); }
@@ -143,6 +153,6 @@ if (require.main === module) {
   sessoes.forEach(s => G.hip(s, sem.includes('sem-boca')));
   if (!sem.includes('sem-momentos')) sessoes.forEach(s => G.guiada(s));
   if (!sem.includes('sem-zeros')) sessoes.forEach((s, i) => { if (i % 3 === 0) G.zeros(s); });
-  sessoes.forEach((s, i) => { const fim = s.criadaEm + (12 + i * 7 % 45) * 6e4; if (s.modulos.tri) s.tri.reveladoEm = fim; s.desc.reveladaEm = fim; });   /* o tempo de bancada, que o relatório e o Histórico mostram */
+  sessoes.forEach((s, i) => { const fim = s.criadaEm + (12 + i * 7 % 45) * 6e4; if (s.modulos.tri) s.tri.reveladoEm = fim; s.desc.reveladaEm = fim; G.horas(s, sem.includes('sem-pausa')); });   /* o tempo de bancada, que o relatório e o Histórico mostram */
   process.stdout.write(JSON.stringify({ schema: 3, sessoes }));
 }

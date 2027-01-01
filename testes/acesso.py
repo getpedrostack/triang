@@ -150,7 +150,7 @@ async def forcadas(nav, url):
     import base64, asyncio, chances, toques
     REGUAS = "()=>{ " + chances.TOM + " return [...document.querySelectorAll('.pc')].map(c=>[c.closest('.pd')?'pd':'chance', tom(c.querySelector('u'),c)]); }"
     async def olha(t, nome, ruins):
-        caixas = await t.js(TEXTOS); foto = base64.b64encode(await t.pg.screenshot()).decode()
+        antes = await t.js(TEXTOS); foto = base64.b64encode(await t.pg.screenshot()).decode(); depois = await t.js(TEXTOS); caixas = [c for c in antes if c in depois]   # o aviso que some entre a leitura e a foto não é texto ilegível
         ruins += ['%s: "%s" %s:1' % (nome, s, c) for c, s in await t.js(LETRAS, [foto, caixas, 2])] + ['%s: %s' % (nome, x) for x in await t.js(MARCADA)]; return len(caixas)
     async def tema(cor):
         async with rodar.Tela(nav, url, 768, 4200) as t:   # tela comprida: cada uma cabe numa foto, sem nada debaixo das barras

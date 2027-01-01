@@ -6,6 +6,7 @@ estados320) roda sem fotos. Estado novo no app: acrescentar uma linha em ESTADOS
 """
 import asyncio, datetime, functools, json, pathlib, re, sys, threading, time
 import rodar
+from bancada import com_as_horas, historico
 from playwright.async_api import async_playwright
 
 UI = rodar.CHAVE + '_ui'
@@ -58,7 +59,7 @@ def comprida(ss):
     for de, para in (('Ana', 'Maria Fernanda Albuquerque de Vasconcelos'), ('Bruno', 'Bartolomeu Cavalcanti-Montenegro')): t = t.replace('"%s"' % de, '"%s"' % para)
     ss[:] = json.loads(t); s = ss[-1]; par = s['par']; frase = 'frutas vermelhas maduras com fim de chocolate amargo e um toque de caramelo'
     for L, nota in (('A', ' carga alta, gás cedo'), ('B', ' carga baixa, gás tardio')): par[L]['ocr'] += nota
-    par['objetivo'] = 'mais doçura e corpo sem perder a acidez cítrica do lote de altitude'; par['mudancas'] = ['carga 10 °C abaixo, gás reduzido antes do primeiro crack', 'DROP mais tarde']
+    par['objetivo'] = 'mais doçura e corpo sem perder a acidez cítrica do lote de altitude'; par['mudancas'] = ['carga 10 °C abaixo, gás reduzido antes do primeiro crack', 'DROP mais tarde', 'caramelo/rapadura/melado']
     if s.get('dir'): atributo(ss)
     else: par['previsto'] = {k: 'mais' for k in ('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza')}
     for f in s.get('desc', {}).get('fichas', []):
@@ -197,6 +198,12 @@ def alheias(ss):
         s = json.loads(json.dumps(ss[0])); s.update(id='alh%d' % i, criadaEm=ss[0]['criadaEm'] - (i + 1) * 864e5); s['par']['B'] = {'ocr': 'OCR 79%d' % i}; s['par']['mudancas'] = [['carga 5 °C menor'], ['ar em 80 % desde os 180 °C', 'DROP mais tarde'], []][i]; s['par'].pop('hipotese')
         if e: s['par']['hipotese'] = {'id': 'x%d' % i, 'em': s['criadaEm'], 'txt': '', 'espera': e}
         ss.append(s)
+# sessões com as horas da bancada: uma acima da meta pela montagem, uma com dois pares e uma pausa descontada, e outras dentro dela
+def medidas(*l):
+    def faz(b): molde = {'s': json.loads(b['cenas']['relatório A/B fechado'][rodar.CHAVE])['sessoes'][-1]}; molde['s'].pop('semRelogio', None); return {rodar.CHAVE: json.dumps(historico(*[com_as_horas(molde, *a, **x) for a, x in reversed(l)]))}
+    return faz
+LENTA = ('lenta', 1, [(24.2, 34)], 35, (16,)), {}; CURTAS = [(('curta%d' % i, 3 + i, [(15.2 + i, 25 + i)], 26 + i), {}) for i in range(6)]
+DOIS_PARES = ('dois', 2, [(15.2, 25), (39, 48)], 49, (7, 30)), {'avaliadores': ['Ana', 'Bia'], 'modo': 'revezamento', 'pausa': {'min': 3, 'onde': 'esperar'}}
 HIST = "await tap('[data-act=\"home\"]'); await tap('[data-act=\"historico\"]');"
 def com_a_proxima(b):
     """a prova revelada e a próxima da mesma hipótese, que já espera a torra: o botão do relatório leva a ela"""
@@ -358,6 +365,13 @@ ESTADOS = [
     ('relatório hipótese inconclusiva', provas((0, False, 'OCR 802')), ULTIMA),
     ('relatório hipótese inteira e texto comprido', provas((3, True, 'OCR 802 Bourbon amarelo com gás depois do 1C'), (-2, True, 'OCR 803'), espera={k: ('mais', 'menos', 'igual')[i % 3] for i, k in enumerate(('acidez', 'docura', 'corpo', 'finalizacao', 'complexidade', 'limpeza', 'amargor', 'secura'))}, txt=('caramelo/rapadura_queimada ' * 30)[:600]), ULTIMA),
     ('histórico com hipóteses', provas(*TODAS_DE_NOVO, muda=alheias), HIST + ABRE),
+    ('relatório tempo acima da meta', medidas(LENTA), ULTIMA + "document.querySelector('#rTempo').scrollIntoView({block:'center'});"),
+    ('relatório tempo em dois pares, com pausa', medidas(DOIS_PARES), ULTIMA + "document.querySelector('#rTempo').scrollIntoView({block:'center'});"),
+    ('janela da pausa', medidas(LENTA), ULTIMA + "await tap('#btnPausa'); await w(100);"),
+    ('janela da pausa com erro, para mudar', medidas(DOIS_PARES), ULTIMA + "await tap('#btnPausa'); setv('#fPausa','999'); await tap('#btnPausaOk'); window.rolei=1;"),
+    ('histórico com o tempo da bancada', medidas(LENTA, DOIS_PARES, *CURTAS), HIST + ABRE + "document.querySelector('#histTempo').scrollIntoView();"),
+    ('configuração com o costume da bancada', medidas(LENTA, DOIS_PARES, *CURTAS), NOVA + ABRE),
+    ('janela como montar', com('mapa'), "const v=document.querySelector('[data-act=\"desc-ver-mapa\"]'); if(v) await tap(v); await tap('#btnComo'); await w(100);"),
     ('configuração, plano em pares', rascunho(torradas(7, 7), pares), ''),
     ('configuração, plano com triângulo', rascunho(torradas(7, 7), triade), ''),
     ('janela do dia da prova', rascunho(torradas(1, 1)), DIA + "await tap(document.querySelectorAll('[data-dia]')[6]);"),
