@@ -6,7 +6,7 @@ Uma entrada por rodada, a mais recente no topo. A próxima rodada começa lendo 
 
 ## 2026-12-31 · rodada 38 · v2.37 → v2.38 (`index.html`)
 
-**Origem → entrega.** `index.html` v2.37 (md5 486f08cc, no ar; arquivado como `versoes/index_v2-37_486f08cc.html`) → `index.html` v2.38 (md5 cfbea2b3). Commit `25a8b5d`. **Não publicada:** no ar continua a v2.37.
+**Origem → entrega.** `index.html` v2.37 (md5 486f08cc, no ar; arquivado como `versoes/index_v2-37_486f08cc.html`) → `index.html` v2.38 (md5 cfbea2b3). Commit `25a8b5d`. **Publicado em 31/12/2026**, a pedido: a página no ar é idêntica à testada e não dá erro no console. Sem internet, uma prova inteira foi da montagem, com a chaleira e a purga, à revelação, com recarga no meio da infusão. O aparelho que guardava a v2.37 recebe a v2.38 na primeira abertura com internet. Duas provas feitas na v2.37, no mesmo endereço, uma de 26 min e outra de 35, abrem já com as quatro etapas, e só a segunda diz onde procurar tempo. As sessões, a prova marcada e a tela clara chegam iguais, a 371 × 372 mantém a decisão e a confiança, e uma série em pares pela metade segue até o relatório. Notas simuladas, relógio do teste. `sw.js` não mudou.
 
 **O problema.** A hora de cada etapa da prova já se gravava, e o relatório só dizia "até a água" e "da água à revelação": dava para saber que a prova levou 26 min, e não onde. Para medir, percorri a 371 × 372 como quem nunca montou uma mesa, com os arquivos de torra reais, relógio e notas simulados. No caminho apareceu o que pesa mais: a montagem mandava moer a dose de cada torra, e não dizia para purgar o moedor entre elas. O resto de uma torra na xícara da outra encolhe a diferença que a prova procura.
 
